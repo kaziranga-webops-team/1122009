@@ -20,12 +20,21 @@ import { cn } from '@/lib/utils';
 import { REGIONS } from '@/lib/portal/regions';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 
+/** A registration that has just been made (not an edit): enough to print its ticket. */
+export interface RegistrationResult {
+  registrationId: string;
+  region: string;
+  teamName?: string;
+  teammates: string[];
+}
+
 interface RegistrationModalProps {
   event: EventItem | null;
   existingRegistration?: Registration | null;
   isOpen: boolean;
   onClose: () => void;
-  onSuccess?: () => void;
+  /** Called after a save. A new registration comes with what its ticket needs. */
+  onSuccess?: (result?: RegistrationResult) => void;
   // Team join mode props
   joinTeamId?: string;
   joinInvitationId?: string;
@@ -332,7 +341,8 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       }
     }
 
-    setIsReviewing(true);
+    // One step: the form is the confirmation. Details are already filled in from the profile.
+    void handleFinalSubmit();
   };
 
   const handleFinalSubmit = async (e?: React.FormEvent) => {
@@ -340,6 +350,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     setError(null);
     setLoading(true);
     setInviteResults(null);
+    let createdId: string | null = null;
 
     try {
       if (isInitiator && teammateEmails.length > 0) {
@@ -442,6 +453,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             teamName: isInitiator && teamName.trim() ? teamName.trim() : undefined,
             teamInvitationId: isJoiningTeam ? joinInvitationId : undefined,
           });
+          createdId = reg.id;
 
           // Send invitations if initiator
           if (isInitiator && teammateEmails.length > 0) {
@@ -480,6 +492,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
         } else {
           // Real Firestore Registration
           const regId = 'reg_' + Date.now();
+          createdId = regId;
           const regDocRef = getRegistrationRef(event.tenureId || DEFAULT_TENURE_ID, event.mainEventId || DEFAULT_MAIN_EVENT_ID, event.id, undefined, regId);
 
           const newRegistration: Record<string, any> = {
@@ -600,7 +613,16 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       setLoading(false);
       
       onClose();
-      if (onSuccess) onSuccess();
+      onSuccess?.(
+        createdId
+          ? {
+              registrationId: createdId,
+              region: validated.region,
+              teamName: isInitiator && teamName.trim() ? teamName.trim() : undefined,
+              teammates: isInitiator ? teammateEmails : [],
+            }
+          : undefined
+      );
     } catch (err: any) {
       setLoading(false);
       if (err.errors && err.errors[0]?.message) {
@@ -626,56 +648,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       title={getModalTitle()}
-      subtitle={isReviewing ? `Review Details • ${event.name}` : event.name}
+      subtitle={event.name}
       maxWidth="lg"
     >
-      {/* ─── Step progress indicator ─── */}
-      <div className="flex items-center justify-center gap-2 mb-4 pb-3 border-b border-hairline">
-        <button
-          type="button"
-          onClick={() => isReviewing && setIsReviewing(false)}
-          disabled={!isReviewing}
-          className={cn(
-            'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-micro font-display font-semibold uppercase tracking-wider transition-colors',
-            !isReviewing
-              ? 'bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand'
-              : 'bg-surface-sunken text-ink-faint hover:text-ink cursor-pointer'
-          )}
-        >
-          <span
-            className={cn(
-              'w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold leading-none shrink-0',
-              isReviewing
-                ? 'bg-signal-live/20 text-signal-live'
-                : 'bg-brand text-brand-contrast'
-            )}
-          >
-            {isReviewing ? <Check className="w-2.5 h-2.5 stroke-[2.5]" /> : '1'}
-          </span>
-          Details
-        </button>
-        <span className="w-4 h-px bg-hairline" aria-hidden />
-        <span
-          className={cn(
-            'inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-micro font-display font-semibold uppercase tracking-wider transition-colors',
-            isReviewing
-              ? 'bg-brand/15 text-brand dark:bg-brand/20 dark:text-brand'
-              : 'bg-surface-sunken text-ink-faint'
-          )}
-        >
-          <span
-            className={cn(
-              'w-4 h-4 rounded-full flex items-center justify-center text-[0.625rem] font-bold leading-none shrink-0',
-              isReviewing
-                ? 'bg-brand text-brand-contrast'
-                : 'bg-surface-raised border border-hairline text-ink-muted'
-            )}
-          >
-            2
-          </span>
-          Review &amp; Confirm
-        </span>
-      </div>
+
 
       {error && (
         <div className="p-3.5 mb-4 rounded-xl bg-signal-danger/10 border border-signal-danger/25 text-signal-danger text-caption flex items-center gap-2">
@@ -946,23 +922,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
             </div>
           )}
 
-          {/* Read-Only Google Info Notice */}
-          <div className="p-3 rounded-xl bg-surface-sunken border border-hairline text-caption text-ink-muted space-y-1">
-            <div className="flex items-center gap-1.5 font-bold text-ink">
-              <Lock className="w-3.5 h-3.5 text-ink-faint" />
-              <span>Authenticated Student Credentials</span>
-            </div>
-            <div className="space-y-1 pt-1 text-ink-muted">
-              <div>
-                <span className="font-semibold text-ink dark:text-ink">Name: </span>
-                <span className="text-ink font-medium">{user.name}</span>
-              </div>
-              <div>
-                <span className="font-semibold text-ink dark:text-ink">Email: </span>
-                <span className="text-ink font-mono text-caption">{user.email}</span>
-              </div>
-            </div>
-          </div>
+          {/* Who is registering: one quiet line, not a box. */}
+          <p className="text-caption text-ink-muted">
+            Registering as <span className="font-semibold text-ink">{user.name}</span> · {user.email}
+          </p>
 
           {/* Editable Registration / Profile Details */}
           <div className="space-y-3 pt-2">
@@ -981,7 +944,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:[&>div:last-child]:col-span-2">
               {/* Region */}
               <div>
                 <label className="block text-caption font-bold text-ink mb-1">
@@ -990,7 +953,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <select
                   value={region}
                   onChange={(e) => setRegion(e.target.value)}
-                  className="ed-select"
+                  className="ed-field ed-select"
                   required
                 >
                   <option value="" disabled>Select Region</option>
@@ -1008,7 +971,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <select
                   value={level}
                   onChange={(e) => setLevel(e.target.value)}
-                  className="ed-select"
+                  className="ed-field ed-select"
                   required
                 >
                   <option value="" disabled>Select Academic Level</option>
@@ -1026,7 +989,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
                 <select
                   value={programme}
                   onChange={(e) => setProgramme(e.target.value)}
-                  className="ed-select"
+                  className="ed-field ed-select"
                   required
                 >
                   <option value="" disabled>Select Programme</option>
@@ -1284,8 +1247,17 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
           {/* Buttons */}
           <div className="flex items-center justify-end gap-3 pt-4 border-t border-hairline">
-            <Button type="submit" variant="primary">
-              Review Details →
+            <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+              Not now
+            </Button>
+            <Button type="submit" variant="accent" size="lg" isLoading={loading}>
+              {existingRegistration
+                ? 'Save changes'
+                : isJoiningTeam
+                  ? 'Join the team'
+                  : isInitiator && teammateEmails.length > 0
+                    ? 'Register and invite'
+                    : 'Confirm registration'}
             </Button>
           </div>
         </form>

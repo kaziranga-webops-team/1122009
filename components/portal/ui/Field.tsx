@@ -28,10 +28,10 @@ export const Field: React.FC<FieldShellProps> = ({
     {label && (
       <label
         htmlFor={htmlFor}
-        className="block text-caption font-semibold text-ink-muted"
+        className="block ed-label text-[0.74rem] text-ink-muted"
       >
         {label}
-        {required && <span className="text-signal-danger ml-1">*</span>}
+        {required && <span className="text-signal-danger ml-1" aria-hidden>*</span>}
       </label>
     )}
     {children}

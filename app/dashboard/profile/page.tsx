@@ -14,7 +14,8 @@ import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getAllRegistrationsGroupRef, getEventRef, DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { Button } from '@/components/portal/ui/Button';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
-import { RegionArt, REGION_THEMES } from '@/components/portal/home/RegionArt';
+import { LazyAccountCard } from '@/components/portal/fx/lazy';
+import { getRegionArt } from '@/components/portal/patterns';
 import { rollNumberOf } from '@/components/portal/home/MemberCard';
 import { REGIONS, toRegion } from '@/lib/portal/regions';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
@@ -137,7 +138,7 @@ export default function ProfilePage() {
     level !== (user.level || '') ||
     programme !== (user.programme || '');
 
-  const art = toRegion(user.region) || 'Other';
+  const folk = getRegionArt(user.region);
   const regionName = toRegion(user.region);
   const roll = rollNumberOf(user.email);
   const communities = (user.communitySlugs ?? []).map((s) => communityBySlug(s)?.name).filter(Boolean).join(', ');
@@ -178,50 +179,47 @@ export default function ProfilePage() {
 
   return (
     <div className="space-y-6 pb-12">
-      {/* ─── The cover: your region's poster ─── */}
-      <section aria-label="Your profile" className="overflow-hidden rounded-[22px] border border-hairline bg-surface-raised shadow-e-1">
-        <div className="relative h-40 sm:h-52 lg:h-60">
-          <RegionArt region={art} sizes="(min-width: 1024px) 1100px, 100vw" className="absolute inset-0 h-full w-full" />
-          <div aria-hidden className="absolute inset-0 bg-gradient-to-t from-black/45 via-black/5 to-transparent" />
-          <span
-            className="absolute right-4 top-3 rounded-full bg-black/35 px-3 py-1 text-[0.8125rem] font-semibold text-white backdrop-blur-sm sm:right-5 sm:top-4"
-          >
-            {regionName ? `${regionName} region` : 'Add your city below'}
-          </span>
-        </div>
-
-        <div className="relative px-5 pb-5 sm:px-7 sm:pb-6">
-          <div className="-mt-10 flex flex-col gap-4 sm:-mt-12 sm:flex-row sm:items-end sm:justify-between">
-            <div className="flex min-w-0 flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
-              {user.avatarUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={user.avatarUrl}
-                  alt=""
-                  referrerPolicy="no-referrer"
-                  className="h-24 w-24 shrink-0 rounded-2xl border-4 border-surface-raised object-cover shadow-e-2 sm:h-28 sm:w-28"
-                />
-              ) : (
-                <span
-                  className="grid h-24 w-24 shrink-0 place-items-center rounded-2xl border-4 border-surface-raised font-display text-[2.5rem] font-extrabold text-white shadow-e-2 sm:h-28 sm:w-28"
-                  style={{ background: REGION_THEMES[art].accent }}
-                >
-                  {user.name.charAt(0).toUpperCase()}
-                </span>
-              )}
-              <div className="min-w-0 pb-1">
-                <h1 className="clamp-2 break-words font-display text-[1.5rem] font-extrabold leading-tight text-ink sm:truncate sm:text-[1.9rem]">{user.name}</h1>
-                <p className="truncate text-[0.9375rem] text-ink-muted">
-                  {ROLE_LABELS[user.role] ?? 'Member'}
-                  {communities ? ` · ${communities}` : ''}
-                </p>
-              </div>
-            </div>
-            {roll && (
-              <p className="shrink-0 text-[0.875rem] text-ink-muted sm:pb-1.5">
-                Roll no. <span className="font-mono font-semibold text-ink">{roll}</span>
+      {/* ─── You: the member pass beside your name, painted in your region's folk art ─── */}
+      <section aria-label="Your profile" className="relative overflow-hidden rounded-[22px] border border-hairline bg-surface-raised">
+        <folk.BandPattern size="lg" className="w-full" />
+        <div className={`pointer-events-none absolute inset-x-0 top-11 h-40 opacity-60 ed-fade-mask ${folk.Tile}`} aria-hidden />
+        <div className="relative grid items-center gap-8 p-5 sm:p-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+          <LazyAccountCard
+            user={{ name: user.name, email: user.email, role: user.role, region: user.region, level: user.level, programme: user.programme, createdAt: user.createdAt, avatarUrl: user.avatarUrl, uid: user.uid }}
+            flippable
+            tilt
+          />
+          <div className="min-w-0 space-y-5">
+            <div>
+              <h1 className="break-words font-display text-display-lg text-ink">{user.name}</h1>
+              <p className="mt-1 text-body text-ink-muted">
+                {ROLE_LABELS[user.role] ?? 'Member'}
+                {communities ? ` · ${communities}` : ''}
               </p>
-            )}
+              <p className="mt-2 text-body text-ink-muted">
+                {regionName ? (
+                  <>
+                    {regionName} region, painted in <span className="font-semibold text-ink">{folk.tradition}</span>. {folk.blurb}
+                  </>
+                ) : (
+                  'Add your city below and your pass is painted in its folk art.'
+                )}
+              </p>
+            </div>
+            <dl className="grid grid-cols-3 gap-3 border-t border-hairline pt-5">
+              <div>
+                <dt className="text-caption text-ink-faint">Tickets</dt>
+                <dd className="mt-1 font-display text-[1.6rem] leading-none text-ink">{loadingRegs ? '–' : active}</dd>
+              </div>
+              <div>
+                <dt className="text-caption text-ink-faint">Region</dt>
+                <dd className="mt-1 truncate text-[1rem] font-semibold text-ink">{regionName || '—'}</dd>
+              </div>
+              <div>
+                <dt className="text-caption text-ink-faint">Roll no.</dt>
+                <dd className="mt-1 truncate font-mono text-[0.95rem] font-semibold text-ink">{roll || '—'}</dd>
+              </div>
+            </dl>
           </div>
         </div>
       </section>

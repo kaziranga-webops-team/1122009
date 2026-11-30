@@ -14,39 +14,40 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   fullWidth?: boolean;
 }
 
+/*
+ * A painted signboard (.ed-btn in portal.css): Akasha capitals on a plate
+ * with cut corners. The plate is a ::before layer, so its colour is set
+ * through --btn-face / --btn-edge.
+ *
+ * Only `primary` carries the offset-print block (the signature shadow) and
+ * presses into it: it is the one obvious action on a screen (Hick, Von
+ * Restorff). Everything else is flat paint or a painted outline.
+ */
 const variants: Record<Variant, string> = {
-  // Filled variants carry a subtle top-light gradient and bloom on hover so
-  // they read as lit objects rather than flat swatches.
-  //
-  // The gradient must be spelled `bg-linear-to-*` (the Tailwind v4 name). The
-  // v3 spelling `bg-gradient-to-*` still generates CSS, but tailwind-merge 3
-  // does not recognise it, reads it as a background *colour*, and lets it
-  // override bg-brand / the accent / bg-signal-danger in cn() — every filled
-  // button rendered with a transparent background until this was changed.
   primary:
-    'text-brand-contrast bg-brand shadow-sm hover:opacity-95 hover:shadow',
+    'ed-btn text-brand-contrast [--btn-face:rgb(var(--brand))] ' +
+    'hover:[--btn-face:rgb(var(--forest-deep))] dark:hover:[--btn-face:rgb(var(--brass-light))]',
   accent:
-    'text-accent-contrast bg-[color:rgb(var(--accent-vivid))] shadow-sm hover:opacity-95 hover:shadow',
+    'ed-btn text-accent-contrast [--btn-face:rgb(var(--accent-vivid))] hover:[--btn-face:rgb(var(--signal-danger))]',
   secondary:
-    'bg-surface-raised text-ink border border-hairline-strong shadow-e-1 ' +
-    'hover:bg-surface-sunken hover:border-ink-faint',
+    'ed-btn text-ink [--btn-face:rgb(var(--surface-raised))] [--btn-edge:rgb(var(--ink)/0.7)] ' +
+    'hover:[--btn-face:rgb(var(--surface-sunken))] hover:[--btn-edge:rgb(var(--ink))]',
   outline:
-    'border border-hairline-strong text-ink bg-transparent ' +
-    'hover:bg-surface-sunken hover:border-ink-faint hover:shadow-e-1',
-  ghost:
-    'text-ink-muted bg-transparent hover:bg-surface-sunken hover:text-ink',
+    'ed-btn text-ink [--btn-edge:rgb(var(--ink)/0.45)] hover:[--btn-edge:rgb(var(--ink))] hover:[--btn-face:rgb(var(--ink)/0.05)]',
+  ghost: 'rounded-md text-ink-muted bg-transparent hover:bg-surface-sunken hover:text-ink font-sign uppercase tracking-[0.08em]',
   danger:
-    'text-white bg-signal-danger shadow-sm hover:opacity-95 hover:shadow',
-  link:
-    'text-accent bg-transparent underline-offset-4 hover:underline p-0 h-auto shadow-none',
+    'ed-btn text-signal-contrast [--btn-face:rgb(var(--signal-danger))] hover:[--btn-face:rgb(var(--gamosa))] dark:hover:[--btn-face:rgb(255_150_150)]',
+  link: 'text-accent bg-transparent underline-offset-4 decoration-2 hover:underline p-0 h-auto shadow-none font-semibold',
 };
 
+// Every size is at least 40px tall on phones (Fitts); text sits a hair low
+// in Akasha, so the top padding is slightly larger.
 const sizes: Record<Size, string> = {
-  sm: 'h-10 md:h-9 px-3.5 text-caption gap-1.5 rounded-lg',
-  md: 'h-11 px-5 text-caption gap-2 rounded-xl',
-  lg: 'h-12 px-6 text-body gap-2.5 rounded-xl',
-  xl: 'h-14 px-8 text-body-lg gap-3 rounded-2xl',
-  icon: 'h-10 w-10 p-0 gap-0 rounded-xl',
+  sm: 'ed-btn--sm h-10 md:h-9 px-3.5 pt-[0.1em] text-[0.72rem] gap-1.5',
+  md: 'h-11 px-5 pt-[0.12em] text-[0.8rem] gap-2',
+  lg: 'ed-btn--lg h-12 px-6 pt-[0.12em] text-[0.88rem] gap-2.5',
+  xl: 'ed-btn--lg h-14 px-8 pt-[0.12em] text-[1rem] gap-3',
+  icon: 'ed-btn--sm h-10 w-10 p-0 gap-0',
 };
 
 export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
@@ -70,10 +71,8 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       disabled={disabled || isLoading}
       aria-busy={isLoading || undefined}
       className={cn(
-        'relative inline-flex items-center justify-center font-semibold font-display',
-        'whitespace-nowrap select-none',
-        'transition-all duration-200 ease-editorial',
-        'active:scale-[0.98]',
+        'relative inline-flex items-center justify-center whitespace-nowrap select-none',
+        'transition-[transform,color,background-color] duration-150 ease-editorial',
         'disabled:opacity-50 disabled:pointer-events-none',
         variant !== 'link' && sizes[size],
         variants[variant],
@@ -82,11 +81,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       )}
       {...props}
     >
-      {isLoading ? (
-        <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden />
-      ) : (
-        leftIcon
-      )}
+      {isLoading ? <Loader2 className="w-4 h-4 animate-spin shrink-0" aria-hidden /> : leftIcon}
       {children != null && children !== false && <span>{children}</span>}
       {!isLoading && rightIcon}
     </button>

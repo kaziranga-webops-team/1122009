@@ -45,13 +45,13 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
   return (
     <div
       className={cn(
-        'relative inline-flex items-center min-w-0 transition-all rounded-xl border',
+        'relative inline-flex items-center min-w-0 transition-[border-color,box-shadow] duration-150 rounded-md border-[1.5px]',
         // The select hides its own outline; the box shows focus instead.
-        'focus-within:border-brand focus-within:ring-2 focus-within:ring-brand/25',
-        'bg-surface-raised dark:bg-surface-sunken text-ink',
+        'focus-within:border-brand focus-within:ring-[3px] focus-within:ring-brand/20',
+        'text-ink',
         isDefault
-          ? 'border-hairline hover:border-hairline-strong'
-          : 'border-brand/40 bg-brand-soft/30',
+          ? 'bg-surface-overlay dark:bg-surface-sunken border-ink/25 hover:border-ink/45'
+          : 'bg-brand/[0.07] border-brand/60',
         disabled && 'opacity-50 cursor-not-allowed',
         containerClassName
       )}
@@ -76,7 +76,7 @@ export const FilterSelect: React.FC<FilterSelectProps> = ({
         aria-label={ariaLabel}
         className={cn(
           'w-full bg-transparent appearance-none cursor-pointer border-none outline-none font-semibold transition-colors',
-          'focus:outline-none focus:ring-0',
+          'focus:outline-none focus-visible:outline-none focus:ring-0',
           isSm ? 'h-10 text-[1rem] md:h-9 md:text-caption pr-7' : 'h-11 text-[1rem] md:h-10 md:text-sm pr-8',
           icon ? (isSm ? 'pl-2' : 'pl-2.5') : (isSm ? 'pl-3' : 'pl-3.5'),
           isDefault ? 'text-ink-muted' : 'text-ink font-bold',

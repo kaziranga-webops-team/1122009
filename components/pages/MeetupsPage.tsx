@@ -1,19 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import KzHeader, { JOIN_URL } from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import Ambient from "@/components/kz/Ambient";
 import IndiaMeetupMap, { landFill, type Spotlight } from "@/components/meetups/IndiaMeetupMap";
-import { fetchMeetups, getCachedMeetups, toDirectImageUrl, type MeetupRow } from "@/lib/api";
+import RegionShelf from "@/components/meetups/RegionShelf";
+import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/api";
 import {
   byCity,
   byState,
   formatMeetupDate,
-  isUpcoming,
   newestFirst,
   placeKey,
   stateKey,
@@ -33,7 +32,8 @@ type States = ReturnType<typeof byState>;
  * The meetups page is one open sea with India on it. The first screen is the
  * map and its caption — nothing to scroll past to reach it — and the caption
  * turns into the chosen state when a state is picked. Below the shoreline,
- * the posters: the most colourful thing the house makes.
+ * every meetup filed by region as a deck of tickets (this used to be the
+ * gallery's Meetups tab).
  */
 export default function MeetupsPage() {
   const [rows, setRows] = useState<MeetupRow[]>(() => getCachedMeetups() || []);
@@ -83,6 +83,7 @@ export default function MeetupsPage() {
   );
 
   const show = useCallback((key: string) => setSpotlight({ key, nonce: Date.now() }), []);
+  const pinKeys = useMemo(() => new Set(pins.map((p) => p.key)), [pins]);
 
   /** From the poster strip: back up to the map, then open the meetup on it. */
   const showOnMap = useCallback(
@@ -168,7 +169,7 @@ export default function MeetupsPage() {
           </svg>
         </section>
 
-        <PosterStrip pins={pins.slice(0, 11)} onShow={showOnMap} />
+        <RegionShelf rows={rows} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
         <HostBand />
       </main>
       <KzFooter />
@@ -360,131 +361,6 @@ function Credits({ className = "", missing }: { className?: string; missing: num
       </a>
       .
     </p>
-  );
-}
-
-/* ═══ Posters ═════════════════════════════════════════════════════════ */
-
-/**
- * The newest meetup gets the room: its poster large, beside what happened and
- * where. The ten before it follow as a poster grid.
- */
-function PosterStrip({ pins, onShow }: { pins: MeetupPin[]; onShow: (key: string) => void }) {
-  if (!pins.length) return null;
-  const [latest, ...rest] = pins;
-  return (
-    <section className="bg-[#f5e9cf]">
-      <div className="mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 md:px-12 md:pt-24">
-        <LatestMeetup m={latest} onShow={onShow} />
-      </div>
-
-      {rest.length > 0 && (
-        <>
-          <div className="mx-auto flex max-w-[90rem] flex-wrap items-end justify-between gap-4 px-5 pb-6 pt-16 sm:px-8 md:px-12">
-            <h2 className="kz-h2 text-[clamp(2rem,3.6vw,3rem)]">Before that</h2>
-            <Link href="/gallery?tab=meetups" className="kz-focus inline-flex items-center gap-1.5 font-semibold text-[#c8102e] underline-offset-4 hover:underline">
-              Every poster, by region <ArrowRight size={16} />
-            </Link>
-          </div>
-          <ul className="mx-auto flex max-w-[90rem] snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-20 [scrollbar-width:none] sm:px-8 md:px-12 md:pb-28 lg:grid lg:grid-cols-5 lg:gap-6 lg:overflow-visible">
-            {rest.map((m) => (
-              <li key={m.key} className="w-[62%] shrink-0 snap-start sm:w-[38%] lg:w-auto">
-                <PosterCard m={m} onShow={onShow} />
-              </li>
-            ))}
-          </ul>
-        </>
-      )}
-    </section>
-  );
-}
-
-/** Sheet entries are typed by hand; start each line with a capital. */
-const cap = (t: string) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : t);
-
-function LatestMeetup({ m, onShow }: { m: MeetupPin; onShow: (key: string) => void }) {
-  const [failed, setFailed] = useState(false);
-  const src = m.poster ? toDirectImageUrl(m.poster) : "";
-  const place = [m.city, m.state].filter(Boolean).join(", ");
-  return (
-    <article className="grid items-center gap-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-14">
-      <div className="relative mx-auto w-full max-w-[22rem] rotate-[-2deg]">
-        <span className="relative block aspect-[4/5] overflow-hidden border-2 border-[#1c130c] bg-[#ebd9b2] shadow-[10px_10px_0_#c8102e]">
-          {src && !failed ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={src} alt={`Poster for the meetup in ${m.city}`} onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover" />
-          ) : (
-            <span className="kz-cloth absolute inset-0 grid place-items-center bg-[#c8102e] p-6 text-center">
-              <span className="kz-h3 text-white/85">{m.city}</span>
-            </span>
-          )}
-        </span>
-      </div>
-      <div>
-        <p className="font-semibold text-[#c8102e]">
-          {isUpcoming(m) ? "Coming up · " : "Latest meetup · "}
-          {formatMeetupDate(m.date) || "Date to come"}
-        </p>
-        <h2 className="kz-display kz-offset mt-3 text-[clamp(2.6rem,5.4vw,4.8rem)]" style={{ ["--offset" as string]: "#f6b51e" }}>
-          {m.city || m.venue}
-        </h2>
-        <p className="kz-lead mt-4 max-w-xl text-[#5e4a35]">
-          {cap(m.venue && m.venue !== m.city ? `${m.venue}, ${m.state}` : place)}. Members from the {cap(m.region || "local")} zone met up here.
-        </p>
-        <div className="mt-7 flex flex-wrap gap-3">
-          <button type="button" onClick={() => onShow(m.key)} className="kz-btn kz-focus bg-[#1c130c] text-[#f6b51e]">
-            <MapPin size={16} /> Show on the map
-          </button>
-          {m.instagram && (
-            <a href={m.instagram} target="_blank" rel="noopener noreferrer" className="kz-btn kz-btn--outline kz-focus text-[#1c130c]">
-              See the post <ArrowRight size={16} />
-            </a>
-          )}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function PosterCard({ m, onShow }: { m: MeetupPin; onShow: (key: string) => void }) {
-  const [failed, setFailed] = useState(false);
-  const src = m.poster ? toDirectImageUrl(m.poster) : "";
-  return (
-    <button
-      type="button"
-      onClick={() => onShow(m.key)}
-      aria-label={`${m.venue}, ${formatMeetupDate(m.date)} — show on the map`}
-      className="group block w-full text-left outline-none"
-    >
-      <span className="relative block aspect-[4/5] overflow-hidden border-2 border-[#1c130c] bg-[#ebd9b2] transition-[transform,box-shadow] duration-300 group-hover:-translate-x-1 group-hover:-translate-y-1 group-hover:shadow-[6px_6px_0_#c8102e] group-focus-visible:shadow-[6px_6px_0_#c8102e]">
-        {src && !failed ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={src}
-            alt=""
-            loading="lazy"
-            decoding="async"
-            onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : (
-          <span className="kz-cloth absolute inset-0 grid place-items-center bg-[#c8102e] p-6 text-center">
-            <span className="kz-h3 text-white/85">{m.city}</span>
-          </span>
-        )}
-        <span className="kz-sign kz-signboard absolute bottom-3 left-0 inline-flex items-center gap-1.5 bg-[#f6b51e] py-1.5 pl-3 pr-6 text-[0.8rem] font-semibold text-[#1c130c] opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
-          <MapPin size={12} /> Show on map
-        </span>
-      </span>
-      <span className="mt-4 flex items-center gap-2">
-        {isUpcoming(m) && (
-          <span className="rounded-full bg-[#c8102e] px-2 py-0.5 text-[0.75rem] font-semibold text-white">Upcoming</span>
-        )}
-        <span className="text-[0.85rem] font-semibold text-[#c8102e]">{formatMeetupDate(m.date)}</span>
-      </span>
-      <span className="kz-serif mt-1.5 line-clamp-2 block text-[1.1rem] leading-snug">{m.venue}</span>
-      <span className="mt-1 block text-[0.78rem] font-medium text-[#5e4a35]">{[m.city, m.state].filter(Boolean).join(", ")}</span>
-    </button>
   );
 }
 

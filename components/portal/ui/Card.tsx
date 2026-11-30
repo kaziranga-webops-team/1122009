@@ -1,8 +1,10 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { CornerOrnaments } from '@/components/portal/patterns/FloorArt';
 
 type Variant = 'default' | 'raised' | 'sunken' | 'outline' | 'stage' | 'ghost';
 type Elevation = 0 | 1 | 2 | 3 | 4;
+type Ornament = 'none' | 'corners' | 'gamosa' | 'mekhela' | 'ticket' | 'jaali';
 
 interface CardProps extends React.HTMLAttributes<HTMLElement> {
   variant?: Variant;
@@ -11,22 +13,36 @@ interface CardProps extends React.HTMLAttributes<HTMLElement> {
   /** Renders a coloured rule down the left edge. */
   accent?: 'brand' | 'accent' | 'danger' | 'none';
   as?: 'div' | 'article' | 'section' | 'li';
+  /**
+   * A quiet trim. Default 'none': cards are calm so the page header can be
+   * the one strong pattern moment.
+   *   corners  two alpana corners, faint, behind the content
+   *   gamosa   a woven red stripe along the top edge
+   *   mekhela  a muga-gold mekhela border along the top edge
+   *   ticket   railway-ticket notches on both sides (sits on bg-surface)
+   *   jaali    a faint lattice screen fading in from the right
+   */
+  ornament?: Ornament;
+  /**
+   * The offset-print signature: an ink rule and a hard shadow block. For
+   * the ONE featured item on a screen (the member pass, the next event).
+   */
+  signature?: boolean;
 }
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
+// Flat paper: a hairline and a fill, no gradients.
 const variants: Record<Variant, string> = {
-  // A whisper of top-light gradient keeps surfaces from reading as flat fills.
-  default:
-    'bg-surface-raised border border-hairline bg-linear-to-b from-white/[0.5] to-transparent dark:from-white/[0.03]',
-  raised:
-    'bg-surface-overlay border border-hairline bg-linear-to-b from-white/[0.6] to-transparent dark:from-white/[0.04]',
+  default: 'bg-surface-raised border border-hairline-strong/80',
+  raised: 'bg-surface-overlay border border-hairline-strong',
   sunken: 'bg-surface-sunken border border-hairline',
   outline: 'bg-transparent border border-hairline-strong',
   stage: 'bg-surface-sunken border border-hairline text-ink',
   ghost: 'bg-transparent border-0',
 };
 
+// e-1/e-2 are near-flat by design (see portal.css); 3/4 are for floating.
 const elevations: Record<Elevation, string> = {
   0: '',
   1: 'shadow-e-1',
@@ -42,6 +58,28 @@ const accents = {
   danger: 'before:bg-signal-danger',
 };
 
+function Trim({ ornament }: { ornament: Ornament }) {
+  switch (ornament) {
+    case 'corners':
+      return <CornerOrnaments corners={2} size={26} inset={5} opacity={0.5} />;
+    case 'gamosa':
+      return <span aria-hidden className="ed-gamosa-stripe pointer-events-none absolute inset-x-0 top-0 z-10" />;
+    case 'mekhela':
+      return <span aria-hidden className="ed-mekhela pointer-events-none absolute inset-x-0 top-0 z-10 !h-3 [background-size:20px_12px]" />;
+    case 'jaali':
+      return <span aria-hidden className="ed-jaali ed-fade-mask pointer-events-none absolute inset-0 -z-10" />;
+    case 'ticket':
+      return (
+        <>
+          <span aria-hidden className="pointer-events-none absolute -left-2.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 rounded-full border border-hairline-strong bg-surface" />
+          <span aria-hidden className="pointer-events-none absolute -right-2.5 top-1/2 z-10 h-5 w-5 -translate-y-1/2 rounded-full border border-hairline-strong bg-surface" />
+        </>
+      );
+    default:
+      return null;
+  }
+}
+
 export const Card: React.FC<CardProps> = ({
   children,
   className,
@@ -50,23 +88,28 @@ export const Card: React.FC<CardProps> = ({
   hoverable = false,
   accent = 'none',
   as: Tag = 'div',
+  ornament = 'none',
+  signature = false,
   ...props
 }) => (
   <Tag
     className={cn(
-      'relative rounded-2xl overflow-hidden',
-      'transition-[transform,box-shadow,border-color] duration-300 ease-editorial',
+      'relative isolate rounded-[0.7rem] overflow-hidden',
+      'transition-transform duration-200 ease-editorial',
       variants[variant],
       elevations[elevation],
+      signature && 'ed-signature',
       accent !== 'none' &&
         'before:absolute before:left-0 before:inset-y-0 before:w-[3px] before:content-[""] before:z-10',
       accents[accent],
-      hoverable &&
-        'cursor-pointer hover:-translate-y-1.5 hover:shadow-e-3 hover:border-hairline-strong',
+      // Lifts on hover; the shadow does not animate (transform only).
+      hoverable && 'cursor-pointer hover:-translate-y-1 hover:border-hairline-strong',
+      ornament === 'gamosa' && 'pt-[6px]',
       className
     )}
     {...(props as any)}
   >
+    <Trim ornament={ornament} />
     {children}
   </Tag>
 );

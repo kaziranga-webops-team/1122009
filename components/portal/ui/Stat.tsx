@@ -1,5 +1,7 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
+import type { Tone as OrnTone } from '@/components/portal/patterns/palette';
 
 interface StatProps {
   label: React.ReactNode;
@@ -11,50 +13,52 @@ interface StatProps {
   className?: string;
 }
 
-const toneRing: Record<NonNullable<StatProps['tone']>, string> = {
-  default: 'text-ink-muted bg-surface-sunken',
-  brand: 'text-brand bg-brand-soft',
-  accent: 'text-accent bg-accent-soft',
-  live: 'text-signal-live bg-signal-live/10',
+const toneText: Record<NonNullable<StatProps['tone']>, string> = {
+  default: 'text-ink-muted',
+  brand: 'text-brand',
+  accent: 'text-accent',
+  live: 'text-signal-live',
 };
 
-export const Stat: React.FC<StatProps> = ({
-  label,
-  value,
-  icon,
-  meta,
-  tone = 'default',
-  className,
-}) => (
-  // Flat on purpose: the house style is solid colour and a hairline, so the
-  // blurred tonal wash and the white-to-transparent gradient this used to
-  // carry are gone. A figure should read instantly, not sit in a vignette.
+const toneOrn: Record<NonNullable<StatProps['tone']>, OrnTone> = {
+  default: 'ornament',
+  brand: 'forest',
+  accent: 'gamosa',
+  live: 'forest',
+};
+
+/**
+ * A figure in Akasha numerals, set on a faint line rangoli. Flat paper:
+ * the number is the point, read at a glance.
+ */
+export const Stat: React.FC<StatProps> = ({ label, value, icon, meta, tone = 'default', className }) => (
   <div
     className={cn(
-      'group relative flex items-start gap-4 p-5 rounded-2xl overflow-hidden',
-      'bg-surface-raised border border-hairline',
-      'transition-[border-color,transform] duration-300 ease-editorial',
-      'hover:border-hairline-strong hover:-translate-y-0.5',
+      'group relative isolate flex items-start gap-4 p-5 rounded-[0.7rem] overflow-hidden',
+      'bg-surface-raised border border-hairline-strong/80',
       className
     )}
   >
+    <RangoliMedallion
+      size={132}
+      tone={toneOrn[tone]}
+      className="pointer-events-none absolute -right-8 -top-9 -z-10 opacity-[0.14] transition-transform duration-500 ease-editorial group-hover:rotate-[30deg]"
+    />
     {icon && (
       <span
         className={cn(
-          'relative flex items-center justify-center w-11 h-11 rounded-full shrink-0',
+          'relative grid place-items-center w-11 h-11 rounded-full shrink-0 border-[1.5px] border-current bg-surface-raised',
           '[&>svg]:w-5 [&>svg]:h-5',
-          toneRing[tone]
+          toneText[tone]
         )}
         aria-hidden
       >
         {icon}
       </span>
     )}
-    <div className="relative min-w-0 space-y-1">
-      <div className="text-display-sm font-display font-semibold text-ink nums leading-none">
-        {value}
-      </div>
-      <div className="text-caption font-semibold text-ink-muted">{label}</div>
+    <div className="relative min-w-0 space-y-1.5">
+      <div className="font-sign text-[2rem] leading-none text-ink nums">{value}</div>
+      <div className="ed-label text-ink-muted">{label}</div>
       {meta && <div className="text-micro text-ink-faint pt-0.5">{meta}</div>}
     </div>
   </div>

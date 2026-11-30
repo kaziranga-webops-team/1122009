@@ -88,10 +88,10 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
           placeholder={placeholder}
           disabled={disabled}
           className={cn(
-            'w-full rounded-xl border border-hairline bg-surface-raised dark:bg-surface-sunken text-ink placeholder:text-ink-faint',
-            'transition-[border-color,box-shadow,background-color] duration-200',
-            'focus:outline-none focus:border-brand dark:focus:border-accent',
-            'focus:ring-2 focus:ring-brand/10 dark:focus:ring-accent/15',
+            'w-full rounded-md border-[1.5px] border-ink/25 bg-surface-overlay dark:bg-surface-sunken text-ink placeholder:text-ink-faint',
+            'transition-[border-color,box-shadow] duration-150',
+            'hover:border-ink/45 focus:outline-none focus-visible:outline-none focus:border-brand',
+            'focus:ring-[3px] focus:ring-brand/20',
             'disabled:opacity-50 disabled:cursor-not-allowed',
             '[&::-webkit-search-cancel-button]:hidden [&::-webkit-search-decoration]:hidden [&::-webkit-search-results-button]:hidden [&::-webkit-search-results-decoration]:hidden',
             isSm ? 'h-9 pl-9 pr-8 text-caption' : 'h-10 pl-10 pr-9 text-caption sm:text-sm',
@@ -107,7 +107,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             onClick={handleClear}
             aria-label="Clear search"
             className={cn(
-              'absolute rounded-lg text-ink-faint hover:text-ink hover:bg-surface-sunken dark:hover:bg-white/10 transition-colors',
+              'absolute rounded-full text-ink-faint hover:text-ink hover:bg-surface-sunken transition-colors',
               isSm ? 'right-2 p-1' : 'right-2.5 p-1'
             )}
           >
@@ -116,7 +116,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
         ) : shortcut ? (
           <kbd
             className={cn(
-              'absolute text-micro font-mono text-ink-faint bg-surface-sunken dark:bg-white/5 border border-hairline rounded px-1.5 py-0.5 pointer-events-none select-none',
+              'absolute font-sign text-ink-faint bg-surface-sunken border border-hairline-strong rounded-[3px] px-1.5 pt-[0.2em] pb-[0.1em] pointer-events-none select-none',
               isSm ? 'right-2 text-[0.65rem]' : 'right-2.5 text-[0.7rem]'
             )}
             aria-hidden="true"

@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import TakPage from "@/components/pages/TakPage";
 
 export const metadata: Metadata = {
-  title: "Kaziranga Tak — Short Videos & Reels",
+  title: "Kaziranga Tak — The House News Show & Meme Wall",
   description:
-    "Watch short-form video reels, creative content, and behind-the-scenes moments from Kaziranga House members at IIT Madras BS Degree.",
+    "Watch Kaziranga Tak, the house news show from IIT Madras BS Degree students, and browse the meme wall: the memes and chat screenshots members share.",
   alternates: { canonical: "/tak" },
 };
 

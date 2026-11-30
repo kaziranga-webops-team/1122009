@@ -5,7 +5,6 @@ import { X, SlidersHorizontal, Check } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from './Button';
 import { cn } from '@/lib/utils';
-import { EASE_EDITORIAL } from './Motion';
 
 export interface FilterModalProps {
   isOpen: boolean;
@@ -66,32 +65,33 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
             onClick={onClose}
-            className="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            className="absolute inset-0 bg-[rgb(28_19_12/0.55)] dark:bg-[rgb(3_5_12/0.7)]"
           />
 
           {/* Dialog Panel: Bottom-sheet on mobile, centered modal on sm+ */}
           <motion.div
             ref={panelRef}
-            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 30, scale: 0.98 }}
-            transition={{ duration: 0.25, ease: EASE_EDITORIAL }}
+            initial={reduce ? { opacity: 0 } : { opacity: 0, y: 28, rotate: -1.2, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+            exit={reduce ? { opacity: 0 } : { opacity: 0, y: 24, scale: 0.98 }}
+            transition={reduce ? { duration: 0.12 } : { type: 'spring', stiffness: 420, damping: 32, mass: 0.8 }}
             className={cn(
               'relative w-full max-w-lg max-h-[85vh] flex flex-col',
-              'bg-surface-raised border border-hairline',
-              'rounded-t-3xl sm:rounded-2xl shadow-2xl overflow-hidden'
+              'bg-surface-overlay border border-hairline-strong',
+              'rounded-t-[1.1rem] sm:rounded-[0.9rem] shadow-e-4 overflow-hidden'
             )}
           >
+            <div className="ed-mekhela shrink-0" aria-hidden />
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
               <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-brand-soft text-brand grid place-items-center">
+                <div className="w-9 h-9 rounded-full border-[1.5px] border-current text-brand grid place-items-center">
                   <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
-                  <h3 className="font-display font-bold text-title-sm text-ink">{title}</h3>
+                  <h3 className="font-display text-title-sm text-ink">{title}</h3>
                   {activeFilterCount > 0 && (
-                    <p className="text-micro font-medium text-brand">
+                    <p className="ed-label text-[0.66rem] text-brand">
                       {activeFilterCount} active filter{activeFilterCount > 1 ? 's' : ''}
                     </p>
                   )}
@@ -103,7 +103,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   <button
                     type="button"
                     onClick={onReset}
-                    className="text-micro font-semibold text-ink-muted hover:text-signal-danger transition-colors px-2 py-1 rounded-lg hover:bg-surface-sunken"
+                    className="ed-label text-[0.66rem] text-ink-muted hover:text-signal-danger transition-colors px-2.5 py-2 rounded-md hover:bg-surface-sunken"
                   >
                     Reset all
                   </button>
@@ -112,9 +112,9 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close filters"
-                  className="p-1.5 rounded-lg text-ink-faint hover:text-ink hover:bg-surface-sunken transition-colors"
+                  className="grid place-items-center h-10 w-10 -mr-2 rounded-full text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
                 >
-                  <X className="w-4 h-4" />
+                  <X className="w-5 h-5" />
                 </button>
               </div>
             </div>
@@ -125,7 +125,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             </div>
 
             {/* Footer */}
-            <div className="px-5 py-3.5 border-t border-hairline bg-surface-sunken/40 flex items-center justify-between gap-3">
+            <div className="px-5 py-3.5 border-t border-dashed border-hairline-strong bg-surface-sunken/70 flex items-center justify-between gap-3">
               <div className="text-caption text-ink-muted">
                 {typeof resultsCount === 'number' && (
                   <span>

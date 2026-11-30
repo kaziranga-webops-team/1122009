@@ -56,15 +56,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         onClose={() => setIsCommandPaletteOpen(false)}
       />
 
-      <div className="flex-1 w-full max-w-[1680px] mx-auto flex items-start gap-4 p-3 sm:p-4">
+      <div className="flex-1 w-full flex items-start">
         <Sidebar />
 
-        <div className="flex-1 min-w-0 flex flex-col">
+        <div className="flex-1 min-w-0 flex flex-col px-4 sm:px-6 lg:px-8">
           <Navbar />
 
           {/* `--gutter` is 0: the panels already carry the page margin, so
               nothing inside main bleeds past the top bar's edges. */}
-          <main id="main" className="flex-1 min-w-0 [--gutter:0px] pt-5 pb-28 lg:pb-12">
+          <main id="main" className="flex-1 min-w-0 w-full max-w-[1320px] mx-auto [--gutter:0px] pt-6 pb-28 md:pb-12">
             {/* Keyed on pathname so each route entrance replays. */}
             <PageTransition key={pathname} className="w-full">
               {children}

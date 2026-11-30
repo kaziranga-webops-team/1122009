@@ -21,11 +21,8 @@ import {
   Meetups,
   NextUp,
   OrganiserPanel,
-  Shortcuts,
-  WhereThingsAre,
   organiserStats,
   parseSheetDate,
-  shortcutsFor,
   type MeetupCardData,
 } from '@/components/portal/home/HomeBlocks';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
@@ -245,8 +242,6 @@ export default function HomePage() {
         <MemberCard user={user} role={user.role} />
         <NextUp next={nextUp} openCount={openEvents.length} loading={loading} />
       </div>
-
-      <Shortcuts items={shortcutsFor(user.role)} />
       <YourRC region={user.region} />
 
       {/* ─── Open for registration ─── */}
@@ -305,8 +300,6 @@ export default function HomePage() {
           </ul>
         </section>
       )}
-
-      <WhereThingsAre role={user.role} />
 
       <RegistrationModal
         event={eventToRegister}

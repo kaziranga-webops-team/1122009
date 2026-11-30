@@ -13,7 +13,7 @@ import {
 import { SectionHead } from "@/components/home/sections";
 import { mapRowToEvent, seriesLabel } from "@/lib/events";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
-import EventDial from "@/components/home/EventDial";
+import MomentumRail from "@/components/home/MomentumRail";
 
 /** A portal event, as /api/house-events serves it. */
 interface PortalEvent {
@@ -340,8 +340,8 @@ export default function KzEvents() {
       />
 
       {shown.length > 0 && (
-        <div className="px-5 sm:px-8 md:px-12">
-          <EventDial
+        <div>
+          <MomentumRail
             label="Lately in the house"
             items={shown.map((item) => ({
               key: item.key,

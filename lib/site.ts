@@ -13,4 +13,4 @@ export const SITE_URL = (
 export const SITE_NAME = "Kaziranga House";
 export const SITE_TITLE = "Kaziranga House — IIT Madras BS Degree";
 export const SITE_DESCRIPTION =
-  "Kaziranga House is a student community at IIT Madras BS Degree. Explore meetups, events, study resources, house council, gallery, and Kaziranga Tak.";
+  "Kaziranga House is a student community at IIT Madras BS Degree. Explore meetups, events, study resources, house council, and Kaziranga Tak with its meme wall.";

@@ -20,26 +20,32 @@ interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   pulse?: boolean;
 }
 
+/*
+ * Soft badges are rubber stamps: an inked double rule in the tone colour
+ * on a faint wash of it, Akasha capitals. Solid badges are a signwriter's
+ * painted label with clipped corners. Neither is rotated, so they sit
+ * straight in dense tables.
+ */
 const soft: Record<Tone, string> = {
-  neutral: 'bg-surface-sunken text-ink-muted border-hairline-strong',
-  brand: 'bg-brand-soft text-brand border-brand/25',
-  accent: 'bg-accent-soft text-accent border-accent/30',
-  live: 'bg-signal-live/10 text-signal-live border-signal-live/25',
-  warn: 'bg-signal-warn/10 text-signal-warn border-signal-warn/25',
-  danger: 'bg-signal-danger/10 text-signal-danger border-signal-danger/25',
-  info: 'bg-signal-info/10 text-signal-info border-signal-info/25',
-  inverse: 'bg-ink/85 text-ink-invert border-transparent backdrop-blur-md',
+  neutral: 'bg-ink/[0.04] text-ink-muted',
+  brand: 'bg-brand/[0.08] text-brand',
+  accent: 'bg-accent-soft/70 text-accent',
+  live: 'bg-signal-live/[0.08] text-signal-live',
+  warn: 'bg-signal-warn/[0.1] text-signal-warn',
+  danger: 'bg-signal-danger/[0.08] text-signal-danger',
+  info: 'bg-signal-info/[0.08] text-signal-info',
+  inverse: 'bg-ink/85 text-ink-invert',
 };
 
 const filled: Record<Tone, string> = {
-  neutral: 'bg-ink-faint text-ink-invert border-transparent',
-  brand: 'bg-brand text-brand-contrast border-transparent',
-  accent: 'bg-[rgb(var(--accent-vivid))] text-accent-contrast border-transparent',
-  live: 'bg-signal-live text-white border-transparent',
-  warn: 'bg-signal-warn text-white border-transparent',
-  danger: 'bg-signal-danger text-white border-transparent',
-  info: 'bg-signal-info text-white border-transparent',
-  inverse: 'bg-ink text-ink-invert border-transparent',
+  neutral: 'bg-ink-muted text-ink-invert',
+  brand: 'bg-brand text-brand-contrast',
+  accent: 'bg-[rgb(var(--accent-vivid))] text-accent-contrast',
+  live: 'bg-signal-live text-signal-contrast',
+  warn: 'bg-signal-warn text-signal-contrast',
+  danger: 'bg-signal-danger text-signal-contrast',
+  info: 'bg-signal-info text-signal-contrast',
+  inverse: 'bg-ink text-ink-invert',
 };
 
 const dotTone: Record<Tone, string> = {
@@ -64,19 +70,24 @@ export const Badge: React.FC<BadgeProps> = ({
 }) => (
   <span
     className={cn(
-      'inline-flex items-center gap-1.5 rounded-full border font-display font-bold',
-      'uppercase tracking-wider whitespace-nowrap',
-      size === 'sm' ? 'px-2 py-0.5 text-[0.625rem]' : 'px-2.5 py-1 text-[0.6875rem]',
-      solid ? filled[tone] : soft[tone],
+      'inline-flex items-center gap-1.5 font-sign uppercase tracking-[0.1em] whitespace-nowrap leading-none',
+      size === 'sm' ? 'px-1.5 pt-[0.3em] pb-[0.22em] text-[0.62rem]' : 'px-2 pt-[0.34em] pb-[0.26em] text-[0.68rem]',
+      solid
+        ? cn('ed-signboard [--cut:4px]', filled[tone])
+        : cn(
+            'rounded-[3px] border-[1.5px] border-current',
+            // the inner rule of the rubber stamp
+            'shadow-[inset_0_0_0_1px_rgb(var(--surface-raised)),inset_0_0_0_1.75px_currentColor]',
+            tone === 'inverse' && 'border-transparent shadow-none',
+            soft[tone]
+          ),
       className
     )}
     {...props}
   >
     {pulse && (
       <span className="relative flex w-1.5 h-1.5 shrink-0" aria-hidden>
-        <span
-          className={cn('absolute inset-0 rounded-full animate-live-ping', dotTone[tone])}
-        />
+        <span className={cn('absolute inset-0 rounded-full animate-live-ping', dotTone[tone])} />
         <span className={cn('relative w-1.5 h-1.5 rounded-full', dotTone[tone])} />
       </span>
     )}

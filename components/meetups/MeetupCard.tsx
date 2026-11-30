@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin, X } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 import { toDirectImageUrl } from "@/lib/api";
-import { formatMeetupDate, isUpcoming, type MeetupPin } from "@/lib/meetups";
+import { formatMeetupDate, type MeetupPin } from "@/lib/meetups";
 
 /**
  * One meetup, as the map shows it: poster on the left, the facts on the
@@ -40,7 +40,6 @@ export default function MeetupCard({
         <div className="flex min-w-0 flex-1 flex-col p-4">
           <div className="flex items-start justify-between gap-2">
             <p className="kz-label flex flex-wrap items-center gap-1.5 text-[0.62rem] text-[#c8102e]">
-              {isUpcoming(m) && <span className="rounded-full bg-[#c8102e] px-1.5 py-0.5 text-[0.54rem] text-white">Upcoming</span>}
               {formatMeetupDate(m.date) || "Date to come"}
             </p>
             {onClose && (

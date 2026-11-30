@@ -19,18 +19,17 @@ export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 type NavLink = { label: string; href: string; line?: string };
 type NavItem = { label: string; href: string } | { label: string; id: string; links: NavLink[] };
 
-/** Five things in the bar: three pages, and two families of pages that open a short list. */
+/** Four things in the bar: two pages, and two families of pages that open a short list. */
 const NAV: NavItem[] = [
   { label: "Communities", href: "/communities" },
   { label: "Council", href: "/council" },
-  { label: "Gallery", href: "/gallery" },
   {
     label: "Gatherings",
     id: "gatherings",
     links: [
       { label: "Meetups", href: "/meetups", line: "Meet the house in your city" },
       { label: "Events", href: "/events", line: "Guest sessions, Aarohan, Curiosity Hour" },
-      { label: "Kaziranga Tak", href: "/tak", line: "The house podcast" },
+      { label: "Kaziranga Tak", href: "/tak", line: "The house news show and the meme wall" },
     ],
   },
   {
@@ -58,7 +57,7 @@ const CURTAIN = [0.76, 0, 0.24, 1] as const;
  * as part of the page; once you scroll it becomes a solid bar. `ground` says
  * what it sits on at the top: the ivory paper of most pages, a coloured hero
  * (home) or the dark pages (Tak), so its text stays readable. On laptops and
- * up it shows five things — Communities, Council, Gallery, and the
+ * up it shows four things — Communities, Council, and the
  * Gatherings and Study families, which open a short list. Smaller screens
  * open a full-screen menu with everything, small and centred. The bar tucks
  * away while scrolling down and returns on scroll up.

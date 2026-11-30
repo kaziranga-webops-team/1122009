@@ -1,7 +1,9 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Reorder } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Lock, Maximize2, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
+import { DragRow, orderPatches } from '@/components/portal/admin/DragRow';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Modal } from '@/components/portal/ui/Modal';
@@ -161,6 +163,10 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
   const config = CONTENT_FIELDS[resource];
   const labels = RESOURCE_LABELS[resource];
   const wide = useWideScreen();
+  // Lists the website shows in a set order are arranged by dragging rows, so
+  // the number behind that order is never shown or typed.
+  const hasOrder = config.fields.some((f) => f.name === 'sort_order');
+  const formFields = useMemo(() => config.fields.filter((f) => f.name !== 'sort_order'), [config.fields]);
 
   const [rows, setRows] = useState<ContentRow[]>([]);
   const [loading, setLoading] = useState(true);
@@ -398,9 +404,13 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
     setFieldErrors({});
 
     const payload: Record<string, unknown> = {};
-    for (const f of config.fields) {
+    for (const f of formFields) {
       if (f.lockedAfterCreate && editing !== 'new') continue;
       payload[f.name] = f.type === 'datetime' ? fromLocalInput(String(form[f.name] ?? '')) : form[f.name];
+    }
+    // Something new joins the end of the website's order; drag it to move it.
+    if (editing === 'new' && hasOrder) {
+      payload.sort_order = Math.min(100000, rows.reduce((m, r) => Math.max(m, Number(r.sort_order) || 0), 0) + 10);
     }
 
     try {
@@ -445,18 +455,20 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
   const badgeColumns = useMemo(() => new Set(config.columns.filter((c) => c.type === 'badge').map((c) => c.name)), [config.columns]);
   // The sheet's columns: the row's name first, then every other field in form order.
   const sheetFields = useMemo(() => {
-    const first = config.fields.find((f) => f.name === headline);
-    return first ? [first, ...config.fields.filter((f) => f !== first)] : config.fields;
-  }, [config.fields, headline]);
+    const first = formFields.find((f) => f.name === headline);
+    return first ? [first, ...formFields.filter((f) => f !== first)] : formFields;
+  }, [formFields, headline]);
 
-  // Sorting and filters. Newest first by default: the latest is what people look for.
-  const [sort, setSort] = useState<SortKey>('newest');
+  // Sorting and filters. A list the website shows in a set order opens in
+  // that order, ready to drag; the rest open newest first.
+  const defaultSort: SortKey = hasOrder ? 'site' : 'newest';
+  const [sort, setSort] = useState<SortKey>(defaultSort);
   const [filters, setFilters] = useState<Record<string, string>>({});
   useEffect(() => {
     setFilters({});
-    setSort('newest');
+    setSort(defaultSort);
     setEditing(null);
-  }, [resource]);
+  }, [resource, defaultSort]);
 
   // A list with a real date sorts by it, and entries without one go last.
   // Other lists sort by when each entry was added.
@@ -502,10 +514,50 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
     if (sort === 'newest') sorted.sort((a, b) => byDate(a, b, true));
     else if (sort === 'oldest') sorted.sort((a, b) => byDate(a, b, false));
     else if (sort === 'az') sorted.sort((a, b) => title(a).localeCompare(title(b)));
-    else sorted.sort((a, b) => order(a) - order(b));
+    // Ties (rows saved before ordering was used) keep the order they were added in.
+    else sorted.sort((a, b) => order(a) - order(b) || byDate(a, b, false));
     return sorted;
   }, [isCouncil, showAll, rows, year, filters, sort, byDate, headline]);
   const filtering = Object.values(filters).some(Boolean);
+
+  // ─── Arranging by hand ───
+  // While a row is held, the list follows the pointer here; on release the
+  // new place is saved and the list goes back to being read from `rows`.
+  const canArrange = hasOrder && sort === 'site' && editing === null;
+  const [held, setHeld] = useState<ContentRow[] | null>(null);
+  const listed = held ?? visible;
+  const [orderNote, setOrderNote] = useState('');
+
+  async function saveOrder(list: ContentRow[], movedId: string) {
+    const patches = orderPatches(list, movedId);
+    setHeld(null);
+    if (!patches.length) return;
+    const before = rows;
+    const changed = new Map(patches.map((p) => [p.id, p.sort_order]));
+    setRows((rs) => rs.map((r) => (changed.has(r.id) ? { ...r, sort_order: changed.get(r.id) } : r)));
+    const name = String(list.find((r) => r.id === movedId)?.[headline] ?? 'Row');
+    const place = list.findIndex((r) => r.id === movedId) + 1;
+    setOrderNote(`Saving… ${name} is now number ${place} of ${list.length}.`);
+    try {
+      await Promise.all(patches.map((p) => updateContent(resource, p.id, { sort_order: p.sort_order })));
+      setOrderNote(`Saved. ${name} is now number ${place} on the website.`);
+    } catch (e) {
+      setRows(before);
+      setOrderNote('');
+      toast.error('Could not save the new order', (e as Error).message);
+    }
+  }
+
+  function moveBy(id: string, by: -1 | 1) {
+    const at = visible.findIndex((r) => r.id === id);
+    const to = at + by;
+    if (at < 0 || to < 0 || to >= visible.length) return;
+    const list = [...visible];
+    [list[at], list[to]] = [list[to], list[at]];
+    void saveOrder(list, id);
+    // Keep focus on the grip as the row moves.
+    requestAnimationFrame(() => document.querySelector<HTMLElement>(`[data-row="${CSS.escape(id)}"] .ed-grip`)?.focus());
+  }
 
   // The years a council member can be put in: every year already on record,
   // plus the next one, so a new council can be started from the form too.
@@ -701,6 +753,16 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
         <span className="ml-auto whitespace-nowrap text-caption text-ink-faint">
           {loading ? 'Loading…' : visible.length === rows.length ? `${rows.length} ${rows.length === 1 ? labels.singular : noun}` : `${visible.length} of ${rows.length}`}
         </span>
+        {hasOrder && !loading && !loadError && rows.length > 1 && (
+          <p aria-live="polite" className="order-last basis-full text-caption text-ink-muted">
+            {orderNote ||
+              (canArrange
+                ? 'Drag a row by its grip to change where it shows on the website.'
+                : sort !== 'site'
+                  ? 'Choose “Website order” to arrange this list by dragging.'
+                  : '')}
+          </p>
+        )}
         <Button variant="ghost" size="icon" aria-label="Refresh" title="Refresh" onClick={() => void load()}>
           <RefreshCw className="h-4 w-4" />
         </Button>
@@ -784,24 +846,42 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <Reorder.Group as="tbody" axis="y" values={listed} onReorder={setHeld}>
                 {editing === 'new' && editRow('new')}
-                {visible.map((row) => {
+                {listed.map((row) => {
                   if (editing !== 'new' && editing?.id === row.id) return editRow(`edit-${row.id}`);
                   const editable = mayEdit(row);
                   const removable = mayDelete(row);
                   return (
-                    <tr key={row.id}>
+                    <DragRow
+                      key={row.id}
+                      as="tr"
+                      row={row}
+                      enabled={canArrange && editable}
+                      label={String(row[headline] ?? 'this row')}
+                      onDragEnd={(id) => held && void saveOrder(held, id)}
+                      onMove={moveBy}
+                    >
+                      {(grip) => (
+                        <>
                       {sheetFields.map((f, i) => (
                         <td
                           key={f.name}
+                          data-row={i === 0 ? row.id : undefined}
                           onDoubleClick={editable ? () => openEdit(row) : undefined}
                           className={cn(
                             'max-w-0 border-b border-r border-hairline px-3 py-2 align-middle',
                             i === 0 && 'sticky left-0 z-10 shadow-[1px_0_0_rgb(var(--hairline))]'
                           )}
                         >
-                          {showCell(f, row)}
+                          {i === 0 && grip ? (
+                            <span className="flex items-center gap-1.5">
+                              {grip}
+                              <span className="min-w-0 flex-1">{showCell(f, row)}</span>
+                            </span>
+                          ) : (
+                            showCell(f, row)
+                          )}
                         </td>
                       ))}
                       <td className="sticky right-0 z-10 border-b border-hairline px-2 py-1.5 shadow-[-1px_0_0_rgb(var(--hairline))]">
@@ -829,17 +909,20 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
                           )}
                         </div>
                       </td>
-                    </tr>
+                        </>
+                      )}
+                    </DragRow>
                   );
                 })}
-              </tbody>
+              </Reorder.Group>
             </table>
           </div>
         </div>
       ) : (
         /* Phones and tablets: one card per entry; editing opens the form. */
-        <ul className="grid gap-2 sm:grid-cols-2">
-          {visible.map((row) => {
+        // Arranging needs one column, so the order reads top to bottom.
+        <Reorder.Group as="ul" axis="y" values={listed} onReorder={setHeld} className={cn('grid gap-2', !canArrange && 'sm:grid-cols-2')}>
+          {listed.map((row) => {
             const editable = mayEdit(row);
             const removable = mayDelete(row);
             const details = config.columns
@@ -849,7 +932,19 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
               .join(' · ');
             const pic = config.columns[0].type === 'image' ? String(row[headline] || '') : '';
             return (
-              <li key={row.id} className="flex gap-3 rounded-xl border border-hairline bg-surface-raised p-3.5">
+              <DragRow
+                key={row.id}
+                as="li"
+                row={row}
+                enabled={canArrange && editable}
+                label={String(row[headline] ?? 'this entry')}
+                onDragEnd={(id) => held && void saveOrder(held, id)}
+                onMove={moveBy}
+                className="flex gap-3 rounded-xl border border-hairline bg-surface-raised p-3.5"
+              >
+                {(grip) => (
+                  <>
+                {grip && <span data-row={row.id} className="self-center">{grip}</span>}
                 {pic && (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={pic} alt="" className="h-14 w-14 shrink-0 rounded-lg object-cover" />
@@ -878,10 +973,12 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
                     </div>
                   )}
                 </div>
-              </li>
+                  </>
+                )}
+              </DragRow>
             );
           })}
-        </ul>
+        </Reorder.Group>
       )}
 
       {/* ─── Phones and tablets: the form in a pop-up ─── */}
@@ -903,7 +1000,7 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
         }
       >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          {config.fields.map((f) => {
+          {formFields.map((f) => {
             const error = fieldErrors[f.name]?.[0] ?? null;
             return (
               <Field

@@ -4,7 +4,7 @@ import KzHome from "@/components/pages/KzHome";
 export const metadata: Metadata = {
   title: { absolute: "Kaziranga House — IIT Madras BS Degree" },
   description:
-    "Official website of Kaziranga House, IIT Madras BS Degree. Explore meetups, events, study resources, house council, gallery, and creative content from 5,000+ members.",
+    "Official website of Kaziranga House, IIT Madras BS Degree. Explore meetups, events, study resources, house council, the meme wall, and creative content from 5,000+ members.",
   alternates: { canonical: "/" },
 };
 

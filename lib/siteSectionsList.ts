@@ -17,7 +17,6 @@ export const HOME_SECTIONS = [
 export const SITE_PAGES: { name: string; path: string }[] = [
   { name: "Page · Communities", path: "/communities" },
   { name: "Page · Council", path: "/council" },
-  { name: "Page · Gallery", path: "/gallery" },
   { name: "Page · Meetups", path: "/meetups" },
   { name: "Page · Events", path: "/events" },
   { name: "Page · Kaziranga Tak", path: "/tak" },

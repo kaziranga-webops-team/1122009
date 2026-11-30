@@ -27,7 +27,6 @@ const COLUMNS = [
       { label: "Our story", href: "/#land" },
       { label: "Communities", href: "/communities" },
       { label: "Council", href: "/council" },
-      { label: "Gallery", href: "/gallery" },
     ],
   },
   {

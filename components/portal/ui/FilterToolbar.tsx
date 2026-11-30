@@ -59,14 +59,13 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
             onClick={() => setIsModalOpen(true)}
             aria-label="Open filter options"
             className={cn(
-              'relative shrink-0 h-10 rounded-xl border font-display font-semibold text-caption',
+              'relative shrink-0 h-10 rounded-md border-[1.5px] font-sign uppercase tracking-[0.08em] text-[0.72rem]',
               'inline-flex items-center justify-center transition-all cursor-pointer select-none',
               // On phone: compact 40x40 icon button. On sm+: padded button with text.
               'w-10 sm:w-auto px-0 sm:px-3.5 gap-1.5 sm:gap-2',
-              'focus:outline-none focus:ring-2 focus:ring-brand/20 dark:focus:ring-accent/20',
               hasActiveFilters
-                ? 'bg-brand text-brand-contrast border-brand shadow-sm'
-                : 'bg-surface-raised text-ink border-hairline hover:border-hairline-strong hover:bg-surface-sunken/60'
+                ? 'bg-brand text-brand-contrast border-brand'
+                : 'bg-surface-overlay dark:bg-surface-sunken text-ink border-ink/25 hover:border-ink/45'
             )}
           >
             <SlidersHorizontal
@@ -76,17 +75,17 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
               )}
               aria-hidden="true"
             />
-            <span className="hidden sm:inline text-caption">Filters</span>
+            <span className="hidden sm:inline pt-[0.12em]">Filters</span>
             {hasActiveFilters && computedFilterCount > 0 && (
               <span
                 className={cn(
-                  'rounded-full font-mono font-bold leading-none',
+                  'rounded-full font-sign leading-none',
                   // Mobile: badge at top right corner of the square icon button
                   'max-sm:absolute max-sm:-top-1.5 max-sm:-right-1.5 max-sm:min-w-[1.125rem] max-sm:h-[1.125rem] max-sm:px-1 max-sm:text-[0.625rem] max-sm:flex max-sm:items-center max-sm:justify-center max-sm:shadow-sm',
-                  'max-sm:bg-accent max-sm:text-white',
+                  'max-sm:bg-accent max-sm:text-accent-contrast',
                   // Desktop: inline chip next to text
                   'sm:px-1.5 sm:py-0.5 sm:text-[0.625rem]',
-                  'sm:bg-white/25 sm:text-white'
+                  'sm:bg-brand-contrast/20 sm:text-brand-contrast'
                 )}
               >
                 {computedFilterCount}
@@ -145,7 +144,7 @@ export const FilterToolbar: React.FC<FilterToolbarProps> = ({
   }
 
   return (
-    <Card elevation={1} className="p-3 sm:p-4">
+    <Card elevation={0} variant="sunken" className="p-3 sm:p-4">
       {content}
     </Card>
   );

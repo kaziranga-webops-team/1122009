@@ -1,4 +1,5 @@
 import { AllowedUser, AuditLog, EventItem, NotificationItem, Registration, UserProfile } from '@/types/portal';
+import { SEED_EVENTS, SEED_GROUPS, SEED_NOTIFICATIONS, SEED_REGISTRATIONS, SEED_USERS } from './mockSeed';
 
 export const INITIAL_SUPER_ADMIN_EMAILS = [
   '24f2002110@ds.study.iitm.ac.in',
@@ -21,7 +22,7 @@ export const INITIAL_USERS: UserProfile[] = [
     email: '24f2002110@ds.study.iitm.ac.in',
     name: 'Amrutanshu Sahoo',
     phone: '+91 9876543210',
-    region: 'East',
+    region: 'Kolkata',
     level: 'Diploma',
     programme: 'Data Science',
     role: 'SUPER_ADMIN',
@@ -35,7 +36,7 @@ export const INITIAL_USERS: UserProfile[] = [
     email: '25f2002531@ds.study.iitm.ac.in',
     name: 'Ananya Sharma',
     phone: '+91 9123456789',
-    region: 'South',
+    region: 'Chennai',
     level: 'Degree',
     programme: 'BS Data Science & Applications',
     role: 'SUPER_ADMIN',
@@ -44,6 +45,7 @@ export const INITIAL_USERS: UserProfile[] = [
     lastLoginAt: new Date().toISOString(),
     avatarUrl: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=150&auto=format&fit=crop&q=80',
   },
+  ...SEED_USERS,
 ];
 
 export const INITIAL_EVENTS: EventItem[] = [
@@ -222,6 +224,98 @@ export const INITIAL_EVENTS: EventItem[] = [
     runnerUp2: 'Rohan Deshmukh (24F3001045)',
     honourableMentions: 'Siddharth Roy',
   },
+  {
+    id: 'evt_quiz_night_2026',
+    mainEventId: 'communityDayAug26',
+    name: 'Kaziranga Quiz Night: Brahmaputra Edition',
+    description: 'Six rounds of trivia on Assam, cinema, science and the IITM BS programme. Teams of up to three.',
+    category: 'Literary & Debating',
+    startDateTime: new Date(Date.now() - 10 * 86400000).toISOString(),
+    endDateTime: new Date(Date.now() - 10 * 86400000 + 3 * 3600000).toISOString(),
+    registrationDeadline: new Date(Date.now() - 12 * 86400000).toISOString(),
+    venue: 'Google Meet',
+    registrationType: 'TEAM',
+    maximumParticipants: 30,
+    maximumTeamSize: 3,
+    rulebookUrl: null,
+    coverImageUrl: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=800&auto=format&fit=crop&q=80',
+    status: 'COMPLETED',
+    createdBy: 'user_super_admin_1',
+    createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),
+    updatedAt: new Date().toISOString(),
+    currentRegistrationCount: 9,
+    winner: 'Hyderabad Hornbills',
+    runnerUp1: 'Meera Iyer',
+    runnerUp2: 'Kabir Malhotra',
+    honourableMentions: 'Ananya Sharma, Ishaan Verma',
+    resultsPublishedAt: new Date(Date.now() - 9 * 86400000).toISOString(),
+  },
+  ...SEED_EVENTS,
+];
+
+/**
+ * Seed registrations for the finished events, spread across regions, so the
+ * region leaderboard (lib/leaderboard.ts) has something to rank in mock mode.
+ */
+const seedReg = (
+  id: string,
+  eventId: string,
+  eventTitle: string,
+  userId: string,
+  name: string,
+  email: string,
+  region: string,
+  daysAgo: number,
+  team?: { teamId: string; teamName?: string; role: 'INITIATOR' | 'MEMBER' }
+): Registration => ({
+  id,
+  eventId,
+  eventTitle,
+  userId,
+  nameSnapshot: name,
+  emailSnapshot: email,
+  phoneSnapshot: '',
+  regionSnapshot: region,
+  levelSnapshot: 'Degree',
+  programmeSnapshot: 'BS Data Science',
+  registrationType: team ? 'TEAM' : 'INDIVIDUAL',
+  status: 'CONFIRMED',
+  createdAt: new Date(Date.now() - daysAgo * 86400000).toISOString(),
+  updatedAt: new Date(Date.now() - daysAgo * 86400000).toISOString(),
+  ...(team ? { teamId: team.teamId, teamRole: team.role, ...(team.teamName ? { teamName: team.teamName } : {}) } : {}),
+});
+
+const VAL = ['evt_esports_valorant', 'Kaziranga E-Sports Valorant Championship'] as const;
+const DEB = ['evt_intra_debate_2026', 'Kaziranga Intra-House Parliamentary Debate'] as const;
+const QUIZ = ['evt_quiz_night_2026', 'Kaziranga Quiz Night: Brahmaputra Edition'] as const;
+
+const LEADERBOARD_SEED_REGISTRATIONS: Registration[] = [
+  // Valorant: three teams placed, two solo entries
+  seedReg('reg_lb_v01', ...VAL, 'user_seed_aarav', 'Aarav Mehta', '23f1000101@ds.study.iitm.ac.in', 'Mumbai', 6, { teamId: 'reg_lb_v01', teamName: 'Team Phantom Strike', role: 'INITIATOR' }),
+  seedReg('reg_lb_v02', ...VAL, 'user_seed_zoya', 'Zoya Khan', '23f1000102@ds.study.iitm.ac.in', 'Mumbai', 6, { teamId: 'reg_lb_v01', role: 'MEMBER' }),
+  seedReg('reg_lb_v03', ...VAL, 'user_seed_dev', 'Dev Arora', '23f1000103@ds.study.iitm.ac.in', 'Delhi', 6, { teamId: 'reg_lb_v01', role: 'MEMBER' }),
+  seedReg('reg_lb_v04', ...VAL, 'user_seed_meera', 'Meera Iyer', '23f1000104@ds.study.iitm.ac.in', 'Bengaluru', 6, { teamId: 'reg_lb_v04', teamName: 'CyberRhinos Gaming', role: 'INITIATOR' }),
+  seedReg('reg_lb_v05', ...VAL, 'user_seed_arjun', 'Arjun Nair', '23f1000105@ds.study.iitm.ac.in', 'Bengaluru', 6, { teamId: 'reg_lb_v04', role: 'MEMBER' }),
+  seedReg('reg_lb_v06', ...VAL, 'user_student_1', 'Priya Sundaram', 'student1@study.iitm.ac.in', 'Chennai', 6, { teamId: 'reg_lb_v04', role: 'MEMBER' }),
+  seedReg('reg_lb_v07', ...VAL, 'user_seed_ritwik', 'Ritwik Das', '23f1000107@ds.study.iitm.ac.in', 'Kolkata', 6, { teamId: 'reg_lb_v07', teamName: 'Vanguard Void', role: 'INITIATOR' }),
+  seedReg('reg_lb_v08', ...VAL, 'user_seed_sana', 'Sana Reddy', '23f1000108@ds.study.iitm.ac.in', 'Hyderabad', 6, { teamId: 'reg_lb_v07', role: 'MEMBER' }),
+  seedReg('reg_lb_v09', ...VAL, 'user_seed_aditi', 'Aditi Srivastava', '23f1000109@ds.study.iitm.ac.in', 'Lucknow', 6),
+  seedReg('reg_lb_v10', ...VAL, 'user_seed_kunal', 'Kunal Sinha', '23f1000110@ds.study.iitm.ac.in', 'Patna', 6),
+  // Debate: placings matched by roll number and by name
+  seedReg('reg_lb_d01', ...DEB, 'user_super_admin_1', 'Amrutanshu Sahoo', '24f2002110@ds.study.iitm.ac.in', 'Delhi', 10),
+  seedReg('reg_lb_d02', ...DEB, 'user_student_1', 'Priya Sundaram', 'student1@study.iitm.ac.in', 'Chennai', 10),
+  seedReg('reg_lb_d03', ...DEB, 'user_seed_rohan', 'Rohan Deshmukh', '24f3001045@ds.study.iitm.ac.in', 'Mumbai', 10),
+  seedReg('reg_lb_d04', ...DEB, 'user_seed_siddharth', 'Siddharth Roy', '23f1000114@ds.study.iitm.ac.in', 'Kolkata', 10),
+  seedReg('reg_lb_d05', ...DEB, 'user_seed_sana', 'Sana Reddy', '23f1000108@ds.study.iitm.ac.in', 'Hyderabad', 10),
+  seedReg('reg_lb_d06', ...DEB, 'user_seed_kabir', 'Kabir Malhotra', '23f1000116@ds.study.iitm.ac.in', 'Chandigarh', 10),
+  // Quiz: a winning team, two solo placings, one mention that matches nobody
+  seedReg('reg_lb_q01', ...QUIZ, 'user_seed_sana', 'Sana Reddy', '23f1000108@ds.study.iitm.ac.in', 'Hyderabad', 13, { teamId: 'reg_lb_q01', teamName: 'Hyderabad Hornbills', role: 'INITIATOR' }),
+  seedReg('reg_lb_q02', ...QUIZ, 'user_seed_vikram', 'Vikram Rao', '23f1000118@ds.study.iitm.ac.in', 'Hyderabad', 13, { teamId: 'reg_lb_q01', role: 'MEMBER' }),
+  seedReg('reg_lb_q03', ...QUIZ, 'user_seed_meera', 'Meera Iyer', '23f1000104@ds.study.iitm.ac.in', 'Bengaluru', 13),
+  seedReg('reg_lb_q04', ...QUIZ, 'user_seed_kabir', 'Kabir Malhotra', '23f1000116@ds.study.iitm.ac.in', 'Chandigarh', 13),
+  seedReg('reg_lb_q05', ...QUIZ, 'user_super_admin_2', 'Ananya Sharma', '25f2002531@ds.study.iitm.ac.in', 'Bengaluru', 13),
+  seedReg('reg_lb_q06', ...QUIZ, 'user_seed_aarav', 'Aarav Mehta', '23f1000101@ds.study.iitm.ac.in', 'Mumbai', 13),
+  seedReg('reg_lb_q07', ...QUIZ, 'user_seed_kunal', 'Kunal Sinha', '23f1000110@ds.study.iitm.ac.in', 'Patna', 13),
 ];
 
 export const INITIAL_REGISTRATIONS: Registration[] = [
@@ -305,6 +399,8 @@ export const INITIAL_REGISTRATIONS: Registration[] = [
     createdAt: new Date(Date.now() - 18 * 86400000).toISOString(),
     updatedAt: new Date(Date.now() - 18 * 86400000).toISOString(),
   },
+  ...LEADERBOARD_SEED_REGISTRATIONS,
+  ...SEED_REGISTRATIONS,
 ];
 
 export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
@@ -328,6 +424,7 @@ export const INITIAL_NOTIFICATIONS: NotificationItem[] = [
     read: true,
     createdAt: new Date(Date.now() - 86400000).toISOString(),
   },
+  ...SEED_NOTIFICATIONS,
 ];
 
 export const INITIAL_AUDIT_LOGS: AuditLog[] = [
@@ -370,7 +467,8 @@ export const INITIAL_EVENT_GROUPS: import('@/types').EventGroup[] = [
     createdBy: 'user_super_admin_1',
     createdAt: new Date(Date.now() - 30 * 86400000).toISOString(),
     updatedAt: new Date().toISOString()
-  }
+  },
+  ...SEED_GROUPS,
 ];
 
 export const INITIAL_TENURES: import('@/types').Tenure[] = [

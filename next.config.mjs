@@ -18,6 +18,11 @@ const nextConfig = {
       { source: "/hub", destination: "/study", permanent: true },
       { source: "/hub/:path*", destination: "/study/:path*", permanent: true },
       { source: "/resources", destination: "/study/notes", permanent: true },
+      // The gallery page is gone: meetup posters live on /meetups (by region)
+      // and every photo, meme and sticker on the Kaziranga Tak meme wall.
+      { source: "/gallery", has: [{ type: "query", key: "tab", value: "meetups" }], destination: "/meetups#regions", permanent: true },
+      { source: "/gallery", destination: "/tak#memes", permanent: true },
+      { source: "/gallery/:path*", destination: "/tak#memes", permanent: true },
     ];
   },
 

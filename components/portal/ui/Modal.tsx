@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { EASE_EDITORIAL } from './Motion';
+import { AlpanaCorner } from '@/components/portal/patterns/FloorArt';
 
 interface ModalProps {
   isOpen: boolean;
@@ -88,39 +88,50 @@ export const Modal: React.FC<ModalProps> = ({
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
+          {/* No backdrop blur: blurring the whole page behind a sheet is the
+              most expensive paint on a phone. A warm ink wash instead. */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md"
+            transition={{ duration: 0.18 }}
+            className="fixed inset-0 bg-[rgb(28_19_12/0.55)] dark:bg-[rgb(3_5_12/0.7)]"
             onClick={onClose}
             aria-hidden
           />
 
           <div className="flex min-h-full items-end sm:items-center justify-center p-0 sm:p-6">
+            {/* A paper sheet laid on the table: drops in a little turned and
+                settles with a spring (transform/opacity only). */}
             <motion.div
               ref={panelRef}
               role="dialog"
               aria-modal="true"
               aria-label={title}
-              initial={reduce ? {} : { opacity: 0, scale: 0.97, y: 24 }}
-              animate={reduce ? {} : { opacity: 1, scale: 1, y: 0 }}
-              exit={reduce ? {} : { opacity: 0, scale: 0.97, y: 24 }}
-              transition={{ duration: 0.28, ease: EASE_EDITORIAL }}
+              initial={reduce ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.985 }}
+              animate={reduce ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={reduce ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.99 }}
+              transition={
+                reduce
+                  ? { duration: 0.12 }
+                  : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+              }
               className={cn(
-                'relative w-full text-left z-10',
-                'bg-surface-raised border border-hairline shadow-e-4',
-                'rounded-t-3xl sm:rounded-3xl overflow-hidden',
+                'relative isolate w-full text-left z-10',
+                'bg-surface-overlay border border-hairline-strong shadow-e-4',
+                'rounded-t-[1.1rem] sm:rounded-[0.9rem] overflow-hidden',
                 'max-h-[92vh] sm:max-h-[88vh] flex flex-col',
                 widths[maxWidth]
               )}
             >
-              <div className="relative bg-surface-raised border-b border-hairline shrink-0 px-6 py-5 flex items-start justify-between gap-4">
+              {/* the woven gamosa edge along the top of the sheet */}
+              <div className="ed-gamosa shrink-0" aria-hidden />
+              <AlpanaCorner corner="bl" size={34} className="pointer-events-none absolute bottom-2 left-2 -z-10 opacity-40" />
+              <AlpanaCorner corner="br" size={34} className="pointer-events-none absolute bottom-2 right-2 -z-10 opacity-40" />
+
+              <div className="relative shrink-0 px-6 pt-4 pb-4 flex items-start justify-between gap-4 border-b border-hairline">
                 <div className="min-w-0 space-y-1">
-                  <h3 className="font-display font-extrabold text-title text-ink leading-tight">
-                    {title}
-                  </h3>
+                  <h3 className="font-display text-title text-ink leading-tight">{title}</h3>
                   {subtitle && (
                     <p className="text-caption text-ink-muted leading-snug">{subtitle}</p>
                   )}
@@ -128,16 +139,16 @@ export const Modal: React.FC<ModalProps> = ({
                 <button
                   onClick={onClose}
                   aria-label="Close dialog"
-                  className="shrink-0 p-2 -mr-1 -mt-1 rounded-xl text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
+                  className="group shrink-0 grid place-items-center h-10 w-10 -mr-2 -mt-1 rounded-full text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
                 >
-                  <X className="w-5 h-5" />
+                  <X className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90" />
                 </button>
               </div>
 
               <div className="px-6 py-5 overflow-y-auto grow">{children}</div>
 
               {footer && (
-                <div className="shrink-0 px-6 py-4 border-t border-hairline bg-surface-sunken flex items-center justify-end gap-3">
+                <div className="shrink-0 px-6 py-4 border-t border-dashed border-hairline-strong bg-surface-sunken/70 flex items-center justify-end gap-3">
                   {footer}
                 </div>
               )}

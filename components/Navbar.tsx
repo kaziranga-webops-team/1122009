@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { useContent } from "@/hooks/useData";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { FaInstagram, FaWhatsapp, FaYoutube, FaLinkedin } from "react-icons/fa";
 import { SiLinktree } from "react-icons/si";
 
@@ -25,8 +25,6 @@ export default function Navbar() {
 
   const pathname = usePathname();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const searchString = searchParams.toString();
 
   const scrollTo = (id: string) => {
     if (pathname !== "/") {
@@ -46,7 +44,6 @@ export default function Navbar() {
     { label: "Council", path: "/council", type: "route" },
     { label: "Events", path: "/events", type: "route" },
     { label: "Meetups", path: "/meetups", type: "route" },
-    { label: "Gallery", path: "/gallery?tab=images", type: "route" },
     { label: "Study Zone", path: "/study", type: "route" },
     { label: "Kaziranga Tak", path: "/tak", type: "route" },
     { label: "Portal Dashboard", path: "/dashboard", type: "route" },
@@ -155,16 +152,7 @@ export default function Navbar() {
                     const isActive = (() => {
                       if (link.type !== "route") return false;
                       const linkPath = link.path!.split("?")[0];
-                      if (pathname !== linkPath) return false;
-
-                      if (pathname === "/gallery") {
-                        const searchParams = new URLSearchParams(searchString);
-                        const currentTab = searchParams.get("tab") || "meetups";
-                        const linkUrl = new URL(link.path!, "http://dummy.com");
-                        const linkTab = linkUrl.searchParams.get("tab");
-                        return currentTab === linkTab;
-                      }
-                      return true;
+                      return pathname === linkPath;
                     })();
 
                     return (

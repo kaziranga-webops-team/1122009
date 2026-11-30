@@ -96,7 +96,7 @@ export default function RootLayout({
               one of the student houses at IIT Madras BS Degree programme.
             </p>
             <nav>
-              <a href="/">Home</a> | <a href="/gallery">Meetups &amp; Gallery</a> |{" "}
+              <a href="/">Home</a> | <a href="/meetups">Meetups</a> |{" "}
               <a href="/events">Events</a> | <a href="/council">House Council</a> |{" "}
               <a href="/study">Study Zone</a> | <a href="/tak">Kaziranga Tak</a>
             </nav>

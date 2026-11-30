@@ -23,7 +23,7 @@ const PORTAL_SHELL = ["/dashboard", "/admin", "/super-admin"];
 
 // Routes that render their own header, so the global Navbar is hidden.
 // "/" is the illustrated homepage — it ships its own KzHeader.
-const NAVBAR_HIDDEN = ["/", "/gallery", "/events", "/council", "/meetups", "/communities", "/study", "/tak", "/iitm"];
+const NAVBAR_HIDDEN = ["/", "/events", "/council", "/meetups", "/communities", "/study", "/tak", "/iitm"];
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const [queryClient] = useState(() => new QueryClient());
@@ -57,17 +57,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 the wheel, so the sidebar and other inner lists would not scroll:
                 anything under .ed-app scrolls natively, and nested scrollers
                 elsewhere (modals, panels) keep their own scroll. */}
-            <ReactLenis
-              root
-              options={{
-                // Smooth but responsive: the page follows the wheel closely
-                // instead of gliding on long after it stops (which read as lag).
-                lerp: 0.1,
-                smoothWheel: true,
-                allowNestedScroll: true,
-                prevent: (node) => node.classList?.contains("ed-app") ?? false,
-              }}
-            >
+            <SmoothScroll enabled={!isPortalRoute && !inPortalShell}>
               <NavProgress />
               <AnimatePresence>
                 {showNavbar && (
@@ -99,10 +89,33 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 children
               )}
               <Toaster />
-            </ReactLenis>
+            </SmoothScroll>
           </AuthProvider>
         </ToastProvider>
       </TooltipProvider>
     </QueryClientProvider>
+  );
+}
+
+/**
+ * Smooth scrolling for the public site only. In the portal it fought the
+ * scroll lock of pop-ups: the page jumped up when one opened and dropped back
+ * when it closed. The portal scrolls natively.
+ */
+function SmoothScroll({ enabled, children }: { enabled: boolean; children: React.ReactNode }) {
+  if (!enabled) return <>{children}</>;
+  return (
+    <ReactLenis
+      root
+      options={{
+        // Smooth but responsive: the page follows the wheel closely.
+        lerp: 0.1,
+        smoothWheel: true,
+        allowNestedScroll: true,
+        prevent: (node) => node.classList?.contains("ed-app") ?? false,
+      }}
+    >
+      {children}
+    </ReactLenis>
   );
 }

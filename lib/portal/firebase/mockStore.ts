@@ -1,5 +1,5 @@
 import { AllowedUser, AuditLog, EventItem, NotificationItem, Registration, UserProfile, UserRole, Tenure, TeamInvitation } from '@/types/portal';
-import { INITIAL_ALLOWED_USERS, INITIAL_AUDIT_LOGS, INITIAL_EVENTS, INITIAL_NOTIFICATIONS, INITIAL_REGISTRATIONS, INITIAL_USERS, INITIAL_TENURES } from './mockData';
+import { INITIAL_ALLOWED_USERS, INITIAL_AUDIT_LOGS, INITIAL_EVENTS, INITIAL_EVENT_GROUPS, INITIAL_NOTIFICATIONS, INITIAL_REGISTRATIONS, INITIAL_USERS, INITIAL_TENURES } from './mockData';
 import { formatRoleName } from '../utils/roleFormatter';
 
 class MockStore {
@@ -62,7 +62,14 @@ class MockStore {
         this.registrations = [...INITIAL_REGISTRATIONS];
       }
 
-      this.notifications = JSON.parse(localStorage.getItem('kazi_notifications') || 'null') || INITIAL_NOTIFICATIONS;
+      // Saved notifications keep their read state; seeded ones added since are merged in.
+      const storedNotifs: NotificationItem[] | null = JSON.parse(localStorage.getItem('kazi_notifications') || 'null');
+      if (Array.isArray(storedNotifs)) {
+        const known = new Set(storedNotifs.map((n) => n.id));
+        this.notifications = [...storedNotifs, ...INITIAL_NOTIFICATIONS.filter((n) => !known.has(n.id))];
+      } else {
+        this.notifications = [...INITIAL_NOTIFICATIONS];
+      }
       this.auditLogs = JSON.parse(localStorage.getItem('kazi_audit_logs') || 'null') || INITIAL_AUDIT_LOGS;
       this.tenures = JSON.parse(localStorage.getItem('kazi_tenures') || 'null') || INITIAL_TENURES;
       this.teamInvitations = JSON.parse(localStorage.getItem('kazi_team_invitations') || 'null') || [];
@@ -451,17 +458,7 @@ class MockStore {
   }
 
   public getMainEvents(): any[] {
-    return [
-      {
-        id: 'communityDayAug26',
-        name: 'Community Day',
-        tenureId: '2026-2027',
-        description: 'Annual Community Day Events',
-        status: 'PUBLISHED',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString()
-      }
-    ];
+    return INITIAL_EVENT_GROUPS.map((g) => ({ ...g, tenureId: '2026-2027' }));
   }
 
   public getEventById(id: string): EventItem | undefined {

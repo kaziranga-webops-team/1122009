@@ -1,108 +1,204 @@
 /* ═══════════════════════════════════════════════════════════════
-   KAZIRANGA RHINOS — Portal Design System & Editorial Variables
-   Seamlessly unified with Kaziranga House (1122009) Design
+   KAZIRANGA RHINOS — Portal Design System
+   The member portal in the house's own "Indian retro" voice: raw-silk
+   paper, deep brown-black ink, the forest green of the logo for structure
+   and gamosa red for anything that asks to be acted on. At night the
+   sheet turns to the Brahmaputra after dark: indigo-black ground, cream
+   ink and marigold lamps.
+
+   Every token is a space-separated RGB triplet so it can be used as
+   rgb(var(--token)) or rgb(var(--token) / 0.5). The names are a contract
+   with the whole portal; only the values change here.
    ═══════════════════════════════════════════════════════════════ */
 
-/*
-  The palette is the illustrated site's, so the portal and the public pages
-  read as one product: cream paper, deep-green ink, the house green for
-  anything structural and the house red for anything that asks to be acted on.
-  The gold accent the portal used to carry belonged to no other surface here.
-*/
 :root {
-  /* Surfaces — Light Mode
-     Clean, crisp neutral canvas with pristine white raised cards
-     and subtle slate-100 wells/inputs/stripes. */
-  --surface: 248 250 252;        /* #F8FAFC - slate-50 light background */
-  --surface-raised: 255 255 255; /* #FFFFFF - pure white panels, cards, tables */
-  --surface-sunken: 241 245 249; /* #F1F5F9 - slate-100 neutral wells, inputs, thead */
-  --surface-overlay: 255 255 255;/* #FFFFFF - modals, popovers, dropdowns */
-  --surface-tint: 226 232 240;   /* #E2E8F0 - slate-200 */
+  /* Surfaces — paper. The ground is raw silk; cards are a lighter,
+     freshly cut sheet; wells are the older, darker stock. */
+  --surface: 245 233 207;         /* #F5E9CF raw-silk paper ground */
+  --surface-raised: 251 243 223;  /* #FBF3DF fresh sheet: cards, tables */
+  --surface-sunken: 239 225 193;  /* #EFE1C1 older stock: wells, thead */
+  --surface-overlay: 255 250 240; /* #FFFAF0 modals, popovers, menus */
+  --surface-tint: 235 217 178;    /* #EBD9B2 kz paper-2 */
 
-  /* Ink & Typography — Light Mode
-     Deep charcoal/slate for high-contrast, effortless legibility */
-  --ink: 15 23 42;                /* #0F172A - slate-900 primary text */
-  --ink-muted: 71 85 105;         /* #475569 - slate-600 secondary text */
-  --ink-faint: 148 163 184;       /* #94A3B8 - slate-400 captions & tertiary */
-  --ink-invert: 255 255 255;
+  /* Ink */
+  --ink: 28 19 12;                /* #1C130C brown-black ink   15.2:1 on ground */
+  --ink-muted: 94 74 53;          /* #5E4A35 faded ink          7.0:1 */
+  --ink-faint: 112 92 68;         /* #705C44 pencil             5.3:1 (4.9 on wells) */
+  --ink-invert: 245 233 207;      /* cream, for text on ink */
 
-  /* Lines & Borders — Light Mode */
-  --hairline: 226 232 240;        /* #E2E8F0 - slate-200 subtle border */
-  --hairline-strong: 203 213 225; /* #CBD5E1 - slate-300 strong border */
+  /* Lines — ink laid over the paper at low strength */
+  --hairline: 210 199 176;        /* ink @ 16% over the ground */
+  --hairline-strong: 180 169 149; /* ink @ 30% over the ground */
 
-  /* Brand / Primary Action
-     Used specifically for highlight buttons, subtle active states & key accents.
-     Vibrant Emerald (#10B981) — never muddy forest green */
-  --brand: 16 185 129;           /* #10B981 emerald highlight */
-  --brand-soft: 236 253 245;     /* #ECFDF5 subtle emerald tint */
-  --brand-contrast: 255 255 255; /* white text on brand */
+  /* Brand — forest green, for structure and primary actions */
+  --brand: 15 94 72;              /* #0F5E48 forest             6.4:1 on ground */
+  --brand-soft: 220 232 220;      /* #DCE8DC pale sage */
+  --brand-contrast: 245 233 207;  /* cream on forest            6.4:1 */
 
-  /* Accent / Signals
-     Used exclusively for highlights, urgency badges & small alert accents.
-     Refined Crimson/Rose (#EF4444) — never overused */
-  --ed-accent: 239 68 68;        /* #EF4444 red highlight */
-  --accent-vivid: 239 68 68;
-  --accent-soft: 254 242 242;    /* #FEF2F2 subtle rose tint */
-  --accent-contrast: 255 255 255;
+  /* Accent — gamosa red, for calls to action and the odd highlight */
+  --ed-accent: 200 16 46;         /* #C8102E gamosa red         4.9:1 on ground */
+  --accent-vivid: 200 16 46;
+  --accent-soft: 250 229 223;     /* #FAE5DF blush */
+  --accent-contrast: 255 250 240; /* ivory on red               5.7:1 */
 
-  /* Semantic Signals */
-  --signal-live: 16 185 129;     /* #10B981 Emerald */
-  --signal-warn: 245 158 11;     /* #F59E0B Amber */
-  --signal-danger: 239 68 68;    /* #EF4444 Red */
-  --signal-info: 59 130 246;     /* #3B82F6 Blue */
+  /* Signals — all readable as text on the paper (≥4.5:1) */
+  --signal-live: 26 110 68;       /* #1A6E44 leaf green         5.2:1 */
+  --signal-warn: 150 86 0;        /* #965600 turmeric           4.8:1 */
+  --signal-danger: 190 18 45;     /* #BE122D deep gamosa        5.4:1 */
+  --signal-info: 35 67 184;       /* #2343B8 cobalt             6.8:1 */
+  --signal-contrast: 255 250 240; /* text on a solid signal fill */
 
-  /* Elevation / Shadows — Crisp, modern neutral drop shadows */
-  --elev-1: 0 1px 2px rgba(15, 23, 42, 0.04), 0 2px 6px -1px rgba(15, 23, 42, 0.05);
-  --elev-2: 0 3px 8px -2px rgba(15, 23, 42, 0.05), 0 8px 20px -4px rgba(15, 23, 42, 0.08);
-  --elev-3: 0 6px 16px -4px rgba(15, 23, 42, 0.07), 0 16px 36px -8px rgba(15, 23, 42, 0.10);
-  --elev-4: 0 12px 28px -6px rgba(15, 23, 42, 0.09), 0 28px 64px -12px rgba(15, 23, 42, 0.15);
+  /* Poster-shop accents, the same in both themes, for decoration */
+  --forest: 15 94 72;
+  --forest-deep: 10 59 47;
+  --gamosa: 200 16 46;
+  --marigold: 246 181 30;
+  --rani: 226 56 122;
+  --cobalt: 35 67 184;
+  --sage: 150 180 165;
+  --brass: 156 93 20;
+  --brass-light: 227 169 54;
+  --cream: 245 233 207;
+  --night: 14 20 36;
+
+  /* Ornament — the line colour of alpana, kolam and corner trims. Gamosa
+     red and brass by day; marigold and rani at night. */
+  --ornament: 200 16 46;
+  --ornament-2: 156 93 20;
+  /* Outline of the spot illustrations (rhino, japi, xorai …) */
+  --motif-line: 28 19 12;
+
+  /* The colour printed offset shadows are pulled in */
+  --offset-ink: 28 19 12;
+
+  /* Elevation is a hierarchy, not a texture:
+       e-1  flat      — cards, rows, inputs, tables, bars (a contact line only)
+       e-2  resting   — a card that must lift a hair off the page
+       e-3  floating  — popovers, menus, dropdowns, toasts
+       e-4  overlay   — modals and sheets
+     All soft and warm (brown, never grey). The hard "offset print" block is
+     a SIGNATURE (--elev-signature / .ed-signature): the one primary action
+     and at most one featured item per screen. Scarcity is the point. */
+  --elev-1: 0 1px 0 rgba(28, 19, 12, 0.04);
+  --elev-2: 0 1px 2px rgba(28, 19, 12, 0.05), 0 6px 14px -8px rgba(74, 46, 18, 0.16);
+  --elev-3: 0 2px 6px -2px rgba(74, 46, 18, 0.12), 0 18px 36px -14px rgba(74, 46, 18, 0.3);
+  --elev-4: 0 4px 10px -4px rgba(74, 46, 18, 0.16), 0 32px 64px -22px rgba(74, 46, 18, 0.45);
+  --elev-signature: 3px 3px 0 rgb(28 19 12);
+  --elev-signature-lg: 5px 5px 0 rgb(28 19 12);
+  --elev-press: 1px 1px 0 rgb(28 19 12);
+
+  /* Paper grain: a fine noise tile multiplied into the ground. */
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.28  0 0 0 0 0.18  0 0 0 0.1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --paper-wash:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 250, 240, 0.55), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgba(227, 169, 54, 0.1), transparent 65%);
 
   --sidebar-width: 232px;
   --navbar-height: 0px;
 }
 
 .dark {
-  /* Surfaces — Dark Mode
-     True Black & Charcoal Greys — no muddy green bogs or swamp tones */
-  --surface: 10 12 16;           /* #0A0C10 - deep black page ground */
-  --surface-raised: 18 21 27;    /* #12151B - dark charcoal panels, cards, tables */
-  --surface-sunken: 26 31 40;    /* #1A1F28 - mid charcoal wells, inputs, thead */
-  --surface-overlay: 30 36 46;   /* #1E242E - elevated charcoal modals, dropdowns */
-  --surface-tint: 38 45 58;      /* #262D3A */
+  /* Surfaces — the Brahmaputra at night */
+  --surface: 14 20 36;            /* #0E1424 indigo-black ground */
+  --surface-raised: 23 32 54;     /* #172036 cards, tables */
+  --surface-sunken: 10 15 28;     /* #0A0F1C wells, inputs */
+  --surface-overlay: 28 38 64;    /* #1C2640 modals, menus */
+  --surface-tint: 36 48 80;       /* #243050 */
 
-  /* Ink & Typography — Dark Mode
-     Crisp white & cool slate greys */
-  --ink: 248 250 252;            /* #F8FAFC - crisp bright white */
-  --ink-muted: 156 163 175;      /* #9CA3AF - slate-400 clean neutral grey */
-  --ink-faint: 107 114 128;      /* #6B7280 - slate-500 captions & metadata */
-  --ink-invert: 10 12 16;
+  /* Ink — cream */
+  --ink: 245 233 207;             /* #F5E9CF                   15.2:1 on ground */
+  --ink-muted: 201 185 154;       /* #C9B99A                    9.5:1 */
+  --ink-faint: 160 148 126;       /* #A0947E                    6.1:1 (5.4 on cards) */
+  --ink-invert: 14 20 36;
 
-  /* Lines & Borders — Dark Mode */
-  --hairline: 38 45 58;          /* #262D3A - crisp subtle border */
-  --hairline-strong: 55 65 81;   /* #374151 - defined divider */
+  /* Lines — cream laid over the night */
+  --hairline: 51 54 63;           /* cream @ 16% */
+  --hairline-strong: 83 84 87;    /* cream @ 30% */
 
-  /* Brand / Highlight Buttons & Small Accents — Dark Mode */
-  --brand: 16 185 129;           /* #10B981 emerald highlight */
-  --brand-soft: 6 78 59;         /* dark emerald for subtle badge backgrounds */
-  --brand-contrast: 255 255 255;
+  /* Brand — a marigold lamp */
+  --brand: 246 181 30;            /* #F6B51E marigold          10.1:1 on ground */
+  --brand-soft: 56 49 35;         /* marigold @ 18% over the night */
+  --brand-contrast: 28 19 12;     /* ink on marigold           10.1:1 */
 
-  /* Accent / Small Urgency Alerts — Dark Mode */
-  --ed-accent: 244 63 94;        /* #F43F5E rose/crimson highlight */
-  --accent-vivid: 244 63 94;
-  --accent-soft: 76 5 25;        /* dark rose for subtle alert badge backgrounds */
-  --accent-contrast: 255 255 255;
+  /* Accent — rani-red, lifted for the dark */
+  --ed-accent: 244 96 126;        /* #F4607E   6.0:1 ground · 4.9:1 on modals */
+  --accent-vivid: 244 96 126;
+  --accent-soft: 54 31 50;        /* rani @ 18% over the night */
+  --accent-contrast: 14 20 36;    /* night on rani              6.0:1 */
 
-  /* Semantic Signals — Dark Mode */
-  --signal-live: 16 185 129;
-  --signal-warn: 245 158 11;
-  --signal-danger: 239 68 68;
-  --signal-info: 59 130 246;
+  --signal-live: 76 195 138;      /* #4CC38A */
+  --signal-warn: 246 181 30;      /* #F6B51E marigold */
+  --signal-danger: 255 120 120;   /* #FF7878 */
+  --signal-info: 125 155 255;     /* #7D9BFF */
+  --signal-contrast: 14 20 36;
 
-  /* Elevation / Shadows — Dark Mode deep shadows */
-  --elev-1: 0 1px 3px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.4);
-  --elev-2: 0 4px 12px rgba(0, 0, 0, 0.6), 0 10px 24px -4px rgba(0, 0, 0, 0.5);
-  --elev-3: 0 8px 24px rgba(0, 0, 0, 0.7), 0 20px 48px -8px rgba(0, 0, 0, 0.6);
-  --elev-4: 0 16px 40px rgba(0, 0, 0, 0.8), 0 36px 80px -12px rgba(0, 0, 0, 0.7);
+  --ornament: 246 181 30;          /* marigold lamp */
+  --ornament-2: 244 96 126;        /* rani */
+  --motif-line: 245 233 207;       /* chalk outline on the night */
+
+  /* At night the offset is chalk: cream laid under the shape. */
+  --offset-ink: 245 233 207;
+
+  --elev-1: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
+  --elev-3: 0 2px 6px -2px rgba(0, 0, 0, 0.45), 0 20px 40px -14px rgba(0, 0, 0, 0.7);
+  --elev-4: 0 4px 12px -4px rgba(0, 0, 0, 0.5), 0 34px 70px -20px rgba(0, 0, 0, 0.85);
+  --elev-signature: 3px 3px 0 rgb(245 233 207 / 0.7);
+  --elev-signature-lg: 5px 5px 0 rgb(245 233 207 / 0.7);
+  --elev-press: 1px 1px 0 rgb(245 233 207 / 0.7);
+
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.96  0 0 0 0 0.91  0 0 0 0 0.81  0 0 0 0.05 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --paper-wash:
+    radial-gradient(110% 70% at 0% 0%, rgba(29, 42, 91, 0.55), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(246, 181, 30, 0.06), transparent 65%);
+}
+
+/* The tokens as Tailwind colours, so opacity modifiers work across the
+   portal (bg-brand/10, border-ink/40, text-signal-live/80 …). `inline` keeps
+   each one a live reference, so .dark re-values them. */
+@theme inline {
+  --color-surface: rgb(var(--surface));
+  --color-surface-raised: rgb(var(--surface-raised));
+  --color-surface-sunken: rgb(var(--surface-sunken));
+  --color-surface-overlay: rgb(var(--surface-overlay));
+  --color-surface-tint: rgb(var(--surface-tint));
+  --color-ink: rgb(var(--ink));
+  --color-ink-muted: rgb(var(--ink-muted));
+  --color-ink-faint: rgb(var(--ink-faint));
+  --color-ink-invert: rgb(var(--ink-invert));
+  --color-hairline: rgb(var(--hairline));
+  --color-hairline-strong: rgb(var(--hairline-strong));
+  --color-brand: rgb(var(--brand));
+  --color-brand-soft: rgb(var(--brand-soft));
+  --color-brand-contrast: rgb(var(--brand-contrast));
+  --color-accent-soft: rgb(var(--accent-soft));
+  --color-accent-contrast: rgb(var(--accent-contrast));
+  --color-accent-vivid: rgb(var(--accent-vivid));
+  --color-signal-live: rgb(var(--signal-live));
+  --color-signal-warn: rgb(var(--signal-warn));
+  --color-signal-danger: rgb(var(--signal-danger));
+  --color-signal-info: rgb(var(--signal-info));
+  --color-signal-contrast: rgb(var(--signal-contrast));
+  --color-gamosa: rgb(var(--gamosa));
+  --color-marigold: rgb(var(--marigold));
+  --color-rani: rgb(var(--rani));
+  --color-cobalt: rgb(var(--cobalt));
+  --color-forest: rgb(var(--forest));
+  --color-sage: rgb(var(--sage));
+  --color-brass: rgb(var(--brass));
+  --color-cream: rgb(var(--cream));
+  --color-night: rgb(var(--night));
+  --color-offset-ink: rgb(var(--offset-ink));
+  --color-ornament: rgb(var(--ornament));
+  --color-ornament-2: rgb(var(--ornament-2));
+  --color-motif-line: rgb(var(--motif-line));
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  --animate-live-ping: ed-live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-shimmer: ed-shimmer 1.8s linear infinite;
+  --animate-fade-in: ed-fade-in 0.2s ease-out both;
 }
 
 /* ─── Semantic Background Utilities ─── */
@@ -148,11 +244,15 @@
 .bg-signal-info { background-color: rgb(var(--signal-info)); }
 .border-signal-info { border-color: rgb(var(--signal-info)); }
 
+.text-signal-contrast { color: rgb(var(--signal-contrast)); }
+
 /* ─── Elevation / Shadow Utilities ─── */
 .shadow-e-1 { box-shadow: var(--elev-1); }
 .shadow-e-2 { box-shadow: var(--elev-2); }
 .shadow-e-3 { box-shadow: var(--elev-3); }
 .shadow-e-4 { box-shadow: var(--elev-4); }
+.shadow-signature { box-shadow: var(--elev-signature); }
+.shadow-signature-lg { box-shadow: var(--elev-signature-lg); }
 
 /* ─── Typography Scales ─── */
 
@@ -179,69 +279,152 @@
 .text-title-sm {
   font-size: 1.0625rem;
   line-height: 1.35;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   font-weight: 700;
 }
 
 .text-title {
   font-size: 1.2rem;
   line-height: 1.3;
-  letter-spacing: -0.015em;
+  letter-spacing: -0.01em;
   font-weight: 700;
 }
 
 .text-title-lg {
   font-size: 1.45rem;
   line-height: 1.25;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   font-weight: 700;
 }
 
+/* Display sizes are always set in Yatra One: the hand-painted signage of
+   the local trains. It has one weight, so no bold is faked. */
 .text-display-sm {
-  font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.8rem);
-  line-height: 1.18;
-  letter-spacing: -0.025em;
-  font-weight: 800;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 1.95rem);
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-synthesis: none;
 }
 
 .text-display-lg {
-  font-size: clamp(2rem, 1.3rem + 2.6vw, 3rem);
-  line-height: 1.05;
-  letter-spacing: -0.035em;
-  font-weight: 900;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-size: clamp(2.1rem, 1.35rem + 2.8vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-synthesis: none;
+  text-wrap: balance;
 }
 
 .font-display {
-  font-family: 'Montserrat', ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-synthesis: none;
 }
 
-/* The shell carries its own faces (lib/portal/fonts.ts). Outside the portal
-   layouts the variables are unset and both fall back to the house Montserrat. */
+/* Akasha: the signwriter's hand for labels, numerals and buttons. It is
+   declared in kz.css with a size-adjust that levels it with Mukta. */
+.font-sign {
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* A signwriter's label: Akasha, capitals, open tracking. */
+.ed-label {
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Tabular figures for counts and money. */
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The portal reads in Mukta and titles in Yatra One — the same two voices
+   as the public site (both are loaded in app/layout.tsx). */
 .ed-app {
-  font-family: var(--font-portal-body, 'Montserrat'), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-mukta), 'Mukta', ui-sans-serif, system-ui, sans-serif;
   font-feature-settings: 'kern';
+  color: rgb(var(--ink));
+  /* raw-silk grain and a faint jaali screen over the ground colour
+     (bg-surface sets the colour). It scrolls with the page: a fixed
+     background repaints on every scroll frame. */
+  background-image: var(--paper-grain), var(--tile-jaali-faint), var(--paper-wash);
+  background-size: 180px 180px, 32px 32px, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
 }
 .ed-app .font-display {
-  font-family: var(--font-portal-display, 'Montserrat'), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+.ed-app ::selection {
+  background-color: rgb(var(--ed-accent) / 0.22);
 }
 
 /* ─── Editorial Primitives ─── */
+
+/* A dark stage: a poster at night. */
 .ed-stage {
-  background-color: #0a0c10;
-  color: #f8fafc;
+  background-color: #0e1424;
+  color: #f5e9cf;
   isolation: isolate;
 }
 
 .bg-stage { background-color: rgb(var(--surface-sunken)); }
-.dark .bg-stage { background-color: #12151b; }
+.dark .bg-stage { background-color: #0a0f1c; }
+
+/* A faint grain and mesh for the dark stages. */
+.ed-grain {
+  background-image: var(--paper-grain);
+  background-size: 180px 180px;
+}
+.ed-mesh {
+  background-image:
+    radial-gradient(90% 60% at 10% 0%, rgba(29, 42, 91, 0.75), transparent 60%),
+    radial-gradient(70% 50% at 100% 100%, rgba(15, 94, 72, 0.45), transparent 60%),
+    radial-gradient(40% 30% at 85% 10%, rgba(246, 181, 30, 0.12), transparent 70%);
+}
+.ed-mesh.ed-grain {
+  background-image:
+    var(--paper-grain),
+    radial-gradient(90% 60% at 10% 0%, rgba(29, 42, 91, 0.75), transparent 60%),
+    radial-gradient(70% 50% at 100% 100%, rgba(15, 94, 72, 0.45), transparent 60%),
+    radial-gradient(40% 30% at 85% 10%, rgba(246, 181, 30, 0.12), transparent 70%);
+  background-size: 180px 180px, auto, auto, auto;
+}
+
+/* Diagonal hatching, like a cross-hatched print, for empty grounds. */
+.ed-hatch {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    rgb(var(--ink) / 0.07) 0 1px,
+    transparent 1px 9px
+  );
+}
+
+/* Halftone dot screen in the current ink. */
+.ed-halftone {
+  background-image: radial-gradient(rgb(var(--ink) / 0.14) 1.1px, transparent 1.5px);
+  background-size: 9px 9px;
+}
 
 .navbar-sticky {
   position: sticky;
   top: 0.75rem;
   z-index: 30;
-  background-color: rgb(var(--surface-raised) / 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  /* opaque, no backdrop blur: blurring a sticky bar costs a repaint of
+     everything scrolling under it on every frame */
+  background-color: rgb(var(--surface-raised));
 }
 @media (min-width: 640px) {
   .navbar-sticky {
@@ -249,57 +432,135 @@
   }
 }
 
-/* A section heading inside a card or form: plain, sentence case, full ink. */
+/* A section heading inside a card or form: Yatra One, full ink. */
 .ed-subhead {
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  font-size: 1rem;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.05rem;
   line-height: 1.3;
-  font-weight: 700;
   color: rgb(var(--ink));
 }
 
-.ed-field {
-  width: 100%;
-  padding: 0.625rem 0.875rem;
-  border-radius: 0.75rem;
-  font-size: 0.9375rem;
-  background-color: rgb(var(--surface-raised));
-  color: rgb(var(--ink));
-  border: 1px solid rgb(var(--hairline));
-  transition: all 0.2s ease;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+/* ─── Fields ───
+   Cream paper with an ink rule, flat (no offset shadow — inputs are calm),
+   a forest ring on focus (marigold at night). In @layer components so a
+   caller's Tailwind classes (pl-10, h-9, rounded-lg …) still win. */
+@layer components {
+  .ed-field,
+  .ed-cell {
+    width: 100%;
+    color: rgb(var(--ink));
+    background-color: rgb(var(--surface-overlay));
+    border: 1.5px solid rgb(var(--ink) / 0.28);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ed-field {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .ed-cell {
+    height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.3rem;
+    font-size: 0.875rem;
+    border-width: 1px;
+  }
+  textarea.ed-cell {
+    height: auto;
+    min-height: 2.25rem;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .dark .ed-field,
+  .dark .ed-cell {
+    background-color: rgb(var(--surface-sunken));
+    border-color: rgb(var(--ink) / 0.26);
+  }
+  .ed-field:hover:not(:disabled):not(:focus),
+  .ed-cell:hover:not(:disabled):not(:focus) {
+    border-color: rgb(var(--ink) / 0.5);
+  }
+  .ed-field:focus,
+  .ed-cell:focus {
+    outline: none;
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.22);
+  }
+  .ed-field[aria-invalid='true'],
+  .ed-cell[aria-invalid='true'] {
+    border-color: rgb(var(--signal-danger));
+  }
+  .ed-field[aria-invalid='true']:focus,
+  .ed-cell[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgb(var(--signal-danger) / 0.2);
+  }
+  .ed-field:disabled,
+  .ed-cell:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .ed-field::placeholder,
+  .ed-cell::placeholder {
+    color: rgb(var(--ink-faint));
+  }
+
+  /* A select: the field's paper and rule (so a bare .ed-select still looks
+     like a control) plus a painted chevron. */
+  .ed-select {
+    appearance: none;
+    color: rgb(var(--ink));
+    background-color: rgb(var(--surface-overlay));
+    border: 1.5px solid rgb(var(--ink) / 0.28);
+    border-radius: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 2.5rem 0.5rem 0.875rem;
+    /* stroke = ink-muted (#5E4A35) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%235E4A35' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1.15rem 1.15rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ed-select:hover:not(:disabled):not(:focus) {
+    border-color: rgb(var(--ink) / 0.5);
+  }
+  .ed-select:focus {
+    outline: none;
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.22);
+  }
+  .ed-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .dark .ed-select {
+    background-color: rgb(var(--surface-sunken));
+    border-color: rgb(var(--ink) / 0.26);
+    /* stroke = ink-muted at night (#C9B99A) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23C9B99A' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  }
+  /* The compact select used in admin rows. */
+  .ed-field-sm {
+    min-height: 2.25rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.875rem;
+  }
 }
 
-.dark .ed-field {
-  background-color: rgb(var(--surface-sunken));
-  border-color: rgb(var(--hairline));
-  color: rgb(var(--ink));
-}
-
-.ed-field:focus {
-  outline: none;
-  border-color: rgb(var(--brand));
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-}
-
-.dark .ed-field:focus {
-  border-color: rgb(var(--brand));
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.25);
-}
-
-.ed-select {
-  appearance: none;
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2364748B' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
-  background-repeat: no-repeat;
-  background-position: right 0.85rem center;
-  background-size: 1.15rem 1.15rem;
-  padding-right: 2.5rem;
-}
-
-.dark .ed-select {
-  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%2394A3B8' stroke-linecap='round' stroke-linejoin='round' stroke-width='1.75' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+/* Fields: 16px text on phones so iOS does not zoom the page on tap. */
+@media (max-width: 767px) {
+  .ed-field,
+  .ed-app select {
+    font-size: 1rem;
+  }
 }
 
 .no-scrollbar {
@@ -338,47 +599,18 @@ html:has(.ed-app) {
   }
 }
 
-/* One visible focus ring for every control in the portal. */
-.ed-app :focus-visible {
-  outline: 2px solid rgb(var(--brand));
-  outline-offset: 2px;
-}
-
-/* A field inside one cell of the website editor's sheet: the same look as
-   .ed-field, sized to sit in a table row. */
-.ed-cell {
-  width: 100%;
-  height: 2.25rem;
-  padding: 0.375rem 0.625rem;
-  border-radius: 0.5rem;
-  font-size: 0.875rem;
-  background-color: rgb(var(--surface-raised));
-  color: rgb(var(--ink));
-  border: 1px solid rgb(var(--hairline));
-}
-textarea.ed-cell {
-  height: auto;
-  min-height: 2.25rem;
-  line-height: 1.4;
-  resize: vertical;
-}
-.dark .ed-cell {
-  background-color: rgb(var(--surface-sunken));
-}
-.ed-cell:focus {
-  outline: none;
-  border-color: rgb(var(--brand));
-  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
-}
-.ed-cell[aria-invalid='true'] {
-  border-color: rgb(var(--signal-danger));
-}
-.ed-cell:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-.ed-cell::placeholder {
-  color: rgb(var(--ink-faint));
+/* One visible focus ring for every control in the portal.
+   In @layer base, so a component can swap it for its own ring with a
+   utility (focus-visible:outline-none + ring) without fighting it. */
+@layer base {
+  .ed-app :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+  /* Fields carry their own ring, so they skip the outline. */
+  .ed-app :is(.ed-field, .ed-cell, .ed-select):focus-visible {
+    outline: none;
+  }
 }
 
 /* The website editor's sheet: a row lights up under the pointer, and the
@@ -443,9 +675,9 @@ textarea.ed-cell {
   border-radius: 999px;
   color: rgb(var(--ink));
   background-color: rgb(var(--surface-raised));
-  border: 1px solid rgb(var(--hairline-strong));
+  border: 1.5px solid rgb(var(--ink) / 0.7);
   box-shadow: var(--elev-2);
-  opacity: 0.92;
+  opacity: 0.95;
   transition: scale 0.15s ease, opacity 0.15s ease;
 }
 .ed-sheet-arrow:hover {
@@ -453,40 +685,655 @@ textarea.ed-cell {
   scale: 1.08;
 }
 
-/* Fields: a finger-sized target on phones, and 16px text there so iOS does
-   not zoom the page when one is tapped. */
-.ed-field {
-  min-height: 2.75rem;
+/* ═══════════════════════════════════════════════════════════════
+   Retro pieces — signboards, tickets, stamps and the gamosa weave.
+   ═══════════════════════════════════════════════════════════════ */
+
+/* A painted signboard tag: cut corners. Set --cut to change the bevel.
+   clip-path also clips shadows, so a signboard carries none of its own. */
+.ed-signboard {
+  --cut: 9px;
+  border-radius: 0;
+  clip-path: polygon(
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut),
+    100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%,
+    0 calc(100% - var(--cut)), 0 var(--cut)
+  );
 }
-.ed-field::placeholder {
-  color: rgb(var(--ink-faint));
+
+/* A train/cinema ticket: half-round notches bitten from both sides at
+   --ticket-y (default the middle). The mask also clips shadows, so give the
+   parent .ed-ticket-shadow for the printed offset. */
+.ed-ticket {
+  --notch: 10px;
+  --ticket-y: 50%;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at 0 var(--ticket-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--ticket-y), #0000 98%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--ticket-y), #0000 98%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--ticket-y), #0000 98%, #000) right / 51% 100% no-repeat;
 }
-@media (max-width: 767px) {
-  .ed-field,
-  .ed-app select {
-    font-size: 1rem;
+.ed-ticket-shadow {
+  filter: drop-shadow(3px 3px 0 rgb(var(--offset-ink) / 0.85));
+}
+/* The dotted tear line to draw across a ticket at the notches. */
+.ed-tearline {
+  border-top: 2px dashed rgb(var(--ink) / 0.35);
+}
+
+/* A perforated stamp edge on all four sides (postage). */
+.ed-perforated {
+  --perf: 8px;
+  -webkit-mask:
+    radial-gradient(circle at center, #0000 calc(var(--perf) / 2 - 0.5px), #000 calc(var(--perf) / 2)) 0 0 / var(--perf) var(--perf) round,
+    linear-gradient(#000, #000) center / calc(100% - var(--perf)) calc(100% - var(--perf)) no-repeat;
+  mask:
+    radial-gradient(circle at center, #0000 calc(var(--perf) / 2 - 0.5px), #000 calc(var(--perf) / 2)) 0 0 / var(--perf) var(--perf) round,
+    linear-gradient(#000, #000) center / calc(100% - var(--perf)) calc(100% - var(--perf)) no-repeat;
+}
+
+/* A rubber stamp inked on at an angle: a double ring in the current colour. */
+.ed-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.3em 0.6em 0.22em;
+  border: 2px solid currentColor;
+  border-radius: 0.35rem;
+  box-shadow: inset 0 0 0 1.5px rgb(var(--surface-raised)), inset 0 0 0 2.5px currentColor;
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  line-height: 1;
+  transform: rotate(var(--stamp-rot, -4deg));
+  opacity: 0.92;
+}
+.ed-stamp--flat {
+  --stamp-rot: 0deg;
+}
+
+/* The gamosa weave as a band: red bands, threads and a row of diamonds,
+   woven on a cream ground in both themes. */
+.ed-gamosa {
+  height: 17px;
+  background-color: #f5e9cf;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='34'><g fill='%23c8102e'><rect y='0' width='48' height='4'/><rect y='7' width='48' height='1.2'/><rect y='25.8' width='48' height='1.2'/><rect y='30' width='48' height='4'/><path d='M22 10h4v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h2v-2h2v-2h2z'/><rect x='0' y='16' width='6' height='2'/><rect x='42' y='16' width='6' height='2'/><rect x='9' y='16' width='2' height='2'/><rect x='13' y='16' width='2' height='2'/><rect x='33' y='16' width='2' height='2'/><rect x='37' y='16' width='2' height='2'/></g><path d='M23 14h2v2h2v2h-2v2h-2v-2h-2v-2h2z' fill='%23f5e9cf'/></svg>");
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 24px 17px;
+}
+/* A plain striped edge for tight spots: red, cream thread, red. */
+.ed-gamosa-stripe {
+  height: 7px;
+  background:
+    linear-gradient(
+      to bottom,
+      #c8102e 0 3px,
+      #f5e9cf 3px 4.5px,
+      #c8102e 4.5px 5.5px,
+      transparent 5.5px
+    );
+}
+/* Puts the striped edge along the top of any positioned box. */
+.ed-gamosa-top {
+  position: relative;
+}
+.ed-gamosa-top::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 6px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #c8102e 0 3px, #f5e9cf 3px 4px, #c8102e 4px 5px, transparent 5px);
+}
+
+/* Misregistered print: a heading with its colour slightly off. */
+.ed-offset {
+  text-shadow: 0.05em 0.05em 0 var(--offset, rgb(var(--ed-accent) / 0.3));
+}
+
+/* A paper card: fresh sheet and a hairline. Flat; see .ed-signature. */
+.ed-paper-card {
+  background-color: rgb(var(--surface-raised));
+  border: 1px solid rgb(var(--hairline-strong));
+  border-radius: 0.6rem;
+}
+
+/* THE signature: an ink rule and the hard offset-print block. For the one
+   primary action and at most one featured item per screen. */
+.ed-signature {
+  border: 1.5px solid rgb(var(--ink));
+  box-shadow: var(--elev-signature);
+}
+.ed-signature-lg {
+  border: 1.5px solid rgb(var(--ink));
+  box-shadow: var(--elev-signature-lg);
+}
+
+/* Ruled ledger lines, like a register book. */
+.ed-ruled {
+  background-image: repeating-linear-gradient(
+    to bottom,
+    transparent 0 calc(var(--rule, 2.25rem) - 1px),
+    rgb(var(--signal-info) / 0.14) calc(var(--rule, 2.25rem) - 1px) var(--rule, 2.25rem)
+  );
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   PATTERN LIBRARY: Indian & Assamese ornament as CSS
+   The React side lives in components/portal/patterns (README there).
+   Mono textures are re-inked per theme through the --tile-* variables
+   (a data URI cannot read CSS colours); woven and painted strips are
+   cloth and tin, so they keep their own ground in both themes.
+   All of it is decoration: never set text straight on a busy tile
+   without a solid backing. (Generated tiles: keep the SVGs small.)
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --tile-jaali: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke='%231c130c' stroke-opacity='0.075' stroke-width='1.1'> <circle cx='0' cy='0' r='16'/><circle cx='32' cy='0' r='16'/><circle cx='0' cy='32' r='16'/><circle cx='32' cy='32' r='16'/><circle cx='16' cy='16' r='16'/> </g><circle cx='16' cy='16' r='1.4' fill='%231c130c' fill-opacity='0.075'/></svg>");
+  --tile-jaali-faint: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke='%239c5d14' stroke-opacity='0.05' stroke-width='1.1'> <circle cx='0' cy='0' r='16'/><circle cx='32' cy='0' r='16'/><circle cx='0' cy='32' r='16'/><circle cx='32' cy='32' r='16'/><circle cx='16' cy='16' r='16'/> </g><circle cx='16' cy='16' r='1.4' fill='%239c5d14' fill-opacity='0.05'/></svg>");
+  --tile-paisley: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%239c5d14' stroke-opacity='0.16' stroke-width='1.1' stroke-linecap='round'> <g transform='translate(6 4)'><path d='M10 26C3 26 0 20 0 15C0 7 7 1 15 0C12 3 11 6 13 9C17 14 17 26 10 26Z'/><path d='M10 22C6 22 4 19 4 15C4 10 8 6 11 5'/></g> <g transform='translate(58 60) rotate(180)'><path d='M10 26C3 26 0 20 0 15C0 7 7 1 15 0C12 3 11 6 13 9C17 14 17 26 10 26Z'/><path d='M10 22C6 22 4 19 4 15C4 10 8 6 11 5'/></g> </g><g fill='%239c5d14' fill-opacity='0.16'><circle cx='15' cy='20' r='1.6'/><circle cx='49' cy='44' r='1.6'/> <circle cx='48' cy='14' r='1.3'/><circle cx='44' cy='14' r='0.9'/><circle cx='52' cy='14' r='0.9'/><circle cx='48' cy='10' r='0.9'/><circle cx='48' cy='18' r='0.9'/> <circle cx='16' cy='50' r='1.3'/><circle cx='12' cy='50' r='0.9'/><circle cx='20' cy='50' r='0.9'/><circle cx='16' cy='46' r='0.9'/><circle cx='16' cy='54' r='0.9'/></g></svg>");
+  --tile-lotus: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='%230f5e48' stroke-opacity='0.13' stroke-width='1.1' stroke-linejoin='round'> <path d='M36 22C41 30 41 38 36 44C31 38 31 30 36 22Z'/> <path d='M36 44C28 42 24 35 25 27C31 30 35 37 36 44Z'/><path d='M36 44C44 42 48 35 47 27C41 30 37 37 36 44Z'/> <path d='M36 44C27 46 20 42 17 36C25 35 31 38 36 44Z'/><path d='M36 44C45 46 52 42 55 36C47 35 41 38 36 44Z'/> <path d='M26 48Q36 52 46 48'/></g> <g fill='%230f5e48' fill-opacity='0.13'><circle cx='0' cy='0' r='2'/><circle cx='72' cy='0' r='2'/><circle cx='0' cy='72' r='2'/><circle cx='72' cy='72' r='2'/></g></svg>");
+  --tile-blockprint: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path d='M24 0L48 24L24 48L0 24Z' fill='none' stroke='%231d2a5b' stroke-opacity='0.14' stroke-width='1' stroke-dasharray='1.5 3'/> <g fill='%23c8102e' fill-opacity='0.1'><circle cx='24' cy='19' r='4'/><circle cx='29' cy='24' r='4'/><circle cx='24' cy='29' r='4'/><circle cx='19' cy='24' r='4'/></g> <circle cx='24' cy='24' r='1.8' fill='%231d2a5b' fill-opacity='0.22400000000000003'/> <g fill='%231d2a5b' fill-opacity='0.196'><circle cx='0' cy='0' r='1.5'/><circle cx='48' cy='0' r='1.5'/><circle cx='0' cy='48' r='1.5'/><circle cx='48' cy='48' r='1.5'/></g></svg>");
+  --tile-kolam: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='%231c130c' stroke-opacity='0.1' stroke-width='1' stroke-linecap='round'> <path d='M0 12Q6 6 12 0M12 0Q18 6 24 12M24 12Q18 18 12 24M12 24Q6 18 0 12'/></g> <g fill='%231c130c' fill-opacity='0.15000000000000002'><circle cx='12' cy='12' r='1.2'/><circle cx='0' cy='0' r='1.2'/><circle cx='24' cy='0' r='1.2'/><circle cx='0' cy='24' r='1.2'/><circle cx='24' cy='24' r='1.2'/></g></svg>");
+  --tile-waves: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'><path d='M0 8Q4 2 8 8T16 8T24 8T32 8' fill='none' stroke='%232343b8' stroke-opacity='0.35' stroke-width='1.6' stroke-linecap='round'/> <circle cx='4' cy='4.5' r='1' fill='%232343b8' fill-opacity='0.35'/><circle cx='20' cy='4.5' r='1' fill='%232343b8' fill-opacity='0.35'/></svg>");
+  --orn-corner-tl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform=''><g fill='none' stroke='%23c8102e' stroke-opacity='0.7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23c8102e' fill-opacity='0.7'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-tr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23c8102e' stroke-opacity='0.7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23c8102e' fill-opacity='0.7'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-bl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(0 64) scale(1 -1)'><g fill='none' stroke='%23c8102e' stroke-opacity='0.7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23c8102e' fill-opacity='0.7'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-br: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(64 64) scale(-1 -1)'><g fill='none' stroke='%23c8102e' stroke-opacity='0.7' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23c8102e' fill-opacity='0.7'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+}
+.dark {
+  --tile-jaali: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.06' stroke-width='1.1'> <circle cx='0' cy='0' r='16'/><circle cx='32' cy='0' r='16'/><circle cx='0' cy='32' r='16'/><circle cx='32' cy='32' r='16'/><circle cx='16' cy='16' r='16'/> </g><circle cx='16' cy='16' r='1.4' fill='%23f5e9cf' fill-opacity='0.06'/></svg>");
+  --tile-jaali-faint: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.03' stroke-width='1.1'> <circle cx='0' cy='0' r='16'/><circle cx='32' cy='0' r='16'/><circle cx='0' cy='32' r='16'/><circle cx='32' cy='32' r='16'/><circle cx='16' cy='16' r='16'/> </g><circle cx='16' cy='16' r='1.4' fill='%23f5e9cf' fill-opacity='0.03'/></svg>");
+  --tile-paisley: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g fill='none' stroke='%23f6b51e' stroke-opacity='0.09' stroke-width='1.1' stroke-linecap='round'> <g transform='translate(6 4)'><path d='M10 26C3 26 0 20 0 15C0 7 7 1 15 0C12 3 11 6 13 9C17 14 17 26 10 26Z'/><path d='M10 22C6 22 4 19 4 15C4 10 8 6 11 5'/></g> <g transform='translate(58 60) rotate(180)'><path d='M10 26C3 26 0 20 0 15C0 7 7 1 15 0C12 3 11 6 13 9C17 14 17 26 10 26Z'/><path d='M10 22C6 22 4 19 4 15C4 10 8 6 11 5'/></g> </g><g fill='%23f6b51e' fill-opacity='0.09'><circle cx='15' cy='20' r='1.6'/><circle cx='49' cy='44' r='1.6'/> <circle cx='48' cy='14' r='1.3'/><circle cx='44' cy='14' r='0.9'/><circle cx='52' cy='14' r='0.9'/><circle cx='48' cy='10' r='0.9'/><circle cx='48' cy='18' r='0.9'/> <circle cx='16' cy='50' r='1.3'/><circle cx='12' cy='50' r='0.9'/><circle cx='20' cy='50' r='0.9'/><circle cx='16' cy='46' r='0.9'/><circle cx='16' cy='54' r='0.9'/></g></svg>");
+  --tile-lotus: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72' viewBox='0 0 72 72'><g fill='none' stroke='%2396b4a5' stroke-opacity='0.1' stroke-width='1.1' stroke-linejoin='round'> <path d='M36 22C41 30 41 38 36 44C31 38 31 30 36 22Z'/> <path d='M36 44C28 42 24 35 25 27C31 30 35 37 36 44Z'/><path d='M36 44C44 42 48 35 47 27C41 30 37 37 36 44Z'/> <path d='M36 44C27 46 20 42 17 36C25 35 31 38 36 44Z'/><path d='M36 44C45 46 52 42 55 36C47 35 41 38 36 44Z'/> <path d='M26 48Q36 52 46 48'/></g> <g fill='%2396b4a5' fill-opacity='0.1'><circle cx='0' cy='0' r='2'/><circle cx='72' cy='0' r='2'/><circle cx='0' cy='72' r='2'/><circle cx='72' cy='72' r='2'/></g></svg>");
+  --tile-blockprint: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><path d='M24 0L48 24L24 48L0 24Z' fill='none' stroke='%23f5e9cf' stroke-opacity='0.08' stroke-width='1' stroke-dasharray='1.5 3'/> <g fill='%23ef4f6f' fill-opacity='0.09'><circle cx='24' cy='19' r='4'/><circle cx='29' cy='24' r='4'/><circle cx='24' cy='29' r='4'/><circle cx='19' cy='24' r='4'/></g> <circle cx='24' cy='24' r='1.8' fill='%23f5e9cf' fill-opacity='0.128'/> <g fill='%23f5e9cf' fill-opacity='0.11199999999999999'><circle cx='0' cy='0' r='1.5'/><circle cx='48' cy='0' r='1.5'/><circle cx='0' cy='48' r='1.5'/><circle cx='48' cy='48' r='1.5'/></g></svg>");
+  --tile-kolam: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.08' stroke-width='1' stroke-linecap='round'> <path d='M0 12Q6 6 12 0M12 0Q18 6 24 12M24 12Q18 18 12 24M12 24Q6 18 0 12'/></g> <g fill='%23f5e9cf' fill-opacity='0.12'><circle cx='12' cy='12' r='1.2'/><circle cx='0' cy='0' r='1.2'/><circle cx='24' cy='0' r='1.2'/><circle cx='0' cy='24' r='1.2'/><circle cx='24' cy='24' r='1.2'/></g></svg>");
+  --tile-waves: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='12' viewBox='0 0 32 12'><path d='M0 8Q4 2 8 8T16 8T24 8T32 8' fill='none' stroke='%2396b4a5' stroke-opacity='0.4' stroke-width='1.6' stroke-linecap='round'/> <circle cx='4' cy='4.5' r='1' fill='%2396b4a5' fill-opacity='0.4'/><circle cx='20' cy='4.5' r='1' fill='%2396b4a5' fill-opacity='0.4'/></svg>");
+  --orn-corner-tl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform=''><g fill='none' stroke='%23f6b51e' stroke-opacity='0.75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23f6b51e' fill-opacity='0.75'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-tr: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(64 0) scale(-1 1)'><g fill='none' stroke='%23f6b51e' stroke-opacity='0.75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23f6b51e' fill-opacity='0.75'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-bl: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(0 64) scale(1 -1)'><g fill='none' stroke='%23f6b51e' stroke-opacity='0.75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23f6b51e' fill-opacity='0.75'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+  --orn-corner-br: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'><g transform='translate(64 64) scale(-1 -1)'><g fill='none' stroke='%23f6b51e' stroke-opacity='0.75' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'> <path d='M2 62V8Q2 2 8 2H62'/><path d='M27 9Q31 4 35 9T43 9T51 9'/><path d='M9 27Q4 31 9 35T9 43T9 51'/><path transform='rotate(0 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(45 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(90 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(135 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(180 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(225 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(270 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/><path transform='rotate(315 16 16)' d='M16 11.5Q19 7.5 16 3.5Q13 7.5 16 11.5Z'/></g> <g fill='%23f6b51e' fill-opacity='0.75'><circle cx='16' cy='16' r='2.6'/><circle cx='57' cy='9' r='1.6'/><circle cx='9' cy='57' r='1.6'/><circle cx='28' cy='28' r='1.5'/></g></g></svg>");
+}
+:root {
+  --strip-gamosa-v: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='34' height='48' viewBox='0 0 34 48'><g transform='translate(34 0) rotate(90)'><g fill='%23c8102e'><rect y='0' width='48' height='4'/><rect y='7' width='48' height='1.2'/><rect y='25.8' width='48' height='1.2'/><rect y='30' width='48' height='4'/><path d='M22 10h4v2h2v2h2v2h2v2h-2v2h-2v2h-2v2h-4v-2h-2v-2h-2v-2h-2v-2h2v-2h2v-2h2z'/><rect x='0' y='16' width='6' height='2'/><rect x='42' y='16' width='6' height='2'/><rect x='9' y='16' width='2' height='2'/><rect x='13' y='16' width='2' height='2'/><rect x='33' y='16' width='2' height='2'/><rect x='37' y='16' width='2' height='2'/></g><path d='M23 14h2v2h2v2h-2v2h-2v-2h-2v-2h2z' fill='%23f5e9cf'/></g></svg>");
+  --strip-mekhela: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='24' viewBox='0 0 40 24'><rect width='40' height='24' fill='%23efd498'/> <rect width='40' height='2' fill='%23c8102e'/><rect y='22' width='40' height='2' fill='%23c8102e'/> <path d='M0 2L5 6L10 2ZM10 2L15 6L20 2ZM20 2L25 6L30 2ZM30 2L35 6L40 2Z' fill='%230f5e48'/> <path d='M0 22L5 18L10 22ZM10 22L15 18L20 22ZM20 22L25 18L30 22ZM30 22L35 18L40 22Z' fill='%230f5e48'/> <path d='M10 6.5L15.5 12L10 17.5L4.5 12Z' fill='%23c8102e'/><path d='M10 9.5L12.5 12L10 14.5L7.5 12Z' fill='%23f6b51e'/> <g fill='%230f5e48'><ellipse cx='30' cy='9' rx='1.6' ry='2.6'/><ellipse cx='30' cy='15' rx='1.6' ry='2.6'/><ellipse cx='27' cy='12' rx='2.6' ry='1.6'/><ellipse cx='33' cy='12' rx='2.6' ry='1.6'/></g> <circle cx='30' cy='12' r='1.6' fill='%23f6b51e'/> <g fill='%23c8102e'><circle cx='20' cy='12' r='0.9'/><circle cx='0' cy='12' r='0.9'/><circle cx='40' cy='12' r='0.9'/></g></svg>");
+  --strip-mekhela-v: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='24' height='40' viewBox='0 0 24 40'><g transform='translate(24 0) rotate(90)'><rect width='40' height='24' fill='%23efd498'/> <rect width='40' height='2' fill='%23c8102e'/><rect y='22' width='40' height='2' fill='%23c8102e'/> <path d='M0 2L5 6L10 2ZM10 2L15 6L20 2ZM20 2L25 6L30 2ZM30 2L35 6L40 2Z' fill='%230f5e48'/> <path d='M0 22L5 18L10 22ZM10 22L15 18L20 22ZM20 22L25 18L30 22ZM30 22L35 18L40 22Z' fill='%230f5e48'/> <path d='M10 6.5L15.5 12L10 17.5L4.5 12Z' fill='%23c8102e'/><path d='M10 9.5L12.5 12L10 14.5L7.5 12Z' fill='%23f6b51e'/> <g fill='%230f5e48'><ellipse cx='30' cy='9' rx='1.6' ry='2.6'/><ellipse cx='30' cy='15' rx='1.6' ry='2.6'/><ellipse cx='27' cy='12' rx='2.6' ry='1.6'/><ellipse cx='33' cy='12' rx='2.6' ry='1.6'/></g> <circle cx='30' cy='12' r='1.6' fill='%23f6b51e'/> <g fill='%23c8102e'><circle cx='20' cy='12' r='0.9'/><circle cx='0' cy='12' r='0.9'/><circle cx='40' cy='12' r='0.9'/></g></g></svg>");
+  --strip-truckart: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='22' viewBox='0 0 72 22'><rect width='72' height='22' fill='%23fffaf0'/> <rect width='72' height='2.4' fill='%232343b8'/><rect y='19.6' width='72' height='2.4' fill='%23e2387a'/> <path d='M0 5L6 11L0 17H4L10 11L4 5Z' fill='%23e2387a'/><path d='M8 5L14 11L8 17H12L18 11L12 5Z' fill='%23f6b51e'/> <path d='M16 5L22 11L16 17H20L26 11L20 5Z' fill='%232343b8'/><path d='M24 5L30 11L24 17H28L34 11L28 5Z' fill='%230f5e48'/> <g fill='%23e2387a'><circle cx='43' cy='7.4' r='2.5'/><circle cx='46.2' cy='9.2' r='2.5'/><circle cx='46.2' cy='12.8' r='2.5'/><circle cx='43' cy='14.6' r='2.5'/><circle cx='39.8' cy='12.8' r='2.5'/><circle cx='39.8' cy='9.2' r='2.5'/></g> <circle cx='43' cy='11' r='2.1' fill='%23f6b51e'/> <path d='M52 11Q61 3 70 11Q61 19 52 11Z' fill='%23fffaf0' stroke='%231c130c' stroke-width='1.1'/> <circle cx='61' cy='11' r='3.3' fill='%232343b8'/><circle cx='61' cy='11' r='1.4' fill='%231c130c'/><circle cx='62' cy='10' r='0.6' fill='%23fffaf0'/></svg>");
+  --strip-truckart-v: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='22' height='72' viewBox='0 0 22 72'><g transform='translate(22 0) rotate(90)'><rect width='72' height='22' fill='%23fffaf0'/> <rect width='72' height='2.4' fill='%232343b8'/><rect y='19.6' width='72' height='2.4' fill='%23e2387a'/> <path d='M0 5L6 11L0 17H4L10 11L4 5Z' fill='%23e2387a'/><path d='M8 5L14 11L8 17H12L18 11L12 5Z' fill='%23f6b51e'/> <path d='M16 5L22 11L16 17H20L26 11L20 5Z' fill='%232343b8'/><path d='M24 5L30 11L24 17H28L34 11L28 5Z' fill='%230f5e48'/> <g fill='%23e2387a'><circle cx='43' cy='7.4' r='2.5'/><circle cx='46.2' cy='9.2' r='2.5'/><circle cx='46.2' cy='12.8' r='2.5'/><circle cx='43' cy='14.6' r='2.5'/><circle cx='39.8' cy='12.8' r='2.5'/><circle cx='39.8' cy='9.2' r='2.5'/></g> <circle cx='43' cy='11' r='2.1' fill='%23f6b51e'/> <path d='M52 11Q61 3 70 11Q61 19 52 11Z' fill='%23fffaf0' stroke='%231c130c' stroke-width='1.1'/> <circle cx='61' cy='11' r='3.3' fill='%232343b8'/><circle cx='61' cy='11' r='1.4' fill='%231c130c'/><circle cx='62' cy='10' r='0.6' fill='%23fffaf0'/></g></svg>");
+}
+
+/* ─── Textures: whole-surface repeats, very low contrast ─── */
+.ed-jaali { background-image: var(--tile-jaali); background-size: 32px 32px; }
+.ed-jaali-faint { background-image: var(--tile-jaali-faint); background-size: 32px 32px; }
+.ed-paisley { background-image: var(--tile-paisley); background-size: 64px 64px; }
+.ed-lotus { background-image: var(--tile-lotus); background-size: 72px 72px; }
+.ed-blockprint { background-image: var(--tile-blockprint); background-size: 48px 48px; }
+.ed-kolam { background-image: var(--tile-kolam); background-size: 24px 24px; }
+
+/* A texture as a fading overlay: put it on an absolutely positioned child
+   (inset-0, pointer-events-none) and it melts away toward the content
+   side. --fade-to sets the direction (default: to left, so the right side
+   carries the pattern and text on the left keeps a clean ground). */
+.ed-fade-mask {
+  -webkit-mask-image: linear-gradient(var(--fade-to, to left), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+  mask-image: linear-gradient(var(--fade-to, to left), #000 0%, rgba(0, 0, 0, 0.55) 45%, transparent 85%);
+}
+.ed-fade-radial {
+  -webkit-mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 30%, transparent 100%);
+}
+
+/* ─── Strips: woven bands and painted trims ─── */
+/* .ed-gamosa (17px horizontal) is defined above with the retro pieces. */
+.ed-gamosa.ed-gamosa-lg {
+  height: 34px;
+  background-size: 48px 34px;
+}
+.ed-gamosa-v {
+  width: 17px;
+  background-color: #f5e9cf;
+  background-image: var(--strip-gamosa-v);
+  background-repeat: repeat-y;
+  background-position: center;
+  background-size: 17px 24px;
+}
+.ed-gamosa-v.ed-gamosa-lg {
+  width: 34px;
+  background-size: 34px 48px;
+}
+/* The mekhela-chador border: muga gold with red rules, temple teeth in
+   forest, and a running diamond-and-flower row. */
+.ed-mekhela {
+  height: 18px;
+  background-color: #efd498;
+  background-image: var(--strip-mekhela);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 30px 18px;
+}
+.ed-mekhela.ed-mekhela-lg {
+  height: 24px;
+  background-size: 40px 24px;
+}
+.ed-mekhela-v {
+  width: 18px;
+  background-color: #efd498;
+  background-image: var(--strip-mekhela-v);
+  background-repeat: repeat-y;
+  background-position: center;
+  background-size: 18px 30px;
+}
+.ed-mekhela-v.ed-mekhela-lg {
+  width: 24px;
+  background-size: 24px 40px;
+}
+/* Truck-art trim: chevrons, a rani flower and the watchful eye. */
+.ed-truckart {
+  height: 18px;
+  background-color: #fffaf0;
+  background-image: var(--strip-truckart);
+  background-repeat: repeat-x;
+  background-position: center;
+  background-size: 59px 18px;
+}
+.ed-truckart.ed-truckart-lg {
+  height: 22px;
+  background-size: 72px 22px;
+}
+.ed-truckart-v {
+  width: 18px;
+  background-color: #fffaf0;
+  background-image: var(--strip-truckart-v);
+  background-repeat: repeat-y;
+  background-position: center;
+  background-size: 18px 59px;
+}
+.ed-truckart-v.ed-truckart-lg {
+  width: 22px;
+  background-size: 22px 72px;
+}
+/* Brahmaputra waves: a thin rolling line, for footers and water edges. */
+.ed-waves {
+  height: 12px;
+  background-image: var(--tile-waves);
+  background-repeat: repeat-x;
+  background-size: 32px 12px;
+}
+
+/* ─── Alpana corners on any box ───
+   Rice-paste corner ornaments drawn on a ::after overlay. The box becomes
+   position: relative. --corner resizes them (default 40px), --corner-inset
+   moves them in from the edge. Uses ::after: do not combine with another
+   ::after decoration on the same element. */
+.ed-corners {
+  position: relative;
+}
+.ed-corners::after {
+  content: '';
+  position: absolute;
+  inset: var(--corner-inset, 6px);
+  pointer-events: none;
+  background-image: var(--orn-corner-tl), var(--orn-corner-tr), var(--orn-corner-bl), var(--orn-corner-br);
+  background-position: top left, top right, bottom left, bottom right;
+  background-repeat: no-repeat;
+  background-size: var(--corner, 40px) var(--corner, 40px);
+  opacity: var(--corner-opacity, 0.8);
+}
+/* Two diagonal corners only: quieter. */
+.ed-corners-2::after {
+  background-image: var(--orn-corner-tl), var(--orn-corner-br);
+  background-position: top left, bottom right;
+}
+
+/* ─── Jharokha arch: a cusped Mughal window as a CSS mask ───
+   The SVG stretches to the box (preserveAspectRatio none), so any size
+   works. Masks clip shadows too: put a shadow on a parent, if any. */
+.ed-arch {
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 100V36C0 26 7 19 16 16C20 8 30 3.5 41 3C45 1.2 48 0 50 0C52 0 55 1.2 59 3C70 3.5 80 8 84 16C93 19 100 26 100 36V100Z'/></svg>") center / 100% 100% no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='M0 100V36C0 26 7 19 16 16C20 8 30 3.5 41 3C45 1.2 48 0 50 0C52 0 55 1.2 59 3C70 3.5 80 8 84 16C93 19 100 26 100 36V100Z'/></svg>") center / 100% 100% no-repeat;
+}
+
+/* ─── The signwriter's button ───
+   A painted signboard: the face is a ::before plate with cut corners (so a
+   caller's own background never shows square corners), and the primary
+   action alone gets a ::after offset-print block under it. Press = the
+   plate moves into its shadow (transform only, nothing repaints). */
+@layer components {
+  .ed-btn {
+    --cut: 7px;
+    --btn-face: transparent;
+    --btn-edge: transparent;
+    --btn-shadow: rgb(var(--offset-ink));
+    position: relative;
+    isolation: isolate;
+    font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+    font-weight: 400;
+    font-synthesis: none;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    line-height: 1;
+    transition: transform 0.14s var(--ease-editorial, ease), color 0.15s ease;
+  }
+  .ed-btn::before,
+  .ed-btn--signature::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    clip-path: polygon(
+      var(--cut) 0, calc(100% - var(--cut)) 0, 100% var(--cut),
+      100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, var(--cut) 100%,
+      0 calc(100% - var(--cut)), 0 var(--cut)
+    );
+  }
+  .ed-btn::before {
+    z-index: -1;
+    background-color: var(--btn-face);
+    /* the painted edge, with its four diagonal cuts drawn in */
+    box-shadow: inset 0 0 0 1.5px var(--btn-edge);
+    background-image:
+      linear-gradient(135deg, transparent calc(50% - 1.6px), var(--btn-edge) calc(50% - 1.6px) calc(50% + 1.6px), transparent calc(50% + 1.6px)),
+      linear-gradient(45deg, transparent calc(50% - 1.6px), var(--btn-edge) calc(50% - 1.6px) calc(50% + 1.6px), transparent calc(50% + 1.6px)),
+      linear-gradient(45deg, transparent calc(50% - 1.6px), var(--btn-edge) calc(50% - 1.6px) calc(50% + 1.6px), transparent calc(50% + 1.6px)),
+      linear-gradient(135deg, transparent calc(50% - 1.6px), var(--btn-edge) calc(50% - 1.6px) calc(50% + 1.6px), transparent calc(50% + 1.6px));
+    background-position: top left, top right, bottom left, bottom right;
+    background-size: var(--cut) var(--cut);
+    background-repeat: no-repeat;
+    transition: background-color 0.15s ease;
+  }
+  .ed-btn--signature::after {
+    z-index: -2;
+    background-color: var(--btn-shadow);
+    transform: translate(3px, 3px);
+    transition: transform 0.14s var(--ease-editorial, ease);
+  }
+  @media (hover: hover) {
+    .ed-btn--signature:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+    }
+    .ed-btn--signature:hover:not(:disabled)::after {
+      transform: translate(4px, 4px);
+    }
+  }
+  .ed-btn:active:not(:disabled) {
+    transform: translate(1px, 1px);
+  }
+  .ed-btn--signature:active:not(:disabled) {
+    transform: translate(2px, 2px);
+  }
+  .ed-btn--signature:active:not(:disabled)::after {
+    transform: translate(1px, 1px);
+  }
+  .dark .ed-btn { --btn-shadow: rgb(var(--offset-ink) / 0.6); }
+  .ed-btn--sm { --cut: 5px; }
+  .ed-btn--lg { --cut: 9px; }
+}
+
+/* ─── Ledger (bahi-khata) table ───
+   A register book: a red double margin rule down the left, ruled lines
+   between rows, signwriter capitals in the head. */
+.ed-ledger {
+  position: relative;
+}
+.ed-ledger::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0.55rem;
+  width: 4px;
+  border-left: 1.5px solid rgb(var(--ornament) / 0.5);
+  border-right: 1px solid rgb(var(--ornament) / 0.3);
+  pointer-events: none;
+  z-index: 1;
+}
+.ed-ledger thead th {
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.ed-ledger tbody tr + tr > td {
+  border-top: 1px solid rgb(var(--signal-info) / 0.16);
+}
+.dark .ed-ledger tbody tr + tr > td {
+  border-top-color: rgb(var(--ink) / 0.1);
+}
+
+/* ─── Skeleton: warm paper shimmer (transform only) ─── */
+.ed-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: rgb(var(--surface-tint) / 0.75);
+}
+.dark .ed-skeleton {
+  background-color: rgb(var(--surface-tint) / 0.6);
+}
+.ed-skeleton::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 20%, rgb(var(--surface-overlay) / 0.6) 50%, transparent 80%);
+  transform: translateX(-100%);
+  animation: ed-sweep 1.5s ease-in-out infinite;
+}
+.dark .ed-skeleton::after {
+  background: linear-gradient(100deg, transparent 20%, rgb(var(--ink) / 0.07) 50%, transparent 80%);
+}
+@keyframes ed-sweep {
+  to { transform: translateX(100%); }
+}
+
+/* ─── Ornament motion (transform/opacity only) ───
+   .ed-spin-slow and .ed-flicker run forever: use one per screen at most
+   (the "one small ambient element"). */
+.ed-spin-slow {
+  animation: ed-spin 90s linear infinite;
+  transform-origin: 50% 50%;
+}
+@keyframes ed-spin {
+  to { transform: rotate(360deg); }
+}
+.ed-flicker {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: ed-flicker 2.4s ease-in-out infinite;
+}
+@keyframes ed-flicker {
+  0%, 100% { transform: scale(1, 1); }
+  30% { transform: scale(0.94, 1.07); }
+  60% { transform: scale(1.04, 0.95); }
+}
+/* A sheet laid down on the table: drops in slightly turned and settles. */
+.ed-settle {
+  animation: ed-settle 0.32s cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@keyframes ed-settle {
+  from {
+    opacity: 0;
+    transform: translateY(14px) rotate(-1.2deg) scale(0.97);
   }
 }
 
+/* @folk-art:begin */
+/* ═══════════════════════════════════════════════════════════════
+   EVERY REGION, PAINTED: one folk-art tradition per region
+   Mumbai Warli · Patna Madhubani · Chennai Kolam · Kolkata Alpana/Kantha
+   Lucknow Chikankari · Chandigarh Phulkari · Hyderabad Kalamkari
+   Bengaluru Kasuti · Delhi Mughal jaali · Other Bandhani/Mandana
+   .ed-folk-<tradition>       a painted header band on its own ground;
+                              set a height, the width repeats to fit
+   .ed-folk-tile-<tradition>  a faint mono repeat, re-inked at night
+   React side: getRegionArt() in components/portal/patterns/regionArt.tsx.
+   Generated from small SVGs; keep them small.
+   ═══════════════════════════════════════════════════════════════ */
+:root {
+  --folk-band-warli: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='96' height='40' viewBox='0 0 96 40'><rect width='96' height='40' fill='%238b3a1e'/> <path d='M0 0L4 4L8 0ZM8 0L12 4L16 0ZM16 0L20 4L24 0ZM24 0L28 4L32 0ZM32 0L36 4L40 0ZM40 0L44 4L48 0ZM48 0L52 4L56 0ZM56 0L60 4L64 0ZM64 0L68 4L72 0ZM72 0L76 4L80 0ZM80 0L84 4L88 0ZM88 0L92 4L96 0Z' fill='%23f6efe2'/> <path d='M0 40L4 36L8 40ZM8 40L12 36L16 40ZM16 40L20 36L24 40ZM24 40L28 36L32 40ZM32 40L36 36L40 40ZM40 40L44 36L48 40ZM48 40L52 36L56 40ZM56 40L60 36L64 40ZM64 40L68 36L72 40ZM72 40L76 36L80 40ZM80 40L84 36L88 40ZM88 40L92 36L96 40Z' fill='%23f6efe2'/> <circle cx='8' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M4.4 13.2H11.6L8 19ZM8 19L11.6 25H4.4Z' fill='%23f6efe2'/> <path d='M5 15L0 19M11 15L16 19M5.5 25L3.5 31.5M10.5 25L12.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='24' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M20.4 13.2H27.6L24 19ZM24 19L27.6 25H20.4Z' fill='%23f6efe2'/> <path d='M21 15L16 19M27 15L32 19M21.5 25L19.5 31.5M26.5 25L28.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='40' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M36.4 13.2H43.6L40 19ZM40 19L43.6 25H36.4Z' fill='%23f6efe2'/> <path d='M37 15L32 19M43 15L48 19M37.5 25L35.5 31.5M42.5 25L44.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='56' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M52.4 13.2H59.6L56 19ZM56 19L59.6 25H52.4Z' fill='%23f6efe2'/> <path d='M53 15L48 19M59 15L64 19M53.5 25L51.5 31.5M58.5 25L60.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='72' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M68.4 13.2H75.6L72 19ZM72 19L75.6 25H68.4Z' fill='%23f6efe2'/> <path d='M69 15L64 19M75 15L80 19M69.5 25L67.5 31.5M74.5 25L76.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='88' cy='10' r='2.2' fill='%23f6efe2'/> <path d='M84.4 13.2H91.6L88 19ZM88 19L91.6 25H84.4Z' fill='%23f6efe2'/> <path d='M85 15L80 19M91 15L96 19M85.5 25L83.5 31.5M90.5 25L92.5 31.5' stroke='%23f6efe2' stroke-width='1.2' stroke-linecap='round' fill='none'/></svg>");
+  --folk-band-madhubani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='40' viewBox='0 0 80 40'><rect width='80' height='40' fill='%23f7ecd2'/><rect y='0' width='80' height='6' fill='%23c8102e'/> <path d='M0 0H80M0 6H80' stroke='%231c130c' stroke-width='.9'/> <path d='M-3 0L0 6M0 0L3 6M3 0L6 6M6 0L9 6M9 0L12 6M12 0L15 6M15 0L18 6M18 0L21 6M21 0L24 6M24 0L27 6M27 0L30 6M30 0L33 6M33 0L36 6M36 0L39 6M39 0L42 6M42 0L45 6M45 0L48 6M48 0L51 6M51 0L54 6M54 0L57 6M57 0L60 6M60 0L63 6M63 0L66 6M66 0L69 6M69 0L72 6M72 0L75 6M75 0L78 6M78 0L81 6' stroke='%231c130c' stroke-width='.55'/><rect y='34' width='80' height='6' fill='%23c8102e'/> <path d='M0 34H80M0 40H80' stroke='%231c130c' stroke-width='.9'/> <path d='M-3 34L0 40M0 34L3 40M3 34L6 40M6 34L9 40M9 34L12 40M12 34L15 40M15 34L18 40M18 34L21 40M21 34L24 40M24 34L27 40M27 34L30 40M30 34L33 40M33 34L36 40M36 34L39 40M39 34L42 40M42 34L45 40M45 34L48 40M48 34L51 40M51 34L54 40M54 34L57 40M57 34L60 40M60 34L63 40M63 34L66 40M66 34L69 40M69 34L72 40M72 34L75 40M75 34L78 40M78 34L81 40' stroke='%231c130c' stroke-width='.55'/> <path d='M8 20L2 13V27Z' fill='%23c8102e' stroke='%231c130c' stroke-width='.9' stroke-linejoin='round'/> <path d='M8 20Q22 9 38 20Q22 31 8 20Z' fill='%23f6b51e' stroke='%231c130c' stroke-width='1'/> <path d='M11.5 20Q22 12.4 34.5 20Q22 27.6 11.5 20Z' fill='none' stroke='%231c130c' stroke-width='.7'/> <path d='M17 16.4L25 23.6M21 15.2L28 21.6M17 23.6L25 16.4M21 24.8L28 18.4' stroke='%231c130c' stroke-width='.55'/> <circle cx='31.5' cy='19' r='1.7' fill='%23fffaf0' stroke='%231c130c' stroke-width='.7'/><circle cx='31.8' cy='19' r='.7' fill='%231c130c'/> <path d='M43 20Q47.5 15.5 52 20Q47.5 24.5 43 20ZM68 20Q72.5 15.5 77 20Q72.5 24.5 68 20Z' fill='%232f7d55' stroke='%231c130c' stroke-width='.7'/> <ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(0 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(60 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(120 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(180 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(240 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><ellipse cx='60' cy='15' rx='2.8' ry='4.6' transform='rotate(300 60 20)' fill='%23c8102e' stroke='%231c130c' stroke-width='.8'/><circle cx='60' cy='20' r='3' fill='%23f6b51e' stroke='%231c130c' stroke-width='.8'/><circle cx='60' cy='20' r='1.6' fill='none' stroke='%231c130c' stroke-width='.5'/></svg>");
+  --folk-band-kolam: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='44' viewBox='0 0 36 44'><rect width='36' height='44' fill='%2333241c'/><rect width='36' height='3' fill='%23b0452c'/><rect y='41' width='36' height='3' fill='%23b0452c'/> <g transform='translate(0 4)'><g fill='none' stroke='%23fbf6ea' stroke-opacity='1' stroke-width='1.5' stroke-linecap='round'> <path d='M0 18Q9 9 18 0M18 0Q27 9 36 18M36 18Q27 27 18 36M18 36Q9 27 0 18'/> <circle cx='18' cy='18' r='5.2'/> <path d='M5.2 0A5.2 5.2 0 0 1 0 5.2M30.8 0A5.2 5.2 0 0 0 36 5.2M0 30.8A5.2 5.2 0 0 1 5.2 36M36 30.8A5.2 5.2 0 0 0 30.8 36'/></g> <g fill='%23fbf6ea' fill-opacity='1'><circle cx='18' cy='18' r='1.5'/><circle cx='0' cy='0' r='1.5'/><circle cx='36' cy='0' r='1.5'/><circle cx='0' cy='36' r='1.5'/><circle cx='36' cy='36' r='1.5'/></g></g></svg>");
+  --folk-band-alpana: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='40' viewBox='0 0 64 40'><rect width='64' height='40' fill='%23a3201d'/> <path d='M0 4.5H64M0 35.5H64' stroke='%23f6efe2' stroke-width='1.2' stroke-dasharray='3 2.4'/> <path d='M0 20C10 9 22 9 32 20S54 31 64 20' fill='none' stroke='%23f6efe2' stroke-width='1.6'/> <path d='M16 4.5Q19 8.5 16 11.5Q13 8.5 16 4.5ZM16 11.5Q11 10.5 10 6.5Q14 7.5 16 11.5ZM16 11.5Q21 10.5 22 6.5Q18 7.5 16 11.5Z' fill='%23f6efe2'/><g transform='rotate(180 48 28.5)'><path d='M48 21.5Q51 25.5 48 28.5Q45 25.5 48 21.5ZM48 28.5Q43 27.5 42 23.5Q46 24.5 48 28.5ZM48 28.5Q53 27.5 54 23.5Q50 24.5 48 28.5Z' fill='%23f6efe2'/></g> <g fill='%23f6efe2'><ellipse cx='26' cy='13' rx='1.1' ry='2.4' transform='rotate(40 26 13)'/><ellipse cx='6' cy='13' rx='1.1' ry='2.4' transform='rotate(-40 6 13)'/> <ellipse cx='38' cy='27' rx='1.1' ry='2.4' transform='rotate(40 38 27)'/><ellipse cx='58' cy='27' rx='1.1' ry='2.4' transform='rotate(-40 58 27)'/> <circle cx='32' cy='20' r='1.3'/><circle cx='16' cy='24' r='1'/><circle cx='48' cy='16' r='1'/></g></svg>");
+  --folk-band-chikankari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='40' viewBox='0 0 56 40'><rect width='56' height='40' fill='%23dde8e1'/> <g fill='%23ffffff' stroke='%23a9bfb3' stroke-width='.5'><circle cx='2' cy='4' r='1'/><circle cx='2' cy='36' r='1'/><circle cx='6' cy='4' r='1'/><circle cx='6' cy='36' r='1'/><circle cx='10' cy='4' r='1'/><circle cx='10' cy='36' r='1'/><circle cx='14' cy='4' r='1'/><circle cx='14' cy='36' r='1'/><circle cx='18' cy='4' r='1'/><circle cx='18' cy='36' r='1'/><circle cx='22' cy='4' r='1'/><circle cx='22' cy='36' r='1'/><circle cx='26' cy='4' r='1'/><circle cx='26' cy='36' r='1'/><circle cx='30' cy='4' r='1'/><circle cx='30' cy='36' r='1'/><circle cx='34' cy='4' r='1'/><circle cx='34' cy='36' r='1'/><circle cx='38' cy='4' r='1'/><circle cx='38' cy='36' r='1'/><circle cx='42' cy='4' r='1'/><circle cx='42' cy='36' r='1'/><circle cx='46' cy='4' r='1'/><circle cx='46' cy='36' r='1'/><circle cx='50' cy='4' r='1'/><circle cx='50' cy='36' r='1'/><circle cx='54' cy='4' r='1'/><circle cx='54' cy='36' r='1'/></g> <ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(0 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(60 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(120 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(180 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(240 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><ellipse cx='14' cy='15.4' rx='2.3' ry='4' transform='rotate(300 14 20)' fill='%23ffffff' stroke='%23a9bfb3' stroke-width='0.6'/><circle cx='14' cy='20' r='1.8' fill='%23a9bfb3'/> <path d='M24 21Q35 13 46 21' fill='none' stroke='%23a9bfb3' stroke-width='1.8'/><path d='M24 20.4Q35 12.4 46 20.4' fill='none' stroke='%23ffffff' stroke-width='1.3'/> <g fill='%23ffffff' stroke='%23a9bfb3' stroke-width='.5'><ellipse cx='30' cy='14.5' rx='1.5' ry='3' transform='rotate(-35 30 14.5)'/><ellipse cx='40' cy='14.5' rx='1.5' ry='3' transform='rotate(35 40 14.5)'/> <ellipse cx='35' cy='22' rx='1.5' ry='3'/><circle cx='51' cy='20' r='1.4'/><circle cx='51' cy='15.5' r='.9'/><circle cx='51' cy='24.5' r='.9'/></g></svg>");
+  --folk-band-phulkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='40' viewBox='0 0 48 40'><rect width='48' height='40' fill='%237a1325'/> <path d='M0 0L3 3.5L6 0ZM6 0L9 3.5L12 0ZM12 0L15 3.5L18 0ZM18 0L21 3.5L24 0ZM24 0L27 3.5L30 0ZM30 0L33 3.5L36 0ZM36 0L39 3.5L42 0ZM42 0L45 3.5L48 0ZM0 40L3 36.5L6 40ZM6 40L9 36.5L12 40ZM12 40L15 36.5L18 40ZM18 40L21 36.5L24 40ZM24 40L27 36.5L30 40ZM30 40L33 36.5L36 40ZM36 40L39 36.5L42 40ZM42 40L45 36.5L48 40Z' fill='%23f6b51e'/> <path d='M24 7L37 20H24Z' fill='%23f6b51e'/><path d='M37 20L24 33V20Z' fill='%23f08a24'/> <path d='M24 33L11 20H24Z' fill='%23f6b51e'/><path d='M11 20L24 7V20Z' fill='%23f08a24'/> <path d='M24 15.84L28.16 20L24 24.16L19.84 20Z' fill='%23e2387a'/> <path d='M0 13L7 20H0Z' fill='%23f08a24'/><path d='M7 20L0 27V20Z' fill='%23f6b51e'/> <path d='M0 27L-7 20H0Z' fill='%23f08a24'/><path d='M-7 20L0 13V20Z' fill='%23f6b51e'/> <path d='M0 17.759999999999998L2.24 20L0 22.240000000000002L-2.24 20Z' fill='%23fffaf0'/><path d='M48 13L55 20H48Z' fill='%23f08a24'/><path d='M55 20L48 27V20Z' fill='%23f6b51e'/> <path d='M48 27L41 20H48Z' fill='%23f08a24'/><path d='M41 20L48 13V20Z' fill='%23f6b51e'/> <path d='M48 17.759999999999998L50.24 20L48 22.240000000000002L45.76 20Z' fill='%23fffaf0'/> <path d='M0 1.5H48M0 3.5H48M0 5.5H48M0 7.5H48M0 9.5H48M0 11.5H48M0 13.5H48M0 15.5H48M0 17.5H48M0 19.5H48M0 21.5H48M0 23.5H48M0 25.5H48M0 27.5H48M0 29.5H48M0 31.5H48M0 33.5H48M0 35.5H48M0 37.5H48M0 39.5H48' stroke='%235a0f0a' stroke-width='.45' opacity='.45'/></svg>");
+  --folk-band-kalamkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='40' viewBox='0 0 72 40'><rect width='72' height='40' fill='%23efe2c4'/> <rect width='72' height='4' fill='%239a2c1e'/><rect y='36' width='72' height='4' fill='%239a2c1e'/> <path d='M0 5.4H72M0 34.6H72' stroke='%232a1a10' stroke-width='.6'/> <path d='M0 21C12 11 24 11 36 21S60 31 72 21' fill='none' stroke='%232a1a10' stroke-width='1.2'/> <path d='M12 13Q18 2 24 13Z' fill='%239a2c1e' stroke='%232a1a10' stroke-width='.8'/> <path d='M14.5 12.5Q18 6 21.5 12.5Z' fill='%23c99a2e' stroke='%232a1a10' stroke-width='.6'/> <path d='M14 9.5L12 7M18 7.5V4M22 9.5L24 7' stroke='%232a1a10' stroke-width='.6'/> <circle cx='18' cy='13.6' r='1.7' fill='%232b3a67' stroke='%232a1a10' stroke-width='.6'/><g transform='rotate(180 54 27)'><path d='M48 29Q54 18 60 29Z' fill='%239a2c1e' stroke='%232a1a10' stroke-width='.8'/> <path d='M50.5 28.5Q54 22 57.5 28.5Z' fill='%23c99a2e' stroke='%232a1a10' stroke-width='.6'/> <path d='M50 25.5L48 23M54 23.5V20M58 25.5L60 23' stroke='%232a1a10' stroke-width='.6'/> <circle cx='54' cy='29.6' r='1.7' fill='%232b3a67' stroke='%232a1a10' stroke-width='.6'/></g> <g transform='rotate(40 30 23)'><path d='M30 18Q35 23 30 28Q25 23 30 18Z' fill='%232b3a67' stroke='%232a1a10' stroke-width='.7'/><path d='M30 19V27' stroke='%23c99a2e' stroke-width='.5'/></g><g transform='rotate(-40 6 17)'><path d='M6 12Q11 17 6 22Q1 17 6 12Z' fill='%232b3a67' stroke='%232a1a10' stroke-width='.7'/><path d='M6 13V21' stroke='%23c99a2e' stroke-width='.5'/></g><g transform='rotate(-40 42 19)'><path d='M42 14Q47 19 42 24Q37 19 42 14Z' fill='%232b3a67' stroke='%232a1a10' stroke-width='.7'/><path d='M42 15V23' stroke='%23c99a2e' stroke-width='.5'/></g><g transform='rotate(40 66 25)'><path d='M66 20Q71 25 66 30Q61 25 66 20Z' fill='%232b3a67' stroke='%232a1a10' stroke-width='.7'/><path d='M66 21V29' stroke='%23c99a2e' stroke-width='.5'/></g></svg>");
+  --folk-band-kasuti: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='40' viewBox='0 0 48 40'><rect width='48' height='40' fill='%231f1b2e'/> <path d='M0 4L4 1L8 4M8 4L12 1L16 4M16 4L20 1L24 4M24 4L28 1L32 4M32 4L36 1L40 4M40 4L44 1L48 4M0 36L4 39L8 36M8 36L12 39L16 36M16 36L20 39L24 36M24 36L28 39L32 36M32 36L36 39L40 36M40 36L44 39L48 36' fill='none' stroke='%23f5e9cf' stroke-width='1'/> <path d='M10 32H38M12 32V27H36V32M15 27V22H33V27M18 22V17H30V22M21 17V12H27V17M24 12V8.5' fill='none' stroke='%23f08a24' stroke-width='1.4'/> <path d='M22.5 29.5H25.5M22.5 24.5H25.5M22.5 19.5H25.5' stroke='%23e04848' stroke-width='1.3'/> <circle cx='24' cy='7.4' r='1.3' fill='%23e04848'/> <path d='M2 18L6 22M6 18L2 22M42 18L46 22M46 18L42 22' stroke='%235fbf7a' stroke-width='1.3' stroke-linecap='round'/></svg>");
+  --folk-band-jaali: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><rect width='40' height='40' fill='%239c3d26'/> <path d='M20 8L23.51 11.51L28.49 11.51L28.49 16.49L32 20L28.49 23.51L28.49 28.49L23.51 28.49L20 32L16.49 28.49L11.51 28.49L11.51 23.51L8 20L11.51 16.49L11.51 11.51L16.49 11.51Z' fill='%234a1a10' stroke='%23f3e7d3' stroke-width='1.3' stroke-linejoin='round'/> <path d='M20 14.5L21.61 16.11L23.89 16.11L23.89 18.39L25.5 20L23.89 21.61L23.89 23.89L21.61 23.89L20 25.5L18.39 23.89L16.11 23.89L16.11 21.61L14.5 20L16.11 18.39L16.11 16.11L18.39 16.11Z' fill='%239c3d26' stroke='%23f3e7d3' stroke-width='.9' stroke-linejoin='round'/> <path d='M20 3V8M20 32V37M0 20H8M32 20H40' stroke='%23f3e7d3' stroke-width='1.3'/> <path d='M0 6.5L6.5 13L0 19.5ZM40 6.5L33.5 13L40 19.5ZM0 20.5L6.5 27L0 33.5ZM40 20.5L33.5 27L40 33.5Z' fill='%234a1a10' stroke='%23f3e7d3' stroke-width='1' stroke-linejoin='round'/> <rect width='40' height='3' fill='%23f3e7d3'/><rect y='37' width='40' height='3' fill='%23f3e7d3'/></svg>");
+  --folk-band-bandhani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='32' height='40' viewBox='0 0 32 40'><rect width='32' height='40' fill='%23b8102a'/> <g fill='%23fffaf0'><circle cx='2' cy='2.4' r='.9'/><circle cx='2' cy='37.6' r='.9'/><circle cx='6' cy='2.4' r='.9'/><circle cx='6' cy='37.6' r='.9'/><circle cx='10' cy='2.4' r='.9'/><circle cx='10' cy='37.6' r='.9'/><circle cx='14' cy='2.4' r='.9'/><circle cx='14' cy='37.6' r='.9'/><circle cx='18' cy='2.4' r='.9'/><circle cx='18' cy='37.6' r='.9'/><circle cx='22' cy='2.4' r='.9'/><circle cx='22' cy='37.6' r='.9'/><circle cx='26' cy='2.4' r='.9'/><circle cx='26' cy='37.6' r='.9'/><circle cx='30' cy='2.4' r='.9'/><circle cx='30' cy='37.6' r='.9'/></g> <circle cx='8' cy='11' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='8' cy='8.2' r='1.05'/><circle cx='10.8' cy='11' r='1.05'/><circle cx='8' cy='13.8' r='1.05'/><circle cx='5.2' cy='11' r='1.05'/></g><circle cx='24' cy='11' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='24' cy='8.2' r='1.05'/><circle cx='26.8' cy='11' r='1.05'/><circle cx='24' cy='13.8' r='1.05'/><circle cx='21.2' cy='11' r='1.05'/></g><circle cx='0' cy='20' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='0' cy='17.2' r='1.05'/><circle cx='2.8' cy='20' r='1.05'/><circle cx='0' cy='22.8' r='1.05'/><circle cx='-2.8' cy='20' r='1.05'/></g><circle cx='16' cy='20' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='16' cy='17.2' r='1.05'/><circle cx='18.8' cy='20' r='1.05'/><circle cx='16' cy='22.8' r='1.05'/><circle cx='13.2' cy='20' r='1.05'/></g><circle cx='32' cy='20' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='32' cy='17.2' r='1.05'/><circle cx='34.8' cy='20' r='1.05'/><circle cx='32' cy='22.8' r='1.05'/><circle cx='29.2' cy='20' r='1.05'/></g><circle cx='8' cy='29' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='8' cy='26.2' r='1.05'/><circle cx='10.8' cy='29' r='1.05'/><circle cx='8' cy='31.8' r='1.05'/><circle cx='5.2' cy='29' r='1.05'/></g><circle cx='24' cy='29' r='1.3' fill='%23f6c445'/><g fill='%23fffaf0'><circle cx='24' cy='26.2' r='1.05'/><circle cx='26.8' cy='29' r='1.05'/><circle cx='24' cy='31.8' r='1.05'/><circle cx='21.2' cy='29' r='1.05'/></g></svg>");
+  --folk-tile-warli: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g opacity='0.13'><circle cx='24' cy='14' r='2.2' fill='%238b3a1e'/> <path d='M20.4 17.2H27.6L24 23ZM24 23L27.6 29H20.4Z' fill='%238b3a1e'/> <path d='M21 19L18 15M27 19L30 15M21.5 29L19.5 35.5M26.5 29L28.5 35.5' stroke='%238b3a1e' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='0' cy='0' r='1.4' fill='%238b3a1e'/><circle cx='48' cy='0' r='1.4' fill='%238b3a1e'/><circle cx='0' cy='48' r='1.4' fill='%238b3a1e'/><circle cx='48' cy='48' r='1.4' fill='%238b3a1e'/></g></svg>");
+  --folk-tile-madhubani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='48' viewBox='0 0 64 48'><g fill='none' stroke='%239a2c1e' stroke-opacity='0.13' stroke-width='1' stroke-linejoin='round' transform='translate(12 4)'> <path d='M8 20L2 13V27Z'/><path d='M8 20Q22 9 38 20Q22 31 8 20Z'/><path d='M11.5 20Q22 12.4 34.5 20Q22 27.6 11.5 20Z'/></g> <g fill='%239a2c1e' fill-opacity='0.13'><circle cx='0' cy='44' r='1.6'/><circle cx='64' cy='44' r='1.6'/><circle cx='32' cy='44' r='1.1'/></g></svg>");
+  --folk-tile-kolam: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><g fill='none' stroke='%235e4a35' stroke-opacity='0.13' stroke-width='1' stroke-linecap='round'> <path d='M0 18Q9 9 18 0M18 0Q27 9 36 18M36 18Q27 27 18 36M18 36Q9 27 0 18'/> <circle cx='18' cy='18' r='5.2'/> <path d='M5.2 0A5.2 5.2 0 0 1 0 5.2M30.8 0A5.2 5.2 0 0 0 36 5.2M0 30.8A5.2 5.2 0 0 1 5.2 36M36 30.8A5.2 5.2 0 0 0 30.8 36'/></g> <g fill='%235e4a35' fill-opacity='0.13'><circle cx='18' cy='18' r='1.2'/><circle cx='0' cy='0' r='1.2'/><circle cx='36' cy='0' r='1.2'/><circle cx='0' cy='36' r='1.2'/><circle cx='36' cy='36' r='1.2'/></g></svg>");
+  --folk-tile-alpana: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g opacity='0.13'><path d='M28 23Q31 27 28 30Q25 27 28 23ZM28 30Q23 29 22 25Q26 26 28 30ZM28 30Q33 29 34 25Q30 26 28 30Z' fill='%23a3201d'/><path d='M20 34Q28 38 36 34' fill='none' stroke='%23a3201d' stroke-width='1.1'/> <circle cx='0' cy='0' r='1.5' fill='%23a3201d'/><circle cx='56' cy='0' r='1.5' fill='%23a3201d'/><circle cx='0' cy='56' r='1.5' fill='%23a3201d'/><circle cx='56' cy='56' r='1.5' fill='%23a3201d'/></g></svg>");
+  --folk-tile-chikankari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g opacity='0.13'><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(0 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(60 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(120 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(180 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(240 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(300 24 24)' fill='none' stroke='%233f6f5c' stroke-width='.9'/> <circle cx='24' cy='24' r='1.5' fill='%233f6f5c'/><circle cx='0' cy='0' r='1.1' fill='%233f6f5c'/><circle cx='48' cy='0' r='1.1' fill='%233f6f5c'/><circle cx='0' cy='48' r='1.1' fill='%233f6f5c'/><circle cx='48' cy='48' r='1.1' fill='%233f6f5c'/></g></svg>");
+  --folk-tile-phulkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g fill='none' stroke='%237a1325' stroke-opacity='0.13' stroke-width='1'> <path d='M20 8L32 20L20 32L8 20Z'/><path d='M20 12.5L27.5 20L20 27.5L12.5 20Z'/><path d='M20 8V32M8 20H32'/></g></svg>");
+  --folk-tile-kalamkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%237a3a1e' stroke-opacity='0.13' stroke-width='1' stroke-linejoin='round'> <path d='M22 32Q28 21 34 32Z'/><path d='M24.5 31.5Q28 25 31.5 31.5Z'/><path d='M28 32V42'/><path d='M28 38Q33 35 36 38Q32 41 28 38Z'/></g></svg>");
+  --folk-tile-kasuti: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M10 28H30M12 28V24H28V28M15 24V20H25V24M18 20V16H22V20M20 16V13' fill='none' stroke='%231d2a5b' stroke-opacity='0.13' stroke-width='1'/> <path d='M0 0L3 3M3 0L0 3' stroke='%231d2a5b' stroke-opacity='0.13' stroke-width='1'/></svg>");
+  --folk-tile-jaali: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g fill='none' stroke='%239c3d26' stroke-opacity='0.13' stroke-width='1' stroke-linejoin='round'> <path d='M20 9L23.22 12.22L27.78 12.22L27.78 16.78L31 20L27.78 23.22L27.78 27.78L23.22 27.78L20 31L16.78 27.78L12.22 27.78L12.22 23.22L9 20L12.22 16.78L12.22 12.22L16.78 12.22Z'/><path d='M20 0V9M20 31V40M0 20H9M31 20H40'/></g></svg>");
+  --folk-tile-bandhani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><g fill='%23b8102a' fill-opacity='0.13'><circle cx='14' cy='14' r='1.2'/><circle cx='14' cy='11' r='1'/><circle cx='17' cy='14' r='1'/><circle cx='14' cy='17' r='1'/><circle cx='11' cy='14' r='1'/> <circle cx='0' cy='0' r='1'/><circle cx='28' cy='0' r='1'/><circle cx='0' cy='28' r='1'/><circle cx='28' cy='28' r='1'/></g></svg>");
+}
+.dark {
+  --folk-tile-warli: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g opacity='0.075'><circle cx='24' cy='14' r='2.2' fill='%23f5e9cf'/> <path d='M20.4 17.2H27.6L24 23ZM24 23L27.6 29H20.4Z' fill='%23f5e9cf'/> <path d='M21 19L18 15M27 19L30 15M21.5 29L19.5 35.5M26.5 29L28.5 35.5' stroke='%23f5e9cf' stroke-width='1.2' stroke-linecap='round' fill='none'/><circle cx='0' cy='0' r='1.4' fill='%23f5e9cf'/><circle cx='48' cy='0' r='1.4' fill='%23f5e9cf'/><circle cx='0' cy='48' r='1.4' fill='%23f5e9cf'/><circle cx='48' cy='48' r='1.4' fill='%23f5e9cf'/></g></svg>");
+  --folk-tile-madhubani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='64' height='48' viewBox='0 0 64 48'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1' stroke-linejoin='round' transform='translate(12 4)'> <path d='M8 20L2 13V27Z'/><path d='M8 20Q22 9 38 20Q22 31 8 20Z'/><path d='M11.5 20Q22 12.4 34.5 20Q22 27.6 11.5 20Z'/></g> <g fill='%23f5e9cf' fill-opacity='0.075'><circle cx='0' cy='44' r='1.6'/><circle cx='64' cy='44' r='1.6'/><circle cx='32' cy='44' r='1.1'/></g></svg>");
+  --folk-tile-kolam: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1' stroke-linecap='round'> <path d='M0 18Q9 9 18 0M18 0Q27 9 36 18M36 18Q27 27 18 36M18 36Q9 27 0 18'/> <circle cx='18' cy='18' r='5.2'/> <path d='M5.2 0A5.2 5.2 0 0 1 0 5.2M30.8 0A5.2 5.2 0 0 0 36 5.2M0 30.8A5.2 5.2 0 0 1 5.2 36M36 30.8A5.2 5.2 0 0 0 30.8 36'/></g> <g fill='%23f5e9cf' fill-opacity='0.075'><circle cx='18' cy='18' r='1.2'/><circle cx='0' cy='0' r='1.2'/><circle cx='36' cy='0' r='1.2'/><circle cx='0' cy='36' r='1.2'/><circle cx='36' cy='36' r='1.2'/></g></svg>");
+  --folk-tile-alpana: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g opacity='0.075'><path d='M28 23Q31 27 28 30Q25 27 28 23ZM28 30Q23 29 22 25Q26 26 28 30ZM28 30Q33 29 34 25Q30 26 28 30Z' fill='%23f5e9cf'/><path d='M20 34Q28 38 36 34' fill='none' stroke='%23f5e9cf' stroke-width='1.1'/> <circle cx='0' cy='0' r='1.5' fill='%23f5e9cf'/><circle cx='56' cy='0' r='1.5' fill='%23f5e9cf'/><circle cx='0' cy='56' r='1.5' fill='%23f5e9cf'/><circle cx='56' cy='56' r='1.5' fill='%23f5e9cf'/></g></svg>");
+  --folk-tile-chikankari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'><g opacity='0.075'><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(0 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(60 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(120 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(180 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(240 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/><ellipse cx='24' cy='19.6' rx='2.1' ry='3.6' transform='rotate(300 24 24)' fill='none' stroke='%23f5e9cf' stroke-width='.9'/> <circle cx='24' cy='24' r='1.5' fill='%23f5e9cf'/><circle cx='0' cy='0' r='1.1' fill='%23f5e9cf'/><circle cx='48' cy='0' r='1.1' fill='%23f5e9cf'/><circle cx='0' cy='48' r='1.1' fill='%23f5e9cf'/><circle cx='48' cy='48' r='1.1' fill='%23f5e9cf'/></g></svg>");
+  --folk-tile-phulkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1'> <path d='M20 8L32 20L20 32L8 20Z'/><path d='M20 12.5L27.5 20L20 27.5L12.5 20Z'/><path d='M20 8V32M8 20H32'/></g></svg>");
+  --folk-tile-kalamkari: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1' stroke-linejoin='round'> <path d='M22 32Q28 21 34 32Z'/><path d='M24.5 31.5Q28 25 31.5 31.5Z'/><path d='M28 32V42'/><path d='M28 38Q33 35 36 38Q32 41 28 38Z'/></g></svg>");
+  --folk-tile-kasuti: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><path d='M10 28H30M12 28V24H28V28M15 24V20H25V24M18 20V16H22V20M20 16V13' fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1'/> <path d='M0 0L3 3M3 0L0 3' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1'/></svg>");
+  --folk-tile-jaali: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='40' viewBox='0 0 40 40'><g fill='none' stroke='%23f5e9cf' stroke-opacity='0.075' stroke-width='1' stroke-linejoin='round'> <path d='M20 9L23.22 12.22L27.78 12.22L27.78 16.78L31 20L27.78 23.22L27.78 27.78L23.22 27.78L20 31L16.78 27.78L12.22 27.78L12.22 23.22L9 20L12.22 16.78L12.22 12.22L16.78 12.22Z'/><path d='M20 0V9M20 31V40M0 20H9M31 20H40'/></g></svg>");
+  --folk-tile-bandhani: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><g fill='%23f5e9cf' fill-opacity='0.075'><circle cx='14' cy='14' r='1.2'/><circle cx='14' cy='11' r='1'/><circle cx='17' cy='14' r='1'/><circle cx='14' cy='17' r='1'/><circle cx='11' cy='14' r='1'/> <circle cx='0' cy='0' r='1'/><circle cx='28' cy='0' r='1'/><circle cx='0' cy='28' r='1'/><circle cx='28' cy='28' r='1'/></g></svg>");
+}
+.ed-folk-warli { background-image: var(--folk-band-warli); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-madhubani { background-image: var(--folk-band-madhubani); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-kolam { background-image: var(--folk-band-kolam); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-alpana { background-image: var(--folk-band-alpana); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-chikankari { background-image: var(--folk-band-chikankari); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-phulkari { background-image: var(--folk-band-phulkari); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-kalamkari { background-image: var(--folk-band-kalamkari); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-kasuti { background-image: var(--folk-band-kasuti); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-jaali { background-image: var(--folk-band-jaali); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-bandhani { background-image: var(--folk-band-bandhani); background-size: auto 100%; background-repeat: repeat-x; background-position: left center; }
+.ed-folk-tile-warli { background-image: var(--folk-tile-warli); background-size: 48px 48px; }
+.ed-folk-tile-madhubani { background-image: var(--folk-tile-madhubani); background-size: 64px 48px; }
+.ed-folk-tile-kolam { background-image: var(--folk-tile-kolam); background-size: 36px 36px; }
+.ed-folk-tile-alpana { background-image: var(--folk-tile-alpana); background-size: 56px 56px; }
+.ed-folk-tile-chikankari { background-image: var(--folk-tile-chikankari); background-size: 48px 48px; }
+.ed-folk-tile-phulkari { background-image: var(--folk-tile-phulkari); background-size: 40px 40px; }
+.ed-folk-tile-kalamkari { background-image: var(--folk-tile-kalamkari); background-size: 56px 56px; }
+.ed-folk-tile-kasuti { background-image: var(--folk-tile-kasuti); background-size: 40px 40px; }
+.ed-folk-tile-jaali { background-image: var(--folk-tile-jaali); background-size: 40px 40px; }
+.ed-folk-tile-bandhani { background-image: var(--folk-tile-bandhani); background-size: 28px 28px; }
+/* @folk-art:end */
+
+/* ─── Micro-motion ─── */
+
+/* A playful wobble on hover, like a signboard on a nail. */
+.ed-wobble {
+  transform-origin: 50% 10%;
+}
+@media (hover: hover) {
+  .ed-wobble:hover {
+    animation: ed-wobble 0.5s var(--ease-spring, cubic-bezier(0.34, 1.45, 0.64, 1));
+  }
+}
+@keyframes ed-wobble {
+  0% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg); }
+  50% { transform: rotate(2.2deg); }
+  75% { transform: rotate(-1deg); }
+  100% { transform: rotate(0deg); }
+}
+
+/* A pressable paper object: lifts on hover, presses into the table. */
+.ed-press {
+  transition: transform 0.15s var(--ease-editorial, ease), box-shadow 0.15s var(--ease-editorial, ease);
+}
+@media (hover: hover) {
+  .ed-press:hover {
+    transform: translate(-1px, -1px);
+  }
+}
+.ed-press:active {
+  transform: translate(2px, 2px);
+  box-shadow: var(--elev-press);
+}
+
+/* Something slapped down onto the page: drops in tilted and settles. */
+.ed-pop-in {
+  animation: ed-pop-in 0.42s cubic-bezier(0.34, 1.45, 0.64, 1) both;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes ed-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) rotate(-2deg) scale(0.96);
+  }
+}
+
+@keyframes ed-live-ping {
+  75%,
+  100% {
+    transform: scale(2.4);
+    opacity: 0;
+  }
+}
+
+@keyframes ed-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+
+@keyframes ed-fade-in {
+  from { opacity: 0; }
+}
+
 /* The site's page entrance (app/template.tsx) slides each page up over
-   0.45s. Inside the portal the shell already fades pages in briefly, so
-   the slide is dropped: clicks there should feel immediate. */
+   0.45s. Inside the portal the shell plays its own, shorter one. */
 .ed-app .page-enter {
   animation: none;
 }
 
-/* The one page entrance in the portal: short, opacity only. */
+/* The one page entrance in the portal: a short rise and fade with a
+   little spring at the end — under 300ms, so clicks still feel immediate.
+   No fill mode: the transform is gone once it ends, so fixed children
+   (dialogs) position against the viewport again. */
 .ed-page-in {
-  animation: ed-page-in 0.16s ease-out;
+  animation: ed-page-in 0.28s cubic-bezier(0.34, 1.3, 0.64, 1);
 }
 @keyframes ed-page-in {
   from {
-    opacity: 0.35;
+    opacity: 0;
+    transform: translateY(10px);
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .ed-page-in {
+    animation: ed-fade-in 0.12s ease-out;
+  }
+  .ed-wobble:hover,
+  .ed-pop-in,
+  .ed-spin-slow,
+  .ed-flicker,
+  .ed-settle,
+  .ed-skeleton::after {
     animation: none;
+  }
+  .ed-btn,
+  .ed-btn::after {
+    transition: none;
+  }
+  .ed-btn:hover,
+  .ed-btn:active {
+    transform: none !important;
+  }
+  .ed-press,
+  .ed-press:hover,
+  .ed-press:active {
+    transform: none;
+    transition: none;
   }
 }
 
@@ -503,4 +1350,9 @@ textarea.ed-cell {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
+}
+
+/* Keep the scrollbar space when a pop-up locks scrolling, so the page never shifts sideways. */
+html:has(.ed-app) {
+  scrollbar-gutter: stable;
 }

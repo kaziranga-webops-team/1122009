@@ -26,25 +26,14 @@ export const NavLink: React.FC<{
     aria-current={isActive ? 'page' : undefined}
     title={collapsed ? label : undefined}
     className={cn(
-      'group relative flex items-center min-h-11 rounded-xl text-[0.9375rem]',
-      collapsed ? 'justify-center px-0' : 'gap-3 px-3',
-      'transition-all duration-200 ease-editorial',
-      isActive
-        ? 'bg-surface-sunken text-ink font-bold shadow-xs'
-        : 'text-ink-muted font-medium hover:text-ink hover:bg-surface-sunken/60'
+      'group relative flex h-10 items-center rounded-lg text-[0.92rem] transition-colors duration-150',
+      collapsed ? 'justify-center px-0' : 'gap-3 px-2.5',
+      isActive ? 'bg-surface-sunken text-ink font-semibold' : 'text-ink-muted font-medium hover:text-ink hover:bg-surface-sunken/70'
     )}
   >
-    {isActive && (
-      <span
-        className="absolute left-0 inset-y-2 w-1 rounded-r-full bg-brand"
-        aria-hidden
-      />
-    )}
+    {isActive && <span className="absolute -left-3 inset-y-2 w-[3px] rounded-r-full bg-ornament" aria-hidden />}
     <Icon
-      className={cn(
-        'w-5 h-5 shrink-0 transition-colors',
-        isActive ? 'text-brand' : 'text-ink-muted group-hover:text-ink'
-      )}
+      className={cn('w-[18px] h-[18px] shrink-0 transition-colors', isActive ? 'text-ornament' : 'text-ink-faint group-hover:text-ink')}
       strokeWidth={isActive ? 2.2 : 1.8}
       aria-hidden
     />
@@ -74,10 +63,10 @@ export const NavSectionBlock: React.FC<{
   const { unreadCount } = useNotifications();
 
   return (
-    <div className={cn('flex flex-col gap-1', !isFirst && (collapsed ? 'pt-3 mt-3 border-t border-hairline' : 'pt-5'))}>
+    <div className={cn('flex flex-col gap-0.5', !isFirst && (collapsed ? 'mt-3 pt-3 border-t border-hairline' : 'mt-5'))}>
       {!collapsed && (
-      <div className="flex items-center justify-between gap-2 px-3 pb-1.5">
-        <h4 className="text-[0.6875rem] font-semibold text-ink-faint">
+      <div className="flex h-7 items-center justify-between gap-2 px-2.5">
+        <h4 className="font-sign text-[0.64rem] uppercase tracking-[0.16em] text-ink-faint">
           {section.label}
         </h4>
         {section.action && (

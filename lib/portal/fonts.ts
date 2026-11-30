@@ -1,25 +1,10 @@
-import { Bricolage_Grotesque, Manrope } from 'next/font/google';
-
 /**
- * The portal's two faces: Bricolage Grotesque for display (headings, the
- * wordmark, big numbers) and Manrope for everything read at length. They are
- * exposed as CSS variables and picked up by `.ed-app` in portal.css, so the
- * public site keeps its own Montserrat.
+ * The portal speaks in the house's own voices: Yatra One for display and
+ * Mukta to read by, with Akasha for signwriter labels. All three are already
+ * loaded site-wide (Yatra One and Mukta in app/layout.tsx as --font-yatra and
+ * --font-mukta, Akasha by @font-face in kz.css), and `.ed-app` in portal.css
+ * picks them up, so the portal loads no faces of its own.
+ *
+ * The export stays so app/providers.tsx keeps compiling; it adds no classes.
  */
-const display = Bricolage_Grotesque({
-  subsets: ['latin'],
-  variable: '--font-portal-display',
-  display: 'swap',
-  // Declared site-wide (the shell lives in the root providers); not
-  // preloaded, so public pages do not fetch the portal's fonts.
-  preload: false,
-});
-
-const body = Manrope({
-  subsets: ['latin'],
-  variable: '--font-portal-body',
-  display: 'swap',
-  preload: false,
-});
-
-export const portalFontVars = `${display.variable} ${body.variable}`;
+export const portalFontVars = '';

@@ -85,15 +85,33 @@ export function DataTable<T>({
 
   const mobileColumns = columns.filter((c) => !c.hideOnMobile);
 
+  // Per-row motion only on short lists: past ~30 rows each animated row is a
+  // cost on low-end phones, so long registers render as plain rows.
+  const animated = !reduce && sortedRows.length <= 30;
+  /* eslint-disable @typescript-eslint/no-explicit-any */
+  const Tr: any = animated ? motion.tr : 'tr';
+  const Li: any = animated ? motion.li : 'li';
+  const rowMotion = (i: number, y: number, step: number) =>
+    animated
+      ? {
+          layout: true,
+          initial: { opacity: 0, y },
+          animate: { opacity: 1, y: 0 },
+          exit: { opacity: 0 },
+          transition: { duration: 0.24, delay: Math.min(i * step, 0.2), ease: EASE_EDITORIAL },
+        }
+      : {};
+
   return (
     <div className={className}>
       {/* ─── Table: tablet and up ─── */}
-      <div className="hidden md:block rounded-2xl border border-hairline bg-surface-raised overflow-hidden shadow-e-1">
+      {/* A bahi-khata register: red margin rule, ruled lines, signwriter head. */}
+      <div className="ed-ledger hidden md:block rounded-[0.7rem] border border-hairline-strong/80 bg-surface-raised overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             {caption && <caption className="sr-only">{caption}</caption>}
             <thead>
-              <tr className="bg-surface-sunken border-b border-hairline">
+              <tr className="bg-surface-sunken border-b-2 border-ornament/35">
                 {columns.map((col) => {
                   const isSorted = sort?.id === col.id;
                   return (
@@ -110,7 +128,7 @@ export function DataTable<T>({
                             : undefined
                       }
                       className={cn(
-                        'px-4 py-2.5 text-[0.75rem] font-semibold text-ink-muted whitespace-nowrap',
+                        'px-4 first:pl-7 pt-3 pb-2.5 text-[0.7rem] text-ink-muted whitespace-nowrap',
                         col.align === 'right' && 'text-right'
                       )}
                     >
@@ -144,39 +162,31 @@ export function DataTable<T>({
               </tr>
             </thead>
 
-            <tbody className="divide-y divide-hairline">
+            <tbody>
               <AnimatePresence initial={false}>
                 {sortedRows.map((row, i) => (
-                  <motion.tr
+                  <Tr
                     key={rowKey(row)}
-                    layout={!reduce}
-                    initial={reduce ? false : { opacity: 0, y: 6 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={reduce ? undefined : { opacity: 0 }}
-                    transition={{
-                      duration: 0.3,
-                      delay: Math.min(i * 0.02, 0.2),
-                      ease: EASE_EDITORIAL,
-                    }}
+                    {...rowMotion(i, 6, 0.02)}
                     onClick={onRowClick ? () => onRowClick(row) : undefined}
                     tabIndex={onRowClick ? 0 : undefined}
                     onKeyDown={
                       onRowClick
-                        ? (e) => {
+                        ? (e: React.KeyboardEvent<HTMLTableRowElement>) => {
                             if (e.key === 'Enter') onRowClick(row);
                           }
                         : undefined
                     }
                     className={cn(
                       'transition-colors',
-                      onRowClick && 'cursor-pointer hover:bg-surface-sunken focus:bg-surface-sunken focus:outline-none'
+                      onRowClick && 'cursor-pointer hover:bg-brand/[0.05] focus:bg-brand/[0.07] focus:outline-none'
                     )}
                   >
                     {columns.map((col) => (
                       <td
                         key={col.id}
                         className={cn(
-                          'px-4 py-3.5 text-caption text-ink align-middle',
+                          'px-4 first:pl-7 py-3.5 text-caption text-ink align-middle',
                           col.align === 'right' && 'text-right',
                           col.className
                         )}
@@ -189,7 +199,7 @@ export function DataTable<T>({
                         {actions(row)}
                       </td>
                     )}
-                  </motion.tr>
+                  </Tr>
                 ))}
               </AnimatePresence>
             </tbody>
@@ -201,27 +211,19 @@ export function DataTable<T>({
       <ul className="md:hidden space-y-3">
         <AnimatePresence initial={false}>
           {sortedRows.map((row, i) => (
-            <motion.li
+            <Li
               key={rowKey(row)}
-              layout={!reduce}
-              initial={reduce ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={reduce ? undefined : { opacity: 0 }}
-              transition={{
-                duration: 0.3,
-                delay: Math.min(i * 0.03, 0.25),
-                ease: EASE_EDITORIAL,
-              }}
+              {...rowMotion(i, 10, 0.03)}
               onClick={onRowClick ? () => onRowClick(row) : undefined}
               className={cn(
-                'rounded-2xl border border-hairline bg-surface-raised shadow-e-1 overflow-hidden',
+                'rounded-[0.7rem] border border-hairline-strong/80 bg-surface-raised overflow-hidden',
                 onRowClick && 'active:scale-[0.99] transition-transform'
               )}
             >
               <dl className="p-4 space-y-2.5">
                 {mobileColumns.map((col) =>
                   col.primary ? (
-                    <div key={col.id} className="text-title-sm font-display font-bold text-ink">
+                    <div key={col.id} className="text-title-sm font-display text-ink">
                       {col.cell(row)}
                     </div>
                   ) : (
@@ -229,7 +231,7 @@ export function DataTable<T>({
                       key={col.id}
                       className="flex items-baseline justify-between gap-4 text-caption"
                     >
-                      <dt className="text-ink-faint shrink-0">{col.header}</dt>
+                      <dt className="ed-label text-[0.66rem] text-ink-faint shrink-0 pt-[0.15em]">{col.header}</dt>
                       <dd className="text-ink font-medium text-right min-w-0 truncate">
                         {col.cell(row)}
                       </dd>
@@ -239,11 +241,11 @@ export function DataTable<T>({
               </dl>
 
               {actions && (
-                <div className="px-4 py-3 border-t border-hairline bg-surface-sunken flex items-center justify-end gap-2">
+                <div className="px-4 py-3 border-t border-dashed border-hairline-strong bg-surface-sunken flex items-center justify-end gap-2">
                   {actions(row)}
                 </div>
               )}
-            </motion.li>
+            </Li>
           ))}
         </AnimatePresence>
       </ul>

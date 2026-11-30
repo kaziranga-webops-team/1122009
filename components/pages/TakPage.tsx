@@ -4,6 +4,7 @@ import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import TakTV from "@/components/tak/TakTV";
+import MemeWall from "@/components/tak/MemeWall";
 
 export default function TakPage() {
   return (
@@ -14,9 +15,18 @@ export default function TakPage() {
           tone="ink"
           ground="rani"
           title={["Kaziranga Tak"]}
-          intro="The house news show. Two reporters, one mic, and everything the group chat was talking about."
+          intro={
+            <>
+              The house news show. Two reporters, one mic, and everything the group chat was talking about, with the{" "}
+              <a href="#memes" className="kz-focus font-semibold text-[#f6b51e] underline-offset-4 hover:underline">
+                meme wall
+              </a>{" "}
+              after the bulletin.
+            </>
+          }
         />
         <TakTV />
+        <MemeWall />
       </main>
       <KzFooter />
     </div>

@@ -14,6 +14,8 @@ import {
   Globe,
   Megaphone,
   UsersRound,
+  Ticket,
+  Trophy,
   type LucideIcon,
 } from 'lucide-react';
 import type { UserRole } from '@/types/portal';
@@ -49,13 +51,17 @@ export interface NavSection {
 /** What every member comes to do: see what's on, join it, track it. */
 const youSection: NavSection = {
   id: 'you',
-  label: 'For you',
+  label: 'Member',
   items: [
     { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
-    { label: 'Events', href: '/dashboard/events', icon: Calendar },
-    { label: 'My registrations', href: '/dashboard/my-registrations', icon: CalendarCheck },
+    { label: 'Events', href: '/dashboard/events', icon: Calendar, match: ['/dashboard/events'] },
+    { label: 'My tickets', href: '/dashboard/my-registrations', icon: Ticket },
+    { label: 'House cup', href: '/dashboard/house-cup', icon: Trophy },
   ],
 };
+
+/** The member's four places, in the bottom bar on phones (in this order). */
+export const MEMBER_TABS: NavItem[] = youSection.items;
 
 /**
  * Running events. Community heads, RCs and admins all organise; only the
@@ -106,7 +112,7 @@ function workSection(role?: UserRole): NavSection | null {
   if (!items.length) return null;
   return {
     id: 'work',
-    label: 'Your work',
+    label: 'Organise',
     action: organiseItems(role).length ? { label: 'New event', href: '/admin/events/new', icon: PlusCircle } : undefined,
     items,
   };
