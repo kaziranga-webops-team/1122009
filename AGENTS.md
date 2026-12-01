@@ -1,0 +1,123 @@
+# Kaziranga House: project guide for coding agents
+
+This file tells any coding agent or new contributor how this project works, what exists, and how to change it safely. Read it before editing. Deeper design notes are in `docs/portal-redesign-strategy.md`.
+
+## 1. What this is
+
+Kaziranga House is one of the student houses of the **IIT Madras BS degree** (an online programme, so members live all over India). This repo is the house's:
+
+- **Public website**: home, communities, council, meetups, events, Kaziranga Tak (news show + meme wall), Study zone, IITM corner.
+- **Member portal** (`/dashboard`, `/admin`, `/super-admin`): members register for events, track their tickets, see the region leaderboard; organisers run events; super admins manage people and edit the public site.
+
+Audience: students on phones first, laptops second. Copy is plain English, sentence case, friendly, short.
+
+## 2. Stack and commands
+
+- Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4.
+- Motion: framer-motion 12 (import from `framer-motion`), GSAP (public site only), Lenis smooth scroll (public site only, never inside the portal).
+- Data: Firebase (Auth + Firestore), Supabase (Postgres over REST) for website content, Google Sheets (legacy feeds), Cloudinary (uploads), a public Google Calendar `.ics` (academic dates).
+- Icons: `lucide-react`; animated versions in `components/icons/animated/` (see its README).
+
+```
+npm run dev          # dev server on :3000 (uses .env.local)
+npm run build        # production build (also the strictest compile check)
+npm run typecheck    # tsc --noEmit
+```
+
+**Demo mode (no sign-in needed):** set `NEXT_PUBLIC_USE_MOCK_FIREBASE=true` and run the app. The portal then signs you in as a demo user and uses in-browser test data (`lib/portal/firebase/mockData.ts`, `mockSeed.ts`, stored in localStorage via `mockStore.ts`). A launch config named `dev-mock` exists in `.claude/launch.json` for tools that read it. Only one `next dev` can run per folder; stop any other first. Clear localStorage keys starting `kazi_` to reset demo data.
+
+Never commit `.env*` files or service-account keys. `.env.example` lists every variable.
+
+## 3. Folder map
+
+```
+app/                      routes (App Router)
+  page.tsx                public home
+  communities|council|meetups|events|tak|study|iitm/   public pages
+  dashboard/              member portal (home, events, my-registrations = "My tickets", house-cup, profile, notifications)
+  admin/                  organiser screens (events, registrations, announcements, community pages, website content editor)
+  super-admin/            people, roles, access list, audit log, tenures
+  api/                    server routes (see section 5)
+  kz.css, kz-calm.css, kz-scene.css   public-site design system
+  portal.css              portal tokens, patterns and utilities
+  providers.tsx           global providers; decides portal shell vs public pages
+components/
+  kz/                     public-site building blocks (header, footer, hero, motifs, TicketCard)
+  home/                   home page sections (KzEvents + MomentumRail carousel, Story, Council...)
+  pages/                  one component per public page
+  meetups/ tak/ iitm/ study/ communities/   page-specific parts
+  leaderboard/            region leaderboard (podium + standings)
+  portal/
+    layout/               shell: Sidebar, Navbar (top bar), BottomNav (phones), AccountMenu, Sheet, CommandPalette, navConfig
+    ui/                   base components (Button, Card, Modal, Field, DataTable, Toast...)
+    fx/                   interaction kit (notification stack, registration receipt, tear button, swipe tabs...) + README
+    patterns/             Indian folk-art patterns and region art + README
+    events/ home/ admin/ super-admin/ notifications/
+  icons/animated/         animated icon set + README
+context/                  AuthContext, NotificationContext, TenureContext
+lib/                      data access and helpers (see section 5); lib/portal/* for the portal
+types/portal.ts           portal data types (EventItem, Registration, UserProfile, NotificationItem...)
+docs/                     design strategy and system notes
+public/                   images (regions/, heritage/, hero/), fonts (Akasha)
+```
+
+## 4. Portal structure
+
+- **Roles** (`types/portal.ts`): `USER`, `COMMUNITY_HEAD`, `RC` (regional coordinator), `ADMIN`, `SUPER_ADMIN`. All checks live in `lib/portal/permissions.ts`; use those helpers, never compare role strings in components.
+- **Navigation** (`components/portal/layout/navConfig.ts`): Member (Home, Events, My tickets, House cup) for everyone; Organise for organisers; House and Website hubs for super admins. Desktop: full-height sidebar with the account at its foot. Tablet: icon rail. Phone: bottom tab bar plus an account sheet from the top-right avatar.
+- **Events** live in Firestore at `tenures/{tenure}/mainEvents/{festival}/events/{event}` with `registrations` (and optional `subEvents`) underneath. A festival page lists its activities; an activity page (`app/dashboard/events/[id]/subevents/[subEventId]`) has the registration card.
+- **Registration flow**: Register → one-step form pre-filled from the profile (`RegistrationModal`) → a printed ticket (`fx/RegistrationReceipt`, loaded lazily) → tear the stub or tap anywhere to close. The registration is saved before the ticket appears.
+- **Notifications**: Firestore `notifications`, addressed to a user id/email, `GLOBAL`, or `SUPER_ADMIN`. The bell opens a swipeable notification stack; toasts use the same stack (`useToast()` API in `components/portal/ui/Toast.tsx`).
+- **Region leaderboard ("House cup")**: `lib/leaderboard.ts` (pure scoring; +1 per confirmed participant once the event has happened; 10/7/5/3 for winner, runner-ups, honourable mention, matched by roll number, team name or name) and `GET /api/leaderboard` (aggregate only, no personal data, cached 5 min). Shown only on `/dashboard/house-cup`.
+- **Website content editor** (`/admin/content/[resource]`, `components/portal/admin/ContentManager.tsx`): one sheet per Supabase table. Lists with a website order are arranged by **dragging rows** (grip handle or arrow keys); `sort_order` is never typed by hand (`DragRow.tsx` computes it). Resources: events, council_members, gallery_items, meetups, episodes, study_links, revision_sessions, academic_dates, study_resources, iitm_links, course_channels, site_images, site_sections.
+
+## 5. Data and server routes
+
+| Source | Where | Used for |
+|---|---|---|
+| Supabase (Postgres REST) | `lib/content.ts`, `app/api/admin/content/[resource]` | everything the public site shows that admins edit |
+| Firestore (client + `lib/portal/firebase/admin.ts` on the server) | `lib/portal/*`, `context/*` | users, roles, events, registrations, notifications, access requests, `linkReports` |
+| Google Sheets | `lib/sheets.ts`, `app/api/{events,episodes,gallery,council,meetups}` | older feeds, cached 5 min |
+| Google Calendar (public `.ics`) | `app/api/iitm-calendar` (env `IITM_CALENDAR_ICS` overrides the feed) | academic dates and deadlines, cached 30 min |
+| Cloudinary | `app/api/admin/upload` | image uploads |
+
+Client code only calls `/api/*`; sheet URLs and keys stay on the server. `useFeed(path)` in `lib/feeds.ts` is the shared cached client fetch.
+
+**Academic calendar**: `useAcademicDates()` in `lib/study/calendar.ts` merges the Google Calendar feed with dates added in the portal (deduplicated) and is the single source for the Study zone and IITM corner calendars (`components/study/hub/AcademicCalendar.tsx`). Titles are classified into kinds (Quiz, OPPE, End term, Deadline...) by `kindFromTitle`.
+
+**Link reports**: anyone can report an out-of-date link from the Study zone or IITM corner (`components/study/ReportLink.tsx` → `POST /api/link-reports`). Reports are stored in Firestore `linkReports` and super admins get a notification pointing to the right editor. Rate limited per IP.
+
+## 6. Design system and rules
+
+Two visual languages that share a palette:
+
+- **Public site ("kz")**: `app/kz.css`. Colours: cream `#f5e9cf`, ink `#1c130c`, forest `#0f5e48`, gamosa red `#c8102e`, marigold `#f6b51e`, cobalt `#2343b8`, rani `#e2387a`, brass `#9c5d14`. Type: Yatra One (titles, `.kz-serif`/`.kz-display`), Akasha (signwriter labels), Mukta (body).
+- **Portal**: tokens in `app/portal.css` as RGB triplets (`--surface`, `--ink`, `--brand`, `--ed-accent`...) used through classes like `bg-surface-raised`, `text-ink`, `border-hairline`. Light = cream paper; dark = night indigo with marigold. Indian folk-art patterns (gamosa, mekhela, alpana, kolam, jaali, Warli, Madhubani...) are in `components/portal/patterns/`; each member's region has its own tradition via `getRegionArt(region)`.
+
+Rules that came from real feedback (follow them):
+
+1. **Restraint.** Flat cards by default; soft shadow only for floating layers; no hard offset "3D" shadows on everyday elements. One strong pattern moment per screen at most. No eyebrow labels (small uppercase tags above titles).
+2. **Exact radii.** Nested radius = outer radius minus padding (16px card with 8px padding → 8px rows). Keep a small set: 6, 8, 12, 16px, full.
+3. **Motion is quiet.** Transform and opacity only, under ~300ms for routine UI. Nothing animates constantly. Calendars have no animation at all. Always respect `prefers-reduced-motion`.
+4. **Simple flows.** One obvious primary action per screen; forms pre-filled; no extra confirmation steps; popups only where unavoidable (inline expanding forms preferred).
+5. **Phones first.** No horizontal scroll at 375px; tap targets at least 44px; primary actions in thumb reach.
+6. **Performance.** Heavy pieces load lazily (`components/portal/fx/lazy.tsx`); import animated icons per file; no per-row motion in long lists.
+7. **Copy.** Sentence case, plain verbs ("Register", "Send report"), no jargon, errors say what to do next.
+
+## 7. Working conventions
+
+- Run `npm run typecheck` after changes; run `npm run build` before shipping anything large.
+- Don't add npm dependencies unless there is no reasonable alternative.
+- Keep data logic, permissions and Firestore paths intact when restyling; reuse helpers in `lib/`.
+- Test portal changes in demo mode; check 375px and desktop widths.
+- Don't write test data into the live Firebase or Supabase.
+- Comments explain *why*, in plain language, matching the existing style.
+
+## 8. Known gaps and next steps
+
+- Portal Home is not yet reordered as planned (greeting band, "needs you", open events, House cup snippet, notices).
+- My tickets, notifications and admin screens still use the older layouts with the new tokens.
+- Link reports have no list screen yet (super admins see them as notifications only); regular admins are not notified.
+- Event results are free text; the leaderboard matches them to registrations and flags what it cannot match. Picking winners from the registration list would make it exact.
+- Recurring Google Calendar events (RRULE) show only their first date.
+- The live `iitm_links` table still contains some outdated entries that need editing in the portal.

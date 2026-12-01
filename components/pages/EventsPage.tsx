@@ -116,7 +116,7 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
                 alt=""
                 fill
                 sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                className="object-cover"
                 unoptimized
                 onError={() => setBroken(true)}
               />
@@ -168,7 +168,7 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
           ) : (
             <span className="text-[0.88rem] text-[#1c130c]/60">{event.status === "past-unrecorded" ? "Not recorded" : "Recording soon"}</span>
           )}
-          <span className="grid h-9 w-9 place-items-center rounded-full border-2 border-[#1c130c] text-[#1c130c] transition-colors duration-300 group-hover:bg-[#1c130c] group-hover:text-[#f6b51e]">
+          <span className="grid h-9 w-9 place-items-center rounded-full border border-[#1c130c]/20 bg-[#fffaf0]/70 text-[#1c130c] transition-colors duration-300 group-hover:border-[#1c130c] group-hover:bg-[#1c130c] group-hover:text-[#f6b51e]">
             <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:rotate-45" />
           </span>
         </div>

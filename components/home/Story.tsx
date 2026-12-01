@@ -7,7 +7,7 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, typ
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { JOIN_URL } from "@/components/kz/KzHeader";
-import { Burst, ChapterTitle, Gamosa, MuseumLabel, Postmark, Signboards, Stamp } from "@/components/kz/Motifs";
+import { Burst, ChapterTitle, Gamosa, Postmark, Signboards, Stamp } from "@/components/kz/Motifs";
 import { HERITAGE, type Heritage } from "@/lib/heritage";
 import { POSTERS } from "@/lib/posters";
 import { useContent } from "@/hooks/useData";
@@ -101,18 +101,24 @@ export function PosterHero() {
             />
           </Paste>
 
-          <Paste delay={0.22} rotate={7} className="absolute bottom-[2%] right-[0%] w-[44%]">
-            <figure className="kz-cutout">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={HERITAGE.elephant.src} alt={HERITAGE.elephant.alt} className="aspect-[3/2] w-full object-cover" />
-            </figure>
-          </Paste>
+          {/* A house across India: three regions, as a fanned strip of stamps. */}
+          <div className="absolute bottom-[1%] right-[-1%] w-[46%]">
+            {(["mumbai", "chennai", "kolkata"] as const).map((r, i) => (
+              <Paste key={r} delay={0.22 + i * 0.06} rotate={[-9, 3, 12][i]} className={`absolute bottom-0 w-[54%] ${["right-[46%]", "right-[22%] bottom-[6%]", "right-0"][i]}`}>
+                <Stamp value={["₹ 2", "₹ 3", "₹ 5"][i]} bg="#f5e9cf">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={`/images/regions/${r}-640.webp`} alt="" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+                </Stamp>
+              </Paste>
+            ))}
+          </div>
 
+          {/* The house seal. */}
           <Paste delay={0.3} rotate={-8} className="absolute right-[3%] top-[0%] w-[22%]">
-            <figure className="kz-cutout rounded-full p-[5px]">
+            <span className="block rounded-full bg-[#f5e9cf] p-[6%] shadow-[0_10px_24px_-12px_rgba(28,19,12,0.6)] ring-4 ring-[#f6b51e]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={HERITAGE.hoopoe.src} alt={HERITAGE.hoopoe.alt} className="aspect-square w-full rounded-full object-cover object-[50%_40%]" />
-            </figure>
+              <img src="/kaziranga-logo.svg" alt="The Kaziranga House seal" className="aspect-square w-full rounded-full object-cover" />
+            </span>
           </Paste>
 
           <Paste delay={0.36} rotate={0} className="absolute bottom-[6%] left-[-2%] z-10">
@@ -188,7 +194,7 @@ export function TheLand() {
                 <div className="kz-folio overflow-hidden bg-[#f5e9cf]">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={images[v.slot] ? cdnImage(images[v.slot].url, 700) : v.art.src}
+                    src={images[v.slot] ? cdnImage(images[v.slot].url, 700) : "/images/hero/kaziranga-day-1200.webp"}
                     alt={images[v.slot] ? images[v.slot].alt : v.art.alt}
                     loading="lazy"
                     className="aspect-[4/5] w-full object-cover object-top"
@@ -203,7 +209,6 @@ export function TheLand() {
                 </h3>
                 <p className="kz-body mt-1.5 text-[#4a3a29] sm:mt-2">{v.text}</p>
                 {/* The credit belongs to the original artwork, not to an uploaded picture. */}
-                {!images[v.slot] && <MuseumLabel art={v.art} className="mt-3 hidden sm:block" />}
               </div>
             </motion.li>
           ))}
@@ -287,7 +292,7 @@ const DOORS: { slot: string; title: string; line: string; href: string; art?: He
 export function Gatherings() {
   const reduce = useReducedMotion();
   const images = useSiteImages();
-  const art = (d: (typeof DOORS)[number]) => (images[d.slot] ? cdnImage(images[d.slot].url, 600) : d.art?.src);
+  const art = (d: (typeof DOORS)[number]) => (images[d.slot] ? cdnImage(images[d.slot].url, 600) : "/images/hero/kaziranga-day-1200.webp");
   return (
     <section id="doors" className="kz-font relative scroll-mt-[var(--kz-header-h)] bg-[#ebd9b2] pb-24 pt-20 text-[#1c130c] md:pb-32 md:pt-28">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
@@ -369,13 +374,12 @@ export function ComeHome() {
           <div className="kz-folio--dark kz-folio overflow-hidden">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={pic ? cdnImage(pic.url, 1200) : HERITAGE.kantha.src}
-              alt={pic ? pic.alt : HERITAGE.kantha.alt}
+              src={pic ? cdnImage(pic.url, 1200) : "/images/regions/kolkata-1200.webp"}
+              alt={pic ? pic.alt : "An illustration of Howrah Bridge, Kolkata"}
               loading="lazy"
               className="aspect-[1.55] w-full object-cover"
             />
           </div>
-          {!pic && <MuseumLabel art={HERITAGE.kantha} dark className="mt-5" />}
         </figure>
 
         <div>

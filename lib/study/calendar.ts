@@ -30,6 +30,7 @@ export const KIND_COLOURS: Record<string, { bg: string; ink: string }> = {
   Results: { bg: "#0f5e48", ink: "#f5e9cf" },
   Registration: { bg: "#f6b51e", ink: "#1c130c" },
   Term: { bg: "#9c5d14", ink: "#fff" },
+  Deadline: { bg: "#e3a936", ink: "#1c130c" },
 };
 export const kindColour = (kind: string) => KIND_COLOURS[kind] ?? { bg: "#ebd9b2", ink: "#1c130c" };
 
@@ -79,7 +80,42 @@ export function upcomingExams(dates: AcademicDate[], within = 21, audience = "Te
 }
 
 /** The calendar, shared across pages for the visit. */
+/** What kind of date a Google Calendar title is, in the calendar's own words. */
+export function kindFromTitle(title: string): string {
+  const t = title.toLowerCase();
+  if (/deadline|last date|due/.test(t)) return "Deadline";
+  if (/oppe/.test(t)) return "OPPE";
+  if (/quiz/.test(t)) return "Quiz";
+  if (/end ?term|et/.test(t)) return "End term";
+  if (/exam/.test(t)) return "Exam";
+  if (/result/.test(t)) return "Results";
+  if (/registration|register/.test(t)) return "Registration";
+  return "Term";
+}
+
+type GoogleEvent = { title: string; start: string; end: string | null; description?: string };
+const istDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date(iso));
+
+/**
+ * Every academic date the site knows, for the Study zone and the IITM corner
+ * alike: the programme's public Google Calendar (deadlines, quizzes, OPPEs,
+ * kept current by IITM) plus anything added by hand in the portal
+ * (Website → Academic calendar). A date in both is shown once.
+ */
 export function useAcademicDates(): AcademicDate[] | undefined {
   const rows = useFeed<AcademicDate[]>("/api/academic-dates");
-  return Array.isArray(rows) ? rows : undefined;
+  const google = useFeed<GoogleEvent[]>("/api/iitm-calendar");
+  if (!Array.isArray(rows) && !Array.isArray(google)) return undefined;
+  const fromGoogle: AcademicDate[] = (Array.isArray(google) ? google : []).map((e) => {
+    const starts = istDay(e.start);
+    const ends = e.end ? istDay(e.end) : "";
+    return { title: e.title, kind: kindFromTitle(e.title), starts_on: starts, ends_on: ends !== starts ? ends : "", audience: "Everyone", term: "", note: e.description ?? "", url: "" };
+  });
+  const seen = new Set<string>();
+  return [...(Array.isArray(rows) ? rows : []), ...fromGoogle].filter((d) => {
+    const k = `${d.starts_on}|${d.title.trim().toLowerCase()}`;
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  });
 }

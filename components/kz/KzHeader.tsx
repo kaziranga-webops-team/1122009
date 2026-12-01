@@ -7,7 +7,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { ChevronDown, LogIn, LayoutDashboard } from "lucide-react";
+import { BookOpen, ChevronDown, Landmark, LogIn, LayoutDashboard } from "lucide-react";
+
+const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark };
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { useAuth } from "@/context/AuthContext";
 import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
@@ -19,25 +21,19 @@ export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 type NavLink = { label: string; href: string; line?: string };
 type NavItem = { label: string; href: string } | { label: string; id: string; links: NavLink[] };
 
-/** Four things in the bar: two pages, and two families of pages that open a short list. */
+/** The bar: the house's pages side by side, and Study, which opens a short list. */
 const NAV: NavItem[] = [
   { label: "Communities", href: "/communities" },
   { label: "Council", href: "/council" },
+  { label: "Meetups", href: "/meetups" },
+  { label: "Events", href: "/events" },
+  { label: "Kaziranga Tak", href: "/tak" },
   {
-    label: "Gatherings",
-    id: "gatherings",
-    links: [
-      { label: "Meetups", href: "/meetups", line: "Meet the house in your city" },
-      { label: "Events", href: "/events", line: "Guest sessions, Aarohan, Curiosity Hour" },
-      { label: "Kaziranga Tak", href: "/tak", line: "The house news show and the meme wall" },
-    ],
-  },
-  {
-    label: "Study",
+    label: "Study resources",
     id: "study",
     links: [
       { label: "Study zone", href: "/study", line: "Notes, revision sessions, channels and grades" },
-      { label: "IITM corner", href: "/iitm", line: "Official portals, exams, rules and help" },
+      { label: "IITM corner", href: "/iitm", line: "Official portals, exams, rules, help and the calendar" },
     ],
   },
 ];
@@ -158,7 +154,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
       : `bg-transparent ${lightText ? "text-[#f5e9cf]" : "text-[#1c130c]"}`;
 
   const topLink = (active: boolean) =>
-    `kz-focus relative inline-flex items-center gap-1.5 whitespace-nowrap px-3 py-2.5 text-[0.98rem] font-medium transition-colors ${
+    `kz-focus relative inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.95rem] font-medium transition-colors xl:px-3 xl:text-[1.04rem] ${
       active
         ? lightText
           ? "text-[#f6b51e]"
@@ -176,7 +172,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
         className="kz-font fixed inset-x-0 top-0 z-50"
       >
         <div className={`transition-[background-color,color,box-shadow] duration-500 ${bar}`}>
-          <div className="mx-auto flex h-[var(--kz-header-h)] max-w-[90rem] items-center justify-between gap-6 px-5 sm:px-8 md:px-12">
+          <div className="mx-auto flex h-[var(--kz-header-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
             <Link href="/" className="kz-focus flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
               <Image src="/logo.png" alt="" width={44} height={44} priority className="h-10 w-10 rounded-full sm:h-11 sm:w-11" />
               <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem]">Kaziranga House</span>
@@ -184,7 +180,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
 
             {/* ── five things, laptop and up ── */}
             <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-              <ul className="flex items-center gap-1">
+              <ul className="flex items-center gap-0.5 xl:gap-1">
                 {nav.map((item) => {
                   if (!("links" in item)) {
                     const active = isActive(item.href);
@@ -214,22 +210,28 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                             animate={{ opacity: 1, y: 0 }}
                             exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
                             transition={{ duration: 0.26, ease: SOFT }}
-                            // Hangs from the left edge of its button, just under the bar.
-                            className="absolute left-0 top-[calc(100%+0.5rem)] w-max min-w-[15rem] max-w-[19rem]"
+                            // Hangs from the right edge of its button (it is the last item), just under the bar.
+                            className="absolute right-0 top-[calc(100%+0.5rem)] w-[20rem]"
                           >
-                            <ul className="kz-folio bg-[#f5e9cf] p-2 text-[#1c130c]">
+                            <ul className="rounded-[16px] border border-[#1c130c]/10 bg-[#fffaf0] p-2 text-[#1c130c] shadow-[0_18px_40px_-20px_rgba(28,19,12,0.45)]">
                               {item.links.map((l) => {
                                 const here = isActive(l.href);
+                                const Icon = LINK_ICONS[l.href] ?? BookOpen;
                                 return (
                                   <li key={l.href}>
                                     <Link
                                       href={l.href}
                                       onClick={() => setOpenId(null)}
                                       aria-current={here ? "page" : undefined}
-                                      className={`kz-focus block px-3.5 py-3 transition-colors ${here ? "bg-[#c8102e] text-[#f5e9cf]" : "hover:bg-[#ebd9b2]"}`}
+                                      className={`kz-focus group flex items-start gap-3 rounded-[8px] px-3 py-3 transition-colors duration-200 ${here ? "bg-[#c8102e]/[0.08]" : "hover:bg-[#1c130c]/[0.05]"}`}
                                     >
-                                      <span className="block text-[0.98rem] font-semibold leading-tight">{l.label}</span>
-                                      {l.line && <span className={`mt-0.5 block text-[0.8rem] leading-snug ${here ? "text-[#f5e9cf]/80" : "text-[#5e4a35]"}`}>{l.line}</span>}
+                                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[8px] transition-transform duration-200 group-hover:-translate-y-0.5 ${here ? "bg-[#c8102e] text-[#f5e9cf]" : "bg-[#2343b8] text-[#f6b51e]"}`}>
+                                        <Icon size={17} aria-hidden="true" />
+                                      </span>
+                                      <span className="min-w-0">
+                                        <span className={`block text-[0.98rem] font-semibold leading-tight ${here ? "text-[#c8102e]" : ""}`}>{l.label}</span>
+                                        {l.line && <span className="mt-1 block text-[0.82rem] leading-snug text-[#5e4a35]">{l.line}</span>}
+                                      </span>
                                     </Link>
                                   </li>
                                 );
@@ -248,7 +250,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
               {!sheet && (
                 <Link
                   href={portal.href}
-                  className={`kz-focus hidden items-center gap-2 px-2 py-2.5 text-[0.95rem] font-medium transition-colors lg:inline-flex ${lightText ? "text-[#f5e9cf]/85 hover:text-[#f5e9cf]" : "text-[#1c130c]/75 hover:text-[#1c130c]"}`}
+                  className={`kz-focus hidden items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.95rem] font-medium transition-colors lg:inline-flex xl:text-[1.02rem] ${lightText ? "text-[#f5e9cf]/85 hover:text-[#f5e9cf]" : "text-[#1c130c]/75 hover:text-[#1c130c]"}`}
                 >
                   <portal.Icon size={15} />
                   {portal.label}

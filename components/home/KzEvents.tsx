@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { loadFeed, peekFeed } from "@/lib/feeds";
 import Link from "next/link";
-import { ArrowRight, MapPin, Mic, Trophy, X } from "lucide-react";
+import { ArrowRight, MapPin, Mic, Trophy } from "lucide-react";
 import {
   fetchEvents,
   getCachedEvents,
@@ -180,38 +180,23 @@ function Action({ item, className = "" }: { item: Item; className?: string }) {
 }
 
 /** An event, session, meetup or episode, as a cinema ticket. */
-function FeedTicket({ item, onOpen }: { item: Item; onOpen: (i: Item) => void }) {
+function FeedTicket({ item }: { item: Item }) {
   const kind = KIND[item.kind as Exclude<Kind, "results">];
-  const more = Boolean(item.description);
   return (
     <TicketCard stock={kind.stock} poster={<Poster item={item} />}>
-      <div className="flex items-start justify-between gap-3">
-        <span className="kz-label text-[#1c130c]/75">{item.series ?? kind.label}</span>
-        <DateStamp date={asDate(item.time)} className="shrink-0 text-[0.78rem]" />
+      <div className="flex items-center justify-between gap-2">
+        <span className="truncate text-[0.78rem] font-semibold text-[#1c130c]/70">{item.series ?? kind.label}</span>
+        <DateStamp date={asDate(item.time)} className="shrink-0" />
       </div>
-      <h3 className="kz-serif mt-2 text-[1.3rem] leading-tight text-[#1c130c]">
-        {more ? (
-          <button type="button" onClick={() => onOpen(item)} className="kz-focus text-left after:absolute after:inset-0 after:content-['']">
-            {item.title}
-          </button>
-        ) : (
-          item.title
-        )}
-      </h3>
+      <h3 className="kz-serif mt-1.5 line-clamp-2 text-[1.05rem] leading-snug text-[#1c130c]">{item.title}</h3>
       {item.place && (
-        <p className="mt-1.5 inline-flex min-w-0 items-center gap-1.5 text-[0.82rem] font-semibold text-[#5e4a35]">
-          {item.kind === "meetup" ? <MapPin size={13} /> : <Mic size={13} />}
+        <p className="mt-1 inline-flex min-w-0 items-center gap-1.5 text-[0.78rem] font-semibold text-[#5e4a35]">
+          {item.kind === "meetup" ? <MapPin size={12} /> : <Mic size={12} />}
           <span className="truncate">{item.place}</span>
         </p>
       )}
-      {item.description && <p className="mt-2 line-clamp-3 text-[0.9rem] leading-snug text-[#1c130c]/80">{item.description}</p>}
-      <div className="relative z-[1] mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 pt-4">
+      <div className="mt-auto pt-3">
         <Action item={item} />
-        {more && (
-          <button type="button" onClick={() => onOpen(item)} className="kz-focus text-[0.85rem] font-semibold underline underline-offset-4">
-            Read more
-          </button>
-        )}
       </div>
     </TicketCard>
   );
@@ -264,59 +249,9 @@ function ResultsBoard({ item }: { item: Item }) {
   );
 }
 
-/** The whole description of a session or event, with its link. */
-function Details({ item, onClose }: { item: Item; onClose: () => void }) {
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const { overflow } = document.body.style;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [onClose]);
-
-  const kind = KIND[item.kind as Exclude<Kind, "results">];
-  return (
-    <div className="fixed inset-0 z-[90] flex items-end justify-center p-0 sm:items-center sm:p-6" role="dialog" aria-modal="true" aria-label={item.title}>
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-[#1c130c]/70" />
-      <div className="kz-font relative flex max-h-[90vh] w-full max-w-xl flex-col overflow-hidden rounded-t-[1.5rem] bg-[#f5e9cf] text-[#1c130c] shadow-2xl sm:rounded-[1.5rem]">
-        <div className="relative shrink-0">
-          <Poster item={item} />
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            autoFocus
-            className="kz-focus absolute right-3 top-3 grid h-10 w-10 place-items-center rounded-full bg-[#1c130c] text-[#f5e9cf]"
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <div className="overflow-y-auto p-6">
-          <div className="flex items-center justify-between gap-3">
-            {kind && <span className="kz-label text-[#c8102e]">{kind.label}</span>}
-            <DateStamp date={asDate(item.time)} className="text-[0.85rem]" />
-          </div>
-          <h3 className="kz-serif mt-2 text-[1.7rem] leading-tight">{item.title}</h3>
-          {item.place && <p className="mt-1 text-[0.95rem] font-semibold text-[#5e4a35]">{item.place}</p>}
-          <p className="mt-4 whitespace-pre-line text-[1rem] leading-relaxed text-[#1c130c]/85">{item.description}</p>
-          {item.href && item.cta && (
-            <div className="mt-6">
-              <Action item={item} />
-            </div>
-          )}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 export default function KzEvents() {
   const [portal, setPortal] = useState<PortalEvent[]>(() => peekFeed<PortalEvent[]>("/api/house-events") ?? []);
   const [sessions, setSessions] = useState<EventRow[]>(() => getCachedEvents() || []);
-  const [open, setOpen] = useState<Item | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -330,7 +265,6 @@ export default function KzEvents() {
   const now = Date.now();
   const shown = feed([...fromPortal(portal, now), ...fromSessions(sessions)]);
 
-  const close = useCallback(() => setOpen(null), []);
 
   return (
     <section id="events" className="kz-font bg-[#f5e9cf] text-[#1c130c]">
@@ -345,7 +279,7 @@ export default function KzEvents() {
             label="Lately in the house"
             items={shown.map((item) => ({
               key: item.key,
-              node: item.kind === "results" ? <ResultsBoard item={item} /> : <FeedTicket item={item} onOpen={setOpen} />,
+              node: item.kind === "results" ? <ResultsBoard item={item} /> : <FeedTicket item={item} />,
             }))}
           />
         </div>
@@ -360,7 +294,6 @@ export default function KzEvents() {
         </Link>
       </div>
 
-      {open && <Details item={open} onClose={close} />}
     </section>
   );
 }

@@ -21,7 +21,6 @@ const pad = (n: number) => String(n).padStart(2, "0");
 const dayKey = (y: number, m: number, d: number) => `${y}-${pad(m + 1)}-${pad(d)}`;
 const monthName = (y: number, m: number) =>
   new Date(Date.UTC(y, m, 1)).toLocaleDateString("en-IN", { timeZone: "UTC", month: "long", year: "numeric" });
-const isExam = (d: AcademicDate) => EXAM_KINDS.includes(d.kind);
 
 /** "15 Nov" or, for a window, "19 – 20 Nov". */
 function span(d: AcademicDate): string {
@@ -36,10 +35,17 @@ function span(d: AcademicDate): string {
  * registration windows show as a quiet dot. Under the month, its dates as a
  * short list; tapping a day shows just that day.
  */
-export default function AcademicCalendar() {
-  const dates = useAcademicDates();
+export default function AcademicCalendar({
+  dates: given,
+  highlight = EXAM_KINDS,
+  defaultAll = true,
+}: { dates?: AcademicDate[]; highlight?: string[]; defaultAll?: boolean } = {}) {
+  // The Study zone reads its own table; the IITM corner passes in the Google Calendar's dates.
+  const fetched = useAcademicDates();
+  const dates = given ?? fetched;
+  const isExam = (d: AcademicDate) => highlight.includes(d.kind);
   const today = todayInIndia();
-  const [all, setAll] = useState(false);
+  const [all, setAll] = useState(defaultAll);
   const [month, setMonth] = useState(() => ({ y: +today.slice(0, 4), m: +today.slice(5, 7) - 1 }));
   const [picked, setPicked] = useState<string | null>(null);
 
@@ -151,7 +157,13 @@ export default function AcademicCalendar() {
                 style={fill ? { background: fill.bg, color: fill.ink } : undefined}
               >
                 {n}
-                {!exam && items.length > 0 && <span className="absolute bottom-1 h-1 w-1 rounded-full bg-[#0f5e48]" aria-hidden="true" />}
+                {!exam && items.length > 0 && (
+                  <span
+                    className="absolute bottom-1 h-1 w-1 rounded-full"
+                    style={{ background: items.some((x) => x.kind === "Deadline") ? "#e3a936" : "#0f5e48" }}
+                    aria-hidden="true"
+                  />
+                )}
               </button>
             );
           })}
@@ -166,6 +178,12 @@ export default function AcademicCalendar() {
             {k}
           </span>
         ))}
+        {all && shown.some((d) => d.kind === "Deadline") && (
+          <span className="inline-flex items-center gap-1.5">
+            <span className="h-1.5 w-1.5 rounded-full bg-[#e3a936]" aria-hidden="true" />
+            Deadline
+          </span>
+        )}
         {all && (
           <span className="inline-flex items-center gap-1.5">
             <span className="h-1.5 w-1.5 rounded-full bg-[#0f5e48]" aria-hidden="true" />
@@ -210,7 +228,7 @@ export default function AcademicCalendar() {
                 <li key={`${d.term}-${d.title}`} className={`flex items-center gap-2.5 text-[0.88rem] ${done ? "opacity-50" : ""}`}>
                   <span
                     className="h-2.5 w-2.5 shrink-0 rounded-full"
-                    style={{ background: exam ? kindColour(d.kind).bg : "#0f5e48", opacity: exam ? 1 : 0.5 }}
+                    style={{ background: exam ? kindColour(d.kind).bg : d.kind === "Deadline" ? "#e3a936" : "#0f5e48" }}
                     aria-hidden="true"
                   />
                   <span className="w-[5.6rem] shrink-0 tabular-nums text-[#5e4a35]">{span(d)}</span>

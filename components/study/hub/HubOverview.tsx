@@ -11,6 +11,7 @@ import { useSiteImages } from "@/lib/siteImages";
 import { cdnImage } from "@/lib/api";
 import { countdown, showDay, upcomingExams, useAcademicDates } from "@/lib/study/calendar";
 import AcademicCalendar from "@/components/study/hub/AcademicCalendar";
+import ReportLink from "@/components/study/ReportLink";
 
 /** The four things students come to the Study zone for. */
 const DOORS: { slot: string; slug: string; title: string; line: string; art: Heritage; ground: string; ink: string; offset: string }[] = [
@@ -88,6 +89,15 @@ function Handbooks() {
           );
         })}
       </ul>
+      <div>
+        <ReportLink
+          page="study"
+          links={PROGRAMMES.flatMap((p) => [
+            { title: `${p.name}: student handbook`, url: handbooks.find((d) => d.programme === p.id)?.url ?? "" },
+            { title: `${p.name}: grading document`, url: grading.find((d) => d.programme === p.id)?.url ?? "" },
+          ]).filter((l) => l.url)}
+        />
+      </div>
     </section>
   );
 }

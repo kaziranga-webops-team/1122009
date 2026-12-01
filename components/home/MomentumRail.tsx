@@ -99,7 +99,7 @@ export default function MomentumRail({ items, label }: { items: { key: string; n
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className="kz-rail kz-focus flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-[max(1.25rem,calc(50%-150px))] pb-6 pt-2 [cursor:grab] active:[cursor:grabbing]"
+        className="kz-rail kz-focus flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-[max(1.25rem,calc(50%-125px))] pb-6 pt-2 [cursor:grab] active:[cursor:grabbing]"
         style={{
           maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
           WebkitMaskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
@@ -112,20 +112,40 @@ export default function MomentumRail({ items, label }: { items: { key: string; n
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${items.length}`}
-            className="kz-rail-card flex w-[min(300px,78vw)] shrink-0 snap-center [&>*]:w-full"
+            className="kz-rail-card flex w-[min(250px,70vw)] shrink-0 snap-center [&>*]:w-full"
           >
             {item.node}
           </div>
         ))}
       </div>
 
-      <div className="mt-2 flex justify-center gap-3">
+      {/* Laptops: arrows on the edges, over the middle of the cards. */}
+      {[-1, 1].map((dir) => {
+        const off = dir < 0 ? edges.start : edges.end;
+        return (
+          <button
+            key={dir}
+            type="button"
+            onClick={() => step(dir as 1 | -1)}
+            disabled={off}
+            aria-label={dir < 0 ? "Previous" : "Next"}
+            className={`kz-focus absolute top-[calc(50%-0.5rem)] z-10 hidden h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-[#1c130c]/15 bg-[#fffdf8] text-[#1c130c] shadow-[0_10px_24px_-12px_rgba(28,19,12,0.55)] transition-[opacity,transform,background-color,color] duration-300 hover:scale-105 hover:bg-[#1c130c] hover:text-[#f6b51e] disabled:pointer-events-none disabled:opacity-0 lg:grid ${
+              dir < 0 ? "left-6 xl:left-10" : "right-6 xl:right-10"
+            }`}
+          >
+            {dir < 0 ? <ArrowLeft size={20} aria-hidden="true" /> : <ArrowRight size={20} aria-hidden="true" />}
+          </button>
+        );
+      })}
+
+      {/* Phones and tablets: arrows under the rail, in reach of the thumb. */}
+      <div className="mt-2 flex justify-center gap-3 lg:hidden">
         <button
           type="button"
           onClick={() => step(-1)}
           disabled={edges.start}
           aria-label="Previous"
-          className="kz-focus grid h-11 w-11 place-items-center rounded-full border-2 border-[#1c130c] transition-[opacity,transform] hover:-translate-x-0.5 disabled:opacity-30"
+          className="kz-focus grid h-11 w-11 place-items-center rounded-full border border-[#1c130c]/20 bg-[#fffdf8] transition-opacity disabled:opacity-30"
         >
           <ArrowLeft size={18} aria-hidden="true" />
         </button>
@@ -134,7 +154,7 @@ export default function MomentumRail({ items, label }: { items: { key: string; n
           onClick={() => step(1)}
           disabled={edges.end}
           aria-label="Next"
-          className="kz-focus grid h-11 w-11 place-items-center rounded-full bg-[#1c130c] text-[#f5e9cf] transition-[opacity,transform] hover:translate-x-0.5 disabled:opacity-30"
+          className="kz-focus grid h-11 w-11 place-items-center rounded-full bg-[#1c130c] text-[#f5e9cf] transition-opacity disabled:opacity-30"
         >
           <ArrowRight size={18} aria-hidden="true" />
         </button>
