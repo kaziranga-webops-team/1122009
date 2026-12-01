@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { freshYoutubeThumb, youtubeCover } from "@/lib/youtube";
 import { loadFeed, peekFeed } from "@/lib/feeds";
 import Link from "next/link";
 import { ArrowRight, MapPin, Mic, Trophy } from "lucide-react";
@@ -119,7 +120,7 @@ function fromSessions(rows: EventRow[]): Item[] {
         // The real date: the typed Date mixes day/month and month/day.
         time: parseDate(r.Starts_at || r.Date),
         place: r.Speaker?.trim() || undefined,
-        image: toDirectImageUrl(r.Image_url || "", 800),
+        image: r.Image_url?.trim() ? freshYoutubeThumb(r.Image_url) ?? toDirectImageUrl(r.Image_url, 800) : youtubeCover(r.youtube_url),
         // A results row's description only repeats the placings.
         description: podium.length ? undefined : r.description?.trim() || undefined,
         href,
@@ -274,7 +275,7 @@ export default function KzEvents() {
       />
 
       {shown.length > 0 && (
-        <div>
+        <div className="mx-auto max-w-[90rem]">
           <MomentumRail
             label="Lately in the house"
             items={shown.map((item) => ({

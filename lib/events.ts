@@ -1,4 +1,5 @@
 import { toDirectImageUrl, type EventRow } from "@/lib/api";
+import { freshYoutubeThumb, youtubeCover } from "@/lib/youtube";
 import { findCommunity, type Community } from "@/lib/communities";
 
 export type Category = "guest-sessions" | "arohan-culturals" | "arohan-technicals" | "arohan-esports" | "curiosity-hour" | "community";
@@ -16,6 +17,8 @@ export interface EventItem {
   speaker?: string;
   description?: string;
   imageUrl?: string;
+  /** Website order set in the portal editor; lower comes first. */
+  order?: number;
   meetLink?: string;
   youtubeLink?: string;
   winner?: string;
@@ -44,7 +47,15 @@ export function mapRowToEvent(row: EventRow, index: number): EventItem | null {
   const known = ALIASES.find(([, test]) => test(rawCat.toLowerCase()))?.[0];
 
   const s = (row.status || "").trim().toLowerCase().replace(/\s+/g, "-");
-  const status: Status = s === "live-now" || s === "past-recorded" || s === "past-unrecorded" ? s : "upcoming";
+  const stored: Status = s === "live-now" || s === "past-recorded" || s === "past-unrecorded" ? s : "upcoming";
+  // The date decides, not the label: an event left marked "upcoming" (or
+  // "live") after it happened goes to the archive by itself, recorded when it
+  // has a YouTube link. A few hours' grace covers sessions still running.
+  const starts = Date.parse(row.Starts_at?.trim() || "");
+  const decided = Boolean(row.winner || row.runnerUp1 || row.runnerUp2 || row.honourableMentions);
+  const over = decided || (Number.isFinite(starts) && starts < Date.now() - 4 * 3600 * 1000);
+  const status: Status =
+    over && (stored === "upcoming" || stored === "live-now") ? (row.youtube_url?.trim() ? "past-recorded" : "past-unrecorded") : stored;
 
   return {
     id: `evt-${index}`,
@@ -58,9 +69,11 @@ export function mapRowToEvent(row: EventRow, index: number): EventItem | null {
     status,
     speaker: row.Speaker?.trim() || undefined,
     description: row.description?.trim() || undefined,
-    imageUrl: row.Image_url?.trim() ? toDirectImageUrl(row.Image_url) : undefined,
+    // No cover of its own: the recording's current YouTube thumbnail.
+    imageUrl: row.Image_url?.trim() ? freshYoutubeThumb(row.Image_url) ?? toDirectImageUrl(row.Image_url) : youtubeCover(row.youtube_url) || undefined,
     meetLink: row.meet_link?.trim() || undefined,
     youtubeLink: row.youtube_url?.trim() || undefined,
+    order: Number(row.sort_order) || 0,
     winner: row.winner,
     runnerUp1: row.runnerUp1,
     runnerUp2: row.runnerUp2,
@@ -114,4 +127,12 @@ export function seriesLabel(e: EventItem): string {
     default:
       return e.community?.name ?? e.organiser ?? "Community";
   }
+}
+
+/**
+ * The website order: as arranged in the portal editor (drag to reorder),
+ * newest first among events that have not been arranged.
+ */
+export function byWebsiteOrder(a: EventItem, b: EventItem): number {
+  return (a.order ?? 0) - (b.order ?? 0) || (toTime(b.date) || 0) - (toTime(a.date) || 0);
 }

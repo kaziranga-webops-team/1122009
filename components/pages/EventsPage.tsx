@@ -13,7 +13,7 @@ import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import { fetchEvents, getCachedEvents } from "@/lib/api";
 import { communityBySlug } from "@/lib/communities";
-import { formatDate, hasResults, isSoon, parseDate, primaryAction, seriesLabel, toEvents, toTime, type EventItem } from "@/lib/events";
+import { byWebsiteOrder, formatDate, hasResults, isSoon, parseDate, primaryAction, seriesLabel, toEvents, toTime, type EventItem } from "@/lib/events";
 
 type Tab = "guest-sessions" | "curiosity-hour" | "aarohan" | "communities";
 
@@ -24,67 +24,6 @@ const inTab = (e: EventItem, t: Tab) =>
 
 /** Who an event belongs to: a community slug, or the raw organiser name. */
 const organiserKey = (e: EventItem) => e.community?.slug ?? e.organiser ?? "";
-
-/* ═══ Coming up: ticket stubs ═════════════════════════════════════ */
-
-function Ticket({ event, onOpen, index }: { event: EventItem; onOpen: (e: EventItem) => void; index: number }) {
-  const reduce = useReducedMotion();
-  const d = parseDate(event.date);
-  const live = event.status === "live-now";
-  const action = primaryAction(event);
-
-  return (
-    <motion.article
-      initial={reduce ? false : { opacity: 0, y: 24, rotate: -2 }}
-      animate={{ opacity: 1, y: 0, rotate: 0 }}
-      transition={{ type: "spring", stiffness: 140, damping: 16, delay: 0.1 + index * 0.08 }}
-      className="group relative flex min-h-[11rem] overflow-hidden border-2 border-[#1c130c] bg-[#f5e9cf] transition-shadow duration-300 hover:shadow-[6px_6px_0_#c8102e]"
-    >
-      {/* the stub: the date, torn off along the dotted line */}
-      <div className={`relative flex w-[6.25rem] shrink-0 flex-col items-center justify-center gap-1 px-3 text-center sm:w-[7rem] kz-halftone ${live ? "bg-[#c8102e] text-white" : "bg-[#2343b8] text-[#f5e9cf]"}`}>
-        {live ? (
-          <>
-            <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-white" />
-            <span className="mt-1 text-[0.85rem] font-semibold">Live now</span>
-          </>
-        ) : d ? (
-          <>
-            <span className="text-[0.85rem] font-semibold text-[#f6b51e]">{d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", month: "short" })}</span>
-            <span className="kz-display text-[2.8rem] leading-none">{d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric" })}</span>
-            <span className="text-[0.72rem] font-semibold opacity-80">{d.toLocaleDateString("en-IN", { timeZone: "Asia/Kolkata", weekday: "short" })}</span>
-          </>
-        ) : (
-          <span className="kz-serif text-[1.3rem]">Soon</span>
-        )}
-      </div>
-      <span aria-hidden="true" className="absolute bottom-0 left-[6.25rem] top-0 border-l-2 border-dashed border-[#f5e9cf]/90 sm:left-[7rem]" />
-      <span aria-hidden="true" className="absolute -top-3 left-[calc(6.25rem-0.75rem)] h-6 w-6 rounded-full bg-[#f5e9cf] sm:left-[calc(7rem-0.75rem)]" />
-      <span aria-hidden="true" className="absolute -bottom-3 left-[calc(6.25rem-0.75rem)] h-6 w-6 rounded-full bg-[#f5e9cf] sm:left-[calc(7rem-0.75rem)]" />
-
-      <div className="flex min-w-0 flex-1 flex-col justify-between gap-4 p-5 pl-6 sm:p-6 sm:pl-7">
-        <div>
-          <p className="text-[0.88rem] font-semibold text-[#c8102e]">{seriesLabel(event)}</p>
-          <h3 className="kz-serif mt-1.5 text-[1.35rem] leading-snug">{event.title}</h3>
-          {event.speaker && (
-            <p className="mt-1.5 flex items-center gap-1.5 truncate text-[0.85rem] font-medium text-[#5e4a35]">
-              <Mic size={13} className="shrink-0" /> {event.speaker}
-            </p>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {action && (
-            <a href={action.href} target="_blank" rel="noopener noreferrer" className={`kz-btn kz-btn--sm ${action.kind === "live" ? "kz-btn--red" : "kz-btn--forest"}`}>
-              {action.label} <ArrowUpRight size={15} />
-            </a>
-          )}
-          <button type="button" onClick={() => onOpen(event)} className="kz-btn kz-btn--sm kz-btn--outline">
-            Details
-          </button>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
 
 /* ═══ Event card ═══════════════════════════════════════════════════ */
 
@@ -129,6 +68,11 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
                 <CalendarDays size={36} className="text-[#0f5e48]/45" />
               </span>
             )}
+            {event.status === "live-now" && (
+              <span className="absolute right-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-[#c8102e] px-2.5 py-1 text-[0.8rem] font-semibold text-white">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-white" /> Live now
+              </span>
+            )}
             {hasResults(event) && (
               <span className="absolute left-2 top-2 inline-flex items-center gap-1.5 rounded-full bg-[#1c130c] px-2.5 py-1 text-[0.8rem] font-semibold text-[#f6b51e]">
                 <Trophy size={13} /> Results
@@ -153,7 +97,20 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
           </p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
-          {event.youtubeLink ? (
+          {isSoon(event) ? (
+            event.meetLink ? (
+              <a
+                href={event.meetLink}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="kz-focus relative z-10 inline-flex h-10 items-center gap-2 rounded-full bg-[#c8102e] px-4 text-[0.92rem] font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5"
+              >
+                {event.status === "live-now" ? "Join live" : "Join session"} <ArrowUpRight size={15} />
+              </a>
+            ) : (
+              <span />
+            )
+          ) : event.youtubeLink ? (
             <a
               href={event.youtubeLink}
               target="_blank"
@@ -338,7 +295,7 @@ export default function EventsPage() {
   }, []);
 
   const soon = useMemo(
-    () => events.filter(isSoon).sort((a, b) => (a.status === "live-now" ? -1 : 0) - (b.status === "live-now" ? -1 : 0) || (toTime(a.date) || Infinity) - (toTime(b.date) || Infinity)),
+    () => events.filter(isSoon).sort((a, b) => (a.status === "live-now" ? -1 : 0) - (b.status === "live-now" ? -1 : 0) || byWebsiteOrder(a, b)),
     [events],
   );
 
@@ -354,9 +311,10 @@ export default function EventsPage() {
       const hits = events.filter((e) => [e.title, e.speaker, e.description, seriesLabel(e)].some((s) => s?.toLowerCase().includes(q)));
       return hits.length ? [{ key: "search", label: `${hits.length} ${hits.length === 1 ? "match" : "matches"}`, items: hits.sort(newestFirst) }] : [];
     }
-    let list = events.filter((e) => !isSoon(e) && inTab(e, tab));
+    let list = events.filter((e) => inTab(e, tab));
     if (tab === "communities" && onlyCommunity) list = list.filter((e) => organiserKey(e) === onlyCommunity);
-    return list.length ? [{ key: tab, label: "", items: list.sort(newestFirst) }] : [];
+    const rank = (e: EventItem) => (e.status === "live-now" ? 0 : isSoon(e) ? 1 : 2);
+    return list.length ? [{ key: tab, label: "", items: list.sort((a, b) => rank(a) - rank(b) || byWebsiteOrder(a, b)) }] : [];
   }, [events, tab, onlyCommunity, query]);
 
   const shownCount = sections.reduce((n, s) => n + s.items.length, 0);
@@ -395,16 +353,6 @@ export default function EventsPage() {
           }
         />
 
-        {/* ── coming up ── */}
-        {soon.length > 0 && !query && (
-          <section className="mx-auto max-w-[90rem] px-5 pb-10 pt-8 sm:px-8 md:px-12">
-            <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-              {soon.map((e, i) => (
-                <Ticket key={e.id} event={e} index={i} onOpen={setSelected} />
-              ))}
-            </div>
-          </section>
-        )}
 
         {/* ── the four kinds of event ── */}
         {!query && (

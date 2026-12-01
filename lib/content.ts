@@ -213,6 +213,8 @@ export async function getEvents(): Promise<EventRow[]> {
       Image_url: covers[i],
       youtube_url: str(r.youtube_url),
       meet_link: str(r.meet_link),
+      // The order set by dragging rows in the portal editor.
+      sort_order: Number(r.sort_order) || 0,
       winner: r.winner?.trim() || undefined,
       runnerUp1: r.runner_up_1?.trim() || undefined,
       runnerUp2: r.runner_up_2?.trim() || undefined,

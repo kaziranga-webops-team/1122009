@@ -29,6 +29,8 @@ export interface EventRow {
   Speaker: string;
   Image_url: string;
   youtube_url: string;
+  /** Website order from the portal editor (lower first). */
+  sort_order?: number;
   meet_link: string;
   winner?: string;
   runnerUp1?: string;
