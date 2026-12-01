@@ -8,6 +8,8 @@ import { useLenis } from "lenis/react";
 import { AlertTriangle, ArrowRight, ArrowUpRight, CalendarDays, Mic, Play, Search, Trophy, X } from "lucide-react";
 import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
+import BottomSheet from "@/components/kz/BottomSheet";
+import { FaYoutube } from "react-icons/fa";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
@@ -85,7 +87,7 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
           <span className="text-[0.88rem] font-semibold text-[#1c130c]/75">{seriesLabel(event)}</span>
           <DateStamp date={d} className="shrink-0" />
         </div>
-        <h3 className="kz-serif mt-2 line-clamp-2 text-[1.25rem] leading-snug text-[#1c130c]">
+        <h3 className="kz-serif mt-2 text-[1.2rem] leading-snug text-[#1c130c]">
           {/* the whole ticket opens the details; this is its one real control */}
           <button type="button" onClick={() => onOpen(event)} className="kz-focus text-left after:absolute after:inset-0">
             {event.title}
@@ -95,6 +97,9 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
           <p className="mt-1 flex items-center gap-1.5 truncate text-[0.9rem] text-[#1c130c]/75">
             <Mic size={14} className="shrink-0" /> <span className="truncate">{event.speaker}</span>
           </p>
+        )}
+        {event.description && (
+          <p className="mt-1.5 line-clamp-4 text-[0.85rem] leading-snug text-[#1c130c]/65">{event.description.replace(/<[^>]+>/g, " ")}</p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           {isSoon(event) ? (
@@ -115,11 +120,9 @@ function EventCard({ event, index, onOpen }: { event: EventItem; index: number; 
               href={event.youtubeLink}
               target="_blank"
               rel="noopener noreferrer"
-              className="kz-focus relative z-10 inline-flex h-10 items-center gap-2 rounded-full bg-[#c8102e] pl-1.5 pr-4 text-[0.92rem] font-semibold text-white transition-transform duration-300 hover:-translate-y-0.5"
+              className="kz-focus relative z-10 inline-flex h-10 items-center gap-2 rounded-full bg-[#ff0000] pl-3 pr-4 text-[0.92rem] font-semibold text-white transition-transform duration-300 hover:bg-[#d90000]"
             >
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-white/20">
-                <Play size={13} fill="currentColor" className="translate-x-px" />
-              </span>
+              <FaYoutube size={18} aria-hidden="true" />
               Watch
             </a>
           ) : (
@@ -165,52 +168,13 @@ function Results({ event }: { event: EventItem }) {
 }
 
 function EventModal({ event, onClose }: { event: EventItem; onClose: () => void }) {
-  const lenis = useLenis();
   const action = primaryAction(event);
   const c = event.community;
 
-  useEffect(() => {
-    lenis?.stop();
-    document.body.style.overflow = "hidden";
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => {
-      lenis?.start();
-      document.body.style.overflow = "";
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [lenis, onClose]);
 
   return (
-    <motion.div
-      className="kz-font fixed inset-0 z-[70] flex items-end justify-center bg-[#1c130c]/55 backdrop-blur-sm sm:items-center sm:p-6"
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      onClick={onClose}
-      data-lenis-prevent
-    >
-      <motion.div
-        role="dialog"
-        aria-modal="true"
-        aria-label={event.title}
-        initial={{ y: 60, opacity: 0 }}
-        animate={{ y: 0, opacity: 1 }}
-        exit={{ y: 40, opacity: 0 }}
-        transition={{ duration: 0.45, ease: SOFT }}
-        onClick={(e) => e.stopPropagation()}
-        className="kz-folio relative grid max-h-[92svh] w-full max-w-5xl overflow-y-auto bg-[#f5e9cf] text-[#1c130c] md:grid-cols-[1.05fr_1fr] md:overflow-hidden"
-      >
-        <button
-          type="button"
-          onClick={onClose}
-          aria-label="Close"
-          className="kz-focus absolute right-4 top-4 z-10 grid h-11 w-11 place-items-center bg-[#1c130c] text-[#f6b51e] transition-transform duration-300 hover:rotate-90"
-        >
-          <X size={20} />
-        </button>
-
-        <div className="relative min-h-[14rem] md:min-h-full" style={{ background: c?.bg ?? "#ebd9b2" }}>
+    <BottomSheet label={event.title} onClose={onClose}>
+        <div className="relative aspect-video w-full overflow-hidden rounded-[16px]" style={{ background: c?.bg ?? "#ebd9b2" }}>
           {event.imageUrl ? (
             <Image src={event.imageUrl} alt="" fill sizes="(max-width: 768px) 100vw, 520px" className="object-cover" unoptimized />
           ) : c ? (
@@ -224,20 +188,20 @@ function EventModal({ event, onClose }: { event: EventItem; onClose: () => void 
           )}
         </div>
 
-        <div className="p-6 sm:p-8 md:max-h-[86svh] md:overflow-y-auto">
-          <p className="kz-sign pr-12 text-[0.74rem] uppercase tracking-[0.14em] text-[#c8102e]">
+        <div className="px-1 pt-4 md:pt-0">
+          <p className="text-[0.9rem] font-semibold text-[#c8102e]">
             {seriesLabel(event)}
             {event.date && <span className="text-[#5e4a35]"> · {formatDate(event.date)}</span>}
           </p>
-          <h2 className="kz-h2 kz-offset mt-3 text-[clamp(1.6rem,3vw,2.3rem)]" style={{ ["--offset" as string]: "rgba(200,16,46,0.28)" }}>{event.title}</h2>
+          <h2 className="kz-h2 kz-offset mt-2 text-[clamp(1.3rem,2.2vw,1.7rem)]" style={{ ["--offset" as string]: "rgba(200,16,46,0.28)" }}>{event.title}</h2>
           {event.speaker && (
-            <p className="mt-4 inline-flex items-center gap-2 border-2 border-[#1c130c] px-3.5 py-2 text-[0.88rem] font-semibold text-[#1c130c]">
+            <p className="mt-2.5 inline-flex items-center gap-2 rounded-full border border-[#1c130c]/20 px-3 py-1.5 text-[0.85rem] font-semibold text-[#1c130c]">
               <Mic size={14} className="text-[#c8102e]" /> {event.speaker}
             </p>
           )}
           <Results event={event} />
-          {event.description && <p className="kz-body mt-5 whitespace-pre-line text-[#4a3a29]">{event.description}</p>}
-          <div className="mt-7 flex flex-wrap gap-3">
+          {event.description && <p className="mt-3 whitespace-pre-line text-[0.95rem] leading-relaxed text-[#4a3a29]">{event.description}</p>}
+          <div className="mt-5 flex flex-wrap gap-3">
             {action && (
               <a
                 href={action.href}
@@ -256,8 +220,7 @@ function EventModal({ event, onClose }: { event: EventItem; onClose: () => void 
             )}
           </div>
         </div>
-      </motion.div>
-    </motion.div>
+    </BottomSheet>
   );
 }
 

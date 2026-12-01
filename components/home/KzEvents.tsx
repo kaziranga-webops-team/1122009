@@ -2,6 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { freshYoutubeThumb, youtubeCover } from "@/lib/youtube";
+import { AnimatePresence } from "framer-motion";
+import BottomSheet from "@/components/kz/BottomSheet";
 import { loadFeed, peekFeed } from "@/lib/feeds";
 import Link from "next/link";
 import { ArrowRight, MapPin, Mic, Trophy } from "lucide-react";
@@ -12,7 +14,8 @@ import {
   type EventRow,
 } from "@/lib/api";
 import { SectionHead } from "@/components/home/sections";
-import { mapRowToEvent, seriesLabel } from "@/lib/events";
+import { isSoon, mapRowToEvent, seriesLabel } from "@/lib/events";
+import { FaYoutube } from "react-icons/fa";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
 import MomentumRail from "@/components/home/MomentumRail";
 
@@ -109,9 +112,13 @@ function fromSessions(rows: EventRow[]): Item[] {
     .filter((r) => r.Title?.trim())
     .map((r, i) => {
       const podium = podiumOf(r.winner, r.runnerUp1, r.runnerUp2);
-      const live = /live|upcoming/i.test(r.status || "");
-      const href = (live ? r.meet_link : r.youtube_url)?.trim() || undefined;
       const mapped = mapRowToEvent(r, i);
+      // Upcoming by its date (not its stored label): join the call; otherwise watch the recording.
+      const soon = mapped ? isSoon(mapped) : /live|upcoming/i.test(r.status || "");
+      const meet = r.meet_link?.trim() || undefined;
+      const video = r.youtube_url?.trim() || undefined;
+      const joining = Boolean(soon && meet);
+      const href = joining ? meet : video;
       return {
         series: mapped ? seriesLabel(mapped) : undefined,
         key: `s-${i}`,
@@ -124,7 +131,7 @@ function fromSessions(rows: EventRow[]): Item[] {
         // A results row's description only repeats the placings.
         description: podium.length ? undefined : r.description?.trim() || undefined,
         href,
-        cta: href ? (live ? "Join the session" : "Watch on YouTube") : undefined,
+        cta: href ? (joining ? "Join the session" : "Watch on YouTube") : undefined,
         podium,
         mentions: r.honourableMentions?.trim() || undefined,
       };
@@ -155,10 +162,10 @@ function feed(all: Item[]): Item[] {
 function Poster({ item }: { item: Item }) {
   return item.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={item.image} alt="" loading="lazy" decoding="async" className="aspect-[16/10] w-full object-cover" />
+    <img src={item.image} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
   ) : (
     <span
-      className="kz-halftone grid aspect-[16/10] w-full place-items-center bg-[#2343b8] px-6 text-center font-[family-name:var(--kz-f-display)] text-[1.5rem] leading-tight text-[#f6b51e]"
+      className="kz-halftone grid aspect-video w-full place-items-center bg-[#2343b8] px-6 text-center font-[family-name:var(--kz-f-display)] text-[1.5rem] leading-tight text-[#f6b51e]"
       style={{ ["--dot" as string]: "rgba(10,20,80,0.55)" }}
     >
       {item.title}
@@ -168,20 +175,33 @@ function Poster({ item }: { item: Item }) {
 
 function Action({ item, className = "" }: { item: Item; className?: string }) {
   if (!item.href || !item.cta) return null;
-  const cls = `kz-btn kz-btn--sm ${item.kind === "open" ? "kz-btn--red" : "kz-btn--ink"} ${className}`;
+  const watch = /youtube/i.test(item.cta);
+  // A recording: YouTube red with its logo, so it reads as "this opens a video".
+  const cls = watch
+    ? `kz-focus inline-flex h-10 items-center gap-2 rounded-full bg-[#ff0000] pl-3 pr-4 text-[0.88rem] font-semibold text-white transition-colors hover:bg-[#d90000] ${className}`
+    : `kz-btn kz-btn--sm ${item.kind === "open" ? "kz-btn--red" : "kz-btn--ink"} ${className}`;
+  const body = watch ? (
+    <>
+      <FaYoutube size={18} aria-hidden="true" /> {item.cta}
+    </>
+  ) : (
+    <>
+      {item.cta} <ArrowRight size={14} />
+    </>
+  );
   return item.internal ? (
     <Link href={item.href} className={cls} onClick={(e) => e.stopPropagation()}>
-      {item.cta} <ArrowRight size={14} />
+      {body}
     </Link>
   ) : (
     <a href={item.href} target="_blank" rel="noopener noreferrer" className={cls} onClick={(e) => e.stopPropagation()}>
-      {item.cta} <ArrowRight size={14} />
+      {body}
     </a>
   );
 }
 
 /** An event, session, meetup or episode, as a cinema ticket. */
-function FeedTicket({ item }: { item: Item }) {
+function FeedTicket({ item, onOpen }: { item: Item; onOpen: (i: Item) => void }) {
   const kind = KIND[item.kind as Exclude<Kind, "results">];
   return (
     <TicketCard stock={kind.stock} poster={<Poster item={item} />}>
@@ -189,14 +209,19 @@ function FeedTicket({ item }: { item: Item }) {
         <span className="truncate text-[0.78rem] font-semibold text-[#1c130c]/70">{item.series ?? kind.label}</span>
         <DateStamp date={asDate(item.time)} className="shrink-0" />
       </div>
-      <h3 className="kz-serif mt-1.5 line-clamp-2 text-[1.05rem] leading-snug text-[#1c130c]">{item.title}</h3>
+      <h3 className="kz-serif mt-1.5 text-[1.05rem] leading-snug text-[#1c130c]">
+        <button type="button" onClick={() => onOpen(item)} className="kz-focus text-left after:absolute after:inset-0 after:content-['']">
+          {item.title}
+        </button>
+      </h3>
+      {item.description && <p className="mt-1 line-clamp-3 text-[0.8rem] leading-snug text-[#1c130c]/65">{item.description}</p>}
       {item.place && (
         <p className="mt-1 inline-flex min-w-0 items-center gap-1.5 text-[0.78rem] font-semibold text-[#5e4a35]">
           {item.kind === "meetup" ? <MapPin size={12} /> : <Mic size={12} />}
           <span className="truncate">{item.place}</span>
         </p>
       )}
-      <div className="mt-auto pt-3">
+      <div className="relative z-[1] mt-auto pt-3">
         <Action item={item} />
       </div>
     </TicketCard>
@@ -250,9 +275,40 @@ function ResultsBoard({ item }: { item: Item }) {
   );
 }
 
+
+/** An event's full details, in a sheet that rises gently from the bottom. */
+function FeedSheet({ item, onClose }: { item: Item; onClose: () => void }) {
+  const kind = item.kind === "results" ? null : KIND[item.kind as Exclude<Kind, "results">];
+  return (
+    <BottomSheet label={item.title} onClose={onClose}>
+      <div className="aspect-video w-full overflow-hidden rounded-[16px] bg-[#ebd9b2]">
+        <Poster item={item} />
+      </div>
+      <div className="px-1 pt-4 md:pt-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[0.9rem] font-semibold text-[#c8102e]">{item.series ?? kind?.label}</span>
+          <DateStamp date={asDate(item.time)} />
+        </div>
+        <h2 className="kz-serif mt-2 text-[clamp(1.3rem,2.2vw,1.7rem)] leading-tight">{item.title}</h2>
+        {item.place && (
+          <p className="mt-2 inline-flex items-center gap-1.5 text-[0.95rem] font-semibold text-[#5e4a35]">
+            {item.kind === "meetup" ? <MapPin size={15} /> : <Mic size={15} />}
+            {item.place}
+          </p>
+        )}
+        {item.description && <p className="mt-3 whitespace-pre-line text-[0.95rem] leading-relaxed text-[#1c130c]/85">{item.description}</p>}
+        <div className="mt-5">
+          <Action item={item} />
+        </div>
+      </div>
+    </BottomSheet>
+  );
+}
+
 export default function KzEvents() {
   const [portal, setPortal] = useState<PortalEvent[]>(() => peekFeed<PortalEvent[]>("/api/house-events") ?? []);
   const [sessions, setSessions] = useState<EventRow[]>(() => getCachedEvents() || []);
+  const [open, setOpen] = useState<Item | null>(null);
 
   useEffect(() => {
     let alive = true;
@@ -280,21 +336,19 @@ export default function KzEvents() {
             label="Lately in the house"
             items={shown.map((item) => ({
               key: item.key,
-              node: item.kind === "results" ? <ResultsBoard item={item} /> : <FeedTicket item={item} />,
+              node: item.kind === "results" ? <ResultsBoard item={item} /> : <FeedTicket item={item} onOpen={setOpen} />,
             }))}
           />
         </div>
       )}
 
       <div className="flex flex-wrap justify-center gap-3 px-5 pb-20 pt-10 md:pb-28">
-        <Link href="/dashboard/events" className="kz-btn kz-btn--red">
-          Sign up for events <ArrowRight size={18} />
-        </Link>
-        <Link href="/events" className="kz-btn kz-btn--outline">
-          Past events
+        <Link href="/events" className="kz-btn kz-btn--red">
+          All events <ArrowRight size={18} />
         </Link>
       </div>
 
+      <AnimatePresence>{open && <FeedSheet key="sheet" item={open} onClose={() => setOpen(null)} />}</AnimatePresence>
     </section>
   );
 }

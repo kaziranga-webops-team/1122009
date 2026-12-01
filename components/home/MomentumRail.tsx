@@ -99,7 +99,7 @@ export default function MomentumRail({ items, label }: { items: { key: string; n
         onPointerMove={onPointerMove}
         onPointerUp={endDrag}
         onPointerCancel={endDrag}
-        className="kz-rail kz-focus flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-[max(1.25rem,calc(50%-125px))] pb-6 pt-2 [cursor:grab] active:[cursor:grabbing]"
+        className="kz-rail kz-focus flex snap-x snap-mandatory gap-5 overflow-x-auto overscroll-x-contain scroll-smooth px-[max(1.25rem,calc(50%-150px))] pb-6 pt-2 [cursor:grab] active:[cursor:grabbing]"
         style={{
           maskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
           WebkitMaskImage: "linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent)",
@@ -112,7 +112,7 @@ export default function MomentumRail({ items, label }: { items: { key: string; n
             role="group"
             aria-roledescription="slide"
             aria-label={`${i + 1} of ${items.length}`}
-            className="kz-rail-card flex w-[min(250px,70vw)] shrink-0 snap-center [&>*]:w-full"
+            className="kz-rail-card flex w-[min(300px,78vw)] shrink-0 snap-center [&>*]:w-full"
           >
             {item.node}
           </div>
