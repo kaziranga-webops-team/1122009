@@ -5,8 +5,9 @@ import { Bot, Camera, Code2, Crown, FlaskConical, Gamepad2, MessagesSquare, Musi
  * The house's internal communities.
  *
  * Logos: drop each community's logo in /public/images/communities/ named
- * after its slug (e.g. binary-minds.png) and set `logo` below. Until a logo
- * is set, the community is shown as a stitched patch with its icon.
+ * after its slug (e.g. binary-minds.png, square, transparent background is
+ * best). It is picked up by itself; set `logo` below only for another file
+ * name or type. Until a logo exists the community shows its icon.
  *
  * `aliases` are the other spellings the events sheet uses for the same
  * community, so its events link back to it.
@@ -67,5 +68,8 @@ export function findCommunity(name: string): Community | undefined {
   if (!n) return undefined;
   return COMMUNITIES.find((c) => norm(c.name) === n || c.aliases?.some((a) => norm(a) === n));
 }
+
+/** Where a community's logo is looked for. */
+export const logoFor = (c: Community) => c.logo || `/images/communities/${c.slug}.png`;
 
 export const communityBySlug = (slug: string) => COMMUNITIES.find((c) => c.slug === slug);

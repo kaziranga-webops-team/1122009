@@ -7,7 +7,8 @@ import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, typ
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { JOIN_URL } from "@/components/kz/KzHeader";
-import { Burst, ChapterTitle, Gamosa, Postmark, Signboards, Stamp } from "@/components/kz/Motifs";
+import HeroPostcard from "@/components/home/HeroPostcard";
+import { ChapterTitle, Gamosa, Stamp } from "@/components/kz/Motifs";
 import { HERITAGE, type Heritage } from "@/lib/heritage";
 import { POSTERS } from "@/lib/posters";
 import { useContent } from "@/hooks/useData";
@@ -20,27 +21,12 @@ const YOUTUBE = "http://www.youtube.com/@KazirangaHouse";
 const DEFAULT_SUBTITLE =
   "A student house of the IIT Madras BS degree — 5,000+ members meeting up, learning and building things together, from every corner of India.";
 
-/** One piece of the collage, pasted down with a little drop and spin. */
-/**
- * A cut-out pasted onto the hero poster. CSS, not JavaScript: it is in the
- * server-rendered page and plays from the first paint, instead of staying
- * invisible until the page's scripts load.
- */
-function Paste({ children, delay, rotate, className = "" }: { children: React.ReactNode; delay: number; rotate: number; className?: string }) {
-  return (
-    <div className={`kz-paste ${className}`} style={{ ["--rot" as string]: `${rotate}deg`, ["--delay" as string]: `${delay}s` }}>
-      {children}
-    </div>
-  );
-}
-
 /* ═══ I. Arrival — the poster ═══════════════════════════════════════ */
 
 export function PosterHero() {
   preload("/images/hero/kaziranga-day-1200.webp", { as: "image", fetchPriority: "high" });
   const { data: content } = useContent();
   const subtitle = content?.hero?.subtitle || DEFAULT_SUBTITLE;
-  const reduce = useReducedMotion();
 
   return (
     <section id="top" className="kz-font kz-cloth relative overflow-hidden bg-[#c8102e] pt-[var(--kz-header-h)] text-[#f5e9cf]">
@@ -67,70 +53,8 @@ export function PosterHero() {
           </div>
         </div>
 
-        {/* ── the collage ── */}
-        <div className="relative mx-auto aspect-[1/1] w-full max-w-[38rem] lg:max-w-none">
-          <div className="absolute inset-[-6%]">
-            <div className={`h-full w-full ${reduce ? "" : "kz-spin"}`} style={{ ["--d" as string]: "120s" }}>
-              <Burst className="h-full w-full opacity-95" />
-            </div>
-          </div>
-
-          <Paste delay={0.05} rotate={-4} className="absolute left-[9%] top-[14%] w-[76%]">
-            <Stamp value="₹ 5" bg="#f5e9cf">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/images/hero/kaziranga-day-1200.webp"
-                alt="A painting of Kaziranga's grassland: one-horned rhinos grazing by a pool under a big tree, hills beyond"
-                className="aspect-[4/3] w-full object-cover"
-                fetchPriority="high"
-              />
-            </Stamp>
-          </Paste>
-
-          <Paste delay={0.15} rotate={-12} className="absolute left-[2%] top-[4%] w-[30%]">
-            <Postmark
-              className="w-full text-[clamp(0.9rem,1.6vw,1.25rem)]"
-              color="#1c130c"
-              center={
-                <>
-                  26°34′N
-                  <br />
-                  93°10′E
-                </>
-              }
-            />
-          </Paste>
-
-          {/* A house across India: three regions, as a fanned strip of stamps. */}
-          <div className="absolute bottom-[1%] right-[-1%] w-[46%]">
-            {(["mumbai", "chennai", "kolkata"] as const).map((r, i) => (
-              <Paste key={r} delay={0.22 + i * 0.06} rotate={[-9, 3, 12][i]} className={`absolute bottom-0 w-[54%] ${["right-[46%]", "right-[22%] bottom-[6%]", "right-0"][i]}`}>
-                <Stamp value={["₹ 2", "₹ 3", "₹ 5"][i]} bg="#f5e9cf">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={`/images/regions/${r}-640.webp`} alt="" className="aspect-[4/5] w-full object-cover" loading="lazy" />
-                </Stamp>
-              </Paste>
-            ))}
-          </div>
-
-          {/* The house seal. */}
-          <Paste delay={0.3} rotate={-8} className="absolute right-[3%] top-[0%] w-[22%]">
-            <span className="block rounded-full bg-[#f5e9cf] p-[6%] shadow-[0_10px_24px_-12px_rgba(28,19,12,0.6)] ring-4 ring-[#f6b51e]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/kaziranga-logo.svg" alt="The Kaziranga House seal" className="aspect-square w-full rounded-full object-cover" />
-            </span>
-          </Paste>
-
-          <Paste delay={0.36} rotate={0} className="absolute bottom-[6%] left-[-2%] z-10">
-            <Signboards
-              items={[
-                { label: "Meetups", href: "/meetups", bg: "#2343b8", ink: "#f5e9cf", tilt: -3 },
-                { label: "Events", href: "/events", bg: "#f6b51e", ink: "#1c130c", tilt: 2 },
-                { label: "Study zone", href: "/study", bg: "#0f5e48", ink: "#f5e9cf", tilt: -1.5 },
-              ]}
-            />
-          </Paste>
-        </div>
+        {/* ── the picture: a postcard from the house ── */}
+        <HeroPostcard />
       </div>
       <Gamosa />
     </section>

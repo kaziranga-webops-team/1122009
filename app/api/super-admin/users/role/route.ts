@@ -3,7 +3,7 @@ import type { UserRole } from '@/types/portal';
 import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
 import { ALL_ROLES } from '@/lib/portal/roles';
 import { COMMUNITIES } from '@/lib/communities';
-import { REGIONS } from '@/lib/portal/regions';
+import { rcSeats, REGIONS } from '@/lib/portal/regions';
 
 export const runtime = 'nodejs';
 
@@ -216,6 +216,21 @@ export async function POST(req: NextRequest) {
     }
 
     const decodedToken = await adminAuth.verifyIdToken(token);
+
+    // RC seats per region (lib/portal/regions.ts): one each, two for Chennai. A full
+    // region must be freed first. (Several people may head the same community.)
+    if (validatedRole === 'RC') {
+      const taken = await adminDb.collection('users').where('role', '==', 'RC').where('rcRegion', '==', rcRegion).get();
+      const others = taken.docs.filter((d: { id: string }) => d.id !== targetUserId);
+      const seats = rcSeats(rcRegion);
+      if (others.length >= seats) {
+        const who = others.map((d: { data: () => { name?: string } }) => d.data().name || 'someone').join(' and ');
+        return NextResponse.json(
+          { success: false, error: `${rcRegion} already has ${seats === 1 ? 'its RC' : `its ${seats} RCs`} (${who}). Change one of their roles first, then try again.` },
+          { status: 409 }
+        );
+      }
+    }
 
     if (!targetUserId || typeof targetUserId !== 'string') {
       return NextResponse.json({ success: false, error: 'Target user id is required' }, { status: 400 });

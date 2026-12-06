@@ -32,8 +32,17 @@ export async function PUT(req: Request) {
     if (str(body.joinUrl) && !joinUrl) throw new ApiError(400, 'The join link must start with https://');
     if (str(body.instagramUrl) && !instagramUrl) throw new ApiError(400, 'The Instagram link must start with https://');
 
+    const headName = str(body.headName);
+    const headAbout = str(body.headAbout);
+    const headPhoto = cleanHttpsUrl(body.headPhoto);
+    const headLink = cleanHttpsUrl(body.headLink);
+    if (headName.length > COMMUNITY_PAGE_LIMITS.headName) throw new ApiError(400, `Keep the head's name under ${COMMUNITY_PAGE_LIMITS.headName} characters.`);
+    if (headAbout.length > COMMUNITY_PAGE_LIMITS.headAbout) throw new ApiError(400, `Keep the head's note under ${COMMUNITY_PAGE_LIMITS.headAbout} characters.`);
+    if (str(body.headPhoto) && !headPhoto) throw new ApiError(400, 'The photo link must start with https://');
+    if (str(body.headLink) && !headLink) throw new ApiError(400, 'The profile link must start with https://');
+
     await adminDb!.collection('communities').doc(slug).set(
-      { focus, line, joinUrl, instagramUrl, updatedAt: new Date().toISOString(), updatedBy: user.uid },
+      { focus, line, joinUrl, instagramUrl, headName, headAbout, headPhoto, headLink, updatedAt: new Date().toISOString(), updatedBy: user.uid },
       { merge: true }
     );
     revalidatePath('/api/communities');

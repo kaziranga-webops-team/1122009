@@ -183,3 +183,24 @@ export const byState = (pins: MeetupPin[]) => group(pins, (p) => p.state, stateK
 
 /** Pins per city, busiest city first. Several meetups share a city often. */
 export const byCity = (pins: MeetupPin[]) => group(pins, (p) => p.city, placeKey);
+
+/** "@ana, bob" from the sheet's host column, without the email addresses it also holds. */
+export function meetupHosts(m: Pick<MeetupRow, "Host's ID">): string[] {
+  return (m["Host's ID"] || "")
+    .split(",")
+    .map((h) => h.trim())
+    .filter((h) => h && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(h))
+    .map((h) => h.replace(/^@/, ""));
+}
+
+/**
+ * The embeddable view of an Instagram post or reel link, or "" when the link
+ * is not one. Instagram serves every post at /p/<code>/embed/ and every reel
+ * at /reel/<code>/embed/; query strings and share suffixes are dropped.
+ */
+export function instagramEmbedUrl(raw: string | undefined): string {
+  const m = tidy(raw).match(/instagram\.com\/(?:[\w.]+\/)?(p|reels?|tv)\/([A-Za-z0-9_-]+)/);
+  if (!m) return "";
+  const kind = m[1] === "p" ? "p" : m[1] === "tv" ? "tv" : "reel";
+  return `https://www.instagram.com/${kind}/${m[2]}/embed/`;
+}

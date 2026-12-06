@@ -9,6 +9,7 @@ import { AlertTriangle, ArrowRight, ArrowUpRight, CalendarDays, Mic, Play, Searc
 import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import BottomSheet from "@/components/kz/BottomSheet";
+import AnnouncementBar from "@/components/kz/AnnouncementBar";
 import { FaYoutube } from "react-icons/fa";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
@@ -32,7 +33,7 @@ const organiserKey = (e: EventItem) => e.community?.slug ?? e.organiser ?? "";
 const stockFor = (e: EventItem): TicketStock =>
   e.category === "guest-sessions" ? "marigold" : e.category === "curiosity-hour" ? "pink" : e.category === "community" ? "mint" : "sky";
 
-function EventCard({ event, index, onOpen }: { event: EventItem; index: number; onOpen: (e: EventItem) => void }) {
+export function EventCard({ event, index, onOpen }: { event: EventItem; index: number; onOpen: (e: EventItem) => void }) {
   const reduce = useReducedMotion();
   const [broken, setBroken] = useState(false);
   const d = parseDate(event.date);
@@ -167,7 +168,7 @@ function Results({ event }: { event: EventItem }) {
   );
 }
 
-function EventModal({ event, onClose }: { event: EventItem; onClose: () => void }) {
+export function EventModal({ event, onClose }: { event: EventItem; onClose: () => void }) {
   const action = primaryAction(event);
   const c = event.community;
 
@@ -214,7 +215,7 @@ function EventModal({ event, onClose }: { event: EventItem; onClose: () => void 
               </a>
             )}
             {c && (
-              <Link href="/communities" className="kz-btn kz-btn--outline">
+              <Link href={`/communities/${c.slug}`} className="kz-btn kz-btn--outline">
                 More from {c.name} <ArrowRight size={16} />
               </Link>
             )}
@@ -316,6 +317,12 @@ export default function EventsPage() {
           }
         />
 
+        {/* ── big news from the announcement bar, as a card ── */}
+        {!query && (
+          <div className="mx-auto max-w-[90rem] px-5 pt-6 sm:px-8 md:px-12">
+            <AnnouncementBar place="events" variant="card" />
+          </div>
+        )}
 
         {/* ── the four kinds of event ── */}
         {!query && (

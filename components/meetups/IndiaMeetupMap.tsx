@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { animate, AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { geoContains, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import { feature, merge } from "topojson-client";
@@ -12,7 +12,6 @@ import type {
   Topology,
 } from "topojson-specification";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import MeetupCard from "@/components/meetups/MeetupCard";
 import { newestFirst, placeKey, stateKey, type MeetupPin } from "@/lib/meetups";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -20,16 +19,21 @@ import { newestFirst, placeKey, stateKey, type MeetupPin } from "@/lib/meetups";
 // are context, not destinations — nobody needs to zoom into Agra district to
 // find the one pin in it.
 //
-// The geography is SVG in a fixed 1000-wide coordinate space. The pins, the
-// labels and the hover card are HTML laid over it at the same percentages,
-// which is what keeps a pin 30 px tall at every zoom and on every screen
-// while the land underneath scales.
+// The geography is SVG in a fixed 1000-wide coordinate space. The pins and
+// labels are HTML laid over it at the same percentages, which is what keeps a
+// pin 30 px tall at every zoom and on every screen while the land underneath
+// scales.
+//
+// The map shows no card of its own. A card on top of the map hid half of a
+// zoomed-in state, so a chosen marker is handed to the page (onOpen), which
+// shows the meetup beside the map on a laptop and under it on a phone.
 // ─────────────────────────────────────────────────────────────────────────────
 
 const W = 1000;
-/** India in Mercator is ~1.13 times taller than wide; this leaves a margin of sea. */
+/** India in Mercator is ~1.13 times taller than wide; this leaves a thin margin of sea. */
 const H = 1120;
-const PAD = 26;
+/** Kept small so India fills the frame: the slab's wall and shadow need only a little. */
+const PAD = 12;
 
 /** A state never zooms past this, so Delhi fills the frame without becoming a blur. */
 const MAX_ZOOM = 14;
@@ -41,13 +45,14 @@ const EASE = [0.65, 0, 0.35, 1] as const;
 const INK = "#1c130c";
 const CREAM = "#f5e9cf";
 
-/** The slab's side, a shade under the darkest land, and its bottom edge. */
-const WALL = "#9c5d14";
-const WALL_EDGE = "#5e3510";
-/** Where a lifted state came out of the slab. */
-const CAVITY = "#7a4510";
-/** The rest of India while one state is lifted out. */
-const PALE = "#efe1bd";
+/** Land with no meetup yet: plain paper. */
+const NO_MEETUPS = "#f3e8cc";
+/** Hovered land: marigold stands clear of every green. */
+const HOT = "#f6b51e";
+/** The rest of India while one state is in focus. */
+const PALE = "#e7dfc8";
+/** The state in focus, under its districts. */
+const FOCUS_LAND = "#fbf4e2";
 const FEATHER_MASK =
   "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent)";
 const FEATHER: React.CSSProperties = {
@@ -57,20 +62,74 @@ const FEATHER: React.CSSProperties = {
   WebkitMaskComposite: "source-in",
 };
 
-/** Screen-pixel steps that stack into the slab's wall: ~11 px thick. */
-const WALL_STEPS = [2, 4, 6, 8, 10, 11];
-/** How far a chosen state rises out of the slab, and its own wall. */
-const LIFT = 8;
-const LIFT_WALL = [2, 4, 6, 8];
+/**
+ * India as a slab of earth on the sea: the green land on top, a wall of soil
+ * under it. The wall is the outline repeated a step lower each time, its
+ * colour going from lit soil at the top to shadow at the foot, in steps fine
+ * enough (1.5 px) to read as one smooth face. Offsets are screen pixels, so
+ * the slab keeps its thickness at any zoom.
+ */
+const WALL_STEPS = [1.5, 3, 4.5, 6, 7.5, 9, 10.5, 12];
+const WALL_TOP: [number, number, number] = [0xa8, 0x6a, 0x2c];
+const WALL_FOOT: [number, number, number] = [0x4a, 0x2a, 0x10];
+const wallShade = (i: number, n: number) => {
+  const f = n > 1 ? i / (n - 1) : 0;
+  const c = WALL_TOP.map((v, k) => Math.round(v + (WALL_FOOT[k] - v) * f));
+  return `rgb(${c[0]} ${c[1]} ${c[2]})`;
+};
+/** A soft shadow on the water, built from a few faint offset copies rather
+ *  than a blur, so a zoom costs no filter work on any frame. */
+const SEA_SHADOW = [
+  { dx: 6, dy: 16, o: 0.1 },
+  { dx: 10, dy: 22, o: 0.08 },
+  { dx: 14, dy: 28, o: 0.06 },
+];
+/**
+ * The island territories sit where they really are (Mercator, from the
+ * boundary file: Andaman & Nicobar at 92–94°E, 7–14°N; Lakshadweep off
+ * Kerala), but are far too thin for the mainland's 12 px wall, which smeared
+ * them into brown streaks. They get a shallow wall of their own, a rim that
+ * keeps the smallest atolls visible, and their name beside them.
+ */
+const ISLANDS: Record<string, string> = {
+  andamannicobar: "Andaman & Nicobar Islands",
+  lakshadweep: "Lakshadweep",
+};
+const ISLAND_WALL = [1.5, 3];
+const isIsland = (name: string) => stateKey(name) in ISLANDS;
 
-/** Land colour by how many meetups a state has had. Three flat steps read as a
- *  choropleth without a gradient key to decode. */
+/** How far a chosen state rises out of the slab, and its own wall. */
+const LIFT = 10;
+const LIFT_WALL = [1.5, 3, 4.5, 6, 7.5, 9, 10];
+/** Where a lifted state came out of the slab. */
+const CAVITY = "#5e3510";
+
+/**
+ * Meetups shade the land from young sage to deep forest green: Kaziranga's
+ * own grassland, and the colour the red pins stand out on best. The scale is
+ * logarithmic, so the difference between one meetup and three reads as
+ * clearly as between ten and thirty; past LAND_CAP it stays darkest.
+ */
+export const LAND_CAP = 30;
+const RAMP: [number, number, number][] = [
+  [0xdc, 0xeb, 0xc3],
+  [0x9c, 0xc8, 0x86],
+  [0x4c, 0x9a, 0x67],
+  [0x0f, 0x5e, 0x48],
+];
+
 export function landFill(count: number): string {
-  if (count >= 10) return "#f08a24";
-  if (count >= 3) return "#f6b51e";
-  if (count >= 1) return "#f9d98a";
-  return "#f5e9cf";
+  if (count <= 0) return NO_MEETUPS;
+  const t = Math.min(1, Math.log1p(count - 1) / Math.log1p(LAND_CAP - 1)) * (RAMP.length - 1);
+  const i = Math.min(Math.floor(t), RAMP.length - 2);
+  const f = t - i;
+  const [a, b] = [RAMP[i], RAMP[i + 1]];
+  const c = a.map((v, k) => Math.round(v + (b[k] - v) * f));
+  return `rgb(${c[0]} ${c[1]} ${c[2]})`;
 }
+
+/** The legend's bar: the same ramp, end to end. */
+export const LAND_GRADIENT = `linear-gradient(to right, ${[1, 2, 4, 8, 15, LAND_CAP].map((n) => landFill(n)).join(", ")})`;
 
 type StateShape = {
   key: string;
@@ -172,12 +231,24 @@ function loadTopo(url: string): Promise<Topology> {
 
 export type Spotlight = { key: string; nonce: number } | null;
 
+/** A marker the visitor chose: its meetups (newest first), and which one to show. */
+export type MapSelection = {
+  /** "Agra", "Agra +2", or the state at India scale. */
+  title: string;
+  /** Every town the marker stands for, when it is more than one. */
+  places: string[];
+  pins: MeetupPin[];
+  index: number;
+};
+
 export default function IndiaMeetupMap({
   pins,
   focus,
   onFocus,
   highlight,
   spotlight,
+  activeKey = null,
+  onOpen,
   className = "",
 }: {
   pins: MeetupPin[];
@@ -188,6 +259,10 @@ export default function IndiaMeetupMap({
   highlight?: string | null;
   /** Open this meetup's card, zooming to its state first if need be. */
   spotlight?: Spotlight;
+  /** The meetup the page is showing; its marker stays lifted and the rest step back. */
+  activeKey?: string | null;
+  /** A marker was chosen (or put away, with null). */
+  onOpen: (selection: MapSelection | null) => void;
   className?: string;
 }) {
   const reduce = useReducedMotion();
@@ -206,10 +281,10 @@ export default function IndiaMeetupMap({
   const [hoverState, setHoverState] = useState<string | null>(null);
   const [hoverDistrict, setHoverDistrict] = useState<string | null>(null);
 
-  const [open, setOpen] = useState<{ id: string; sticky: boolean } | null>(null);
-  const [page, setPage] = useState(0);
-  const closeTimer = useRef<number | undefined>(undefined);
   const pendingOpen = useRef<string | null>(null);
+  // Read inside effects that must not re-run when the page re-renders.
+  const onOpenRef = useRef(onOpen);
+  onOpenRef.current = onOpen;
 
   // ─── Data ──────────────────────────────────────────────────────────
 
@@ -273,8 +348,15 @@ export default function IndiaMeetupMap({
       (g): g is TopoPolygon<{ name: string }> | TopoMultiPolygon<{ name: string }> =>
         g.type === "Polygon" || g.type === "MultiPolygon",
     );
-    const outline = path(merge(statesTopo, polys) as MultiPolygon) ?? "";
-    return { projection, path, states, outline };
+    // Mainland and islands are drawn as separate slabs (see ISLANDS).
+    const mainland = polys.filter((g) => !isIsland(g.properties?.name ?? ""));
+    const islandPolys = polys.filter((g) => isIsland(g.properties?.name ?? ""));
+    const outline = path(merge(statesTopo, mainland) as MultiPolygon) ?? "";
+    const islandOutline = islandPolys.length ? path(merge(statesTopo, islandPolys) as MultiPolygon) ?? "" : "";
+    const islands = states
+      .filter((s) => s.key in ISLANDS)
+      .map((s) => ({ key: s.key, label: ISLANDS[s.key], bounds: s.bounds }));
+    return { projection, path, states, outline, islandOutline, islands };
   }, [statesTopo]);
 
   const districtsByState = useMemo(() => {
@@ -347,7 +429,7 @@ export default function IndiaMeetupMap({
     const inState = pins.filter((p) => stateKey(p.state) === focus);
     return (districtsByState.get(focus) ?? []).map((d) => ({
       ...d,
-      hasMeetup: inState.some((p) => geoContains(d.feature, [p.lon, p.lat])),
+      meetups: inState.filter((p) => geoContains(d.feature, [p.lon, p.lat])).length,
     }));
   }, [focus, districtsByState, pins]);
 
@@ -379,28 +461,14 @@ export default function IndiaMeetupMap({
 
   // A card belongs to the view it was opened in.
   useEffect(() => {
-    setOpen(null);
+    onOpenRef.current(null);
     setHoverDistrict(null);
   }, [focus]);
 
-  // ─── Card behaviour ────────────────────────────────────────────────
+  // ─── Choosing a marker ─────────────────────────────────────────────
 
-  const cancelClose = () => window.clearTimeout(closeTimer.current);
-  const scheduleClose = () => {
-    cancelClose();
-    closeTimer.current = window.setTimeout(() => setOpen((o) => (o?.sticky ? o : null)), 220);
-  };
-
-  const openRef = useRef(open);
-  openRef.current = open;
-
-  /** Re-hovering the open marker keeps its page; anything else starts at the newest. */
-  const openCluster = useCallback((id: string, sticky: boolean, index = 0) => {
-    cancelClose();
-    const o = openRef.current;
-    if (o?.id !== id || index !== 0) setPage(index);
-    setOpen({ id, sticky: sticky || (o?.id === id && o.sticky) });
-  }, []);
+  const select = (g: Cluster, index = 0) =>
+    onOpen({ title: clusterTitle(g, !focus), places: g.cities.map((c) => c.name), pins: g.pins, index });
 
   // The list beside the map asks for a meetup by key.
   useEffect(() => {
@@ -418,18 +486,23 @@ export default function IndiaMeetupMap({
     const g = clusters.find((c) => c.pins.some((p) => p.key === key));
     if (!g) return;
     pendingOpen.current = null;
-    openCluster(g.id, true, g.pins.findIndex((p) => p.key === key));
-  }, [clusters, moving, openCluster, spotlight]);
+    onOpenRef.current({
+      title: clusterTitle(g, !focus),
+      places: g.cities.map((c) => c.name),
+      pins: g.pins,
+      index: g.pins.findIndex((p) => p.key === key),
+    });
+  }, [clusters, moving, focus, spotlight]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (open) setOpen(null);
+      if (activeKey) onOpen(null);
       else if (focus) onFocus(null);
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [open, focus, onFocus]);
+  }, [activeKey, focus, onFocus, onOpen]);
 
   // ─── Render ────────────────────────────────────────────────────────
 
@@ -440,7 +513,8 @@ export default function IndiaMeetupMap({
   const raised = !!focus && !!focusShape && !moving;
   /** Pins, labels and the card ride up with the lifted state. */
   const rise = focus ? LIFT : 0;
-  const activeCluster = open ? clusters.find((c) => c.id === open.id) ?? null : null;
+  /** The marker standing for the meetup on show, if any. */
+  const activeCluster = activeKey ? clusters.find((c) => c.pins.some((p) => p.key === activeKey)) ?? null : null;
   const pct = (x: number, y: number) => ({ left: `${(x / W) * 100}%`, top: `${(y / H) * 100}%` });
 
   const chip = (() => {
@@ -465,6 +539,12 @@ export default function IndiaMeetupMap({
       className={`kz-font relative select-none text-[#1c130c] ${className}`}
       style={{ aspectRatio: `${W} / ${H}` }}
     >
+      {/* Lighter water behind the country, so India sits in a pool of light
+          rather than flat on the page's blue. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-[-6%] bg-[radial-gradient(closest-side,rgba(150,175,255,0.26),rgba(150,175,255,0.08)_60%,transparent)]"
+      />
       {geo && (
         <svg
           viewBox={`0 0 ${W} ${H}`}
@@ -476,7 +556,7 @@ export default function IndiaMeetupMap({
           aria-hidden="true"
           onClick={() => {
             // Open sea: put the card away, then step back out to India.
-            if (open) setOpen(null);
+            if (activeKey) onOpen(null);
             else if (focus) onFocus(null);
           }}
         >
@@ -486,21 +566,22 @@ export default function IndiaMeetupMap({
                 <path d={focusShape.d} />
               </clipPath>
             )}
+            {/* A soft shadow under the state in focus. It is drawn only once
+                the camera has settled, so no frame of a zoom pays for a blur. */}
+            <filter id="kz-focus-shadow" x="-20%" y="-20%" width="140%" height="150%">
+              <feGaussianBlur stdDeviation={px(10)} />
+            </filter>
           </defs>
 
           <g transform={transform}>
-            {/* India as a slab of card on the sea: a flat shadow on the water,
-                then the country stacked on itself a step lower each time to
-                build the side wall. Every offset is in screen pixels, so the
-                slab keeps its thickness at any zoom. */}
-            <path d={geo.outline} fill={INK} opacity={0.15} transform={`translate(${px(16)} ${px(20)})`} />
+            {SEA_SHADOW.map((sh) => (
+              <path key={sh.dy} d={geo.outline} fill="#0a1450" opacity={sh.o} transform={`translate(${px(sh.dx)} ${px(sh.dy)})`} />
+            ))}
             {WALL_STEPS.map((o, i) => (
-              <path
-                key={o}
-                d={geo.outline}
-                fill={i === WALL_STEPS.length - 1 ? WALL_EDGE : WALL}
-                transform={`translate(0 ${px(o)})`}
-              />
+              <path key={o} d={geo.outline} fill={wallShade(i, WALL_STEPS.length)} transform={`translate(0 ${px(o)})`} />
+            ))}
+            {ISLAND_WALL.map((o, i) => (
+              <path key={`i${o}`} d={geo.islandOutline} fill={wallShade(i + 2, WALL_STEPS.length)} stroke={wallShade(i + 2, WALL_STEPS.length)} strokeWidth={1.6} vectorEffect="non-scaling-stroke" transform={`translate(0 ${px(o)})`} />
             ))}
 
             {geo.states.map((s) => {
@@ -509,24 +590,25 @@ export default function IndiaMeetupMap({
               const hot = !focus && hoverState === s.key;
               // Zoomed in, the rest of India goes pale so the state reads;
               // once the state has lifted out, its place in the slab is a hole.
-              const fill = isFocus ? (raised ? CAVITY : CREAM) : focus ? PALE : hot ? "#e2387a" : landFill(n);
+              const fill = isFocus ? (raised ? CAVITY : FOCUS_LAND) : focus ? PALE : hot ? HOT : landFill(n);
               return (
                 <path
                   key={s.key}
                   d={s.d}
                   fill={fill}
-                  stroke={CREAM}
-                  strokeWidth={1}
+                  // An island's rim is its own colour, so an atoll a fraction
+                  // of a pixel across still shows as a dot of land.
+                  stroke={s.key in ISLANDS ? fill : "#fffaf0"}
+                  strokeWidth={s.key in ISLANDS ? 2.4 : 0.9}
                   vectorEffect="non-scaling-stroke"
                   strokeLinejoin="round"
-                  className="cursor-pointer transition-[fill,opacity] duration-300"
+                  className="cursor-pointer transition-[fill] duration-300 ease-out"
                   // Mouse only: a tap is a click, and a "hover" left behind by
                   // a finger would pin the chip to whatever was touched last.
                   onPointerEnter={(e) => e.pointerType === "mouse" && setHoverState(s.key)}
                   onPointerLeave={() => setHoverState((h) => (h === s.key ? null : h))}
                   onClick={(e) => {
                     e.stopPropagation();
-                    setOpen(null);
                     if (!isFocus) onFocus(s.key);
                   }}
                 />
@@ -537,28 +619,59 @@ export default function IndiaMeetupMap({
               d={geo.outline}
               fill="none"
               stroke={INK}
-              strokeWidth={1.4}
+              strokeOpacity={0.55}
+              strokeWidth={1.2}
               vectorEffect="non-scaling-stroke"
               strokeLinejoin="round"
               pointerEvents="none"
             />
 
+            {/* The island groups, named at India scale. The name sits just
+                off the islands, in the open sea toward the mainland, with a
+                halo of the sea's own blue so the dotted water never runs
+                through the letters. */}
+            {!focus &&
+              geo.islands.map((g) => {
+                const [[x0, y0], [, y1]] = g.bounds;
+                return (
+                  <text
+                    key={g.key}
+                    x={x0 - px(10)}
+                    y={(y0 + y1) / 2}
+                    textAnchor="end"
+                    dominantBaseline="middle"
+                    fontSize={px(13)}
+                    fontWeight={700}
+                    fill="#f5e9cf"
+                    stroke="#2343b8"
+                    strokeWidth={px(4)}
+                    strokeLinejoin="round"
+                    paintOrder="stroke"
+                    pointerEvents="none"
+                    className="kz-fade-in"
+                  >
+                    {g.label}
+                  </text>
+                );
+              })}
+
             {/* The chosen state, lifted out of the slab once the camera
-                settles: its own wall and shadow under it, its districts on
-                top. The lift is a CSS animation from 0 to the resting offset. */}
+                settles: a soft shadow and its own wall of soil under it, its
+                districts on top, shaded by their own meetups. The lift is a
+                CSS animation from 0 to the resting offset. */}
             {raised && focusShape && (
               <g className="kz-lift" style={{ transform: `translateY(${-px(LIFT)}px)` }}>
-                <path d={focusShape.d} fill={INK} opacity={0.2} transform={`translate(${px(8)} ${px(LIFT + 10)})`} />
-                {LIFT_WALL.map((o) => (
-                  <path key={o} d={focusShape.d} fill={WALL} transform={`translate(0 ${px(o)})`} />
+                <path d={focusShape.d} fill="#0a1450" opacity={0.4} filter="url(#kz-focus-shadow)" transform={`translate(${px(6)} ${px(LIFT + 14)})`} />
+                {LIFT_WALL.map((o, i) => (
+                  <path key={o} d={focusShape.d} fill={wallShade(i, LIFT_WALL.length)} transform={`translate(0 ${px(o)})`} />
                 ))}
-                <path d={focusShape.d} fill={CREAM} />
+                <path d={focusShape.d} fill={FOCUS_LAND} />
                 <g clipPath="url(#kz-focus-clip)">
                 {focusDistricts.map((d) => (
                   <path
                     key={d.id}
                     d={d.d}
-                    fill={hoverDistrict === d.name ? "#f6b51e" : d.hasMeetup ? "#f9d98a" : "transparent"}
+                    fill={hoverDistrict === d.name ? HOT : d.meetups ? landFill(d.meetups) : "transparent"}
                     stroke={INK}
                     strokeOpacity={0.22}
                     strokeWidth={0.8}
@@ -568,12 +681,12 @@ export default function IndiaMeetupMap({
                     onPointerLeave={() => setHoverDistrict((h) => (h === d.name ? null : h))}
                     onClick={(e) => {
                       e.stopPropagation();
-                      setOpen(null);
+                      onOpen(null);
                     }}
                   />
                 ))}
                 </g>
-                <path d={focusShape.d} fill="none" stroke={INK} strokeWidth={2.2} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
+                <path d={focusShape.d} fill="none" stroke={INK} strokeOpacity={0.8} strokeWidth={1.6} vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
               </g>
             )}
           </g>
@@ -592,15 +705,19 @@ export default function IndiaMeetupMap({
             const [x, y] = toScreen(view, g.x, g.y);
             const count = g.pins.length;
             const size = count >= 5 ? 34 : count >= 2 ? 29 : 24;
-            const isOpen = open?.id === g.id;
+            const isOpen = activeCluster?.id === g.id;
             const lifted = isOpen || (highlight != null && g.pins.some((p) => p.key === highlight));
+            // While a meetup is on show, the other markers step back so the
+            // chosen one reads at a glance; they stay clickable.
+            const dimmed = !!activeCluster && !isOpen && !lifted;
             const isNewest = g.pins.some((p) => p.key === newestKey);
             return (
                 <div
                   key={`${focus ?? "india"}:${g.id}`}
-                  className="kz-pin-drop absolute"
+                  className="kz-pin-drop absolute transition-opacity duration-200"
                   style={{
                     ...pct(x, y),
+                    opacity: dimmed ? 0.45 : 1,
                     zIndex: isOpen ? 30 : lifted ? 20 : 10,
                     marginTop: -rise,
                     ["--delay" as string]: `${0.35 + i * 0.012}s`,
@@ -611,13 +728,13 @@ export default function IndiaMeetupMap({
                     aria-label={`${clusterTitle(g, !focus)}: ${count} meetup${count === 1 ? "" : "s"}`}
                     aria-expanded={isOpen}
                     className="group pointer-events-auto absolute -translate-x-1/2 -translate-y-full outline-none"
-                    // Cards open on a click or tap only. Opening on hover meant
-                    // that scrolling across a state swept the pointer over
-                    // pins and kept dropping cards over the map.
+                    // Opens on a click or tap only. Opening on hover meant that
+                    // scrolling across a state swept the pointer over pins and
+                    // kept swapping the meetup on show.
                     onClick={(e) => {
                       e.stopPropagation();
-                      if (open?.id === g.id && open.sticky) setOpen(null);
-                      else openCluster(g.id, true);
+                      if (isOpen) onOpen(null);
+                      else select(g);
                     }}
                   >
                     <Pin size={size} count={count} active={isOpen} lifted={lifted} pulse={isNewest && !focus} />
@@ -654,23 +771,25 @@ export default function IndiaMeetupMap({
           </div>
         )}
 
-        <AnimatePresence>
-          {activeCluster && !moving && stageW > 0 && (
-            <CardSlot
-              key={activeCluster.id}
-              cluster={activeCluster}
-              view={view}
-              rise={rise}
-              stageW={stageW}
-              page={page}
-              onPage={setPage}
-              sticky={!!open?.sticky}
-              onClose={() => setOpen(null)}
-              onEnter={cancelClose}
-              onLeave={() => !open?.sticky && scheduleClose()}
-            />
-          )}
-        </AnimatePresence>
+        {/* At India scale towns are not labelled, so the chosen marker
+            names itself: the page's card is beside the map, not on it. */}
+        {activeCluster && !focus && !moving && (() => {
+          const [x, y] = toScreen(view, activeCluster.x, activeCluster.y);
+          const size = activeCluster.pins.length >= 5 ? 34 : activeCluster.pins.length >= 2 ? 29 : 24;
+          return (
+            <span key={activeCluster.id} className="kz-fade-in absolute z-[35]" style={pct(x, y)}>
+              <span
+                className="absolute whitespace-nowrap bg-[#1c130c] px-2 py-1 text-[0.72rem] font-bold leading-none text-[#f6b51e]"
+                style={{
+                  ...(x / W > 0.7 ? { right: size / 2 + 6 } : { left: size / 2 + 6 }),
+                  top: -(size * (32 / 24)) * 0.78,
+                }}
+              >
+                {clusterTitle(activeCluster, true)}
+              </span>
+            </span>
+          );
+        })()}
       </div>
 
       {/* ─── Chrome ─── */}
@@ -685,38 +804,20 @@ export default function IndiaMeetupMap({
                 animate={{ opacity: 1, x: 0 }}
                 exit={{ opacity: 0, x: -10 }}
                 onClick={() => onFocus(null)}
-                className="pointer-events-auto inline-flex shrink-0 items-center gap-1.5 bg-[#1c130c] px-3.5 py-2 text-[0.8rem] font-semibold text-[#f6b51e] transition-colors hover:bg-[#c8102e] hover:text-[#f5e9cf]"
+                className="kz-focus pointer-events-auto inline-flex min-h-10 shrink-0 items-center gap-1.5 rounded-full bg-[#1c130c] px-4 text-[0.82rem] font-semibold text-[#f6b51e] transition-colors hover:bg-[#c8102e] hover:text-[#f5e9cf]"
               >
                 <ArrowLeft size={15} /> India
               </motion.button>
             )}
           </AnimatePresence>
           {chip && (
-            <div className="min-w-0 border-2 border-[#1c130c] bg-[#f5e9cf] px-3.5 py-2">
+            <div className="min-w-0 rounded-lg bg-[#fffaf0] px-3.5 py-2 shadow-[0_8px_20px_-10px_rgba(10,20,80,0.6)]">
               <p className="truncate text-[0.85rem] font-bold leading-tight">{chip.title}</p>
               <p className="truncate text-[0.7rem] font-semibold text-[#5e4a35]">{chip.sub}</p>
             </div>
           )}
         </div>
       </div>
-
-      {!focus && geo && (
-        <div className="pointer-events-none absolute bottom-3 left-3 border-2 border-[#1c130c] bg-[#f5e9cf] px-3.5 py-2.5 sm:bottom-5 sm:left-5">
-          <p className="mb-1.5 text-[0.75rem] font-semibold text-[#5e4a35]">Meetups per state</p>
-          <div className="flex items-center gap-3 text-[0.68rem] font-semibold">
-            {[
-              ["1–2", 1],
-              ["3–9", 3],
-              ["10+", 10],
-            ].map(([label, n]) => (
-              <span key={label} className="inline-flex items-center gap-1.5">
-                <span className="h-3 w-3 rounded-[3px]" style={{ background: landFill(n as number) }} />
-                {label}
-              </span>
-            ))}
-          </div>
-        </div>
-      )}
 
       {!geo && (
         <div className="absolute inset-0 grid place-items-center">
@@ -752,9 +853,10 @@ function Pin({
   const h = size * (32 / 24);
   return (
     <span className="relative block" style={{ width: size, height: h }}>
-      {/* The newest meetup in the house breathes, so the map has a "now". */}
+      {/* The newest meetup in the house pulses three times as the map
+          arrives, so it has a "now" — then rests: nothing moves for ever. */}
       {pulse && (
-        <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#c8102e] opacity-60 motion-safe:animate-ping" />
+        <span className="absolute bottom-0 left-1/2 h-3 w-3 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#c8102e] opacity-60 motion-safe:animate-[ping_1.2s_cubic-bezier(0,0,0.2,1)_3_forwards]" />
       )}
       <span
         className={`absolute bottom-0 left-1/2 h-1.5 -translate-x-1/2 translate-y-1/2 rounded-full bg-[#1c130c]/30 blur-[1px] transition-all duration-300 ${
@@ -786,89 +888,5 @@ function Pin({
       </svg>
       <span className="pointer-events-none absolute inset-0 rounded-full ring-[#1c130c] group-focus-visible:ring-2" />
     </span>
-  );
-}
-
-/**
- * Places the card next to its pin: above it when there is room, below when
- * the pin is near the top, and slid sideways so it never leaves the map. On a
- * phone-width map there is no "next to" — the card docks along the bottom.
- */
-function CardSlot({
-  cluster: g,
-  view,
-  rise,
-  stageW,
-  page,
-  onPage,
-  sticky,
-  onClose,
-  onEnter,
-  onLeave,
-}: {
-  cluster: Cluster;
-  view: View;
-  rise: number;
-  stageW: number;
-  page: number;
-  onPage: (i: number) => void;
-  sticky: boolean;
-  onClose: () => void;
-  onEnter: () => void;
-  onLeave: () => void;
-}) {
-  const stageH = stageW * (H / W);
-  const [sx, sy] = toScreen(view, g.x, g.y);
-  const px = (sx / W) * stageW;
-  const py = (sy / H) * stageH - rise;
-
-  const docked = stageW < 520;
-  const cardW = Math.min(344, stageW - 24);
-  // The card itself, its pager strip when there is more than one meetup, and
-  // the line naming the towns when one marker covers several.
-  const cardH = 176 + (g.pins.length > 1 ? 44 : 0) + (g.cities.length > 1 ? 30 : 0);
-  const pinH = 44;
-
-  // The card docks in the corner farthest from its pin, so the pin and the
-  // towns around it stay in sight. The top edge leaves room for the map's
-  // own controls.
-  let style: React.CSSProperties;
-  if (docked) {
-    style = { left: 12, right: 12, bottom: 12 };
-  } else {
-    const pinOnLeft = px < stageW / 2;
-    const pinOnTop = py - pinH / 2 < stageH / 2;
-    style = {
-      width: cardW,
-      ...(pinOnLeft ? { right: 12 } : { left: 12 }),
-      ...(pinOnTop ? { bottom: 12 } : { top: Math.min(64, Math.max(12, stageH - cardH - 12)) }),
-    };
-  }
-
-  return (
-    <motion.div
-      className="pointer-events-auto absolute z-40"
-      style={style}
-      initial={{ opacity: 0, y: 8, scale: 0.97 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      exit={{ opacity: 0, y: 6, scale: 0.98, transition: { duration: 0.12 } }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-      onPointerEnter={onEnter}
-      onPointerLeave={onLeave}
-      onClick={(e) => e.stopPropagation()}
-    >
-      {g.cities.length > 1 && (
-        <p className="kz-sign mb-1.5 inline-block bg-[#1c130c] px-2.5 py-1 text-[0.68rem] text-[#f6b51e]">
-          {g.cities.map((c) => c.name).join(" · ")}
-        </p>
-      )}
-      <MeetupCard
-        meetups={g.pins}
-        index={page}
-        onIndex={onPage}
-        onClose={onClose}
-        className={docked ? "!w-full" : ""}
-      />
-    </motion.div>
   );
 }

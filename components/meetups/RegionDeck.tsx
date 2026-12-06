@@ -11,6 +11,15 @@
  * The previous button pulls the bottom card back out and lands it on top.
  * The loop sleeps whenever every card has settled.
  *
+ * Tapping the top ticket turns it over, in place, to the meetup's Instagram
+ * post (no pop-up). The post loads only then, so the pile itself costs no
+ * more than its posters.
+ *
+ * Shadows: one soft shadow under the whole pile and a hairline on the top
+ * ticket. The tickets underneath carry none — thirty of them stacked on the
+ * same spot used to add up to a dark smudge. A ticket in the hand or in
+ * flight is a floating layer and gets the lifted shadow.
+ *
  * Restyled for the kz system (one colour per region, a poster window and a
  * single perforation) and
  * wired to framer-motion's reduced-motion preference, under which cards jump
@@ -18,12 +27,12 @@
  */
 
 import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, useState } from "react";
-import { useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { ArrowLeft, ArrowRight, Loader2, MapPin, RotateCcw } from "lucide-react";
+import { FaInstagram } from "react-icons/fa";
 import { toDirectImageUrl, type MeetupRow } from "@/lib/api";
-import { formatMeetupDate } from "@/lib/meetups";
+import { formatMeetupDate, instagramEmbedUrl, meetupHosts } from "@/lib/meetups";
 import type { RegionPalette } from "@/components/meetups/regionColors";
-import { meetupHosts } from "@/components/meetups/MeetupDetails";
 
 /* ─── Physics ─────────────────────────────────────────────────────── */
 
@@ -149,7 +158,7 @@ const cardState = (phase: Phase) => (phase === "drag" ? "drag" : phase === "rest
 export default function RegionDeck({
   meetups,
   label,
-  onOpen,
+  onShowOnMap,
   palette,
   className = "",
 }: {
@@ -157,13 +166,16 @@ export default function RegionDeck({
   meetups: MeetupRow[];
   /** The region, for the deck's accessible name. */
   label: string;
-  onOpen: (m: MeetupRow) => void;
+  /** Takes the visitor to this meetup on the map; undefined for one the map cannot place. */
+  onShowOnMap?: (m: MeetupRow) => (() => void) | undefined;
   /** The region's colours: every ticket in the deck wears them, and the panel's tint shows through the notches. */
   palette: RegionPalette;
   className?: string;
 }) {
   const count = meetups.length;
   const [order, setOrder] = useState(() => meetups.map((_, i) => i));
+  /** The ticket turned over to its post, by index into `meetups`. */
+  const [flipped, setFlipped] = useState<number | null>(null);
   const reduceMotion = useReducedMotion();
 
   const orderRef = useRef(order);
@@ -324,6 +336,8 @@ export default function RegionDeck({
 
   const cycle = useCallback(
     (direction: 1 | -1) => {
+      // A turned-over ticket goes back on its face before the pile moves.
+      setFlipped(null);
       if (direction === 1) throwTop(1.3, -0.35, 1, 0);
       else bringBack();
     },
@@ -441,14 +455,41 @@ export default function RegionDeck({
   const top = meetups[topIndex];
   const many = count > 1;
   const pad = (n: number) => String(n).padStart(2, "0");
+  const turned = flipped != null && flipped === topIndex ? meetups[flipped] : null;
+
+  /** Face up again; `refocus` returns keyboard focus to the ticket (not after a tap elsewhere, which put focus where it wanted it). */
+  const turnBack = (refocus: boolean) => {
+    setFlipped(null);
+    if (refocus) requestAnimationFrame(() => nodes.current[topIndex]?.focus({ preventScroll: true }));
+  };
 
   return (
     <div className={`flex flex-col items-center ${className}`}>
+      {/* Previous and next sit out at the panel's edges, level with the
+          middle of the ticket: clear of the pile, so a thrown ticket never
+          lands on them, and clear of a post's own photo arrows. */}
+      <div className="flex w-full items-center justify-between gap-1">
+      {many ? (
+        <DeckButton dir="prev" label={`Previous ${label} meetup`} onClick={() => cycle(-1)} palette={palette} />
+      ) : (
+        <span aria-hidden="true" className="w-11 shrink-0" />
+      )}
       <section
         aria-label={`${label}: ${count} meetup ${count === 1 ? "ticket" : "tickets"}.${many ? " Drag the top ticket away, or use the arrow keys, to deal the next." : ""} Press Enter to open one.`}
         aria-roledescription="card deck"
-        className="relative aspect-[2/3] w-[min(17rem,calc(100%-4rem))]"
+        // Every ticket sits in the same grid cell, so the pile is as tall as
+        // its tallest ticket without measuring anything: each ticket's height
+        // follows its own poster's shape. They line up along the bottom, so a
+        // taller ticket underneath shows a strip of poster above the pile
+        // rather than its text below it.
+        className="relative grid w-[min(15rem,calc(100%-7rem))]"
       >
+        {/* The pile's one shadow, under its bottom ticket. */}
+        <span
+          aria-hidden="true"
+          className="pointer-events-none col-start-1 row-start-1 rounded-[10px] shadow-[0_22px_30px_-20px_rgba(28,19,12,0.55)]"
+          style={{ transform: poseTransform(slotPose(Math.min(count - 1, MAX_SLOT))), zIndex: 0 }}
+        />
         {meetups.map((m, index) => {
           const depth = order.indexOf(index);
           const isTop = depth === 0;
@@ -460,16 +501,16 @@ export default function RegionDeck({
                 nodes.current[index] = node;
               }}
               type="button"
-              aria-label={`${m.Venue || "Meetup"}, ${date}. Open details`}
+              aria-label={`${m.Venue || "Meetup"}, ${date}. Show its Instagram post`}
               data-state="rest"
-              inert={!isTop}
+              inert={!isTop || flipped === index}
               tabIndex={isTop ? 0 : -1}
               onClick={() => {
                 if (suppressClick.current) {
                   suppressClick.current = false;
                   return;
                 }
-                if (orderRef.current[0] === index) onOpen(m);
+                if (orderRef.current[0] === index) setFlipped(index);
               }}
               onKeyDown={onKeyDown}
               onPointerDown={(e) => onPointerDown(e, index)}
@@ -478,48 +519,72 @@ export default function RegionDeck({
               onPointerCancel={(e) => onPointerUp(e, true)}
               onLostPointerCapture={(e) => onPointerUp(e, true)}
               style={{ transform: poseTransform(slotPose(index)), zIndex: count - index }}
-              className={`absolute inset-0 origin-bottom touch-pan-y select-none rounded-[10px] text-left outline-none will-change-transform [-webkit-tap-highlight-color:transparent] shadow-[0_1px_2px_rgba(28,19,12,0.12),0_10px_20px_-12px_rgba(28,19,12,0.4)] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e3a936] data-[state=drag]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] data-[state=fly]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] ${
-                isTop && many ? "cursor-grab data-[state=drag]:cursor-grabbing" : ""
-              }`}
+              className={`relative col-start-1 row-start-1 self-end origin-bottom touch-pan-y select-none rounded-[10px] text-left outline-none will-change-transform [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e3a936] data-[state=drag]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] data-[state=fly]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] ${
+                isTop ? "shadow-[0_1px_2px_rgba(28,19,12,0.12)]" : ""
+              } ${isTop && many ? "cursor-grab data-[state=drag]:cursor-grabbing" : ""}`}
             >
-              <TicketFace meetup={m} palette={palette} showImage={depth >= 0 && depth <= MAX_SLOT} />
+              {/* Turns edge-on while its post turns face-up over it. */}
+              <span
+                className="block transition-[transform,opacity] duration-150 ease-in"
+                style={
+                  flipped === index
+                    ? reduceMotion
+                      ? { opacity: 0 }
+                      : { transform: "perspective(900px) rotateY(90deg)" }
+                    : undefined
+                }
+              >
+                <TicketFace meetup={m} palette={palette} showImage={depth >= 0 && depth <= MAX_SLOT} />
+              </span>
             </button>
           );
         })}
-      </section>
 
-      {/* Below the deck: previous, where we are, next. */}
-      <div className="mt-10 flex w-[min(17rem,calc(100%-4rem))] items-center justify-between gap-2">
-        <DeckButton label={`Previous ${label} meetup`} disabled={!many} onClick={() => cycle(-1)} palette={palette}>
-          <ArrowLeft size={18} />
-        </DeckButton>
-        <p aria-live="polite" aria-atomic="true" className="min-w-0 text-center">
-          <span className="kz-sign block text-[1.05rem] tabular-nums" style={{ color: palette.deep }}>
-            {pad(topIndex + 1)} <span className="opacity-70">/ {pad(count)}</span>
-          </span>
-          <span className="sr-only">
-            {top ? `: ${top.Venue}, ${formatMeetupDate(top.Date) || "date to come"}` : ""}
-          </span>
-        </p>
-        <DeckButton label={`Next ${label} meetup`} disabled={!many} onClick={() => cycle(1)} palette={palette}>
-          <ArrowRight size={18} />
-        </DeckButton>
+        <AnimatePresence>
+          {turned && (
+            <PostSide
+              key={flipped}
+              meetup={turned}
+              palette={palette}
+              reduce={!!reduceMotion}
+              onBack={turnBack}
+              onShowOnMap={onShowOnMap?.(turned)}
+            />
+          )}
+        </AnimatePresence>
+
+      </section>
+      {many ? (
+        <DeckButton dir="next" label={`Next ${label} meetup`} onClick={() => cycle(1)} palette={palette} />
+      ) : (
+        <span aria-hidden="true" className="w-11 shrink-0" />
+      )}
       </div>
+
+      {/* Where we are in the pile. */}
+      <p aria-live="polite" aria-atomic="true" className="mt-10 text-center">
+        <span className="kz-sign block text-[1rem] tabular-nums" style={{ color: palette.deep }}>
+          {pad(topIndex + 1)} <span className="opacity-70">/ {pad(count)}</span>
+        </span>
+        <span className="sr-only">
+          {top ? `: ${top.Venue}, ${formatMeetupDate(top.Date) || "date to come"}` : ""}
+        </span>
+      </p>
     </div>
   );
 }
 
-function DeckButton({ label, disabled, onClick, palette, children }: { label: string; disabled: boolean; onClick: () => void; palette: RegionPalette; children: React.ReactNode }) {
+/** Previous / next: a plain arrow in a circle of the region's colour. */
+function DeckButton({ dir, label, onClick, palette }: { dir: "prev" | "next"; label: string; onClick: () => void; palette: RegionPalette }) {
   return (
     <button
       type="button"
       aria-label={label}
-      disabled={disabled}
       onClick={onClick}
       style={{ background: palette.base, color: palette.onBase }}
-      className="kz-focus grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform enabled:hover:-translate-y-0.5 enabled:active:scale-95 disabled:opacity-35"
+      className="kz-focus grid h-11 w-11 shrink-0 place-items-center rounded-full transition-transform duration-150 hover:scale-105 active:scale-95"
     >
-      {children}
+      {dir === "prev" ? <ArrowLeft size={18} /> : <ArrowRight size={18} />}
     </button>
   );
 }
@@ -540,6 +605,8 @@ function TicketFace({
   showImage: boolean;
 }) {
   const [failed, setFailed] = useState(false);
+  /** The poster's own width ÷ height, so the ticket takes its shape; 4:5 until it loads. */
+  const [ratio, setRatio] = useState(0.8);
   const src = meetup.Poster?.trim() && !/canva\.(com|link)\//.test(meetup.Poster) ? toDirectImageUrl(meetup.Poster.trim(), 640) : "";
   const date = formatMeetupDate(meetup.Date) || "Date to come";
   const hosts = meetupHosts(meetup);
@@ -548,11 +615,31 @@ function TicketFace({
   const detail = hosts.length ? `Hosted by @${hosts.join(", @")}` : place;
 
   return (
-    <span className="pointer-events-none flex h-full flex-col overflow-hidden rounded-[10px] border bg-[#fffdf8]" style={{ borderColor: `${palette.deep}33` }}>
-      <span className="relative block min-h-0 flex-1 overflow-hidden" style={{ background: palette.tint }}>
+    <span className="pointer-events-none flex flex-col overflow-hidden rounded-[10px] border bg-[#fffdf8]" style={{ borderColor: `${palette.deep}33` }}>
+      <span className="relative block overflow-hidden" style={{ background: palette.tint, aspectRatio: ratio }}>
         {src && showImage && !failed ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={src} alt="" draggable={false} decoding="async" onError={() => setFailed(true)} className="absolute inset-0 h-full w-full object-cover object-top" />
+          // The poster is shown whole, never cropped: posters carry the date,
+          // venue and time in their artwork. The ticket takes the poster's
+          // shape; only an unusually long or wide one (outside the clamp) has
+          // room left over, which a soft blurred copy of it fills.
+          <>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={src} alt="" aria-hidden="true" draggable={false} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-lg" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={src}
+              alt=""
+              draggable={false}
+              loading="lazy"
+              decoding="async"
+              onLoad={(e) => {
+                const { naturalWidth: w, naturalHeight: h } = e.currentTarget;
+                if (w && h) setRatio(Math.min(1.2, Math.max(0.6, w / h)));
+              }}
+              onError={() => setFailed(true)}
+              className="absolute inset-0 h-full w-full object-contain"
+            />
+          </>
         ) : (
           <span className="absolute inset-0 grid place-items-center p-5 text-center" style={{ background: palette.base }}>
             <span className="kz-display text-[1.5rem] leading-tight" style={{ color: palette.onBase }}>
@@ -570,12 +657,204 @@ function TicketFace({
       </span>
 
       <span className="block shrink-0 px-4 pb-3.5 pt-3" style={{ color: palette.deep }}>
-        <span className="kz-display line-clamp-2 block text-[1.12rem] leading-snug">{title}</span>
-        <span className="mt-1.5 flex items-baseline justify-between gap-3">
+        <span className="kz-display line-clamp-2 block text-[1rem] leading-snug">{title}</span>
+        <span className="mt-1.5 flex items-center justify-between gap-3">
           <span className="kz-sign shrink-0 text-[0.9rem] tabular-nums">{date}</span>
-          {detail && <span className="min-w-0 truncate text-[0.8rem] opacity-80">{detail}</span>}
+          {detail && <span className="min-w-0 flex-1 truncate text-right text-[0.8rem] opacity-80">{detail}</span>}
+          {/* Says the ticket has a post on its back. */}
+          {instagramEmbedUrl(meetup["Instagram Post"]) && <FaInstagram aria-hidden="true" size={13} className="shrink-0 opacity-70" />}
         </span>
       </span>
     </span>
+  );
+}
+
+/** The narrowest width Instagram's embedded post lays out at, plus its border. */
+const POST_WIDTH = 328;
+/** A turned ticket left alone this long turns face up again. */
+const IDLE_MS = 4000;
+
+/**
+ * The back of a ticket: the meetup's Instagram post, live, so its photos can
+ * be swiped right here. While it is showing, a swipe moves the photos, not
+ * the pile; the turn-back button (or Escape) puts the ticket face up again.
+ * Instagram's frame cannot tell us when a post was deleted or made private,
+ * so "Open in Instagram" is always there as the way out.
+ */
+function PostSide({
+  meetup,
+  palette,
+  reduce,
+  onBack,
+  onShowOnMap,
+}: {
+  meetup: MeetupRow;
+  palette: RegionPalette;
+  reduce: boolean;
+  onBack: (refocus: boolean) => void;
+  onShowOnMap?: () => void;
+}) {
+  const rootRef = useRef<HTMLDivElement>(null);
+  const link = (meetup["Instagram Post"] || "").trim();
+  const embed = instagramEmbedUrl(link);
+  const [loaded, setLoaded] = useState(false);
+  const backRef = useRef<HTMLButtonElement>(null);
+  // Instagram lays its post out no narrower than ~326 px; a ticket is
+  // narrower, so the post is drawn at that width and scaled down to fit
+  // rather than scrolling sideways inside the ticket.
+  const frameRef = useRef<HTMLDivElement>(null);
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  useEffect(() => {
+    const el = frameRef.current;
+    if (!el) return;
+    const ro = new ResizeObserver(([entry]) => setBox({ w: entry.contentRect.width, h: entry.contentRect.height }));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const scale = box.w ? Math.min(1, box.w / POST_WIDTH) : 1;
+
+  // The post's frame says how tall it is (a MEASURE message). Drawn at that
+  // full height it has no scrollbars of its own; the ticket's back scrolls
+  // instead, with its bar hidden. Until it reports, it fills the back.
+  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [postH, setPostH] = useState(0);
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.origin !== "https://www.instagram.com" || e.source !== iframeRef.current?.contentWindow) return;
+      try {
+        const data = typeof e.data === "string" ? JSON.parse(e.data) : e.data;
+        const h = Number(data?.details?.height);
+        if (data?.type === "MEASURE" && h > 0) setPostH(h);
+      } catch {
+        // Not one of Instagram's messages.
+      }
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, []);
+  const frameH = postH || box.h / scale;
+
+  // The ticket turns back by itself: at a tap anywhere outside it, or after
+  // IDLE_MS left alone. It waits while the pointer is over it or the post
+  // has focus (a tap inside Instagram's frame moves focus into it, which is
+  // the only sign of use the frame lets through), and every scroll of the
+  // post starts the wait again.
+  const onBackRef = useRef(onBack);
+  onBackRef.current = onBack;
+  const hovered = useRef(false);
+  const idle = useRef<number | undefined>(undefined);
+  const arm = useCallback(() => {
+    window.clearTimeout(idle.current);
+    // Only the post's own frame holds the wait: the turn-back button has
+    // focus from the start, for keyboard users, and must not hold it.
+    if (hovered.current || document.activeElement === iframeRef.current) return;
+    idle.current = window.setTimeout(() => onBackRef.current(false), IDLE_MS);
+  }, []);
+  useEffect(() => {
+    arm();
+    const onDown = (e: globalThis.PointerEvent) => {
+      if (!rootRef.current?.contains(e.target as Node)) onBackRef.current(false);
+    };
+    // Focus moving into the post's frame shows up here as the page losing it.
+    const onFocusChange = () => window.setTimeout(arm, 0);
+    document.addEventListener("pointerdown", onDown, true);
+    window.addEventListener("blur", onFocusChange);
+    window.addEventListener("focus", onFocusChange);
+    return () => {
+      window.clearTimeout(idle.current);
+      document.removeEventListener("pointerdown", onDown, true);
+      window.removeEventListener("blur", onFocusChange);
+      window.removeEventListener("focus", onFocusChange);
+    };
+  }, [arm]);
+  const title = meetup.Venue || meetup.City || "A Kaziranga meetup";
+  const poster = meetup.Poster?.trim() && !/canva\.(com|link)\//.test(meetup.Poster) ? toDirectImageUrl(meetup.Poster.trim(), 640) : "";
+
+  useEffect(() => {
+    backRef.current?.focus({ preventScroll: true });
+  }, []);
+
+  const iconButton =
+    "kz-focus grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-black/10";
+
+  return (
+    <motion.div
+      ref={rootRef}
+      role="group"
+      aria-label={`${title}: Instagram post`}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          e.stopPropagation();
+          onBack(true);
+        } else arm();
+      }}
+      onPointerEnter={() => {
+        hovered.current = true;
+        arm();
+      }}
+      onPointerLeave={() => {
+        hovered.current = false;
+        arm();
+      }}
+      onBlur={() => window.setTimeout(arm, 0)}
+      className="absolute inset-0 flex flex-col overflow-hidden rounded-[10px] border bg-white shadow-[0_1px_2px_rgba(28,19,12,0.12)]"
+      style={{ zIndex: TOP_Z + 10, borderColor: `${palette.deep}33`, transformPerspective: 900 }}
+      initial={reduce ? { opacity: 0 } : { rotateY: -90 }}
+      animate={reduce ? { opacity: 1 } : { rotateY: 0, transition: { duration: 0.15, delay: 0.15, ease: "easeOut" } }}
+      exit={reduce ? { opacity: 0 } : { rotateY: -90, transition: { duration: 0.12, ease: "easeIn" } }}
+    >
+      <div className="flex shrink-0 items-center gap-0.5 px-1" style={{ background: palette.base, color: palette.onBase }}>
+        <button ref={backRef} type="button" onClick={() => onBack(true)} aria-label="Turn the ticket back" className={iconButton}>
+          <RotateCcw size={17} />
+        </button>
+        <span className="kz-sign min-w-0 flex-1 truncate px-1 text-[0.85rem] tabular-nums">{formatMeetupDate(meetup.Date) || "Date to come"}</span>
+        {onShowOnMap && (
+          <button type="button" onClick={onShowOnMap} aria-label="Show on the map" title="Show on the map" className={iconButton}>
+            <MapPin size={17} />
+          </button>
+        )}
+        {link && (
+          <a href={link} target="_blank" rel="noopener noreferrer" aria-label="Open in Instagram" title="Open in Instagram" className={iconButton}>
+            <FaInstagram size={17} />
+          </a>
+        )}
+      </div>
+
+      <div ref={frameRef} className="relative min-h-0 flex-1 overflow-hidden" style={{ background: palette.tint }}>
+        {embed ? (
+          <>
+            {!loaded && (
+              <span className="absolute inset-0 grid place-items-center" style={{ color: palette.deep }}>
+                <Loader2 size={22} className="animate-spin" />
+              </span>
+            )}
+            <div onScroll={arm} className="absolute inset-0 overflow-y-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+              <div className="relative" style={{ height: frameH * scale }}>
+                <iframe
+                  ref={iframeRef}
+                  src={embed}
+                  title={`Instagram post: ${title}`}
+                  scrolling="no"
+                  onLoad={() => setLoaded(true)}
+                  allow="encrypted-media; picture-in-picture; clipboard-write"
+                  style={{ width: POST_WIDTH, height: frameH, transform: `scale(${scale})`, transformOrigin: "0 0" }}
+                  className={`absolute left-0 top-0 border-0 bg-white transition-opacity duration-200 ${loaded ? "opacity-100" : "opacity-0"}`}
+                />
+              </div>
+            </div>
+          </>
+        ) : (
+          <div className="absolute inset-0 flex flex-col">
+            {poster && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={poster} alt="" className="min-h-0 w-full flex-1 object-contain" />
+            )}
+            <p className="shrink-0 px-4 py-3 text-center text-[0.85rem]" style={{ color: palette.deep }}>
+              No Instagram post for this meetup yet.
+            </p>
+          </div>
+        )}
+      </div>
+    </motion.div>
   );
 }

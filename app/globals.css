@@ -360,29 +360,58 @@ section {
   position: relative;
 }
 
-/* ─── Premium scrollbar ───────────────────────────────────────── */
+/* ─── Scrollbar ──────────────────────────────────────────────────
+   The house's own: a forest-green pill on the cream page, red on hover,
+   slim inside panels. Dark mode: marigold on night indigo. */
+:root {
+  --sb-track: #efe2c4;
+  --sb-thumb: #0f5e48;
+  --sb-thumb-hover: #c8102e;
+}
+.dark {
+  --sb-track: #12162b;
+  --sb-thumb: #3a4370;
+  --sb-thumb-hover: #f6b51e;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--sb-thumb) var(--sb-track);
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--sb-thumb) 55%, transparent) transparent;
+}
 ::-webkit-scrollbar {
   width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: hsl(152 55% 25% / 0.25);
+  background: color-mix(in srgb, var(--sb-thumb) 55%, transparent);
   border-radius: 999px;
-  transition: background 0.25s ease;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: hsl(152 55% 25% / 0.55);
+  background: var(--sb-thumb-hover);
 }
 ::-webkit-scrollbar-corner {
   background: transparent;
 }
-
-/* Firefox scrollbar */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: hsl(152 55% 25% / 0.3) transparent;
+/* the page's own bar: thin, a pill inset in a cream track */
+html::-webkit-scrollbar {
+  width: 8px;
+}
+html::-webkit-scrollbar-track {
+  background: var(--sb-track);
+}
+html::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb);
+  border: 2px solid var(--sb-track);
+  border-radius: 999px;
+}
+html::-webkit-scrollbar-thumb:hover {
+  background: var(--sb-thumb-hover);
 }
 
 /* ─── Respect reduced-motion preferences ─────────────────────── */
@@ -1630,27 +1659,6 @@ section {
 @keyframes councilSkeletonPulse {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.4; }
-}
-
-/* ─── Premium Custom Scrollbar ───────────────────────────────── */
-::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
-}
-
-::-webkit-scrollbar-track {
-  background: #0d1f14;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #1e5631;
-  border: 3px solid #0d1f14;
-  border-radius: 8px;
-  transition: background 0.3s ease;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  background: #6fcf97;
 }
 
 /* Arohan Category Card Themes */

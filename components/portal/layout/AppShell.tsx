@@ -11,6 +11,7 @@ import { ViewAsBanner } from './ViewAsSwitcher';
 import { CommandPalette } from './CommandPalette';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
+import AnnouncementBar from '@/components/kz/AnnouncementBar';
 
 const AUTH_PAGES = ['/login', '/access-denied'];
 
@@ -48,6 +49,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
   return (
     <div className="ed-app relative z-[1] min-h-screen flex flex-col bg-surface">
+      <AnnouncementBar place="portal" />
       <DemoRoleSwitcher />
       <ViewAsBanner />
       <WelcomeDetails />

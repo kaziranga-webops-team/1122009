@@ -1,12 +1,14 @@
 "use client";
 
-import { useEffect, useMemo, useState, type CSSProperties, type MouseEvent } from "react";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { AnimatePresence } from "framer-motion";
+import CouncilProfileSheet, { type ProfileSeed } from "@/components/council/CouncilProfileSheet";
 import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
-import { Burst, ChapterTitle, Gamosa, Postmark } from "@/components/kz/Motifs";
+import { Burst, ChapterTitle, Gamosa } from "@/components/kz/Motifs";
 import CommunityPatch from "@/components/communities/CommunityPatch";
+import CommunityMotif from "@/components/communities/CommunityMotif";
 import { toMember, type Member } from "@/components/home/KzCouncil";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
 import { fetchCouncil, getCachedCouncil, type CouncilRow } from "@/lib/api";
@@ -16,6 +18,7 @@ import {
   TEAM_ORDER,
   TIERS,
   communityFromRole,
+  personSlug,
   regionFromRole,
   teamOf,
   tenureLabel,
@@ -40,8 +43,6 @@ function toPeople(rows: CouncilRow[]): Person[] {
     .filter((p) => p.name);
 }
 
-/** One person across years: by email when there is one, else by name. */
-const identity = (p: Person) => (p.email || p.name).trim().toLowerCase();
 const firstName = (p: Person) => p.name.split(" ")[0];
 
 /** The colours each team's cards are printed in, from the poster-shop palette. */
@@ -54,159 +55,135 @@ const TEAM_INKS = [
   { bg: "#1d2a5b", ink: "#f5e9cf", label: "#f2c66b" },
 ];
 
-function Photo({ p, className = "", sizeText = "text-[3rem]" }: { p: Person; className?: string; sizeText?: string }) {
+/**
+ * The person's picture. Most are designed posters with their name and role
+ * already lettered on, so it is shown whole at its own shape, never cropped
+ * and never written over. With no picture: their initial on a 4:5 tile.
+ */
+function Poster({ p, className = "", sizeText = "text-[3rem]", rounded = "" }: { p: Person; className?: string; sizeText?: string; rounded?: string }) {
   const [broken, setBroken] = useState(false);
   return p.image && !broken ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={p.image} alt={`${p.name}, ${p.role}`} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`h-full w-full object-cover ${className}`} />
+    <img src={p.image} alt={`${p.name}, ${p.role}`} loading="lazy" decoding="async" onError={() => setBroken(true)} className={`block h-auto w-full ${rounded} ${className}`} />
   ) : (
-    <span aria-label={p.name} className={`grid h-full w-full place-items-center bg-[#1c130c] font-[family-name:var(--kz-f-display)] text-[#e3a936] ${sizeText} ${className}`}>
+    <span aria-label={p.name} className={`grid aspect-[4/5] w-full place-items-center bg-[#1c130c] font-[family-name:var(--kz-f-display)] text-[#e3a936] ${rounded} ${sizeText} ${className}`}>
       {p.name.charAt(0)}
     </span>
   );
 }
 
-const digits = (phone: string) => phone.replace(/[^\d+]/g, "");
-/** WhatsApp wants the country code; a bare 10-digit number is Indian. */
-const whatsapp = (phone: string) => {
-  let d = phone.replace(/\D/g, "");
-  if (d.length === 10) d = `91${d}`;
-  return `https://wa.me/${d}`;
-};
-
-const hasContact = (p: Person) => Boolean(p.phone || p.email);
-/** Links on the back act on their own and do not turn the card back over. */
-const keep = (e: MouseEvent<HTMLElement>) => e.stopPropagation();
+/** Opens a person's profile drawer; provided by the page. */
+const OpenProfile = createContext<(p: Person) => void>(() => {});
 
 /**
- * The photo that turns over to show how to reach the person: their number,
- * a call button, WhatsApp and email. The whole card turns it (the card's own
- * click), the photo is the button for keyboards, and only the face in view
- * can be tabbed to.
+ * The whole card opens the person's profile from the bottom (contact details
+ * included). The name is the real button; its overlay covers the card.
  */
-function FlipPhoto({
-  p,
-  open,
-  className = "",
-  photoClass = "",
-  sizeText,
-  compact = false,
-}: {
-  p: Person;
-  open: boolean;
-  className?: string;
-  photoClass?: string;
-  sizeText?: string;
-  compact?: boolean;
-}) {
-  const contact = hasContact(p);
-  const row = `kz-focus kz-signboard flex items-center gap-2 py-2 pl-3 pr-6 text-left font-semibold transition-transform hover:translate-x-1 ${compact ? "text-[0.74rem]" : "text-[0.84rem]"}`;
-  const front = (
-    <>
-      <Photo p={p} sizeText={sizeText} className={photoClass} />
-      {contact && (
-        <span
-          aria-hidden
-          className={`absolute right-2 top-2 grid place-items-center rounded-full bg-[#f6b51e] text-[#1c130c] shadow-[0_4px_10px_-4px_rgba(0,0,0,0.6)] transition-transform duration-300 group-hover:scale-110 ${compact ? "h-7 w-7" : "h-8 w-8"}`}
-        >
-          {p.phone ? <Phone size={compact ? 12 : 14} /> : <Mail size={compact ? 12 : 14} />}
-        </span>
-      )}
-    </>
-  );
+function OpenButton({ p, className = "" }: { p: Person; className?: string }) {
+  const open = useContext(OpenProfile);
   return (
-    <div className={`kz-flip ${className}`} data-flipped={open}>
-      <div className="kz-flip-inner">
-        {contact ? (
-          <button type="button" className="kz-flip-face kz-focus block w-full cursor-pointer text-left" inert={open} aria-label={`Show how to reach ${p.name}`}>
-            {front}
-          </button>
-        ) : (
-          <div className="kz-flip-face">{front}</div>
-        )}
-        {contact && (
-          <div
-            className={`kz-flip-face kz-flip-face--back kz-jaali flex cursor-pointer flex-col justify-center bg-[#0a3b2f] text-left text-[#f5e9cf] ${compact ? "gap-1.5 p-2.5" : "gap-2.5 p-4"}`}
-            inert={!open}
-            role="group"
-            aria-label={`How to reach ${p.name}`}
-          >
-            <p className={`kz-label text-[#f6b51e] ${compact ? "text-[0.6rem]" : ""}`}>Reach {firstName(p)}</p>
-            {p.phone && (
-              <p className={`kz-sign tracking-[0.06em] ${compact ? "text-[0.9rem]" : "text-[1.25rem]"}`} onClick={keep}>
-                {p.phone}
-              </p>
-            )}
-            <div className={`flex flex-col ${compact ? "mt-1 gap-1.5" : "mt-2 gap-2"}`}>
-              {p.phone && (
-                <a href={`tel:${digits(p.phone)}`} onClick={keep} className={`${row} bg-[#f6b51e] text-[#1c130c]`}>
-                  <Phone size={13} className="shrink-0" /> Call
-                </a>
-              )}
-              {p.phone && (
-                <a href={whatsapp(p.phone)} target="_blank" rel="noopener noreferrer" onClick={keep} className={`${row} bg-[#25d366] text-[#0b1a10]`}>
-                  <MessageCircle size={13} className="shrink-0" /> WhatsApp
-                </a>
-              )}
-              {p.email && (
-                <a href={`mailto:${p.email}`} onClick={keep} className={`${row} bg-[#e2387a] text-white`}>
-                  <Mail size={13} className="shrink-0" /> Email
-                </a>
-              )}
-            </div>
-            {/* no handler: the click reaches the card, which turns it back */}
-            <button type="button" className={`kz-focus mt-auto self-start underline underline-offset-4 opacity-80 hover:opacity-100 ${compact ? "text-[0.72rem]" : "text-[0.82rem]"}`}>
-              Back to photo
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+    <button type="button" onClick={() => open(p)} className={`kz-focus text-left after:absolute after:inset-0 after:z-[1] ${className}`}>
+      {p.name}
+    </button>
   );
 }
 
-/** Props for a card that turns over when clicked, if there is a way to reach the person. */
-function flipCard(p: Person, setOpen: (f: (v: boolean) => boolean) => void) {
-  return hasContact(p) ? { onClick: () => setOpen((v) => !v), "data-flip": "" } : {};
+/** On hover (and keyboard focus within the card): "See full profile" over the photo. */
+function HoverCue({ rounded = "" }: { rounded?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute inset-0 flex items-start justify-end p-3 opacity-0 transition-opacity duration-300 group-focus-within:opacity-100 group-hover:opacity-100 ${rounded}`}
+    >
+      <span className="rounded-full bg-[#f6b51e] px-3.5 py-1.5 text-[0.82rem] font-semibold text-[#1c130c] shadow-[0_6px_14px_-6px_rgba(0,0,0,0.6)]">See full profile</span>
+    </span>
+  );
 }
 
 /* ─── The four kinds of card ─────────────────────────────────────── */
 
-/** House leadership: a film-poster lead, the portrait cut out over a sunburst. */
-function LeadCard({ p, index }: { p: Person; index: number }) {
-  const [open, setOpen] = useState(false);
+/**
+ * Upper council: a tall framed portrait, name and role printed over its foot
+ * like a film poster. The Secretary's is the larger one, raised in the middle
+ * over a slow sunburst.
+ */
+function LeadCard({ p, feature = false }: { p: Person; feature?: boolean }) {
   return (
-    <li {...flipCard(p, setOpen)} className={`group relative flex flex-col items-center text-center ${hasContact(p) ? "cursor-pointer" : ""}`}>
-      <div className="relative w-full max-w-[18rem]">
-        <Burst className="absolute -inset-[14%] h-[128%] w-[128%] opacity-90 transition-transform duration-[1.2s] group-hover:rotate-[24deg]" rays={28} />
-        <div className="kz-cutout relative transition-transform duration-500 group-hover:!rotate-0" style={{ rotate: `${index % 2 ? 2 : -2}deg` }}>
-          <FlipPhoto p={p} open={open} className="aspect-[4/5]" sizeText="text-[5rem]" />
+    <div className={`group relative mx-auto w-full cursor-pointer text-center ${feature ? "max-w-[21rem]" : "max-w-[17.5rem]"}`}>
+      <div className="relative">
+        {feature && <Burst className="absolute -inset-[16%] h-[132%] w-[132%] opacity-80 transition-transform duration-[1.6s] group-hover:rotate-[20deg]" rays={30} />}
+        <div className="relative transition-transform duration-500 group-hover:-translate-y-1.5">
+          <Poster p={p} sizeText={feature ? "text-[6rem]" : "text-[5rem]"} rounded="" className="shadow-[0_34px_60px_-30px_rgba(5,10,40,0.9)]" />
+          <HoverCue />
         </div>
       </div>
-      <p className="kz-label mt-8 text-[#f6b51e]">{p.role}</p>
-      <h3 className="kz-serif mt-2 text-[clamp(1.7rem,2.4vw,2.2rem)] text-[#f5e9cf]">{p.name}</h3>
-      {p.tagline && <p className="mt-2 max-w-[22rem] text-[0.98rem] leading-relaxed text-[#f5e9cf]/80">“{p.tagline}”</p>}
-    </li>
+      <h3 className={`kz-serif mt-6 leading-[1.05] text-[#f5e9cf] ${feature ? "text-[clamp(1.9rem,2.6vw,2.4rem)]" : "text-[clamp(1.5rem,2vw,1.85rem)]"}`}>
+        <OpenButton p={p} />
+      </h3>
+      <p className={`mt-1.5 font-semibold text-[#f6b51e] ${feature ? "text-[1.05rem]" : "text-[0.95rem]"}`}>{p.role}</p>
+    </div>
+  );
+}
+
+/** House leadership in podium order: the Secretary in the middle, raised; Deputy Secretary and Web Admin either side. */
+function LeadershipPodium({ people }: { people: Person[] }) {
+  const has = (p: Person, w: string) => p.role.toLowerCase().replace(/secratary/g, "secretary").includes(w);
+  const secretary = people.find((p) => has(p, "secretary") && !has(p, "deputy"));
+  const deputy = people.find((p) => has(p, "deputy"));
+  const web = people.find((p) => has(p, "web"));
+  const rest = people.filter((p) => p !== secretary && p !== deputy && p !== web);
+  return (
+    <>
+      <ul className="grid grid-cols-1 items-start gap-x-8 gap-y-12 pt-8 md:grid-cols-3">
+        {secretary && (
+          <li className="md:order-2">
+            <LeadCard p={secretary} feature />
+          </li>
+        )}
+        {deputy && (
+          <li className="md:order-1 md:mt-24">
+            <LeadCard p={deputy} />
+          </li>
+        )}
+        {web && (
+          <li className="md:order-3 md:mt-24">
+            <LeadCard p={web} />
+          </li>
+        )}
+      </ul>
+      {rest.length > 0 && (
+        <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-12 min-[520px]:grid-cols-2 lg:grid-cols-3">
+          {rest.map((p) => (
+            <li key={p.id}>
+              <LeadCard p={p} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 
 /**
- * A regional coordinator: their portrait fills the card, and their city's
- * poster sits on it as a round medallion, so you see who it is and where.
+ * Lower council: a postcard from their city. The portrait with a perforated
+ * stamp edge, the city's poster as a round postmark on its corner.
  */
 function RegionCard({ p }: { p: Person }) {
   const region = p.region;
   const theme = region ? REGION_THEMES[region] : null;
   const city = region ?? p.role.replace(/^rc\s+/i, "");
-  const [open, setOpen] = useState(false);
   return (
-    <li {...flipCard(p, setOpen)} className="group relative flex flex-col bg-[#fffaf0] p-3 [&[data-flip]]:cursor-pointer shadow-[0_14px_28px_-18px_rgba(28,19,12,0.55)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[6px_6px_0_#1c130c]">
+    <li className="group relative flex cursor-pointer flex-col bg-[#fffaf0] p-3 shadow-[0_14px_28px_-18px_rgba(28,19,12,0.55)] transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[0_26px_40px_-22px_rgba(28,19,12,0.6)]">
       <div className="relative">
-        <FlipPhoto p={p} open={open} className="aspect-[4/5] bg-[#1c130c]" sizeText="text-[5rem]" photoClass="transition-transform duration-700 group-hover:scale-[1.03]" />
-        {/* the city medallion, half on the photo and half on the paper */}
+        <div className="kz-stamp" style={{ ["--stamp-bg" as string]: theme?.sky ?? "#f6b51e" } as CSSProperties}>
+          <div className="relative overflow-hidden">
+            <Poster p={p} sizeText="text-[5rem]" rounded="" className="transition-transform duration-700 group-hover:scale-[1.03]" />
+            <HoverCue />
+          </div>
+        </div>
         {region && (
           <span
-            className="absolute -bottom-11 right-3 h-[5.5rem] w-[5.5rem] overflow-hidden rounded-full border-[5px] border-[#fffaf0] shadow-[0_10px_20px_-10px_rgba(28,19,12,0.7)] transition-transform duration-500 group-hover:rotate-[-6deg] sm:h-24 sm:w-24"
+            className="absolute -bottom-10 right-2 h-[5.25rem] w-[5.25rem] overflow-hidden rounded-full border-[5px] border-[#fffaf0] shadow-[0_10px_20px_-10px_rgba(28,19,12,0.7)] transition-transform duration-500 group-hover:rotate-[-8deg] sm:h-24 sm:w-24"
             style={{ background: theme?.sky }}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -214,59 +191,60 @@ function RegionCard({ p }: { p: Person }) {
           </span>
         )}
       </div>
-      <div className="flex flex-1 flex-col px-1 pt-4">
-        <p className="kz-label pr-24 text-[#c8102e]">RC · {city}</p>
-        <h3 className="kz-serif mt-2 pr-20 text-[1.45rem] leading-tight">{p.name}</h3>
-        {p.tagline && <p className="mt-2 line-clamp-2 text-[0.92rem] leading-snug text-[#5e4a35]">“{p.tagline}”</p>}
-        <div className="mt-auto flex items-end justify-between gap-2 pt-4">
-          {theme && <span className="kz-label text-[#5e4a35]/80">{theme.landmark}</span>}
-        </div>
+      <div className="flex flex-1 flex-col px-1.5 pb-1 pt-4">
+        <h3 className="kz-serif pr-20 text-[1.45rem] leading-tight">
+          <OpenButton p={p} />
+        </h3>
+        <p className="mt-1 pr-20 text-[0.92rem] font-semibold text-[#c8102e]">Regional coordinator, {city}</p>
+        {theme && <p className="mt-auto pt-2 text-[0.82rem] text-[#5e4a35]/80">{theme.landmark}</p>}
       </div>
     </li>
   );
 }
 
-/** A community head: printed in their community's own colours, its patch on the photo. */
+/** A community head: printed in their community's colours, over its drawing, its patch on the photo. */
 function HeadCard({ p }: { p: Person }) {
   const c = p.community;
   const bg = c?.bg ?? "#1c130c";
   const ink = c?.ink ?? "#f5e9cf";
-  const [open, setOpen] = useState(false);
   return (
     <li
-      {...flipCard(p, setOpen)}
-      className="kz-halftone group relative flex flex-col [&[data-flip]]:cursor-pointer p-3 outline-2 -outline-offset-[7px] outline-current transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:rotate-[-0.6deg] hover:shadow-[6px_6px_0_#1c130c] sm:p-4"
-      style={{ background: bg, color: ink, ["--dot" as string]: "rgba(0,0,0,0.14)" } as CSSProperties}
+      className="group relative flex cursor-pointer flex-col overflow-hidden p-3 transition-transform duration-300 hover:-translate-y-1 sm:p-4"
+      style={{ background: bg, color: ink } as CSSProperties}
     >
-      <div className="kz-cutout relative">
-        <FlipPhoto p={p} open={open} className="aspect-square" compact />
-        {c && <CommunityPatch c={c} size={52} className="absolute -bottom-4 -right-3 ring-4 ring-[#fffaf0]" />}
+      {c && <CommunityMotif slug={c.slug} className="opacity-[0.14]" />}
+      <div className="relative">
+        <div className="relative overflow-hidden">
+          <Poster p={p} rounded="" className="transition-transform duration-700 group-hover:scale-[1.03]" />
+          <HoverCue />
+        </div>
+        {c && <CommunityPatch c={c} size={52} className="absolute -bottom-4 -right-2 ring-4 ring-[#fffaf0]" />}
       </div>
-      <p className="kz-label mt-5 opacity-85">{c ? `Head · ${c.name}` : p.role}</p>
-      <h3 className="kz-serif mt-1.5 text-[1.25rem] leading-tight sm:text-[1.4rem]">{p.name}</h3>
-      {c && <p className="mt-1 text-[0.85rem] opacity-80">{c.focus}</p>}
+      <h3 className="kz-serif relative mt-5 text-[1.25rem] leading-tight sm:text-[1.4rem]">
+        <OpenButton p={p} />
+      </h3>
+      <p className="relative mt-1 text-[0.88rem] font-semibold opacity-90">{c ? `Head of ${c.name}` : p.role}</p>
     </li>
   );
 }
 
-/** A team member: a small cut-out on the team's colour. */
+/** A team member: a small portrait printed on the team's colour. */
 function TeamCard({ p, inks }: { p: Person; inks: (typeof TEAM_INKS)[number] }) {
-  const [open, setOpen] = useState(false);
   return (
     <li
-      {...flipCard(p, setOpen)}
-      className="kz-halftone group relative flex flex-col [&[data-flip]]:cursor-pointer p-2.5 transition-[transform,box-shadow] duration-300 hover:-translate-y-1 hover:shadow-[5px_5px_0_#1c130c] sm:p-3"
+      className="kz-halftone group relative flex cursor-pointer flex-col p-2.5 transition-transform duration-300 hover:-translate-y-1 sm:p-3"
       style={{ background: inks.bg, color: inks.ink, ["--dot" as string]: "rgba(0,0,0,0.12)" } as CSSProperties}
     >
-      <div className="kz-cutout">
-        <FlipPhoto p={p} open={open} className="aspect-[4/5]" compact />
+      <div className="relative overflow-hidden">
+        <Poster p={p} rounded="" className="transition-transform duration-700 group-hover:scale-[1.03]" />
+        <HoverCue />
       </div>
-      <h3 className="kz-serif mt-3 text-[1.08rem] leading-tight sm:text-[1.2rem]">{p.name}</h3>
-      <div className="mt-1 flex items-center justify-between gap-2">
-        <p className="kz-label min-w-0 truncate" style={{ color: inks.label }}>
-          {p.role}
-        </p>
-      </div>
+      <h3 className="kz-serif mt-3 text-[1.08rem] leading-tight sm:text-[1.2rem]">
+        <OpenButton p={p} />
+      </h3>
+      <p className="mt-0.5 truncate text-[0.85rem] font-semibold" style={{ color: inks.label }}>
+        {p.role}
+      </p>
     </li>
   );
 }
@@ -309,7 +287,14 @@ export default function CouncilPage() {
   const people = useMemo(() => toPeople(rows), [rows]);
   const [picked, setPicked] = useState<string | null>(null);
   const edition = picked ?? years[0] ?? "";
-  const council = useMemo(() => people.filter((p) => p.tenure === edition), [people, edition]);
+  // A year's council; someone with no poster this year shows their latest earlier one.
+  const council = useMemo(
+    () =>
+      people
+        .filter((p) => p.tenure === edition)
+        .map((p) => (p.image ? p : { ...p, image: people.filter((q) => q.name === p.name && q.image).sort((a, b) => b.tenure.localeCompare(a.tenure))[0]?.image ?? "" })),
+    [people, edition]
+  );
 
   const byTier = useMemo(() => {
     const m: Record<Tier, Person[]> = { leadership: [], rc: [], heads: [], teams: [] };
@@ -322,18 +307,6 @@ export default function CouncilPage() {
     return names.map((t) => ({ name: t, people: byTier.teams.filter((p) => p.team === t) })).filter((t) => t.people.length);
   }, [byTier.teams]);
 
-  const builders = useMemo(() => {
-    const map = new Map<string, { p: Person; years: Set<string> }>();
-    for (const p of people) {
-      const key = identity(p);
-      const entry = map.get(key) ?? { p, years: new Set<string>() };
-      entry.years.add(p.tenure);
-      if (p.tenure > entry.p.tenure) entry.p = p;
-      map.set(key, entry);
-    }
-    return Array.from(map.values()).sort((a, b) => b.years.size - a.years.size || a.p.name.localeCompare(b.p.name));
-  }, [people]);
-
   const tierInfo = (t: Tier) => TIERS.find((x) => x.id === t)!;
   const chapters = TIERS.filter((t) => byTier[t.id].length);
   const numberOf = (t: Tier) => chapters.findIndex((c) => c.id === t) + 1;
@@ -345,14 +318,22 @@ export default function CouncilPage() {
     { n: teams.length, label: teams.length === 1 ? "team" : "teams" },
   ].filter((f) => f.n > 0);
 
-  const openEdition = (t: string) => {
-    setPicked(t);
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   const wrap = "mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12";
 
+  // The profile panel: from a card, or from ?person=<slug> (e.g. "See your page" in the portal).
+  const [seed, setSeed] = useState<ProfileSeed | null>(null);
+  const openProfile = (p: Person) =>
+    setSeed({ slug: personSlug(p.name), name: p.name, role: p.role, image: p.image, tagline: p.tagline, tier: p.tier, community: p.community?.slug ?? null, phone: p.phone, email: p.email });
+  useEffect(() => {
+    const want = new URLSearchParams(window.location.search).get("person");
+    if (!want || seed) return;
+    const found = people.find((p) => personSlug(p.name) === want);
+    if (found) openProfile(found);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [people]);
+
   return (
+    <OpenProfile.Provider value={openProfile}>
     <div className="kz-font kz-paper min-h-screen bg-[#f5e9cf] text-[#1c130c] selection:bg-[#c8102e]/20">
       <KzHeader />
       <main>
@@ -361,20 +342,38 @@ export default function CouncilPage() {
           title={edition ? ["The council", tenureLabel(edition)] : ["The council"]}
           intro="The people who build Kaziranga House: who leads it, who runs each region and community, and the teams behind every event."
           aside={
-            edition ? (
-              <span className="hidden md:block">
-              <Postmark
-                center={
-                  <>
-                    COUNCIL
-                    <br />
-                    {tenureLabel(edition)}
-                  </>
-                }
-                bottom="ISSUED BY THE HOUSE"
-                className="w-36 rotate-[-8deg]"
-              />
-              </span>
+            years.length ? (
+              // Every council year as a postage stamp; the one on show is inked in marigold.
+              <div role="group" aria-label="Council year" className="flex flex-wrap gap-4 md:justify-end">
+                {years.map((y, i) => {
+                  const open = y === edition;
+                  const count = people.filter((p) => p.tenure === y).length;
+                  return (
+                    <button
+                      key={y}
+                      type="button"
+                      onClick={() => setPicked(y)}
+                      aria-pressed={open}
+                      aria-label={`Council ${tenureLabel(y)}, ${count} people`}
+                      className="kz-focus kz-stamp block w-[10.5rem] text-left transition-transform duration-300 hover:-translate-y-1 hover:rotate-0"
+                      style={{ ["--stamp-bg" as string]: open ? "#f6b51e" : "#fffaf0", rotate: open ? "0deg" : `${i % 2 ? 2 : -2}deg` } as CSSProperties}
+                    >
+                      <span
+                        className="kz-halftone relative block overflow-hidden px-3 pb-3 pt-2.5 text-[#f5e9cf]"
+                        style={{ background: open ? "#c8102e" : "#0f5e48", ["--dot" as string]: "rgba(0,0,0,0.2)" } as CSSProperties}
+                      >
+                        {/* a woven border, like the hem of a gamosa */}
+                        <span aria-hidden className="absolute inset-x-0 top-0 h-1.5 bg-[repeating-linear-gradient(90deg,#f6b51e_0_6px,transparent_6px_10px,#f5e9cf_10px_12px,transparent_12px_16px)] opacity-90" />
+                        <span className="kz-display mt-2 block whitespace-nowrap text-[1.6rem] leading-none">{tenureLabel(y)}</span>
+                        <span className="mt-2 block text-[0.78rem] font-semibold opacity-90">Council</span>
+                      </span>
+                      <span className="mt-2 block text-[0.78rem] font-semibold text-[#1c130c]">
+                        {count} people{open ? " · on show" : ""}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             ) : undefined
           }
         />
@@ -430,11 +429,7 @@ export default function CouncilPage() {
                 >
                   <div className={wrap}>
                     <ChapterHead n={numberOf("leadership")} id="leadership" title={tierInfo("leadership").title} line={tierInfo("leadership").line} dark />
-                    <ul className="grid grid-cols-1 gap-x-10 gap-y-16 pt-6 min-[520px]:grid-cols-2 lg:grid-cols-3">
-                      {byTier.leadership.map((p, i) => (
-                        <LeadCard key={p.id} p={p} index={i} />
-                      ))}
-                    </ul>
+                    <LeadershipPodium people={byTier.leadership} />
                   </div>
                 </section>
                 <Gamosa />
@@ -498,66 +493,10 @@ export default function CouncilPage() {
           </>
         )}
 
-        {/* ─── Every year's council, and everyone who has built the house ─── */}
-        {builders.length > 0 && (
-          <section aria-labelledby="editions" className="mt-4 rounded-t-[2rem] bg-[#1c130c] text-[#f5e9cf] md:rounded-t-[3rem]">
-            <div className={`${wrap} py-16 md:py-24`}>
-              <ChapterTitle as="h2" offset="#c8102e" className="text-[clamp(2.2rem,4vw,3.4rem)] text-[#f6b51e]">
-                <span id="editions">Every council so far</span>
-              </ChapterTitle>
-              <p className="kz-lead mt-4 max-w-2xl text-[#f5e9cf]/80">Each year the house gets a new council. Pick a year to see who ran it.</p>
-
-              <ul className="mt-10 flex flex-wrap gap-5">
-                {years.map((y) => {
-                  const count = people.filter((p) => p.tenure === y).length;
-                  const open = y === edition;
-                  return (
-                    <li key={y}>
-                      <button
-                        type="button"
-                        onClick={() => openEdition(y)}
-                        aria-pressed={open}
-                        className="kz-focus kz-stamp block w-40 text-left transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-2deg]"
-                        style={{ ["--stamp-bg" as string]: open ? "#f6b51e" : "#f5e9cf" } as CSSProperties}
-                      >
-                        <span className="kz-halftone block bg-[#c8102e] px-3 pb-3 pt-2 text-[#f5e9cf]" style={{ ["--dot" as string]: "rgba(0,0,0,0.18)" } as CSSProperties}>
-                          <span className="kz-sign block text-[0.62rem] tracking-[0.14em]">COUNCIL</span>
-                          <span className="kz-display mt-2 block text-[1.9rem]">{tenureLabel(y)}</span>
-                        </span>
-                        <span className="kz-sign mt-2 block text-[0.7rem] uppercase tracking-[0.12em] text-[#1c130c]">
-                          {count} people{open ? " · showing" : ""}
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <h3 className="kz-serif mt-16 text-[clamp(1.7rem,3vw,2.4rem)]">Built by</h3>
-              <p className="mt-2 text-[#f5e9cf]/70">
-                {builders.length} people have served on the council.
-                {builders.some((b) => b.years.size > 1) ? " Some came back for more than one year." : ""}
-              </p>
-              <ul className="mt-6 grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
-                {builders.map(({ p, years: served }) => (
-                  <li key={identity(p)} className="flex items-center gap-3 rounded-xl bg-[#f5e9cf]/[0.06] p-2 pr-3">
-                    <span className="h-12 w-12 shrink-0 overflow-hidden rounded-full">
-                      <Photo p={p} sizeText="text-[1.3rem]" />
-                    </span>
-                    <span className="min-w-0">
-                      <span className="block truncate text-[0.95rem] font-semibold">{p.name}</span>
-                      <span className="block truncate text-[0.8rem] text-[#f5e9cf]/60">
-                        {served.size > 1 ? `${served.size} years` : tenureLabel(Array.from(served)[0])}
-                      </span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </section>
-        )}
       </main>
-      <KzFooter under="#1c130c" />
+      <KzFooter />
+      <AnimatePresence>{seed && <CouncilProfileSheet seed={seed} onClose={() => setSeed(null)} />}</AnimatePresence>
     </div>
+    </OpenProfile.Provider>
   );
 }

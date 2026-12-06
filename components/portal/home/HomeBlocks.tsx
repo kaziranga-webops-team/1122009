@@ -146,7 +146,7 @@ export function shortcutsFor(role: UserRole | undefined): Shortcut[] {
       { label: 'Sign-ups', href: '/admin/registrations', icon: Users, tone: TONES.brass },
     );
   }
-  if (canManageRoles(role)) list.push({ label: 'House', href: '/super-admin/dashboard', icon: Crown, tone: TONES.gold });
+  if (canManageRoles(role)) list.push({ label: 'People', href: '/super-admin/dashboard', icon: Crown, tone: TONES.gold });
 
   const member: Shortcut[] = [
     { label: 'Events', href: '/dashboard/events', icon: Ticket, tone: TONES.green },
@@ -371,18 +371,24 @@ export const WhereThingsAre: React.FC<{ role: UserRole | undefined }> = ({ role 
     } catch {}
   };
 
-  const rows = [
-    {
-      title: 'Organise',
-      href: '/admin/events',
-      line: canUsePortalAdmin(role)
-        ? 'Create events, see sign-ups, post announcements, edit community pages, and see insights.'
-        : 'Create your community’s events, see who signed up, post announcements and edit your community page.',
-    },
-    ...(canManageRoles(role)
-      ? [{ title: 'House', href: '/super-admin/dashboard', line: 'Approve access, change roles, edit the website and check the activity log.' }]
-      : []),
-  ];
+  // The super admin's five places (navConfig's SUPER_ADMIN_HUBS); everyone
+  // else who organises has Organise.
+  const rows = canManageRoles(role)
+    ? [
+        { title: 'Events', href: '/admin/events', line: 'Create events, see sign-ups and the numbers.' },
+        { title: 'Announcements', href: '/admin/announcements', line: 'Post to members, run the website bar and edit community pages.' },
+        { title: 'People', href: '/super-admin/dashboard', line: 'Add members, change roles, keep the access list and contributors, and check the activity log.' },
+        { title: 'Website and Study zone', href: '/admin/content/council_members', line: 'Edit what the public site shows.' },
+      ]
+    : [
+        {
+          title: 'Organise',
+          href: '/admin/events',
+          line: canUsePortalAdmin(role)
+            ? 'Create events, see sign-ups, post announcements, edit community pages, and see insights.'
+            : 'Create your community’s events, see who signed up, post announcements and edit your community page.',
+        },
+      ];
 
   return (
     <section aria-label="Where things are" className="relative rounded-[18px] border border-brand/25 bg-brand/[0.06] p-5">

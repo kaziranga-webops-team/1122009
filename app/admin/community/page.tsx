@@ -17,7 +17,7 @@ import { saveCommunityPage } from '@/lib/portal/portalApi';
 
 /**
  * Community heads keep their community's public card current: what it is
- * about and where to join. Admins and RCs can edit any community.
+ * about, where to join and who runs it. Admins and RCs can edit any community.
  */
 export default function CommunityPagesPage() {
   const { user } = useAuth();
@@ -33,6 +33,10 @@ export default function CommunityPagesPage() {
   const [line, setLine] = useState('');
   const [joinUrl, setJoinUrl] = useState('');
   const [instagramUrl, setInstagramUrl] = useState('');
+  const [headName, setHeadName] = useState('');
+  const [headPhoto, setHeadPhoto] = useState('');
+  const [headAbout, setHeadAbout] = useState('');
+  const [headLink, setHeadLink] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -56,6 +60,10 @@ export default function CommunityPagesPage() {
     setLine(p.line || community.line);
     setJoinUrl(p.joinUrl || '');
     setInstagramUrl(p.instagramUrl || '');
+    setHeadName(p.headName || '');
+    setHeadPhoto(p.headPhoto || '');
+    setHeadAbout(p.headAbout || '');
+    setHeadLink(p.headLink || '');
   }, [community, pages]);
 
   if (!user) return null;
@@ -65,8 +73,9 @@ export default function CommunityPagesPage() {
     if (!community) return;
     setSaving(true);
     try {
-      await saveCommunityPage({ slug: community.slug, focus, line, joinUrl, instagramUrl });
-      setPages((p) => ({ ...p, [community.slug]: { focus, line, joinUrl, instagramUrl } }));
+      const page = { focus, line, joinUrl, instagramUrl, headName, headPhoto, headAbout, headLink };
+      await saveCommunityPage({ slug: community.slug, ...page });
+      setPages((p) => ({ ...p, [community.slug]: page }));
       toast.success('Saved', `${community.name}'s page is updated. The public site picks it up within a few minutes.`);
     } catch (err) {
       toast.error('Not saved', (err as Error).message);
@@ -75,7 +84,7 @@ export default function CommunityPagesPage() {
     }
   };
 
-  const preview = community ? withPage(community, { focus, line, joinUrl, instagramUrl }) : null;
+  const preview = community ? withPage(community, { focus, line, joinUrl, instagramUrl, headName }) : null;
 
   return (
     <div>
@@ -125,6 +134,35 @@ export default function CommunityPagesPage() {
                     <input id="cp-ig" type="url" value={instagramUrl} onChange={(e) => setInstagramUrl(e.target.value)} placeholder="https://instagram.com/…" className="ed-field" />
                   </div>
                 </div>
+
+                <fieldset className="space-y-4 border-t border-hairline pt-4">
+                  <legend className="pt-4 text-[0.9375rem] font-semibold text-ink">Community head</legend>
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <label htmlFor="cp-head" className="block text-[0.8125rem] font-medium text-ink">Name</label>
+                      <input id="cp-head" value={headName} maxLength={COMMUNITY_PAGE_LIMITS.headName} onChange={(e) => setHeadName(e.target.value)} className="ed-field" />
+                    </div>
+                    <div className="space-y-1.5">
+                      <label htmlFor="cp-head-photo" className="block text-[0.8125rem] font-medium text-ink">
+                        Photo link <span className="font-normal text-ink-faint">(square works best)</span>
+                      </label>
+                      <input id="cp-head-photo" type="url" value={headPhoto} onChange={(e) => setHeadPhoto(e.target.value)} placeholder="https://…" className="ed-field" />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-baseline justify-between">
+                      <label htmlFor="cp-head-about" className="block text-[0.8125rem] font-medium text-ink">A note from the head</label>
+                      <span className="text-[0.75rem] text-ink-faint nums">{headAbout.length}/{COMMUNITY_PAGE_LIMITS.headAbout}</span>
+                    </div>
+                    <textarea id="cp-head-about" rows={2} value={headAbout} maxLength={COMMUNITY_PAGE_LIMITS.headAbout} onChange={(e) => setHeadAbout(e.target.value)} className="ed-field" />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="cp-head-link" className="block text-[0.8125rem] font-medium text-ink">
+                      Profile link <span className="font-normal text-ink-faint">(LinkedIn, Instagram…)</span>
+                    </label>
+                    <input id="cp-head-link" type="url" value={headLink} onChange={(e) => setHeadLink(e.target.value)} placeholder="https://linkedin.com/in/…" className="ed-field" />
+                  </div>
+                </fieldset>
 
                 <Button type="submit" variant="primary" isLoading={saving}>Save</Button>
               </form>

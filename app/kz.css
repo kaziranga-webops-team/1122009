@@ -29,7 +29,9 @@
 
 @layer components {
   :root {
-    --kz-header-h: 64px;
+    /* The nav row; --kz-header-h adds the announcement bar when one is showing. */
+    --kz-nav-h: 64px;
+    --kz-header-h: var(--kz-nav-h);
 
     --kz-cream: #f5e9cf;
     --kz-ink: #1c130c;
@@ -56,7 +58,7 @@
 
   @media (min-width: 640px) {
     :root {
-      --kz-header-h: 72px;
+      --kz-nav-h: 72px;
     }
   }
 
@@ -417,4 +419,10 @@
 }
 .kz-dial .group:hover img {
   transform: none;
+}
+
+/* The website announcement bar sits under the nav row; pages already pad by
+   --kz-header-h, so they make room for it on their own. */
+:root.kz-announce {
+  --kz-header-h: calc(var(--kz-nav-h) + 2.5rem);
 }

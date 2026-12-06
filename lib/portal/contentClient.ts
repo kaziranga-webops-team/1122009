@@ -72,23 +72,29 @@ export async function listContent(
   return unwrap(res);
 }
 
+/** What the server did about a meetup's map pin on save; null for other content. */
+export type LocationNote = {
+  status: 'found' | 'approximate' | 'manual' | 'not_found' | 'unavailable';
+  message: string;
+} | null;
+
 export async function createContent(
   resource: ContentResource,
   data: Record<string, unknown>
-): Promise<ContentRow> {
+): Promise<{ row: ContentRow; location?: LocationNote }> {
   const res = await fetch(base(resource), {
     method: 'POST',
     headers: await authHeaders(),
     body: JSON.stringify(data),
   });
-  return (await unwrap<{ row: ContentRow }>(res)).row;
+  return unwrap(res);
 }
 
 export async function updateContent(
   resource: ContentResource,
   id: string,
   data: Record<string, unknown>
-): Promise<{ row: ContentRow; ignored: string[] }> {
+): Promise<{ row: ContentRow; ignored: string[]; location?: LocationNote }> {
   const res = await fetch(`${base(resource)}?id=${encodeURIComponent(id)}`, {
     method: 'PATCH',
     headers: await authHeaders(),

@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Mail, Phone, User } from "lucide-react";
+import { ArrowRight, User } from "lucide-react";
 import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from "@/lib/api";
-import { currentCouncil } from "@/lib/council";
+import { currentCouncil, personSlug, tenureOf } from "@/lib/council";
+import { AnimatePresence } from "framer-motion";
+import CouncilProfileSheet, { type ProfileSeed } from "@/components/council/CouncilProfileSheet";
 import { SectionHead } from "@/components/home/sections";
 
 type Member = {
@@ -21,10 +22,18 @@ type Member = {
 /**
  * The homepage shows the three house-wide roles only. Regional coordinators
  * are a long list that belongs on /council, not in the middle of the home page.
+ * Seats: 0 House Secretary, 1 Deputy Secretary, 2 Web Admin.
  */
-const HOME_ROLES = ["house secretary", "deputy secretary", "web admin"];
 
-const rankOf = (role: string) => HOME_ROLES.findIndex((r) => role.toLowerCase().includes(r));
+/** The sheet spells it "Secratary" in places; both count. */
+const rankOf = (role: string) => {
+  const r = role.toLowerCase().replace(/secratary/g, "secretary");
+  // "Deputy secretary" also contains "secretary": check the more specific roles first
+  if (r.includes("deputy")) return 1;
+  if (r.includes("web admin")) return 2;
+  if (r.includes("house secretary") || r === "secretary") return 0;
+  return -1;
+};
 
 function toMember(row: CouncilRow, i: number): Member {
   return {
@@ -40,124 +49,79 @@ function toMember(row: CouncilRow, i: number): Member {
 
 
 /**
- * A council member as a postage stamp that turns over: the portrait on the
- * front with their role and name printed under it, and the way to reach them
- * on the back. Only the face in view is focusable, so tabbing never reaches
- * a link that is pointing away from the reader.
+ * A council member as a postage stamp: their poster, name and role. The
+ * whole stamp opens their profile (contact details included) in a drawer.
  */
-function FlipCard({ member }: { member: Member }) {
-  const [flipped, setFlipped] = useState(false);
+function FlipCard({ member, onOpen }: { member: Member; onOpen?: (m: Member) => void }) {
   const [broken, setBroken] = useState(false);
   const hasPhoto = Boolean(member.image) && !broken;
-  const turn = (next: boolean) => (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      setFlipped(next);
-    }
-  };
-
-  return (
-    <div className="kz-flip aspect-[4/5.4] w-full" data-flipped={flipped}>
-      <div className="kz-flip-inner">
-        {/* ── Front: the stamp ── */}
-        <div
-          role="button"
-          tabIndex={flipped ? -1 : 0}
-          aria-hidden={flipped}
-          aria-label={`Show details for ${member.name}`}
-          onClick={() => setFlipped(true)}
-          onKeyDown={turn(true)}
-          className="kz-flip-face kz-stamp group flex cursor-pointer flex-col"
-          style={{ ["--stamp-bg" as string]: "#f5e9cf" }}
-        >
-          <span className="relative block min-h-0 flex-1 overflow-hidden bg-[#1c130c]">
-            {hasPhoto ? (
-              <Image
-                src={member.image}
-                alt={member.name}
-                fill
-                sizes="(max-width: 768px) 90vw, 340px"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-                unoptimized
-                onError={() => setBroken(true)}
-              />
-            ) : (
-              <span className="grid h-full w-full place-items-center text-[#e3a936]">
-                <User size={48} />
-              </span>
-            )}
-            <span className="kz-sign absolute left-2 top-1.5 text-[0.66rem] tracking-[0.14em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.7)]">INDIA</span>
-            <span className="kz-sign absolute right-2 top-1.5 bg-[#f6b51e] px-1.5 py-0.5 text-[0.62rem] uppercase tracking-[0.1em] text-[#1c130c] opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              Contact
-            </span>
+  const body = (
+    <>
+      {/* the poster whole, at its own shape: it carries its own lettering */}
+      <span className="relative block overflow-hidden bg-[#1c130c]">
+        {hasPhoto ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={member.image} alt="" loading="lazy" className="block h-auto w-full transition-transform duration-700 group-hover:scale-105" onError={() => setBroken(true)} />
+        ) : (
+          <span className="grid aspect-[4/5] w-full place-items-center text-[#e3a936]">
+            <User size={48} />
           </span>
-          <span className="block px-1 pb-0.5 pt-3 text-[#1c130c]">
-            <span className="kz-sign block truncate text-[0.7rem] uppercase tracking-[0.12em] text-[#c8102e]">{member.role || "Council"}</span>
-            <span className="kz-serif mt-1 block truncate text-[1.3rem] leading-tight">{member.name}</span>
-          </span>
-        </div>
-
-        {/* ── Back: how to reach them ── */}
-        <div
-          role="button"
-          tabIndex={flipped ? 0 : -1}
-          aria-hidden={!flipped}
-          aria-label={`Hide details for ${member.name}`}
-          onClick={() => setFlipped(false)}
-          onKeyDown={turn(false)}
-          className="kz-flip-face kz-flip-face--back kz-stamp cursor-pointer"
-          style={{ ["--stamp-bg" as string]: "#0a3b2f" }}
-        >
-          <div className="kz-jaali flex h-full flex-col items-center justify-center gap-5 p-4 text-center text-[#f5e9cf]">
-            <div className="flex w-full flex-col items-center">
-              <h3 className="kz-serif text-[1.35rem] leading-tight text-[#f6b51e]">{member.name}</h3>
-              <span className="kz-sign mt-2 text-[0.68rem] uppercase tracking-[0.14em] text-[#f5e9cf]/75">{member.role || "Council"}</span>
-              {member.tagline && <p className="mt-3 max-w-[16rem] text-[0.88rem] leading-relaxed text-[#f5e9cf]/85">“{member.tagline}”</p>}
-            </div>
-
-            <div className="flex w-full flex-col gap-2">
-              {member.phone && (
-                <a
-                  href={`tel:${member.phone}`}
-                  tabIndex={flipped ? 0 : -1}
-                  onClick={(e) => e.stopPropagation()}
-                  className="kz-signboard flex items-center gap-2.5 bg-[#f6b51e] py-2.5 pl-3.5 pr-7 text-left text-[0.82rem] font-semibold text-[#1c130c] transition-transform hover:translate-x-1"
-                >
-                  <Phone size={13} className="shrink-0" />
-                  <span className="truncate">{member.phone}</span>
-                </a>
-              )}
-              {member.email && (
-                <a
-                  href={`mailto:${member.email}`}
-                  tabIndex={flipped ? 0 : -1}
-                  onClick={(e) => e.stopPropagation()}
-                  className="kz-signboard flex items-center gap-2.5 bg-[#e2387a] py-2.5 pl-3.5 pr-7 text-left text-[0.82rem] font-semibold text-white transition-transform hover:translate-x-1"
-                >
-                  <Mail size={13} className="shrink-0" />
-                  <span className="truncate">{member.email}</span>
-                </a>
-              )}
-              <span className="kz-sign mt-1 text-[0.62rem] uppercase tracking-[0.14em] text-[#f5e9cf]/45">Tap to turn back</span>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+        )}
+      </span>
+      <span className="block px-1 pb-0.5 pt-3 text-left text-[#1c130c]">
+        <span className="kz-serif block truncate text-[1.3rem] leading-tight">{member.name}</span>
+        <span className="mt-0.5 block truncate text-[0.88rem] font-semibold text-[#c8102e]">{member.role || "Council"}</span>
+      </span>
+    </>
+  );
+  const cls = "kz-focus kz-stamp group flex w-full flex-col transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-1deg]";
+  const style = { ["--stamp-bg" as string]: "#f5e9cf" } as React.CSSProperties;
+  // On the home page the card opens the profile drawer in place; elsewhere it links to the council page.
+  return onOpen ? (
+    <button type="button" onClick={() => onOpen(member)} aria-label={`${member.name}, ${member.role || "Council"}: see profile`} className={cls} style={style}>
+      {body}
+    </button>
+  ) : (
+    <Link href={`/council?person=${personSlug(member.name)}`} aria-label={`${member.name}, ${member.role || "Council"}: see profile`} className={cls} style={style}>
+      {body}
+    </Link>
   );
 }
 
 export { FlipCard, toMember };
 export type { Member };
 
+/**
+ * The three house-wide seats for the home page, from the current council. A
+ * seat not filled in yet for this year is taken from the latest year that has
+ * it, unless that person is already shown in another seat.
+ */
+function leaders(rows: CouncilRow[]): Member[] {
+  const now = currentCouncil(rows).map(toMember);
+  const all = [...rows].sort((a, b) => tenureOf(b).localeCompare(tenureOf(a))).map(toMember);
+  const picked: Member[] = [];
+  for (const seat of [0, 1, 2]) {
+    const m = now.find((x) => x.name && rankOf(x.role) === seat) ?? all.find((x) => x.name && rankOf(x.role) === seat && !picked.some((p) => p.name === x.name) && !now.some((p) => p.name === x.name));
+    if (m && !picked.some((p) => p.name === m.name)) {
+      // no poster this year: use their latest one from an earlier year
+      const poster = m.image || all.find((x) => x.name === m.name && x.image)?.image || "";
+      picked.push({ ...m, image: poster });
+    }
+  }
+  return picked;
+}
+
 export default function KzCouncil() {
-  const [members, setMembers] = useState<Member[]>(() => currentCouncil(getCachedCouncil() || []).map(toMember));
+  const [shown, setShown] = useState<Member[]>(() => leaders(getCachedCouncil() || []));
+  const [seed, setSeed] = useState<ProfileSeed | null>(null);
+  const open = (m: Member) =>
+    setSeed({ slug: personSlug(m.name), name: m.name, role: m.role, image: m.image, tagline: m.tagline, tier: "leadership", phone: m.phone, email: m.email });
 
   useEffect(() => {
     let alive = true;
     fetchCouncil()
       .then((rows) => {
-        if (alive) setMembers(currentCouncil(rows).map(toMember));
+        if (alive) setShown(leaders(rows));
       })
       .catch(() => {});
     return () => {
@@ -165,26 +129,29 @@ export default function KzCouncil() {
     };
   }, []);
 
-  const shown = members
-    .filter((m) => m.name && rankOf(m.role) >= 0)
-    .sort((a, b) => rankOf(a.role) - rankOf(b.role));
-
   return (
     <section id="council" className="kz-font kz-jaali relative isolate overflow-hidden bg-[#0a3b2f] text-[#f5e9cf]">
-      
-
       <SectionHead
         dark
         title={["Meet the people", "behind the house"]}
-        intro="The students leading culture, events and community within Kaziranga House. Tap a card for contact details."
+        intro="The students who lead the house. Tap a card to see their profile and how to reach them."
       />
 
       {shown.length > 0 && (
-        <div className="mx-auto grid max-w-[64rem] grid-cols-1 gap-6 px-5 sm:grid-cols-3 sm:px-8 md:px-12">
-          {shown.map((m) => (
-            <FlipCard key={m.id} member={m} />
-          ))}
-        </div>
+        // podium order: the Secretary in the middle and raised, the other two either side
+        <ul className="mx-auto flex max-w-[64rem] flex-col items-center gap-10 px-5 sm:flex-row sm:items-start sm:justify-center sm:gap-6 sm:px-8 md:px-12">
+          {shown.map((m) => {
+            const seat = rankOf(m.role);
+            return (
+              <li
+                key={m.id}
+                className={`w-full max-w-[18rem] ${seat === 0 ? "sm:order-2 sm:max-w-[20rem]" : seat === 1 ? "sm:order-1 sm:mt-16" : "sm:order-3 sm:mt-16"}`}
+              >
+                <FlipCard member={m} onOpen={open} />
+              </li>
+            );
+          })}
+        </ul>
       )}
 
       <div className="flex justify-center px-5 pb-20 pt-14 md:pb-28">
@@ -192,6 +159,7 @@ export default function KzCouncil() {
           Meet the whole council <ArrowRight size={18} />
         </Link>
       </div>
+      <AnimatePresence>{seed && <CouncilProfileSheet seed={seed} onClose={() => setSeed(null)} />}</AnimatePresence>
     </section>
   );
 }

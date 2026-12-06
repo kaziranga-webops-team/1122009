@@ -1,17 +1,23 @@
 'use client';
 
 import Link from 'next/link';
-import { notFound, useParams } from 'next/navigation';
+import { notFound, useParams, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { ContentManager } from '@/components/portal/admin/ContentManager';
 import { ContentSectionPicker } from '@/components/portal/admin/ContentTabs';
+import { NavTabs } from '@/components/portal/layout/NavTabs';
+import { hubFor } from '@/components/portal/layout/navConfig';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { CONTENT_RESOURCES, writableResources, type ContentResource } from '@/lib/portal/permissions';
 import { RESOURCE_LABELS } from '@/lib/portal/contentSchema';
 
 export default function ContentResourcePage() {
   const params = useParams<{ resource: string }>();
+  const pathname = usePathname() ?? '';
   const { user } = useAuth();
+  // The super admin edits the site from two places, Website and Study zone,
+  // each with its parts as tabs; other roles pick a part from one dropdown.
+  const hub = hubFor(user?.role, pathname);
 
   const resource = params?.resource as ContentResource | undefined;
   if (!resource || !(CONTENT_RESOURCES as readonly string[]).includes(resource)) notFound();
@@ -21,12 +27,13 @@ export default function ContentResourcePage() {
 
   return (
     <div className="space-y-4">
+      {hub && <NavTabs id={hub.id} tabs={hub.tabs} />}
       <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
-        <h1 className="font-display text-display-sm font-semibold tracking-tight text-ink">Website</h1>
-        <ContentSectionPicker />
+        <h1 className="font-display text-display-sm font-semibold tracking-tight text-ink">{hub?.label ?? 'Website'}</h1>
+        {!hub && <ContentSectionPicker />}
         {resource === 'events' && (
           <Link href="/admin/events" className="text-caption font-medium text-ink-muted underline underline-offset-4 hover:text-ink">
-            Sign-up events are in Organise → Events
+            {hub ? 'Sign-up events are in Events' : 'Sign-up events are in Organise → Events'}
           </Link>
         )}
       </div>

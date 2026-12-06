@@ -20,6 +20,9 @@ import {
   Sun,
   LogOut,
   Sparkles,
+  Megaphone,
+  Globe,
+  GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { isMockMode } from '@/lib/firebase';
@@ -226,6 +229,36 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
           icon: History,
           onSelect: () => {
             router.push('/super-admin/audit-logs');
+            onClose();
+          },
+        },
+        {
+          id: 'super-bar',
+          label: 'Website bar (switch it on or off)',
+          category: 'House admin',
+          icon: Megaphone,
+          onSelect: () => {
+            router.push('/admin/announcements/bar');
+            onClose();
+          },
+        },
+        {
+          id: 'super-website',
+          label: 'Edit the website',
+          category: 'House admin',
+          icon: Globe,
+          onSelect: () => {
+            router.push('/admin/content/council_members');
+            onClose();
+          },
+        },
+        {
+          id: 'super-study',
+          label: 'Edit the Study zone',
+          category: 'House admin',
+          icon: GraduationCap,
+          onSelect: () => {
+            router.push('/admin/content/academic_dates');
             onClose();
           },
         }

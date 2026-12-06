@@ -38,14 +38,16 @@ export const NavTabs: React.FC<NavTabsProps> = ({ tabs, accent = false }) => {
     active?.scrollIntoView({ inline: 'center', block: 'nearest' });
   }, [pathname]);
 
+  // The tab this page is under: the most specific one, so "Announcements"
+  // does not light on its own "Website bar" page.
+  const under = (href: string) => pathname === href || pathname.startsWith(href + '/');
+  const current = tabs.filter((t) => under(t.href)).sort((a, b) => b.href.length - a.href.length)[0]?.href;
+
   return (
     <nav aria-label="Section" className="mb-6 border-b border-hairline">
       <div ref={listRef} className="flex items-center gap-5 overflow-x-auto no-scrollbar -mb-px">
         {tabs.map((tab) => {
-          const isActive =
-            pathname === tab.href ||
-            // Site content has one URL per resource; any of them is that tab.
-            (tab.href.startsWith('/admin/content') && pathname.startsWith('/admin/content'));
+          const isActive = tab.href === current;
           return (
             <Link
               key={tab.href}

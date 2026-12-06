@@ -4,11 +4,11 @@ import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { Briefcase, Crown, FileSpreadsheet, FolderArchive, Globe, History, PlusCircle, Users, type LucideIcon } from 'lucide-react';
+import { Briefcase, Globe, PlusCircle, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/utils';
 import { canManageRoles, writableResources } from '@/lib/portal/permissions';
-import { MEMBER_TABS, isNavItemActive, organiseItems, type NavItem } from './navConfig';
+import { MEMBER_TABS, SUPER_ADMIN_HUBS, isNavItemActive, organiseItems, type NavItem } from './navConfig';
 import { Sheet, SheetLink } from './Sheet';
 
 interface Group {
@@ -30,22 +30,15 @@ const TAB_NAMES: Record<string, string> = {
 
 /** Everything a role manages, grouped by what it is for. */
 function manageGroups(role: Parameters<typeof organiseItems>[0]): Group[] {
+  // The super admin: the same five places as the sidebar; each place's
+  // screens are the tab row at the top of its pages.
+  if (canManageRoles(role)) {
+    return [{ label: 'Manage', items: SUPER_ADMIN_HUBS.map((h) => ({ label: h.label, href: h.href, icon: h.icon, match: h.match })) }];
+  }
   const groups: Group[] = [];
   const organise = organiseItems(role).map((i) => ({ ...i, label: SHORT_NAMES[i.href] ?? i.label, match: [i.href] }));
   if (organise.length) groups.push({ label: 'Events', items: organise });
-  if (canManageRoles(role)) {
-    groups.push({
-      label: 'People and access',
-      items: [
-        { label: 'House overview', href: '/super-admin/dashboard', icon: Crown, match: ['/super-admin/dashboard'] },
-        { label: 'Members and roles', href: '/super-admin/roles', icon: Users, match: ['/super-admin/roles'] },
-        { label: 'Who can sign in', href: '/super-admin/allowed-users', icon: FileSpreadsheet, match: ['/super-admin/allowed-users'] },
-        { label: 'Past members', href: '/super-admin/historical-users', icon: FolderArchive, match: ['/super-admin/historical-users'] },
-        { label: 'Activity log', href: '/super-admin/audit-logs', icon: History, match: ['/super-admin/audit-logs'] },
-      ],
-    });
-    groups.push({ label: 'Website', items: [{ label: 'Edit the website', href: '/admin/content/council_members', icon: Globe, match: ['/admin/content'] }] });
-  } else if (writableResources(role).length) {
+  if (writableResources(role).length) {
     groups.push({
       label: 'Website',
       items: [{ label: role === 'ADMIN' ? 'Edit the website' : 'Sessions on the website', href: '/admin/content/events', icon: Globe, match: ['/admin/content'] }],
@@ -104,6 +97,7 @@ export const BottomNav: React.FC = () => {
   if (!user) return null;
 
   const groups = manageGroups(user.role);
+  const manageName = canManageRoles(user.role) ? 'Manage' : 'Organise';
   const manages = groups.length > 0;
   const manageActive = groups.some((g) => g.items.some((i) => isNavItemActive(i, pathname)));
 
@@ -125,11 +119,11 @@ export const BottomNav: React.FC = () => {
               active={!sheet && isNavItemActive(item, pathname)}
             />
           ))}
-          {manages && <Tab label="Organise" icon={Briefcase} active={sheet || manageActive} onClick={() => setSheet(true)} />}
+          {manages && <Tab label={manageName} icon={Briefcase} active={sheet || manageActive} onClick={() => setSheet(true)} />}
         </ul>
       </nav>
 
-      <Sheet open={sheet} onClose={() => setSheet(false)} title="Organise">
+      <Sheet open={sheet} onClose={() => setSheet(false)} title={manageName}>
         {organiseItems(user.role).length > 0 && (
           <Link href="/admin/events/new" className="mb-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.9375rem] font-bold text-brand-contrast">
             <PlusCircle className="h-5 w-5" aria-hidden /> New event

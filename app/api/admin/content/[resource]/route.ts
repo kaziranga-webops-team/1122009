@@ -15,6 +15,7 @@ import { revalidateTag } from 'next/cache';
 import { ApiError, requireUser, writeAudit, type AuthedUser } from '@/lib/portal/apiAuth';
 import { can, CONTENT_RESOURCES, type ContentResource } from '@/lib/portal/permissions';
 import { restrictFields, schemaFor } from '@/lib/portal/contentSchema';
+import { placeMeetup, type LocationNote } from '@/lib/geocode';
 
 export const dynamic = 'force-dynamic';
 
@@ -157,6 +158,20 @@ function withDisplayDate(resource: ContentResource, data: Record<string, unknown
   return { ...data, starts_at: iso || null, date_text };
 }
 
+/**
+ * A meetup is put on the map from the place written for it (lib/geocode.ts):
+ * organisers write where it was, not coordinates. Other content passes through.
+ */
+async function withLocation(
+  resource: ContentResource,
+  data: Record<string, unknown>,
+  existing?: Record<string, unknown>,
+): Promise<{ data: Record<string, unknown>; location: LocationNote | null }> {
+  if (resource !== 'meetups') return { data, location: null };
+  const placed = await placeMeetup(data, existing);
+  return { data: placed.data, location: placed.note };
+}
+
 // ─── POST: create ────────────────────────────────────────────────────
 
 export async function POST(req: Request, ctx: Ctx) {
@@ -173,10 +188,11 @@ export async function POST(req: Request, ctx: Ctx) {
       throw new ApiError(422, 'Some fields need fixing.', parsed.error.flatten().fieldErrors);
     }
 
+    const { data, location } = await withLocation(resource, parsed.data as Record<string, unknown>);
     const res = await supabase(resource, {
       method: 'POST',
       headers: { Prefer: 'return=representation' },
-      body: JSON.stringify(withDisplayDate(resource, parsed.data as Record<string, unknown>)),
+      body: JSON.stringify(withDisplayDate(resource, data)),
     });
     const [row] = (await res.json()) as Record<string, unknown>[];
 
@@ -188,7 +204,7 @@ export async function POST(req: Request, ctx: Ctx) {
       metadata: { resource, title: row?.title ?? row?.name ?? null },
     });
 
-    return NextResponse.json({ row }, { status: 201 });
+    return NextResponse.json({ row, location }, { status: 201 });
   });
 }
 
@@ -213,10 +229,12 @@ export async function PATCH(req: Request, ctx: Ctx) {
       throw new ApiError(422, 'Some fields need fixing.', parsed.error.flatten().fieldErrors);
     }
 
-    const { data, rejected } = restrictFields(user.role, resource, parsed.data);
-    if (!Object.keys(data).length) {
+    const restricted = restrictFields(user.role, resource, parsed.data);
+    const { rejected } = restricted;
+    if (!Object.keys(restricted.data).length) {
       throw new ApiError(403, rejected.length ? `You cannot change: ${rejected.join(', ')}.` : 'Nothing to update.');
     }
+    const { data, location } = await withLocation(resource, restricted.data, existing);
 
     const res = await supabase(`${resource}?id=eq.${encodeURIComponent(id)}`, {
       method: 'PATCH',
@@ -233,7 +251,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
       metadata: { resource, changed: Object.keys(data), rejected, before: existing },
     });
 
-    return NextResponse.json({ row, ignored: rejected });
+    return NextResponse.json({ row, ignored: rejected, location });
   });
 }
 

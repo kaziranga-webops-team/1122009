@@ -7,7 +7,6 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getNavSections } from './navConfig';
 import { NavSectionBlock } from './NavList';
-import { SidebarAccount } from './AccountMenu';
 
 /** The house seal in a ringed disc, with "K" standing in if the file fails. */
 export const BrandSeal: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => {
@@ -42,7 +41,7 @@ export const BrandLockup: React.FC = () => (
 
 /**
  * The sidebar: a plain panel the full height of the window, flush to the
- * left edge. The brand row lines up with the top bar; the places scroll in the middle; you are at the foot. Tablets
+ * left edge. The brand row lines up with the top bar; the places scroll in the middle. Your account is at the top right of the bar. Tablets
  * get the icon rail; laptops choose.
  */
 export const Sidebar: React.FC = () => {
@@ -104,8 +103,8 @@ export const Sidebar: React.FC = () => {
         ))}
       </nav>
 
-      <div className={`shrink-0 space-y-1 border-t border-hairline ${rail ? 'p-2' : 'p-3'}`}>
-        {!narrow && collapsed && (
+      {!narrow && collapsed && (
+      <div className="shrink-0 border-t border-hairline p-2">
           <button
             type="button"
             onClick={toggle}
@@ -115,9 +114,8 @@ export const Sidebar: React.FC = () => {
           >
             <PanelLeftOpen className="h-4 w-4" aria-hidden />
           </button>
-        )}
-        <SidebarAccount collapsed={rail} />
       </div>
+      )}
     </aside>
   );
 };

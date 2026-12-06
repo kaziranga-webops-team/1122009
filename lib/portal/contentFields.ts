@@ -168,21 +168,27 @@ export const CONTENT_FIELDS: Record<ContentResource, ResourceConfig> = {
     fields: [
       { name: 'region', label: 'Region', type: 'select', options: REGIONS,
         hint: 'The IITM BS zone that ran it, not the state.' },
-      { name: 'venue', label: 'Venue', type: 'text' },
+      { name: 'venue', label: 'Venue', type: 'text', placeholder: 'Paliwal Park, Agra',
+        hint: 'Where it happened, as you would tell a friend. This is what puts it on the map.' },
       { name: 'starts_at', label: 'Date', type: 'datetime',
         hint: 'The website shows exactly this date, and lists meetups newest first by it.' },
       { name: 'host_id', label: "Host's ID", type: 'text' },
       { name: 'instagram_post', label: 'Instagram post', type: 'url', wide: true },
       { name: 'poster', label: 'Poster image', type: 'url', wide: true },
-      // Geography: what puts the meetup on the map. Nothing else in the row
-      // can — region is a zone, venue is free text.
-      { name: 'city', label: 'City', type: 'text', placeholder: 'Agra' },
-      { name: 'district', label: 'District', type: 'text', placeholder: 'Agra' },
-      { name: 'state', label: 'State', type: 'text', placeholder: 'Uttar Pradesh' },
-      { name: 'lat', label: 'Latitude', type: 'number', placeholder: '27.175255',
-        hint: 'Right-click the spot in Google Maps and copy the first number. Leave both blank if unknown — the meetup then stays off the map.' },
-      { name: 'lon', label: 'Longitude', type: 'number', placeholder: '78.009816',
-        hint: 'The second number. Between 68 and 97.5 for anywhere in India.' },
+      // Geography: what puts the meetup on the map. The server finds the spot
+      // from the venue (plus city and state, if given) when the meetup is
+      // saved, and fills in the coordinates and any of city, district and
+      // state left blank (lib/geocode.ts). Typed coordinates win.
+      { name: 'city', label: 'City', type: 'text', placeholder: 'Agra',
+        hint: 'Optional. Helps find the venue; filled in for you if left blank.' },
+      { name: 'district', label: 'District', type: 'text', placeholder: 'Agra',
+        hint: 'Optional. Filled in for you if left blank.' },
+      { name: 'state', label: 'State', type: 'text', placeholder: 'Uttar Pradesh',
+        hint: 'Optional. Helps find the venue; filled in for you if left blank.' },
+      { name: 'lat', label: 'Latitude', type: 'number', placeholder: 'Found from the venue',
+        hint: 'Leave blank: the map pin is found from the venue when you save. Type it only to place the pin by hand.' },
+      { name: 'lon', label: 'Longitude', type: 'number', placeholder: 'Found from the venue',
+        hint: 'Leave blank too. Between 68 and 97.5 for anywhere in India.' },
       ORDER_FIELD,
     ],
   },

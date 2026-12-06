@@ -7,11 +7,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { BookOpen, ChevronDown, Landmark, LogIn, LayoutDashboard } from "lucide-react";
+import { BookOpen, ChevronDown, Crown, HeartHandshake, Landmark, LogIn, LayoutDashboard, Tv } from "lucide-react";
 
-const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark };
+const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/tak": Tv };
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { useAuth } from "@/context/AuthContext";
+import AnnouncementBar from "@/components/kz/AnnouncementBar";
 import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
 import { warmPublicData } from "@/lib/feeds";
 
@@ -21,21 +22,17 @@ export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 type NavLink = { label: string; href: string; line?: string };
 type NavItem = { label: string; href: string } | { label: string; id: string; links: NavLink[] };
 
-/** The bar: the house's pages side by side, and Study, which opens a short list. */
+// Every page is a link of its own, in order of how much members need it:
+// study first, the fun stuff last. No groups, no dividers, nothing singled out.
 const NAV: NavItem[] = [
-  { label: "Communities", href: "/communities" },
-  { label: "Council", href: "/council" },
-  { label: "Meetups", href: "/meetups" },
+  { label: "Study zone", href: "/study" },
+  { label: "IITM corner", href: "/iitm" },
   { label: "Events", href: "/events" },
+  { label: "Council", href: "/council" },
+  { label: "Contributors", href: "/contributors" },
+  { label: "Meetups", href: "/meetups" },
+  { label: "Internal communities", href: "/communities" },
   { label: "Kaziranga Tak", href: "/tak" },
-  {
-    label: "Study resources",
-    id: "study",
-    links: [
-      { label: "Study zone", href: "/study", line: "Notes, revision sessions, channels and grades" },
-      { label: "IITM corner", href: "/iitm", line: "Official portals, exams, rules, help and the calendar" },
-    ],
-  },
 ];
 
 const SOCIALS = [
@@ -143,7 +140,6 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   const nav: NavItem[] = NAV.map((item) => ("links" in item ? { ...item, links: item.links.filter((l) => !isPageHidden(hidden, l.href)) } : item)).filter(
     (item) => ("links" in item ? item.links.length > 0 : !isPageHidden(hidden, item.href))
   );
-  const allLinks: NavLink[] = nav.flatMap((item) => ("links" in item ? item.links : [item]));
 
   // Light text while the bar sits over the dark page or a coloured hero.
   const lightText = !sheet && (ground === "ink" || (ground === "color" && !scrolled));
@@ -154,7 +150,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
       : `bg-transparent ${lightText ? "text-[#f5e9cf]" : "text-[#1c130c]"}`;
 
   const topLink = (active: boolean) =>
-    `kz-focus relative inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.95rem] font-medium transition-colors xl:px-3 xl:text-[1.04rem] ${
+    `kz-focus relative inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.9rem] font-medium transition-colors xl:text-[0.95rem] 2xl:px-3 2xl:text-[1.02rem] ${
       active
         ? lightText
           ? "text-[#f6b51e]"
@@ -172,16 +168,16 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
         className="kz-font fixed inset-x-0 top-0 z-50"
       >
         <div className={`transition-[background-color,color,box-shadow] duration-500 ${bar}`}>
-          <div className="mx-auto flex h-[var(--kz-header-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
+          <div className="mx-auto flex h-[var(--kz-nav-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
             <Link href="/" className="kz-focus flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
               <Image src="/logo.png" alt="" width={44} height={44} priority className="h-10 w-10 rounded-full sm:h-11 sm:w-11" />
-              <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem]">Kaziranga House</span>
+              <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem] lg:hidden xl:inline">Kaziranga House</span>
             </Link>
 
-            {/* ── five things, laptop and up ── */}
+            {/* ── every page, laptop and up ── */}
             <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-              <ul className="flex items-center gap-0.5 xl:gap-1">
-                {nav.map((item) => {
+              <ul className="flex items-center gap-0 xl:gap-0.5">
+                {nav.map((item, i) => {
                   if (!("links" in item)) {
                     const active = isActive(item.href);
                     return (
@@ -250,9 +246,10 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
               {!sheet && (
                 <Link
                   href={portal.href}
-                  className={`kz-focus hidden items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.95rem] font-medium transition-colors lg:inline-flex xl:text-[1.02rem] ${lightText ? "text-[#f5e9cf]/85 hover:text-[#f5e9cf]" : "text-[#1c130c]/75 hover:text-[#1c130c]"}`}
+                  // The same signboard tag as the hero's "Join the house" (.kz-btn), so the page has one button shape.
+                  className={`kz-btn kz-btn--sm kz-focus hidden whitespace-nowrap lg:inline-flex ${lightText ? "bg-[#f6b51e] text-[#1c130c] hover:brightness-105" : "kz-btn--ink"}`}
                 >
-                  <portal.Icon size={15} />
+                  <portal.Icon size={14} aria-hidden />
                   {portal.label}
                 </Link>
               )}
@@ -285,6 +282,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
             </div>
           </div>
         </div>
+        {!sheet && <AnnouncementBar place="website" />}
       </motion.header>
 
       {/* Rendered into <body>: inside the page it would sit under the
@@ -307,46 +305,41 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                 className="kz-font kz-cloth fixed inset-0 z-40 overflow-y-auto bg-[#c8102e] text-[#f5e9cf]"
                 data-lenis-prevent
               >
-                <div className="flex min-h-full flex-col items-center justify-center px-8 pb-14 pt-[calc(var(--kz-header-h)+2rem)] text-center">
-                  <nav aria-label="Main">
-                    <ul className="flex flex-col items-center gap-3">
-                      {allLinks.map((l, i) => {
-                        const active = isActive(l.href);
-                        return (
-                          <motion.li
-                            key={l.href}
-                            initial={reduce ? false : { opacity: 0, y: 10 }}
-                            animate={{ opacity: 1, y: 0 }}
-                            exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                            transition={{ duration: 0.45, delay: 0.16 + i * 0.035, ease: SOFT }}
-                          >
-                            <Link
-                              href={l.href}
-                              onClick={() => setSheet(false)}
-                              aria-current={active ? "page" : undefined}
-                              className={`inline-block py-0.5 text-[1rem] font-semibold outline-none transition-colors focus-visible:underline ${
-                                active ? "text-[#f6b51e] underline decoration-2 underline-offset-4" : "text-[#f5e9cf] hover:text-[#f6b51e]"
-                              }`}
-                            >
-                              {l.label}
-                            </Link>
-                          </motion.li>
-                        );
-                      })}
+                <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-10 pt-[calc(var(--kz-header-h)+1.5rem)] sm:px-8">
+                  <nav aria-label="Main" className="flex-1">
+                    {/* every page, one even list, in the same order as the bar */}
+                    <ul className="space-y-1">
+                      {/* Home first in the phone menu: the logo is easy to miss as a way back. */}
+                      {[{ label: "Home", href: "/" }, ...nav.filter((item): item is NavLink => !("links" in item))]
+                        .map((l, i) => {
+                          const active = isActive(l.href);
+                          return (
+                            <motion.li key={l.href} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.45, delay: 0.14 + i * 0.05, ease: SOFT }}>
+                              <Link
+                                href={l.href}
+                                onClick={() => setSheet(false)}
+                                aria-current={active ? "page" : undefined}
+                                className={`kz-serif flex min-h-[3.25rem] items-center justify-between border-b border-[#f5e9cf]/15 text-[1.7rem] leading-none outline-none transition-colors focus-visible:underline ${active ? "text-[#f6b51e]" : "text-[#f5e9cf] hover:text-[#f6b51e]"}`}
+                              >
+                                {l.label}
+                                <ChevronDown size={22} className="-rotate-90 opacity-60" aria-hidden />
+                              </Link>
+                            </motion.li>
+                          );
+                        })}
                     </ul>
+
                   </nav>
 
-                  <motion.div
-                    className="mt-12 flex flex-col items-center gap-6"
-                    initial={reduce ? false : { opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, transition: { duration: 0.1 } }}
-                    transition={{ duration: 0.45, delay: 0.5, ease: SOFT }}
-                  >
-                    <Link href={portal.href} onClick={() => setSheet(false)} className="kz-btn kz-btn--sm kz-btn--outline kz-focus">
-                      <portal.Icon size={14} /> {portal.label}
+                  <motion.div className="mt-10 space-y-6" initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.45, delay: 0.46, ease: SOFT }}>
+                    <Link
+                      href={portal.href}
+                      onClick={() => setSheet(false)}
+                      className="kz-btn kz-focus w-full justify-center bg-[#f6b51e] text-[0.95rem] text-[#1c130c] active:scale-[0.98]"
+                    >
+                      <portal.Icon size={17} aria-hidden /> {portal.label}
                     </Link>
-                    <ul className="flex gap-2">
+                    <ul className="flex justify-center gap-3">
                       {SOCIALS.map(({ Icon, href, label }) => (
                         <li key={label}>
                           <a
@@ -355,9 +348,9 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                             rel="noopener noreferrer"
                             aria-label={label}
                             data-brand={label.toLowerCase()}
-                            className="kz-social kz-focus grid h-9 w-9 place-items-center rounded-full border border-white/30"
+                            className="kz-social kz-focus grid h-11 w-11 place-items-center rounded-full border border-white/30"
                           >
-                            <Icon size={14} />
+                            <Icon size={16} />
                           </a>
                         </li>
                       ))}

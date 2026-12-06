@@ -11,6 +11,7 @@ import { collection, onSnapshot, getDocs } from 'firebase/firestore';
 import { RoleManager } from '@/components/portal/super-admin/RoleManager';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { SectionHeading } from '@/components/portal/ui/Section';
+import { AddMemberButton } from '@/components/portal/super-admin/AddMember';
 
 export default function ClassicSuperAdminRolesPage() {
   const { user } = useAuth();
@@ -82,7 +83,13 @@ export default function ClassicSuperAdminRolesPage() {
   return (
     <div className="space-y-6">
       <SuperAdminNavTabs />
-      <SectionHeading title="Members & roles" size="lg" as="h1" description="Everyone on the access list who has signed in. Change a role from their row." />
+      <SectionHeading
+        title="Members & roles"
+        size="lg"
+        as="h1"
+        description="Everyone on the access list who has signed in. Change a role from their row."
+        actions={<AddMemberButton variant="secondary" />}
+      />
 
       {loading ? (
         <div className="p-8 text-center text-caption text-ink-faint">

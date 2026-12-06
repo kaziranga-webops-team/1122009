@@ -24,6 +24,7 @@ import { RESOURCE_LABELS } from '@/lib/portal/contentSchema';
 import {
   ContentApiError,
   createContent,
+  type LocationNote,
   deleteContent,
   listContent,
   updateContent,
@@ -415,12 +416,14 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
 
     try {
       if (editing === 'new') {
-        await createContent(resource, payload);
+        const { location } = await createContent(resource, payload);
         toast.success(`${labels.singular[0].toUpperCase()}${labels.singular.slice(1)} added`, 'It is live on the website now.');
+        tellLocation(location);
       } else {
-        const { ignored } = await updateContent(resource, editing.id, payload);
+        const { ignored, location } = await updateContent(resource, editing.id, payload);
         if (ignored?.length) toast.success('Saved', `Some fields were not yours to change: ${ignored.join(', ')}.`);
         else toast.success('Saved', 'The website has been updated.');
+        tellLocation(location);
       }
       setEditing(null);
       await load(true);
@@ -434,6 +437,13 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
     } finally {
       setSaving(false);
     }
+  }
+
+  /** Meetups are placed on the map by the server from their venue; say where, or why not. */
+  function tellLocation(location: LocationNote | undefined) {
+    if (!location) return;
+    if (location.status === 'found' || location.status === 'manual') toast.toast({ tone: 'info', title: 'On the map', description: location.message });
+    else toast.toast({ tone: 'warning', title: location.status === 'approximate' ? 'Pinned to the city' : 'Not on the map yet', description: location.message });
   }
 
   async function confirmDelete() {

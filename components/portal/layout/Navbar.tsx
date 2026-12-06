@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
-import { MobileAccountButton } from './AccountMenu';
+import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
 import { Badge } from '@/components/portal/ui/Badge';
 import { cn } from '@/lib/utils';
 import { ViewAsSwitcher } from './ViewAsSwitcher';
@@ -120,9 +120,13 @@ export const Navbar: React.FC = () => {
       <div className="flex items-center gap-1 ml-auto">
         <ViewAsSwitcher />
         <NotificationBell />
-        {/* Phones: your account at the top right. From tablets up it is at the foot of the sidebar. */}
+        {/* You, at the top right: a sheet on phones, a menu from tablets up. */}
+        <span aria-hidden className="mx-1 hidden h-6 w-px bg-hairline md:block" />
         <span className="md:hidden">
           <MobileAccountButton />
+        </span>
+        <span className="hidden md:block">
+          <TopAccountMenu />
         </span>
       </div>
     </header>

@@ -20,6 +20,10 @@ import { rollNumberOf } from '@/components/portal/home/MemberCard';
 import { REGIONS, toRegion } from '@/lib/portal/regions';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { communityBySlug } from '@/lib/communities';
+import { fetchCouncil, type CouncilRow } from '@/lib/api';
+import { personSlug, tenureOf, tierOf } from '@/lib/council';
+import { PublicProfileForm } from '@/components/portal/home/PublicProfileForm';
+import { ContributorPhoto } from '@/components/portal/home/ContributorPhoto';
 
 const LEVELS = ['Foundation', 'Diploma', 'Degree'];
 const PROGRAMMES = [
@@ -66,6 +70,19 @@ export default function ProfilePage() {
   const [events, setEvents] = useState<Record<string, EventItem>>({});
   const [loadingRegs, setLoadingRegs] = useState(true);
   const [confirmSignOut, setConfirmSignOut] = useState(false);
+  // Their seat on the council, if they have one: it decides the card's design.
+  const [seat, setSeat] = useState<CouncilRow | null>(null);
+  useEffect(() => {
+    const email = user?.email?.trim().toLowerCase();
+    if (!email) return;
+    fetchCouncil()
+      .then((rows) => {
+        const mine = rows.filter((r) => String(r.Email || '').trim().toLowerCase() === email);
+        mine.sort((a, b) => tenureOf(b).localeCompare(tenureOf(a)));
+        setSeat(mine[0] ?? null);
+      })
+      .catch(() => {});
+  }, [user?.email]);
   const [signingOut, setSigningOut] = useState(false);
 
   // Follow the saved profile when it changes elsewhere.
@@ -185,7 +202,22 @@ export default function ProfilePage() {
         <div className={`pointer-events-none absolute inset-x-0 top-11 h-40 opacity-60 ed-fade-mask ${folk.Tile}`} aria-hidden />
         <div className="relative grid items-center gap-8 p-5 sm:p-8 md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
           <LazyAccountCard
-            user={{ name: user.name, email: user.email, role: user.role, region: user.region, level: user.level, programme: user.programme, createdAt: user.createdAt, avatarUrl: user.avatarUrl, uid: user.uid }}
+            user={{
+              name: user.name,
+              email: user.email,
+              role: user.role,
+              region: user.region,
+              rcRegion: user.rcRegion,
+              level: user.level,
+              programme: user.programme,
+              createdAt: user.createdAt,
+              avatarUrl: user.avatarUrl,
+              uid: user.uid,
+              communitySlugs: user.communitySlugs,
+              councilTitle: seat ? String(seat.Role || '').trim() || undefined : undefined,
+              tenure: seat ? tenureOf(seat) : undefined,
+              leadership: seat ? tierOf(seat) === 'leadership' : false,
+            }}
             flippable
             tilt
           />
@@ -317,7 +349,7 @@ export default function ProfilePage() {
           </form>
         </section>
 
-        <div className="space-y-6">
+        <div className="space-y-6 lg:col-span-1">
           {/* ─── Your events ─── */}
           <section aria-labelledby="your-events" className="rounded-[22px] border border-hairline bg-surface-raised p-5 shadow-e-1 sm:p-6">
             <div className="flex items-baseline justify-between gap-2">
@@ -406,6 +438,9 @@ export default function ProfilePage() {
           </section>
         </div>
       </div>
+
+      <ContributorPhoto />
+      <PublicProfileForm councilSlug={seat ? personSlug(String(seat.Name || '')) : null} />
 
       <ConfirmModal
         isOpen={confirmSignOut}

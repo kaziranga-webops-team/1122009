@@ -2,17 +2,19 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import KzHeader, { JOIN_URL } from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import Ambient from "@/components/kz/Ambient";
-import IndiaMeetupMap, { landFill, type Spotlight } from "@/components/meetups/IndiaMeetupMap";
+import IndiaMeetupMap, { LAND_CAP, LAND_GRADIENT, landFill, type MapSelection, type Spotlight } from "@/components/meetups/IndiaMeetupMap";
+import MeetupCard from "@/components/meetups/MeetupCard";
 import RegionShelf from "@/components/meetups/RegionShelf";
 import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/api";
 import {
   byCity,
   byState,
   formatMeetupDate,
+  isUpcoming,
   newestFirst,
   placeKey,
   stateKey,
@@ -31,7 +33,9 @@ type States = ReturnType<typeof byState>;
 /**
  * The meetups page is one open sea with India on it. The first screen is the
  * map and its caption — nothing to scroll past to reach it — and the caption
- * turns into the chosen state when a state is picked. Below the shoreline,
+ * turns into the chosen state when a state is picked. A meetup chosen on the
+ * map takes the place of the list beside it (under it on a phone), never a
+ * card on top of the map. Below the shoreline,
  * every meetup filed by region as a deck of tickets (this used to be the
  * gallery's Meetups tab).
  */
@@ -41,7 +45,9 @@ export default function MeetupsPage() {
   const [focus, setFocus] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [spotlight, setSpotlight] = useState<Spotlight>(null);
+  const [selected, setSelected] = useState<MapSelection | null>(null);
   const seaRef = useRef<HTMLElement>(null);
+  const phonePanelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let alive = true;
@@ -96,11 +102,48 @@ export default function MeetupsPage() {
 
   const focusName = focus ? states.find((s) => s.key === focus)?.name ?? null : null;
   const focusPins = useMemo(() => (focus ? pins.filter((p) => stateKey(p.state) === focus) : []), [focus, pins]);
+  /** The soonest meetup still to come, if one is planned. */
+  const next = useMemo(
+    () => pins.filter((p) => isUpcoming(p)).sort((a, b) => (a.time ?? 0) - (b.time ?? 0))[0] ?? null,
+    [pins],
+  );
+  const activeKey = selected ? selected.pins[selected.index]?.key ?? null : null;
 
-  const below = focus ? (
-    <CityList pins={focusPins} name={focusName} onHover={setHighlight} onShow={show} />
-  ) : (
-    <StateChips states={states} loading={loading} onPick={changeFocus} />
+  // On a phone the card lands under the map, which can be off screen: bring
+  // it up just far enough to read, once the list has made way for it.
+  useEffect(() => {
+    if (!activeKey || window.matchMedia("(min-width: 1024px)").matches) return;
+    // After the list has gone and the card has come in (about 0.3 s).
+    const t = window.setTimeout(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      phonePanelRef.current?.querySelector("article")?.scrollIntoView({ block: "nearest", behavior: reduce ? "auto" : "smooth" });
+    }, 340);
+    return () => window.clearTimeout(t);
+  }, [activeKey]);
+
+  const below = (
+    <AnimatePresence mode="wait" initial={false}>
+      {selected ? (
+        <motion.div key="card" {...panelSwap}>
+          <MeetupCard
+            meetups={selected.pins}
+            index={selected.index}
+            onIndex={(i) => setSelected((s) => (s ? { ...s, index: i } : s))}
+            onBack={() => setSelected(null)}
+            backLabel={focusName ? `All meetups in ${focusName}` : "All states"}
+            places={selected.places}
+          />
+        </motion.div>
+      ) : (
+        <motion.div key={focus ? "cities" : "states"} {...panelSwap}>
+          {focus ? (
+            <CityList pins={focusPins} name={focusName} onHover={setHighlight} onShow={show} />
+          ) : (
+            <StateChips states={states} loading={loading} onPick={changeFocus} />
+          )}
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 
   return (
@@ -110,14 +153,16 @@ export default function MeetupsPage() {
         {/* ═══ The sea ═══ */}
         <section
           ref={seaRef}
-          className="kz-halftone relative isolate overflow-hidden bg-[#2343b8] pt-[var(--kz-header-h)] text-[#f5e9cf]"
+          // overflow-clip, not hidden: hidden would make the section a scroll
+          // container and stop the map below from sticking to the screen.
+          className="kz-halftone relative isolate overflow-clip bg-[#2343b8] pt-[var(--kz-header-h)] text-[#f5e9cf]"
           style={{ ["--dot" as string]: "rgba(10,20,80,0.5)" }}
         >
           <Ambient birds={3} specks={0} seed={11} sky={[4, 28]} />
 
           {/* grid-cols-1 is not decoration: an implicit column sizes to its
               widest child, and the sideways chip row is very wide. */}
-          <div className="mx-auto grid max-w-[90rem] grid-cols-1 px-4 sm:px-8 md:px-12 lg:min-h-[calc(100svh-var(--kz-header-h))] lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+          <div className="mx-auto grid max-w-[90rem] grid-cols-1 px-4 sm:px-8 md:px-12 lg:min-h-[calc(100svh-var(--kz-header-h))] lg:grid-cols-[minmax(0,9fr)_minmax(0,15fr)] lg:gap-8">
             <div className="flex min-w-0 flex-col pt-10 lg:py-14">
               <AnimatePresence mode="wait" initial={false}>
                 {focus ? (
@@ -125,7 +170,6 @@ export default function MeetupsPage() {
                     key={focus}
                     name={focusName}
                     count={focusPins.length}
-                    cities={byCity(focusPins).length}
                     onBack={() => changeFocus(null)}
                   />
                 ) : (
@@ -133,8 +177,9 @@ export default function MeetupsPage() {
                     key="india"
                     meetups={pins.length}
                     cities={cityCount}
-                    states={states.length}
                     loading={loading}
+                    next={next}
+                    onShowNext={show}
                   />
                 )}
               </AnimatePresence>
@@ -143,21 +188,26 @@ export default function MeetupsPage() {
               <Credits className="mt-8 hidden lg:block" missing={missing} />
             </div>
 
-            <div className="-mx-4 flex min-w-0 items-center justify-center py-4 sm:mx-0 lg:py-8">
+            {/* On a laptop the map holds the screen from just under the
+                navbar to the bottom edge and stays there while the state list
+                beside it scrolls; it is never pushed down by a long list. */}
+            <div className="-mx-4 flex min-w-0 items-center justify-center py-4 sm:mx-0 lg:sticky lg:top-[var(--kz-header-h)] lg:h-[calc(100svh-var(--kz-header-h))] lg:self-start lg:py-0">
               <IndiaMeetupMap
                 pins={pins}
                 focus={focus}
                 onFocus={changeFocus}
                 highlight={highlight}
                 spotlight={spotlight}
+                activeKey={activeKey}
+                onOpen={setSelected}
                 // As large as the screen allows: full width on a phone, and on
                 // a laptop no taller than the viewport, so the whole of India
                 // is in view with the caption beside it.
-                className="w-full lg:w-[min(100%,calc((100svh-var(--kz-header-h)-4rem)*0.893))]"
+                className="w-full lg:w-[min(100%,calc((100svh-var(--kz-header-h)-1.5rem)*0.893))]"
               />
             </div>
 
-            <div className="pb-6 lg:hidden">
+            <div ref={phonePanelRef} className="pb-6 lg:hidden">
               {below}
               <Credits className="mt-8" missing={missing} />
             </div>
@@ -186,22 +236,33 @@ const swap = {
   transition: { duration: 0.35, ease: SOFT },
 };
 
+/** The list and the card trade places quickly: it is routine, not a scene change. */
+const panelSwap = {
+  initial: { opacity: 0, y: 8 },
+  animate: { opacity: 1, y: 0 },
+  exit: { opacity: 0, transition: { duration: 0.1 } },
+  transition: { duration: 0.2, ease: SOFT },
+};
+
 /** The headline carries the numbers: a sentence, not a row of counters. */
 function IndiaHead({
   meetups,
   cities,
-  states,
   loading,
+  next,
+  onShowNext,
 }: {
   meetups: number;
   cities: number;
-  states: number;
   loading: boolean;
+  /** The next meetup on the calendar, if any. */
+  next: MeetupPin | null;
+  onShowNext: (key: string) => void;
 }) {
   const ready = !loading || meetups > 0;
   return (
     <motion.div {...swap}>
-      <h1 className="kz-display kz-offset text-[clamp(2.6rem,5.4vw,5.2rem)] text-[#f6b51e]" style={{ ["--offset" as string]: "#e2387a" }}>
+      <h1 className="kz-display kz-offset text-[clamp(2.6rem,4.6vw,4.8rem)] text-[#f6b51e]" style={{ ["--offset" as string]: "#e2387a" }}>
         {ready && cities ? (
           <>
             We&rsquo;ve met up in <span className="whitespace-nowrap">{cities} cities</span>
@@ -211,10 +272,19 @@ function IndiaHead({
         )}
         <span className="text-[#f5e9cf]">.</span>
       </h1>
-      <p className="kz-lead mt-5 max-w-md text-[#f5e9cf]/90">
-        {ready && meetups ? `${meetups} meetups across ${states} states so far, ` : "Meetups across India, "}
-        each one started by a member who asked who else lived nearby. Tap a pin to see one, or pick a state.
-      </p>
+      {next && (
+        <button
+          type="button"
+          onClick={() => onShowNext(next.key)}
+          className="kz-focus group mt-6 inline-flex min-h-11 max-w-full items-center gap-3 rounded-full bg-[#f6b51e] py-2 pl-3 pr-4 text-left text-[#1c130c] transition-colors hover:bg-[#f5e9cf]"
+        >
+          <CalendarDays size={17} className="shrink-0" />
+          <span className="min-w-0 truncate text-[0.9rem]">
+            <span className="font-bold">Next meetup:</span> {next.city || next.venue} · {formatMeetupDate(next.date)}
+          </span>
+          <ArrowRight size={15} className="shrink-0 transition-transform group-hover:translate-x-0.5" />
+        </button>
+      )}
     </motion.div>
   );
 }
@@ -222,12 +292,10 @@ function IndiaHead({
 function StateHead({
   name,
   count,
-  cities,
   onBack,
 }: {
   name: string | null;
   count: number;
-  cities: number;
   onBack: () => void;
 }) {
   return (
@@ -239,15 +307,13 @@ function StateHead({
       >
         <ArrowLeft size={14} /> All of India
       </button>
-      <h1 className="kz-display kz-offset mt-4 text-[clamp(2.6rem,5.4vw,5.2rem)] text-[#f6b51e]" style={{ ["--offset" as string]: "#e2387a" }}>
+      <h1 className="kz-display kz-offset mt-4 text-[clamp(2.6rem,4.6vw,4.8rem)] text-[#f6b51e]" style={{ ["--offset" as string]: "#e2387a" }}>
         {name ?? "This state"}
         <span className="text-[#f5e9cf]">.</span>
       </h1>
-      <p className="kz-lead mt-5 max-w-md text-[#f5e9cf]/90">
-        {count
-          ? `${count} meetup${count === 1 ? "" : "s"} in ${cities} cit${cities === 1 ? "y" : "ies"}. Tap a pin, or a meetup below, to see it.`
-          : "No meetups here yet. If you live here, yours could be the first pin."}
-      </p>
+      {!count && (
+        <p className="kz-lead mt-5 max-w-md text-[#f5e9cf]/90">No meetups here yet. If you live here, yours could be the first pin.</p>
+      )}
     </motion.div>
   );
 }
@@ -259,20 +325,29 @@ function StateHead({
 function StateChips({ states, loading, onPick }: { states: States; loading: boolean; onPick: (key: string) => void }) {
   return (
     <div>
-      <p className="text-[0.95rem] text-[#f5e9cf]/80">Pick a state</p>
+      {/* The chips are tinted like the map, so their key sits with them. */}
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="text-[0.95rem] text-[#f5e9cf]/80">Pick a state</p>
+        <p className="flex items-center gap-2 text-[0.72rem] font-semibold tabular-nums text-[#f5e9cf]/80">
+          <span>Meetups</span>
+          <span>1</span>
+          <span aria-hidden="true" className="h-2 w-20 rounded-full" style={{ background: LAND_GRADIENT }} />
+          <span>{LAND_CAP}+</span>
+        </p>
+      </div>
       <ul className="-mx-4 mt-3 flex gap-2 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
         {loading && states.length === 0
           ? Array.from({ length: 8 }).map((_, i) => (
-              <li key={i} className="h-9 w-28 shrink-0 animate-pulse bg-[#f5e9cf]/20" />
+              <li key={i} className="h-9 w-28 shrink-0 animate-pulse rounded-full bg-[#f5e9cf]/20" />
             ))
           : states.map((s) => (
               <li key={s.key} className="shrink-0">
                 <button
                   type="button"
                   onClick={() => onPick(s.key)}
-                  className="group inline-flex items-center gap-2 border-2 border-[#1c130c] bg-[#f5e9cf] py-1.5 pl-2 pr-3 text-[0.82rem] font-semibold text-[#1c130c] transition-colors hover:bg-[#f6b51e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6b51e]"
+                  className="group inline-flex min-h-9 items-center gap-2 rounded-full bg-[#fffaf0] py-1.5 pl-2 pr-3 text-[0.82rem] font-semibold text-[#1c130c] transition-colors hover:bg-[#f6b51e] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f6b51e]"
                 >
-                  <span className="h-3.5 w-3.5 ring-1 ring-[#1c130c]/40" style={{ background: landFill(s.items.length) }} />
+                  <span className="h-4 w-4 rounded-full ring-1 ring-[#1c130c]/15" style={{ background: landFill(s.items.length) }} />
                   {s.name}
                   <span className="tabular-nums text-[#5e4a35]">{s.items.length}</span>
                 </button>
@@ -307,7 +382,7 @@ function CityList({
       aria-label={`Meetups in ${name ?? "this state"}`}
       // On a laptop the list scrolls inside the first screen, so the map
       // never moves while it is being read.
-      className="border-2 border-[#1c130c] bg-[#f5e9cf] p-2 text-[#1c130c] lg:max-h-[min(40vh,26rem)] lg:overflow-y-auto"
+      className="rounded-xl bg-[#fffaf0] p-2 text-[#1c130c] lg:max-h-[min(40vh,26rem)] lg:overflow-y-auto"
     >
       {cities.map((c) => (
         <section key={c.key} className="px-2 py-2">
@@ -326,7 +401,7 @@ function CityList({
                   onFocus={() => onHover(m.key)}
                   onBlur={() => onHover(null)}
                   onClick={() => onShow(m.key)}
-                  className="group flex w-full items-baseline gap-3 px-2 py-1.5 text-left transition-colors hover:bg-[#f6b51e]/40"
+                  className="group flex w-full items-baseline gap-3 rounded-md px-2 py-1.5 text-left transition-colors hover:bg-[#f6b51e]/40"
                 >
                   <span className="kz-sign w-[5.4rem] shrink-0 text-[0.72rem] tabular-nums text-[#c8102e]">
                     {formatMeetupDate(m.date)}

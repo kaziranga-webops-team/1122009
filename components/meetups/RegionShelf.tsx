@@ -1,10 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
-import { AnimatePresence } from "framer-motion";
-import { Search, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { ChevronDown, Search, X } from "lucide-react";
 import { fetchCouncil, getCachedCouncil, type CouncilRow, type MeetupRow } from "@/lib/api";
-import { parseMeetupDate, placeKey, stateKey } from "@/lib/meetups";
+import { meetupHosts, parseMeetupDate, placeKey, stateKey } from "@/lib/meetups";
 import { REGIONS, toRegion, type Region } from "@/lib/portal/regions";
 import { joinNames } from "@/lib/rcs";
 import { regionFromRole, tenureLabel, tenureOf, tenures } from "@/lib/council";
@@ -12,7 +11,6 @@ import { Gamosa } from "@/components/kz/Motifs";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
 import { regionPalette } from "@/components/meetups/regionColors";
 import RegionDeck from "@/components/meetups/RegionDeck";
-import MeetupDetails, { meetupHosts } from "@/components/meetups/MeetupDetails";
 
 /*
  * Every meetup, filed by region (moved here from the gallery's Meetups tab).
@@ -23,6 +21,11 @@ import MeetupDetails, { meetupHosts } from "@/components/meetups/MeetupDetails";
  * regionColors.ts): the illustration heads the panel with the name plate in
  * that colour, three facts follow (meetups, cities, RCs), then its deck of
  * tickets in the same colour. Panels are flat.
+ *
+ * On a phone nine full panels ran to about 7,000 px, so there each region
+ * folds into a strip of its own illustration; one is open at a time.
+ * Tapping a ticket turns it over to its Instagram post (see RegionDeck);
+ * there is no pop-up.
  */
 
 const tidy = (s: string | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
@@ -110,7 +113,8 @@ export default function RegionShelf({
   onShowOnMap: (key: string) => void;
 }) {
   const [query, setQuery] = useState("");
-  const [open, setOpen] = useState<MeetupRow | null>(null);
+  /** The region unfolded on a phone: null until the visitor picks (the first is open), "none" once they fold it away. */
+  const [picked, setPicked] = useState<Region | "none" | null>(null);
   const [rcs, setRcs] = useState(() => rcsFor(getCachedCouncil() || []));
 
   useEffect(() => {
@@ -163,6 +167,15 @@ export default function RegionShelf({
   );
   const total = shown.reduce((n, g) => n + g.meetups.length, 0);
   const waiting = loading && !rows.length;
+  // A region folded away by a search gives way to the first that matched.
+  const openRegion =
+    picked === "none" ? null : picked && shown.some((g) => g.region === picked) ? picked : shown[0]?.region ?? null;
+
+  /** Only meetups the map can place get "Show on the map". */
+  const showOnMap = (m: MeetupRow) => {
+    const key = meetupKey(m);
+    return pinKeys.has(key) ? () => onShowOnMap(key) : undefined;
+  };
 
   return (
     <>
@@ -174,7 +187,7 @@ export default function RegionShelf({
             <h2 id="regions-title" className="kz-h2 text-[clamp(2rem,4vw,3.2rem)]">
               Every meetup, by region
             </h2>
-            <p className="kz-lead mt-3 text-[#5e4a35]">Each region keeps its meetups as a pile of tickets, newest on top. Flick a ticket aside, or use the arrows, for the next one. Tap a ticket to open it.</p>
+            <p className="kz-lead mt-3 text-[#5e4a35]">Each region keeps its meetups as a pile of tickets, newest on top. Flick a ticket aside, or use the arrows, for the next one. Tap a ticket to see its Instagram post.</p>
           </div>
 
           <RouteStrip stats={stats} loading={waiting} />
@@ -203,15 +216,25 @@ export default function RegionShelf({
           </div>
 
           {waiting ? (
-            <ul className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3 xl:gap-8">
               {Array.from({ length: 3 }).map((_, i) => (
-                <li key={i} className="h-[40rem] animate-pulse rounded-xl bg-[#fbf1d8]" />
+                <li key={i} className="h-20 animate-pulse rounded-2xl bg-[#fbf1d8] sm:h-[36rem]" />
               ))}
             </ul>
           ) : shown.length ? (
-            <ul className="mt-8 grid grid-cols-1 gap-8 sm:grid-cols-2 xl:grid-cols-3">
+            <ul className="mt-8 grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3 xl:gap-8">
               {shown.map((g) => (
-                <RegionPanel key={g.region} region={g.region} meetups={g.meetups} total={g.all.length} cities={g.cities} rc={rcs[g.region]} onOpen={setOpen} />
+                <RegionPanel
+                  key={g.region}
+                  region={g.region}
+                  meetups={g.meetups}
+                  total={g.all.length}
+                  cities={g.cities}
+                  rc={rcs[g.region]}
+                  open={openRegion === g.region}
+                  onToggle={() => setPicked(openRegion === g.region ? "none" : g.region)}
+                  onShowOnMap={showOnMap}
+                />
               ))}
             </ul>
           ) : (
@@ -225,26 +248,6 @@ export default function RegionShelf({
           )}
         </div>
       </section>
-
-      {/* Outside the isolated section, so the dialog sits above the site header. */}
-      <AnimatePresence>
-        {open && (
-          <MeetupDetails
-            key="details"
-            meetup={open}
-            onClose={() => setOpen(null)}
-            onShowOnMap={
-              pinKeys.has(meetupKey(open))
-                ? () => {
-                    const key = meetupKey(open);
-                    setOpen(null);
-                    onShowOnMap(key);
-                  }
-                : undefined
-            }
-          />
-        )}
-      </AnimatePresence>
     </>
   );
 }
@@ -303,6 +306,10 @@ function RouteStrip({ stats, loading }: { stats: { meetups: number; cities: numb
  * set on it in the region's colour, three one-line facts, and the deck. The
  * panel ground is a tint of that same colour. No transform or z-index on the
  * panel, so a thrown ticket can fly over its neighbours.
+ *
+ * Under 640 px the banner is a slim strip and the whole strip is the button
+ * that folds the region open or shut. The folding is CSS (hidden / sm:flex),
+ * so the first paint is already right on either screen.
  */
 function RegionPanel({
   region,
@@ -310,15 +317,21 @@ function RegionPanel({
   total,
   cities,
   rc,
-  onOpen,
+  open,
+  onToggle,
+  onShowOnMap,
 }: {
   region: Region;
   meetups: MeetupRow[];
   total: number;
   cities: string[];
   rc?: RcEntry;
-  onOpen: (m: MeetupRow) => void;
+  /** Unfolded, on a phone. Wider screens always show every panel whole. */
+  open: boolean;
+  onToggle: () => void;
+  onShowOnMap: (m: MeetupRow) => (() => void) | undefined;
 }) {
+  const itemRef = useRef<HTMLLIElement>(null);
   const palette = regionPalette(region);
   const theme = REGION_THEMES[region];
   const rcs = rc?.names ?? [];
@@ -328,11 +341,25 @@ function RegionPanel({
   const moreCities = cities.length - shownCities.length;
   const cityLine = shownCities.length ? `${shownCities.join(", ")}${moreCities > 0 ? ` +${moreCities} more` : ""}` : "Not recorded yet";
   const rcLine = rcs.length ? `${joinNames(rcs)}${rc?.tenure ? ` (${tenureLabel(rc.tenure)})` : ""}` : region === "Other" ? "Outside the house's regions" : "To be announced";
+  const count = meetups.length === total ? `${total}` : `${meetups.length} of ${total}`;
+
+  const toggle = () => {
+    const opening = !open;
+    onToggle();
+    if (!opening) return;
+    // The region open above folds shut as this one opens, which moves this
+    // one up the page; bring its strip back to the top of the screen.
+    requestAnimationFrame(() => {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      itemRef.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+    });
+  };
+
   return (
-    <li id={id} className="scroll-mt-24">
-      <article aria-labelledby={`${id}-name`} className="flex h-full flex-col rounded-2xl border" style={{ background: palette.tint, color: palette.deep, borderColor: `${palette.deep}26` }}>
+    <li ref={itemRef} id={id} className="scroll-mt-24">
+      <article aria-labelledby={`${id}-name`} className="flex h-full flex-col overflow-hidden rounded-2xl border" style={{ background: palette.tint, color: palette.deep, borderColor: `${palette.deep}26` }}>
         {/* The illustration, with the name plate in the colour taken from it */}
-        <header className="relative aspect-[16/7] overflow-hidden rounded-t-2xl" style={{ background: theme.sky }}>
+        <header className="relative h-20 overflow-hidden sm:aspect-[16/6] sm:h-auto" style={{ background: theme.sky }}>
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={regionImage(region, 640)}
@@ -344,40 +371,59 @@ function RegionPanel({
             className="absolute inset-0 h-full w-full object-cover"
             style={{ objectPosition: theme.focus }}
           />
-          <div className="absolute bottom-3 left-3 rounded-md px-3 py-1.5" style={{ background: palette.base, color: palette.onBase }}>
-            <p lang="hi" aria-hidden="true" className="text-[0.78rem] leading-none opacity-90">
+          <div className="absolute bottom-2.5 left-3 rounded-md px-2.5 py-1 sm:bottom-3 sm:px-3 sm:py-1.5" style={{ background: palette.base, color: palette.onBase }}>
+            <p lang="hi" aria-hidden="true" className="text-[0.7rem] leading-none opacity-90 sm:text-[0.78rem]">
               {HINDI[region]}
             </p>
-            <h3 id={`${id}-name`} className="kz-display mt-0.5 text-[1.5rem] leading-none">
+            <h3 id={`${id}-name`} className="kz-display mt-0.5 text-[1.25rem] leading-none sm:text-[1.5rem]">
               {name}
             </h3>
           </div>
+
+          {/* Phones only: the strip folds the region open or shut. */}
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls={`${id}-body`}
+            aria-label={`${name}: ${count} meetups`}
+            onClick={toggle}
+            className="kz-focus absolute inset-0 flex items-end justify-end gap-2 p-2.5 sm:hidden"
+          >
+            <span className="rounded-full px-2.5 py-1 text-[0.8rem] font-bold tabular-nums" style={{ background: palette.base, color: palette.onBase }}>
+              {count}
+            </span>
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#fffdf8]" style={{ color: palette.deep }}>
+              <ChevronDown size={18} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
+            </span>
+          </button>
         </header>
 
-        {/* Three facts, one line each, the same rows on every panel */}
-        <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-5 pt-4 text-[0.92rem]">
-          <dt className="kz-label self-center text-[0.64rem] opacity-80">Meetups</dt>
-          <dd className="font-semibold tabular-nums">{meetups.length === total ? total : `${meetups.length} of ${total}`}</dd>
-          <dt className="kz-label self-center text-[0.64rem] opacity-80">Cities</dt>
-          <dd className="truncate" title={cities.join(", ")}>
-            {cityLine}
-          </dd>
-          <dt className="kz-label self-center text-[0.64rem] opacity-80">{rcs.length > 1 ? "RCs" : "RC"}</dt>
-          <dd className="truncate" title={rcLine}>
-            {rcLine}
-          </dd>
-        </dl>
+        <div id={`${id}-body`} className={`${open ? "flex" : "hidden"} kz-fade-in flex-1 flex-col sm:flex`}>
+          {/* Three facts, one line each, the same rows on every panel */}
+          <dl className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 gap-y-1.5 px-5 pt-4 text-[0.92rem]">
+            <dt className="kz-label self-center text-[0.64rem] opacity-80">Meetups</dt>
+            <dd className="font-semibold tabular-nums">{count}</dd>
+            <dt className="kz-label self-center text-[0.64rem] opacity-80">Cities</dt>
+            <dd className="truncate" title={cities.join(", ")}>
+              {cityLine}
+            </dd>
+            <dt className="kz-label self-center text-[0.64rem] opacity-80">{rcs.length > 1 ? "RCs" : "RC"}</dt>
+            <dd className="truncate" title={rcLine}>
+              {rcLine}
+            </dd>
+          </dl>
 
-        <div className="flex flex-1 items-start justify-center px-3 pb-6 pt-6">
-          <RegionDeck
-            // A new search deals a fresh, squared-up pile.
-            key={meetups.map(meetupKey).join("~")}
-            meetups={meetups}
-            label={name}
-            onOpen={onOpen}
-            palette={palette}
-            className="w-full"
-          />
+          <div className="flex flex-1 items-start justify-center px-2 pb-6 pt-5">
+            <RegionDeck
+              // A new search deals a fresh, squared-up pile.
+              key={meetups.map(meetupKey).join("~")}
+              meetups={meetups}
+              label={name}
+              onShowOnMap={onShowOnMap}
+              palette={palette}
+              className="w-full"
+            />
+          </div>
         </div>
       </article>
     </li>

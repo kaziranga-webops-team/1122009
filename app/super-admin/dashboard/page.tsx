@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { ArrowRight, Globe, Megaphone, UserCog, UserPlus } from 'lucide-react';
+import { UserPlus } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { isMockMode, db } from '@/lib/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -15,6 +15,7 @@ import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { TenureManager } from '@/components/portal/super-admin/TenureManager';
+import { AddMemberButton } from '@/components/portal/super-admin/AddMember';
 
 interface AccessRequest {
   id: string;
@@ -23,12 +24,6 @@ interface AccessRequest {
   createdAt?: string;
 }
 
-const ACTIONS = [
-  { label: 'Add someone to the access list', href: '/super-admin/allowed-users', icon: UserPlus },
-  { label: "Change someone's role", href: '/super-admin/roles', icon: UserCog },
-  { label: 'Edit the website', href: '/admin/content/meetups', icon: Globe },
-  { label: 'Post an announcement', href: '/admin/announcements', icon: Megaphone },
-];
 
 const ago = (iso?: string) => {
   const t = iso ? new Date(iso).getTime() : NaN;
@@ -46,8 +41,9 @@ const readable = (action: string) => {
 };
 
 /**
- * The super admin's start page: what is waiting for them first, the things
- * they do most one tap away, then the house in numbers and the latest changes.
+ * The super admin's start page (People → Overview): what is waiting for them
+ * first, then the house in numbers and the latest changes. Adding members is
+ * the button by the title; everything else is in the sidebar's five places.
  */
 export default function HouseOverviewPage() {
   const { user } = useAuth();
@@ -58,6 +54,7 @@ export default function HouseOverviewPage() {
   const [allowedCount, setAllowedCount] = useState(0);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (user && user.role !== 'SUPER_ADMIN') {
@@ -94,7 +91,7 @@ export default function HouseOverviewPage() {
         setLoading(false);
       }
     })();
-  }, [user, router]);
+  }, [user, router, reload]);
 
   if (!user || user.role !== 'SUPER_ADMIN') return null;
 
@@ -112,7 +109,7 @@ export default function HouseOverviewPage() {
       <SuperAdminNavTabs />
 
       <div className="space-y-8">
-        <SectionHeading title="House overview" size="lg" as="h1" />
+        <SectionHeading title="House overview" size="lg" as="h1" actions={<AddMemberButton onAdded={() => setReload((n) => n + 1)} />} />
 
         {/* ─── Needs you ─── */}
         <section aria-labelledby="needs-you">
@@ -153,26 +150,6 @@ export default function HouseOverviewPage() {
               </ul>
             )}
           </Card>
-        </section>
-
-        {/* ─── Quick actions ─── */}
-        <section aria-label="Quick actions">
-          <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-            {ACTIONS.map((a) => (
-              <li key={a.href}>
-                <Link
-                  href={a.href}
-                  className="group flex min-h-14 items-center gap-3 rounded-2xl border border-hairline bg-surface-raised px-4 py-3 shadow-e-1 transition-colors hover:border-hairline-strong"
-                >
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-surface-sunken text-ink">
-                    <a.icon className="h-5 w-5" aria-hidden />
-                  </span>
-                  <span className="flex-1 text-[0.9375rem] font-semibold text-ink">{a.label}</span>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-hover:translate-x-0.5" aria-hidden />
-                </Link>
-              </li>
-            ))}
-          </ul>
         </section>
 
         {/* ─── The house in numbers ─── */}

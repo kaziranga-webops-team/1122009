@@ -66,7 +66,18 @@ export interface CommunityPageInput {
   line: string;
   joinUrl: string;
   instagramUrl: string;
+  headName: string;
+  headPhoto: string;
+  headAbout: string;
+  headLink: string;
 }
 
 export const saveCommunityPage = (input: CommunityPageInput) =>
   request<{ ok: true }>('/api/portal/communities', 'PUT', input);
+
+// ─── The announcement bar (super admins) ───
+export const loadAnnouncementBar = () =>
+  request<import('@/lib/announcementBar').BarConfig & { saved: boolean }>('/api/site-announcements?all=1', 'GET');
+
+export const saveAnnouncementBar = (config: import('@/lib/announcementBar').BarConfig) =>
+  request<import('@/lib/announcementBar').BarConfig>('/api/site-announcements', 'PUT', config);

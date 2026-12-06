@@ -1,29 +1,36 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, ArrowRight, MapPin, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
 import { toDirectImageUrl } from "@/lib/api";
 import { formatMeetupDate, type MeetupPin } from "@/lib/meetups";
 
 /**
- * One meetup, as the map shows it: poster on the left, the facts on the
- * right. A pin can stand for several meetups — Agra alone has eleven — so the
- * card pages through them instead of stacking eleven cards on one point.
+ * One meetup, as the map shows it. It sits in the page beside the map (under
+ * it on a phone) rather than on top of it, so it is flat and framed like the
+ * list it replaces: poster on the left, the facts on the right. A marker can
+ * stand for several meetups — Agra alone has eleven — so the card pages
+ * through them instead of stacking eleven cards on one point.
  */
 export default function MeetupCard({
   meetups,
   index,
   onIndex,
-  onClose,
+  onBack,
+  backLabel,
+  places,
   className = "",
 }: {
   /** Newest first. Never empty. */
   meetups: MeetupPin[];
   index: number;
   onIndex: (i: number) => void;
-  /** Shown when the card was opened by a tap or a click rather than a hover. */
-  onClose?: () => void;
+  /** Puts the card away and brings back whatever it replaced. */
+  onBack: () => void;
+  backLabel: string;
+  /** The towns one marker covers, when it covers more than one. */
+  places?: string[];
   className?: string;
 }) {
   const m = meetups[Math.min(index, meetups.length - 1)];
@@ -31,66 +38,60 @@ export default function MeetupCard({
   const place = [m.city, m.state].filter(Boolean).join(", ");
 
   return (
-    <article
-      className={`kz-font w-[min(21.5rem,calc(100vw-2.5rem))] overflow-hidden rounded-2xl border border-[#1c130c]/15 bg-white text-[#1c130c] shadow-[0_18px_40px_-14px_rgba(28,19,12,0.45)] ${className}`}
-    >
-      <div className="flex">
+    <article aria-label={m.venue || place} className={`kz-font scroll-mb-4 overflow-hidden rounded-xl bg-[#fffaf0] text-[#1c130c] ${className}`}>
+      <div className="flex items-center justify-between gap-3 border-b border-[#1c130c]/10 px-2 py-1">
+        <button
+          type="button"
+          onClick={onBack}
+          className="kz-focus inline-flex min-h-11 items-center gap-2 px-2 text-[0.85rem] font-semibold transition-colors hover:text-[#c8102e]"
+        >
+          <ArrowLeft size={15} /> {backLabel}
+        </button>
+        {places && places.length > 1 && (
+          <p className="min-w-0 truncate px-2 text-[0.75rem] font-semibold text-[#5e4a35]" title={places.join(" · ")}>
+            {places.join(" · ")}
+          </p>
+        )}
+      </div>
+
+      <div className="flex gap-4 p-3">
         <Poster key={m.key} src={m.poster} city={m.city} />
 
-        <div className="flex min-w-0 flex-1 flex-col p-4">
-          <div className="flex items-start justify-between gap-2">
-            <p className="kz-label flex flex-wrap items-center gap-1.5 text-[0.62rem] text-[#c8102e]">
-              {formatMeetupDate(m.date) || "Date to come"}
-            </p>
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                aria-label="Close"
-                className="-mr-1.5 -mt-1.5 grid h-7 w-7 shrink-0 place-items-center rounded-full text-[#5e4a35] transition-colors hover:bg-[#1c130c]/5 hover:text-[#1c130c]"
-              >
-                <X size={15} />
-              </button>
-            )}
-          </div>
-
-          <h3 className="mt-2 line-clamp-3 text-[0.95rem] font-bold leading-snug">{m.venue || place}</h3>
-
+        <div className="flex min-w-0 flex-1 flex-col py-1">
+          <p className="kz-sign text-[0.78rem] tabular-nums text-[#c8102e]">{formatMeetupDate(m.date) || "Date to come"}</p>
+          <h2 className="kz-display mt-1.5 line-clamp-3 text-[1.25rem] leading-snug">{m.venue || place}</h2>
           {place && (
-            <p className="mt-2 flex items-start gap-1.5 text-[0.78rem] font-semibold leading-snug text-[#5e4a35]">
-              <MapPin size={13} className="mt-[0.15rem] shrink-0 text-[#0f5e48]" />
+            <p className="mt-2 flex items-start gap-1.5 text-[0.82rem] font-semibold leading-snug text-[#5e4a35]">
+              <MapPin size={14} className="mt-[0.12rem] shrink-0 text-[#0f5e48]" />
               <span>{place}</span>
             </p>
           )}
-
           {m.instagram && (
-            <div className="mt-auto pt-3">
+            <div className="mt-auto pt-4">
               <a
                 href={m.instagram}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#1c130c] px-3 py-1.5 text-[0.72rem] font-semibold text-[#f5e9cf] transition-colors hover:bg-[#0f5e48]"
+                className="inline-flex min-h-10 items-center gap-2 whitespace-nowrap rounded-full bg-[#1c130c] px-4 text-[0.8rem] font-semibold text-[#f5e9cf] transition-colors hover:bg-[#0f5e48]"
               >
-                <FaInstagram size={12} /> See the post
+                <FaInstagram size={14} /> See the post
               </a>
             </div>
           )}
         </div>
       </div>
 
-      {/* A strip of its own: beside the Instagram button there is not room
-          for both on a 344 px card, and the button folded into three lines. */}
       {many && (
-        <div className="flex items-center justify-between gap-3 border-t border-[#1c130c]/10 bg-[#f5e9cf] px-4 py-2">
-          <span className="text-[0.7rem] font-bold tabular-nums text-[#5e4a35]">
+        <div className="flex items-center justify-between gap-3 border-t border-[#1c130c]/10 px-3 py-1">
+          <span className="text-[0.78rem] font-bold tabular-nums text-[#5e4a35]">
             {index + 1} of {meetups.length} meetups here
           </span>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1">
             <PageButton label="Newer meetup" disabled={index === 0} onClick={() => onIndex(index - 1)}>
-              <ArrowLeft size={13} />
+              <ArrowLeft size={15} />
             </PageButton>
             <PageButton label="Older meetup" disabled={index === meetups.length - 1} onClick={() => onIndex(index + 1)}>
-              <ArrowRight size={13} />
+              <ArrowRight size={15} />
             </PageButton>
           </div>
         </div>
@@ -116,7 +117,7 @@ function PageButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid h-7 w-7 place-items-center rounded-full border border-[#1c130c]/20 transition-colors enabled:hover:bg-[#1c130c] enabled:hover:text-[#f5e9cf] disabled:opacity-30"
+      className="kz-focus grid h-11 w-11 place-items-center rounded-full transition-colors enabled:hover:bg-[#1c130c] enabled:hover:text-[#f5e9cf] disabled:opacity-30"
     >
       {children}
     </button>
@@ -124,35 +125,36 @@ function PageButton({
 }
 
 /**
- * Posters are 4:5 or square. A 4:5 frame shows the tall ones whole and
- * trims a sliver off the sides of the square ones, which keeps the card one
- * height whichever meetup it is on.
+ * Posters are 4:5 or square. The frame is 4:5, which keeps the card one
+ * height whichever meetup it is on; the poster always shows whole inside it.
  */
 function Poster({ src, city }: { src: string; city: string }) {
   const [failed, setFailed] = useState(false);
   const url = src ? toDirectImageUrl(src) : "";
 
   return (
-    <div className="relative w-[7.25rem] shrink-0 self-stretch bg-[#dcebd8]">
-      <div className="aspect-[4/5] h-full w-full">
-        {url && !failed ? (
-          // A plain img: posters come from several hosts, and next/image would
-          // need each one allow-listed for no gain at this size.
-          // eslint-disable-next-line @next/next/no-img-element
+    <div className="relative aspect-[4/5] w-[7.5rem] shrink-0 self-start overflow-hidden rounded-md bg-[#dcebd8] sm:w-[9.5rem]">
+      {url && !failed ? (
+        // Plain imgs: posters come from several hosts, and next/image would
+        // need each one allow-listed for no gain at this size.
+        /* eslint-disable @next/next/no-img-element */
+        <>
+          {/* Whole, never cropped; a blurred copy fills any room left over. */}
+          <img src={url} alt="" aria-hidden="true" decoding="async" className="absolute inset-0 h-full w-full scale-110 object-cover opacity-60 blur-lg" />
           <img
             src={url}
             alt=""
-            loading="lazy"
             decoding="async"
             onError={() => setFailed(true)}
-            className="absolute inset-0 h-full w-full object-cover"
+            className="absolute inset-0 h-full w-full object-contain"
           />
-        ) : (
-          <div className="absolute inset-0 grid place-items-center bg-[#0f5e48] p-3 text-center">
-            <span className="kz-label text-[0.6rem] text-white/80">{city || "Meetup"}</span>
-          </div>
-        )}
-      </div>
+          {/* eslint-enable @next/next/no-img-element */}
+        </>
+      ) : (
+        <div className="absolute inset-0 grid place-items-center bg-[#0f5e48] p-3 text-center">
+          <span className="kz-label text-[0.6rem] text-white/80">{city || "Meetup"}</span>
+        </div>
+      )}
     </div>
   );
 }

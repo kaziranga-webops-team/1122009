@@ -53,7 +53,7 @@ export default function BottomSheet({ label, onClose, children }: { label: strin
         dragConstraints={{ top: 0, bottom: 0 }}
         dragElastic={{ top: 0, bottom: 0.5 }}
         onDragEnd={(_, info) => (info.offset.y > 120 || info.velocity.y > 600) && onClose()}
-        className="relative flex max-h-[85svh] w-full max-w-4xl flex-col overflow-hidden rounded-t-[24px] bg-[#fffdf8] text-[#1c130c] shadow-[0_-20px_60px_-30px_rgba(28,19,12,0.6)]"
+        className="relative flex max-h-[92svh] w-full max-w-4xl md:max-h-[85svh] flex-col overflow-hidden rounded-t-[24px] bg-[#fffdf8] text-[#1c130c] shadow-[0_-20px_60px_-30px_rgba(28,19,12,0.6)]"
       >
         {/* the handle */}
         <div className="flex shrink-0 cursor-grab justify-center pb-2 pt-3 active:cursor-grabbing">

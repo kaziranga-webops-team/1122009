@@ -36,7 +36,8 @@ import { cn } from '@/lib/utils';
 import type { NotificationItem } from '@/types/portal';
 import { SwipeStack, type SwipeStackRenderState } from './SwipeStack';
 import { BODY, DISPLAY, SIGN, SOFT_SHADOW, TONE, ToneStamp, type FxTone } from './shared';
-import { JaaliOverlay, RangoliMedallion, WeaveBand } from './ornament';
+import { WeaveBand } from './ornament';
+import { BellOff } from 'lucide-react';
 import { Japi } from '@/components/portal/patterns/SpotMotifs';
 
 /* ─── Types ──────────────────────────────────────────────────────────── */
@@ -132,7 +133,6 @@ export function NoticeChit({
         aria-hidden={muted || undefined}
       >
         {/* lattice watermark on the right, like the printed back of an inland letter */}
-        <JaaliOverlay className="left-auto w-28 text-ink" opacity={0.06} size={44} />
         <span className="relative mt-0.5 mr-3 shrink-0">
           <ToneStamp tone={tone} size={36} animate={playIcon} />
         </span>
@@ -266,16 +266,14 @@ export function CaughtUpChit({
     >
       <WeaveBand kind="gamosa" vertical thickness={9} />
       <div className="relative flex flex-1 items-center gap-4 p-4">
-        <JaaliOverlay dots className="text-ink" opacity={0.08} size={56} />
-        <span className="relative grid h-[64px] w-[64px] shrink-0 place-items-center">
-          <RangoliMedallion size={64} petals={10} mono className="absolute inset-0 text-[var(--kz-marigold,#f6b51e)] opacity-60" />
-          <Japi size={46} className="relative" />
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand/10 text-brand">
+          <BellOff className="h-5 w-5" aria-hidden />
         </span>
         <div className="relative min-w-0">
           <p className={cn(SIGN, 'text-[0.62rem] text-[var(--kz-green,#0f5e48)] dark:text-[var(--kz-marigold,#f6b51e)]')}>
-            No dues · Kaziranga post
+            All caught up
           </p>
-          <p className={cn(DISPLAY, 'mt-1 text-[1.15rem] leading-tight text-ink')}>{title}</p>
+          <p className={cn(BODY, 'mt-1 text-[1rem] font-semibold leading-tight text-ink')}>{title}</p>
           <p className={cn(BODY, 'mt-0.5 text-[0.8rem] leading-snug text-ink-muted')}>{description}</p>
           {footer && <div className="mt-2">{footer}</div>}
         </div>

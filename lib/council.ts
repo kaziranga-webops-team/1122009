@@ -86,3 +86,12 @@ export function teamOf(rawType: string): string {
 }
 
 export const TEAM_ORDER = ["Events", "Design", "Content", "PR & outreach", "Video", "Web"];
+
+/** A person's address on the site: /council/<slug>, from their name. */
+export const personSlug = (name: string) =>
+  name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[̀-ͯ]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
