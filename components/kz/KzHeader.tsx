@@ -7,9 +7,9 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { BookOpen, ChevronDown, Crown, HeartHandshake, Landmark, LogIn, LayoutDashboard, Tv } from "lucide-react";
+import { BookOpen, ChevronDown, Crown, HeartHandshake, Landmark, LogIn, LayoutDashboard, MapPin, Tv, Users } from "lucide-react";
 
-const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/tak": Tv };
+const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/meetups": MapPin, "/communities": Users, "/tak": Tv };
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { useAuth } from "@/context/AuthContext";
 import AnnouncementBar from "@/components/kz/AnnouncementBar";
@@ -19,20 +19,27 @@ import { warmPublicData } from "@/lib/feeds";
 /** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
 export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 
-type NavLink = { label: string; href: string; line?: string };
+type NavLink = { label: string; href: string; line?: string; /** A thin rule above this link, between two kinds of page. */ sep?: boolean };
 type NavItem = { label: string; href: string } | { label: string; id: string; links: NavLink[] };
 
-// Every page is a link of its own, in order of how much members need it:
-// study first, the fun stuff last. No groups, no dividers, nothing singled out.
+// The pages members use most stay one click away; the rest of the house sits
+// in one short menu. Six items in the bar instead of eight, so the house's
+// name fits beside them at a laptop's normal zoom.
 const NAV: NavItem[] = [
   { label: "Study zone", href: "/study" },
   { label: "IITM corner", href: "/iitm" },
   { label: "Events", href: "/events" },
   { label: "Council", href: "/council" },
-  { label: "Contributors", href: "/contributors" },
   { label: "Meetups", href: "/meetups" },
-  { label: "Internal communities", href: "/communities" },
-  { label: "Kaziranga Tak", href: "/tak" },
+  {
+    label: "The house",
+    id: "house",
+    links: [
+      { label: "Contributors", href: "/contributors", line: "Members who help from outside the council." },
+      { label: "Internal communities", href: "/communities", line: "Code, chess, music, debate and more." },
+      { label: "Kaziranga Tak", href: "/tak", line: "The house news show and meme wall." },
+    ],
+  },
 ];
 
 const SOCIALS = [
@@ -50,10 +57,10 @@ const CURTAIN = [0.76, 0, 0.24, 1] as const;
  * as part of the page; once you scroll it becomes a solid bar. `ground` says
  * what it sits on at the top: the ivory paper of most pages, a coloured hero
  * (home) or the dark pages (Tak), so its text stays readable. On laptops and
- * up it shows four things — Communities, Council, and the
- * Gatherings and Study families, which open a short list. Smaller screens
- * open a full-screen menu with everything, small and centred. The bar tucks
- * away while scrolling down and returns on scroll up.
+ * up it shows the house's name, then Study zone, IITM corner, Events, Council,
+ * Meetups and "The house", a menu (hover or click) with contributors,
+ * communities and Kaziranga Tak. Smaller screens open a full-screen menu with
+ * every page in one plain list.
  */
 export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "color" | "ink" }) {
   const pathname = usePathname();
@@ -66,6 +73,21 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   const [mounted, setMounted] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
+  // Laptops: a menu opens on hover too, and waits a moment before closing so
+  // the pointer can travel from the button to the list.
+  const hoverClose = useRef<number | undefined>(undefined);
+  // A click that lands on a menu the hover just opened keeps it open.
+  const openedByHover = useRef(false);
+  const hoverOpen = (id: string) => {
+    window.clearTimeout(hoverClose.current);
+    if (openId !== id) openedByHover.current = true;
+    setOpenId(id);
+  };
+  useEffect(() => () => window.clearTimeout(hoverClose.current), []);
+  const hoverLeave = () => {
+    window.clearTimeout(hoverClose.current);
+    hoverClose.current = window.setTimeout(() => setOpenId(null), 180);
+  };
 
   useEffect(() => setMounted(true), []);
 
@@ -171,7 +193,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
           <div className="mx-auto flex h-[var(--kz-nav-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
             <Link href="/" className="kz-focus flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
               <Image src="/logo.png" alt="" width={44} height={44} priority className="h-10 w-10 rounded-full sm:h-11 sm:w-11" />
-              <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem] lg:hidden xl:inline">Kaziranga House</span>
+              <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem] lg:text-[1.45rem] xl:text-[1.65rem]">Kaziranga House</span>
             </Link>
 
             {/* ── every page, laptop and up ── */}
@@ -192,8 +214,11 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                   const open = openId === item.id;
                   const active = item.links.some((l) => isActive(l.href));
                   return (
-                    <li key={item.id} className="relative">
-                      <button type="button" aria-expanded={open} aria-controls={`nav-${item.id}`} onClick={() => setOpenId(open ? null : item.id)} className={topLink(active || open)}>
+                    <li key={item.id} className="relative" onMouseEnter={() => hoverOpen(item.id)} onMouseLeave={hoverLeave}>
+                      <button type="button" aria-expanded={open} aria-controls={`nav-${item.id}`} onClick={() => {
+                          if (open && openedByHover.current) openedByHover.current = false;
+                          else setOpenId(open ? null : item.id);
+                        }} className={topLink(active || open)}>
                         {item.label}
                         <ChevronDown size={15} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
                         {active && <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[2px] bg-[#c8102e]" />}
@@ -207,14 +232,14 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                             exit={{ opacity: 0, y: -6, transition: { duration: 0.15 } }}
                             transition={{ duration: 0.26, ease: SOFT }}
                             // Hangs from the right edge of its button (it is the last item), just under the bar.
-                            className="absolute right-0 top-[calc(100%+0.5rem)] w-[20rem]"
+                            className="absolute right-0 top-full w-[22rem] pt-2"
                           >
                             <ul className="rounded-[16px] border border-[#1c130c]/10 bg-[#fffaf0] p-2 text-[#1c130c] shadow-[0_18px_40px_-20px_rgba(28,19,12,0.45)]">
                               {item.links.map((l) => {
                                 const here = isActive(l.href);
                                 const Icon = LINK_ICONS[l.href] ?? BookOpen;
                                 return (
-                                  <li key={l.href}>
+                                  <li key={l.href} className={l.sep ? "mt-1.5 border-t border-[#1c130c]/10 pt-1.5" : undefined}>
                                     <Link
                                       href={l.href}
                                       onClick={() => setOpenId(null)}
@@ -310,7 +335,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
                     {/* every page, one even list, in the same order as the bar */}
                     <ul className="space-y-1">
                       {/* Home first in the phone menu: the logo is easy to miss as a way back. */}
-                      {[{ label: "Home", href: "/" }, ...nav.filter((item): item is NavLink => !("links" in item))]
+                      {[{ label: "Home", href: "/" }, ...nav.flatMap((item): NavLink[] => ("links" in item ? item.links : [item]))]
                         .map((l, i) => {
                           const active = isActive(l.href);
                           return (

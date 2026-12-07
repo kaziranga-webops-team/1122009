@@ -16,8 +16,17 @@ service cloud.firestore {
       return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
     }
 
+    // A revoked account keeps its profile for the record but loses its role:
+    // every role check below treats it as nobody.
+    function isRevoked() {
+      return exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getUserData().get('isAccessRevoked', false) == true;
+    }
+
     function getUserRole() {
-      return isAuthenticated() && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+      return isAuthenticated()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && getUserData().get('isAccessRevoked', false) != true
         ? getUserData().role
         : null;
     }
@@ -60,6 +69,13 @@ service cloud.firestore {
         && (exists(/databases/$(database)/documents/allowedUsers/$(myEmail())) || isFoundingAdmin());
     }
 
+    // A member of the house right now: on the access list (or a founding
+    // admin) and not revoked. Portal data is for members only; any other
+    // Google account that signs in sees nothing.
+    function isMember() {
+      return isAllowedMember() && !isRevoked();
+    }
+
     // Fields only an admin may set on a user profile.
     function privilegedUserFields() {
       return ['role', 'email', 'uid', 'createdAt', 'isAccessRevoked', 'revokedAt', 'revokedBy', 'councilMemberId', 'communitySlugs', 'rcRegion'];
@@ -92,10 +108,11 @@ service cloud.firestore {
     }
 
     // ─── Allowed users (the member registry) ────────────────────────────────
-    // Signed-in members may look up one exact email (sign-in, teammate checks);
-    // only super admins may list the whole registry.
+    // Anyone signed in may look up their own email (the sign-in check);
+    // members may look up one exact email (teammate checks); only super
+    // admins may list the whole registry. A stranger cannot probe who is in.
     match /allowedUsers/{emailId} {
-      allow get: if isAuthenticated();
+      allow get: if isAuthenticated() && (emailId == myEmail() || isMember());
       allow list: if isSuperAdmin();
       allow write: if isSuperAdmin();
     }
@@ -106,11 +123,11 @@ service cloud.firestore {
 
     // ─── Tenures and main events ────────────────────────────────────────────
     match /tenures/{tenureId} {
-      allow read: if isAuthenticated();
+      allow read: if isMember();
       allow write: if isAdmin();
 
       match /mainEvents/{mainEventId} {
-        allow read: if isAuthenticated();
+        allow read: if isMember();
         allow write: if isAdmin();
       }
     }
@@ -139,20 +156,20 @@ service cloud.firestore {
     }
 
     match /{path=**}/events/{eventId} {
-      allow read: if isAuthenticated() && (
+      allow read: if isMember() && (
         isVisibleStatus() || isEventManager() || leadsCommunity(resource.data.get('communitySlug', null))
       );
       allow create: if isEventManager() || leadsCommunity(request.resource.data.get('communitySlug', null));
-      allow update: if isEventManager() || headOwnsEvent() || (isAuthenticated() && isSeatCountStep());
+      allow update: if isEventManager() || headOwnsEvent() || (isMember() && isVisibleStatus() && isSeatCountStep());
       allow delete: if isSuperAdmin();
     }
 
     match /{path=**}/subEvents/{subEventId} {
-      allow read: if isAuthenticated() && (
+      allow read: if isMember() && (
         isVisibleStatus() || isEventManager() || leadsCommunity(resource.data.get('communitySlug', null))
       );
       allow create: if isEventManager() || leadsCommunity(request.resource.data.get('communitySlug', null));
-      allow update: if isEventManager() || headOwnsEvent() || (isAuthenticated() && isSeatCountStep());
+      allow update: if isEventManager() || headOwnsEvent() || (isMember() && isVisibleStatus() && isSeatCountStep());
       allow delete: if isSuperAdmin();
     }
 
@@ -173,8 +190,8 @@ service cloud.firestore {
         || leadsCommunity(resource.data.get('communitySlug', null))
       );
 
-      // Only members of the house (on the access list) may register.
-      allow create: if isAllowedMember()
+      // Only members of the house (on the access list, not revoked) may register.
+      allow create: if isMember()
         && request.resource.data.userId == request.auth.uid
         && request.resource.data.status in ['CONFIRMED', 'WAITLISTED']
         && request.resource.data.emailSnapshot.lower() == myEmail();
@@ -187,7 +204,7 @@ service cloud.firestore {
         && request.resource.data.eventId == resource.data.eventId
         && request.resource.data.get('communitySlug', null) == resource.data.get('communitySlug', null)
       ) || (
-        isAuthenticated()
+        isMember()
         && resource.data.userId == request.auth.uid
         && request.resource.data.userId == resource.data.userId
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(memberEditableRegistrationFields())
@@ -206,14 +223,14 @@ service cloud.firestore {
         || isAdmin()
       );
 
-      allow create: if isAuthenticated()
+      allow create: if isMember()
         && request.resource.data.inviterUserId == request.auth.uid
         && request.resource.data.status == 'PENDING';
 
       // The invitee answers; the inviter may withdraw. Neither can rewrite
       // the event, team or the people involved.
       allow update: if isAdmin() || (
-        isAuthenticated()
+        isMember()
         && resource.data.inviteeEmail.lower() == myEmail()
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'inviteeUserId', 'updatedAt'])
         && request.resource.data.status in ['ACCEPTED', 'REJECTED']
@@ -232,10 +249,11 @@ service cloud.firestore {
     // Admins notify anyone; a member may only file a note to themselves.
     // Nobody but an admin can post to everyone.
     match /notifications/{notificationId} {
+      // The bell asks for notes addressed to your id or your email, so both are yours.
       allow read: if isAuthenticated() && (
         resource.data.userId == request.auth.uid
-        || resource.data.userId == 'GLOBAL'
-        || resource.data.isGlobal == true
+        || resource.data.userId == myEmail()
+        || (isMember() && (resource.data.userId == 'GLOBAL' || resource.data.isGlobal == true))
         || (resource.data.userId == 'SUPER_ADMIN' && isSuperAdmin())
       );
 
@@ -250,6 +268,7 @@ service cloud.firestore {
       allow update: if isAuthenticated()
         && (
           resource.data.userId == request.auth.uid
+          || resource.data.userId == myEmail()
           || (resource.data.userId == 'SUPER_ADMIN' && isSuperAdmin())
         )
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
@@ -261,7 +280,7 @@ service cloud.firestore {
     // Every member reads them; posting, pinning and removing go through
     // /api/portal/announcements, which checks the author's reach.
     match /announcements/{announcementId} {
-      allow read: if isAuthenticated();
+      allow read: if isMember();
       allow write: if false;
     }
 
