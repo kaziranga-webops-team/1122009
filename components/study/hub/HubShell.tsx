@@ -6,29 +6,36 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
-import { ArrowLeft, ArrowUpRight, Compass, Landmark, Menu, X } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, Compass, Landmark, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { PanelLink } from "@/components/study/hub/parts";
 import { HUB_GROUPS, HUB_ITEMS, HUB_PATH, getHubItem, type HubItem } from "@/lib/study/hub";
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
-const row = "kz-focus group flex h-9 w-full items-center gap-2.5 rounded-xl px-2.5 text-[0.85rem] transition-colors";
+const row = "kz-focus group flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-[0.88rem] transition-colors";
+const COLLAPSE_KEY = "kz-study-nav-collapsed";
 
-/** Every hub item, grouped like the hub. Pages navigate, panels open over the page, Notes leaves the hub. */
-function HubNav({ onNavigate }: { onNavigate?: () => void }) {
+/**
+ * Every hub item, grouped like the hub. Pages navigate, panels open over the
+ * page, Notes leaves the hub. `collapsed` is the slim rail: icons only, each
+ * name on hover and for screen readers, groups parted by a rule.
+ */
+function HubNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; collapsed?: boolean }) {
   const pathname = usePathname();
+  const fit = collapsed ? "justify-center px-0" : "";
+  const name = collapsed ? "sr-only" : "min-w-0 flex-1 truncate";
 
   const itemLink = (item: HubItem) => {
     const Icon = item.icon;
     const current = item.opens === "page" && pathname === `${HUB_PATH}/${item.slug}`;
-    const className = `${row} ${current ? "bg-[#0f5e48] font-semibold text-[#f5e9cf]" : "font-medium text-[#1c130c]/75 hover:bg-[#1c130c]/6 hover:text-[#1c130c]"}`;
+    const className = `${row} ${fit} ${current ? "bg-[#0f5e48] font-semibold text-[#f5e9cf]" : "font-medium text-[#1c130c]/75 hover:bg-[#1c130c]/6 hover:text-[#1c130c]"}`;
     const body = (
       <>
-        <Icon size={16} className={`shrink-0 ${current ? "" : "text-[#5e4a35] group-hover:text-[#1c130c]"}`} aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">{item.title}</span>
+        <Icon size={collapsed ? 18 : 16} className={`shrink-0 ${current ? "" : "text-[#5e4a35] group-hover:text-[#1c130c]"}`} aria-hidden="true" />
+        <span className={name}>{item.title}</span>
         {item.opens === "panel" && <span className="sr-only">(opens a panel)</span>}
         {item.opens === "link" && (
           <>
-            <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />
+            {!collapsed && <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />}
             <span className="sr-only">(leaves the Study zone)</span>
           </>
         )}
@@ -36,7 +43,7 @@ function HubNav({ onNavigate }: { onNavigate?: () => void }) {
     );
     if (item.opens === "panel") {
       return (
-        <PanelLink href={`${pathname}?open=${item.slug}`} onClick={onNavigate} className={className}>
+        <PanelLink href={`${pathname}?open=${item.slug}`} onClick={onNavigate} className={className} title={collapsed ? item.title : undefined}>
           {body}
         </PanelLink>
       );
@@ -46,6 +53,7 @@ function HubNav({ onNavigate }: { onNavigate?: () => void }) {
         href={item.opens === "link" ? item.linkHref ?? HUB_PATH : `${HUB_PATH}/${item.slug}`}
         onClick={onNavigate}
         aria-current={current ? "page" : undefined}
+        title={collapsed ? item.title : undefined}
         className={className}
       >
         {body}
@@ -57,18 +65,18 @@ function HubNav({ onNavigate }: { onNavigate?: () => void }) {
   const ready = HUB_ITEMS.filter((i) => !i.comingSoon);
 
   return (
-    <nav aria-label="Study zone" className="space-y-4">
-      <Link href={HUB_PATH} onClick={onNavigate} className={`${row} font-bold text-[#1c130c] hover:bg-[#1c130c]/6`}>
-        <Compass size={16} className="shrink-0 text-[#0f5e48]" aria-hidden="true" />
-        <span className="truncate">Study zone</span>
-      </Link>
+    <nav aria-label="Study zone" className={collapsed ? "space-y-3" : "space-y-4"}>
       {HUB_GROUPS.map((group) => {
         const items = ready.filter((i) => i.group === group.id);
         if (!items.length) return null;
         return (
           <div key={group.id}>
-            <h2 className="kz-label mb-1 px-2.5 text-[0.62rem] text-[#5e4a35]/80">{group.title}</h2>
-            <ul className="space-y-0.5">
+            {collapsed ? (
+              <div aria-hidden="true" className="mx-3 mb-3 border-t border-[#1c130c]/10" />
+            ) : (
+              <h2 className="kz-label mb-1 px-2.5 text-[0.62rem] text-[#5e4a35]/80">{group.title}</h2>
+            )}
+            <ul className="space-y-0.5" aria-label={collapsed ? group.title : undefined}>
               {items.map((item) => (
                 <li key={item.slug}>{itemLink(item)}</li>
               ))}
@@ -77,10 +85,16 @@ function HubNav({ onNavigate }: { onNavigate?: () => void }) {
         );
       })}
       {/* Official links live in the IITM corner. */}
-      <Link href="/iitm" onClick={onNavigate} className={`${row} font-semibold text-[#2343b8] hover:bg-[#2343b8]/8`}>
-        <Landmark size={16} className="shrink-0" aria-hidden="true" />
-        <span className="min-w-0 flex-1 truncate">IITM corner</span>
-        <ArrowUpRight size={14} className="shrink-0 opacity-60" aria-hidden="true" />
+      {collapsed && <div aria-hidden="true" className="mx-3 border-t border-[#1c130c]/10" />}
+      <Link
+        href="/iitm"
+        onClick={onNavigate}
+        title={collapsed ? "IITM corner" : undefined}
+        className={`${row} ${fit} font-semibold text-[#2343b8] hover:bg-[#2343b8]/8`}
+      >
+        <Landmark size={collapsed ? 18 : 16} className="shrink-0" aria-hidden="true" />
+        <span className={name}>IITM corner</span>
+        {!collapsed && <ArrowUpRight size={14} className="shrink-0 opacity-60" aria-hidden="true" />}
       </Link>
     </nav>
   );
@@ -97,10 +111,24 @@ export default function HubShell({ children }: { children: ReactNode }) {
   const lenis = useLenis();
   const [drawer, setDrawer] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const closeBtn = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => setMounted(true), []);
+  useEffect(() => {
+    setMounted(true);
+    try {
+      setCollapsed(localStorage.getItem(COLLAPSE_KEY) === "1");
+    } catch {}
+  }, []);
+
+  const toggle = () =>
+    setCollapsed((was) => {
+      try {
+        localStorage.setItem(COLLAPSE_KEY, was ? "0" : "1");
+      } catch {}
+      return !was;
+    });
   useEffect(() => setDrawer(false), [pathname]);
 
   useEffect(() => {
@@ -123,18 +151,40 @@ export default function HubShell({ children }: { children: ReactNode }) {
   if (pathname === HUB_PATH) return <>{children}</>;
 
   return (
-    <div className="flex w-full items-start gap-8 px-5 pt-[var(--kz-header-h)] sm:px-8 md:px-12 lg:pl-0 xl:gap-12">
-      {/* Attached to the left edge of the window, only as tall as its links,
-          and in view while the page scrolls. */}
+    <div className="flex w-full items-start pt-[var(--kz-header-h)]">
+      {/* Like the portal's sidebar: a white panel flush to the left edge, the
+          window's height under the navbar, in place while the page scrolls.
+          It folds to a rail of icons (remembered), which gives the page room. */}
       <aside
         aria-label="Study zone navigation"
-        className="sticky top-[calc(var(--kz-header-h)+1.5rem)] mt-8 hidden max-h-[calc(100dvh-var(--kz-header-h)-3rem)] w-60 shrink-0 overflow-y-auto rounded-r-2xl border border-l-0 border-[#1c130c]/10 bg-[#fffaf0] py-2 pl-4 pr-2 shadow-[0_14px_30px_-26px_rgba(28,19,12,0.6)] lg:block"
-        data-lenis-prevent
+        className={`sticky top-[var(--kz-nav-h)] hidden h-[calc(100dvh-var(--kz-nav-h))] shrink-0 flex-col border-r border-[#1c130c]/10 bg-[#fffaf0] transition-[width] duration-200 ease-out lg:flex ${
+          collapsed ? "w-[72px]" : "w-64"
+        }`}
       >
-        <HubNav />
+        <div className={`flex h-14 shrink-0 items-center border-b border-[#1c130c]/10 ${collapsed ? "justify-center px-2" : "justify-between pl-5 pr-2"}`}>
+          {!collapsed && (
+            <Link href={HUB_PATH} className="kz-focus inline-flex min-w-0 items-center gap-2 rounded-lg font-bold text-[#1c130c] hover:text-[#0f5e48]">
+              <Compass size={17} className="shrink-0 text-[#0f5e48]" aria-hidden="true" />
+              <span className="truncate">Study zone</span>
+            </Link>
+          )}
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label={collapsed ? "Expand the Study zone menu" : "Collapse the Study zone menu"}
+            title={collapsed ? "Expand" : "Collapse"}
+            className="kz-focus grid h-9 w-9 shrink-0 place-items-center rounded-lg text-[#5e4a35] hover:bg-[#1c130c]/6 hover:text-[#1c130c]"
+          >
+            {collapsed ? <PanelLeftOpen size={17} aria-hidden="true" /> : <PanelLeftClose size={17} aria-hidden="true" />}
+          </button>
+        </div>
+        <div data-lenis-prevent className={`min-h-0 flex-1 overflow-y-auto py-4 ${collapsed ? "px-2" : "px-3"}`}>
+          <HubNav collapsed={collapsed} />
+        </div>
       </aside>
 
-      <div className="mx-auto min-w-0 max-w-[80rem] flex-1">
+      <div className="min-w-0 flex-1 px-5 sm:px-8 md:px-12">
+        <div className="mx-auto max-w-[84rem]">
         <div className="flex items-center justify-between gap-3 pt-6 lg:hidden">
           <Link href={HUB_PATH} className="kz-focus inline-flex min-h-10 items-center gap-1.5 rounded-full text-[0.85rem] font-bold text-[#0f5e48] hover:text-[#1c130c]">
             <ArrowLeft size={15} aria-hidden="true" />
@@ -153,6 +203,7 @@ export default function HubShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         {children}
+        </div>
       </div>
 
       {/* Into <body>, like the site menu: under the page-enter transform a fixed layer is pinned to the page. */}

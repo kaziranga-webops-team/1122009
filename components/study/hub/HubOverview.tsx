@@ -7,7 +7,7 @@ import { useStudyLinks } from "@/components/study/hub/parts";
 import { HERITAGE, type Heritage } from "@/lib/heritage";
 import { GRADING_DOCUMENTS, PROGRAMMES, STUDENT_HANDBOOKS, STUDY_CIRCLE, getHubHref, getHubItem, withLiveLinks } from "@/lib/study/hub";
 import { useIitmLinks } from "@/lib/iitm";
-import { useSiteImages } from "@/lib/siteImages";
+import { useSiteImageState } from "@/lib/siteImages";
 import { cdnImage } from "@/lib/api";
 import { countdown, showDay, upcomingExams, useAcademicDates } from "@/lib/study/calendar";
 import AcademicCalendar from "@/components/study/hub/AcademicCalendar";
@@ -22,7 +22,8 @@ const DOORS: { slot: string; slug: string; title: string; line: string; art: Her
 ];
 
 function Door({ d }: { d: (typeof DOORS)[number] }) {
-  const pic = useSiteImages()[d.slot];
+  const { images, ready } = useSiteImageState();
+  const pic = images[d.slot];
   return (
     <Link
       href={getHubHref(getHubItem(d.slug))}
@@ -31,8 +32,19 @@ function Door({ d }: { d: (typeof DOORS)[number] }) {
     >
       <span className="flex items-start justify-between gap-3">
         <figure className="kz-cutout w-[4.25rem] shrink-0 rotate-[-4deg] transition-transform duration-500 group-hover:rotate-[3deg] group-hover:scale-105 sm:w-[5rem]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={pic ? cdnImage(pic.url, 300) : d.art.src} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+          {/* The uploaded picture only (Website → Site images). Until it
+              arrives, or if none is uploaded, the frame stays plain: no
+              stand-in painting shows and is then swapped out. */}
+          {ready && pic ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={cdnImage(pic.url, 300)}
+              alt=""
+              className="kz-fade-in aspect-square w-full object-cover"
+            />
+          ) : (
+            <span aria-hidden="true" className="block aspect-square w-full bg-white/15" />
+          )}
         </figure>
         <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full transition-transform duration-500 group-hover:rotate-45" style={{ background: "rgba(255,255,255,0.18)" }}>
           <ArrowUpRight size={18} aria-hidden="true" />

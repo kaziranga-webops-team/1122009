@@ -7,6 +7,8 @@ export { SITE_IMAGE_SLOTS, type SiteImageSlot } from "@/lib/siteImageSlots";
 type SiteImage = { url: string; alt: string };
 
 let loaded: Promise<Record<string, SiteImage>> | null = null;
+/** Once they have arrived, kept for the visit: the next page shows them on its first frame. */
+let cache: Record<string, SiteImage> | null = null;
 
 function load(): Promise<Record<string, SiteImage>> {
   loaded ??= fetch("/api/site-images")
@@ -14,13 +16,18 @@ function load(): Promise<Record<string, SiteImage>> {
     .then((rows: { slot: string; url: string; alt: string }[]) =>
       Object.fromEntries((Array.isArray(rows) ? rows : []).filter((r) => r.url).map((r) => [r.slot, { url: r.url, alt: r.alt }]))
     )
-    .catch(() => ({}));
+    .catch(() => ({}))
+    .then((m) => (cache = m));
   return loaded;
 }
 
-/** The uploaded pictures, by slot; empty until they arrive (and if there are none). */
-export function useSiteImages(): Record<string, SiteImage> {
-  const [map, setMap] = useState<Record<string, SiteImage>>({});
+/**
+ * The uploaded pictures, by slot, and whether they have arrived. Until they
+ * have, a place for a picture should stay plain rather than show a stand-in
+ * that is then swapped out.
+ */
+export function useSiteImageState(): { images: Record<string, SiteImage>; ready: boolean } {
+  const [map, setMap] = useState<Record<string, SiteImage> | null>(cache);
   useEffect(() => {
     let alive = true;
     void load().then((m) => alive && setMap(m));
@@ -28,5 +35,10 @@ export function useSiteImages(): Record<string, SiteImage> {
       alive = false;
     };
   }, []);
-  return map;
+  return { images: map ?? {}, ready: map !== null };
+}
+
+/** The uploaded pictures, by slot; empty until they arrive (and if there are none). */
+export function useSiteImages(): Record<string, SiteImage> {
+  return useSiteImageState().images;
 }

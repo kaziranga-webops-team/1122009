@@ -189,6 +189,15 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
         transition={{ duration: reduce ? 0 : 0.5, ease: SOFT }}
         className="kz-font fixed inset-x-0 top-0 z-50"
       >
+        {/* The announcement strip sits above the navbar, as on most sites. It
+            shows at the top of the page and folds away once you scroll, so
+            only the navbar stays pinned. It stays mounted while folded, so the
+            page's top padding (--kz-header-h) never jumps. */}
+        {!sheet && (
+          <div className={`overflow-hidden transition-[max-height] duration-300 ease-out ${scrolled ? "max-h-0" : "max-h-10"}`}>
+            <AnnouncementBar place="website" />
+          </div>
+        )}
         <div className={`transition-[background-color,color,box-shadow] duration-500 ${bar}`}>
           <div className="mx-auto flex h-[var(--kz-nav-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
             <Link href="/" className="kz-focus flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
@@ -307,7 +316,6 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
             </div>
           </div>
         </div>
-        {!sheet && <AnnouncementBar place="website" />}
       </motion.header>
 
       {/* Rendered into <body>: inside the page it would sit under the

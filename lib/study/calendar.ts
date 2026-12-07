@@ -111,9 +111,19 @@ export function useAcademicDates(): AcademicDate[] | undefined {
     const ends = e.end ? istDay(e.end) : "";
     return { title: e.title, kind: kindFromTitle(e.title), starts_on: starts, ends_on: ends !== starts ? ends : "", audience: "Everyone", term: "", note: e.description ?? "", url: "" };
   });
+  // The same event comes from both sources worded differently ("OPPE2 Day1"
+  // and "OPPE 2, day 2"), so a Google event is dropped when the portal already
+  // has the same kind of event (an OPPE, a quiz, an end term…) on that day, or
+  // the same title once spaces and punctuation are ignored. The portal's row
+  // wins: it carries the term, audience and note. Plain "Term" items are only
+  // matched by title, since two different ones can share a day.
+  const portal = Array.isArray(rows) ? rows : [];
+  const norm = (t: string) => t.toLowerCase().replace(/[^a-z0-9]/g, "");
+  const sameDay = new Set(portal.filter((d) => d.kind && d.kind !== "Term").map((d) => `${d.starts_on}|${d.kind}`));
+  const sameTitle = new Set(portal.map((d) => `${d.starts_on}|${norm(d.title)}`));
   const seen = new Set<string>();
-  return [...(Array.isArray(rows) ? rows : []), ...fromGoogle].filter((d) => {
-    const k = `${d.starts_on}|${d.title.trim().toLowerCase()}`;
+  return [...portal, ...fromGoogle.filter((d) => !sameTitle.has(`${d.starts_on}|${norm(d.title)}`) && !(d.kind !== "Term" && sameDay.has(`${d.starts_on}|${d.kind}`)))].filter((d) => {
+    const k = `${d.starts_on}|${norm(d.title)}`;
     if (seen.has(k)) return false;
     seen.add(k);
     return true;

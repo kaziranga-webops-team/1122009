@@ -11,29 +11,39 @@ const lilita = Lilita_One({ weight: "400", subsets: ["latin"], display: "swap", 
 
 /*
  * The announcement bar (lib/announcementBar.ts). "bar" is the slim strip that
- * scrolls slowly under the website's navbar and at the top of the portal;
- * hover or focus pauses it, and × hides it for the rest of the visit. "card"
- * is the larger panel on the Events page. Nothing shows when there is nothing
+ * scrolls slowly under the website's navbar and at the top of the portal.
+ * Each announcement in it is one big link: a click anywhere on it opens the
+ * announcement's link. It keeps moving under the pointer; it pauses only for
+ * keyboard focus, and stands still for anyone who asks for reduced motion.
+ * × hides it until the next page load: a refresh brings it back. "card" is
+ * the larger panel on the Events page. Nothing shows when there is nothing
  * to announce.
  */
 
 const LOOK: Record<BarTheme, { ground: string; ink: string; ribbon: string; ribbonInk: string; star: [string, string]; button: string; buttonInk: string }> = {
   // Margazhi's site: sky, clouds, a pale yellow ribbon with blue letters, yellow and pink stars.
   sky: {
-    ground:
-      "radial-gradient(60px 26px at 8% 120%, rgba(255,255,255,0.9), transparent 70%), radial-gradient(90px 30px at 46% 130%, rgba(255,255,255,0.85), transparent 70%), radial-gradient(70px 24px at 82% -20%, rgba(255,255,255,0.8), transparent 70%), linear-gradient(90deg, #5eb6ee, #a3dcfa 50%, #5eb6ee)",
+    // a band of soft clouds repeated along the strip, over a clear sky
+    ground: [
+      "radial-gradient(34px 13px at 24px 38px, rgba(255,255,255,0.95), rgba(255,255,255,0) 72%) 0 0 / 210px 40px repeat-x",
+      "radial-gradient(22px 9px at 52px 36px, rgba(255,255,255,0.9), rgba(255,255,255,0) 72%) 0 0 / 210px 40px repeat-x",
+      "radial-gradient(40px 12px at 140px 2px, rgba(255,255,255,0.75), rgba(255,255,255,0) 72%) 0 0 / 210px 40px repeat-x",
+      "radial-gradient(18px 7px at 170px 4px, rgba(255,255,255,0.7), rgba(255,255,255,0) 72%) 0 0 / 210px 40px repeat-x",
+      "linear-gradient(180deg, #6cc0f0 0%, #9fd9fa 100%)",
+    ].join(", "),
     ink: "#0b3d63",
     ribbon: "#fdec94",
     ribbonInk: "#0e7bbf",
     star: ["#f2c230", "#ef5f9c"],
-    button: "#0e7bbf",
-    buttonInk: "#ffffff",
+    button: "#ffffff",
+    buttonInk: "#0e7bbf",
   },
   house: { ground: "#1c130c", ink: "#f5e9cf", ribbon: "#f6b51e", ribbonInk: "#1c130c", star: ["#f6b51e", "#e2387a"], button: "#f6b51e", buttonInk: "#1c130c" },
   festive: { ground: "linear-gradient(90deg, #a50d26, #c8102e 50%, #a50d26)", ink: "#fff6e6", ribbon: "#f6b51e", ribbonInk: "#7a0a1c", star: ["#f6b51e", "#ffffff"], button: "#fff6e6", buttonInk: "#a50d26" },
 };
 
-const KEY = "kz-bar-hidden";
+/** Hidden with × for this page load only: client-side page changes keep it hidden, a refresh brings it back. */
+let hiddenThisLoad: string | null = null;
 
 /* ═══ ANNOUNCEMENT ARTWORK ═══════════════════════════════════════════════
  * The little drawing that rides with each look. CHANGE THIS FOR EACH BIG
@@ -71,24 +81,47 @@ function Art({ theme, size }: { theme: BarTheme; size: "bar" | "card" }) {
   );
 }
 
-function Go({ item, className, style, tabIndex, children }: { item: BarItem; className?: string; style?: CSSProperties; tabIndex?: number; children: React.ReactNode }) {
-  if (!item.linkUrl) return <span className={className} style={style}>{children}</span>;
+function Go({
+  item,
+  className,
+  style,
+  tabIndex,
+  hidden,
+  label,
+  children,
+}: {
+  item: BarItem;
+  className?: string;
+  style?: CSSProperties;
+  tabIndex?: number;
+  hidden?: boolean;
+  label?: string;
+  children: React.ReactNode;
+}) {
+  const a11y = { "aria-hidden": hidden || undefined, "aria-label": label };
+  if (!item.linkUrl) return <span className={className} style={style} {...a11y}>{children}</span>;
   return item.linkUrl.startsWith("/") ? (
-    <Link href={item.linkUrl} className={className} style={style} tabIndex={tabIndex}>
+    <Link href={item.linkUrl} className={className} style={style} tabIndex={tabIndex} {...a11y}>
       {children}
     </Link>
   ) : (
-    <a href={item.linkUrl} target="_blank" rel="noopener noreferrer" className={className} style={style} tabIndex={tabIndex}>
+    <a href={item.linkUrl} target="_blank" rel="noopener noreferrer" className={className} style={style} tabIndex={tabIndex} {...a11y}>
       {children}
     </a>
   );
 }
 
-/** One announcement in the strip: the ribbon, the line, the link. */
+/** One announcement in the strip, all of it one link: the ribbon, the line, a pill that says where it goes. */
 function Piece({ item, hidden }: { item: BarItem; hidden?: boolean }) {
   const look = LOOK[item.theme];
   return (
-    <span className="flex shrink-0 items-center gap-3 px-5" aria-hidden={hidden || undefined}>
+    <Go
+      item={item}
+      hidden={hidden}
+      tabIndex={hidden ? -1 : undefined}
+      label={item.linkUrl ? `${item.title}. ${item.message} ${item.linkLabel || "Find out more"}` : undefined}
+      className="group/piece flex h-full shrink-0 items-center gap-3 px-6 outline-none focus-visible:underline"
+    >
       <span
         className={`${lilita.className} -rotate-1 rounded-[3px] px-2 py-0.5 text-[0.82rem] uppercase tracking-[0.04em] shadow-[0_1px_0_rgba(0,0,0,0.12)]`}
         style={{ background: look.ribbon, color: look.ribbonInk }}
@@ -96,19 +129,22 @@ function Piece({ item, hidden }: { item: BarItem; hidden?: boolean }) {
         {item.title}
       </span>
       <Art theme={item.theme} size="bar" />
-      {item.message && <span className="text-[0.88rem] font-medium">{item.message}</span>}
+      {item.message && <span className="text-[0.88rem] font-semibold">{item.message}</span>}
       {item.linkUrl && (
-        <Go item={item} tabIndex={hidden ? -1 : undefined} className="inline-flex items-center gap-1 text-[0.88rem] font-bold underline decoration-2 underline-offset-[3px]" style={{ color: look.ink }}>
-          {item.linkLabel || "Find out more"} <ArrowRight size={14} aria-hidden="true" />
-        </Go>
+        <span
+          className="inline-flex h-7 items-center gap-1 rounded-full px-3 text-[0.8rem] font-bold shadow-[0_1px_2px_rgba(11,61,99,0.18)] transition-transform duration-200 group-hover/piece:translate-x-0.5"
+          style={{ background: look.button, color: look.buttonInk }}
+        >
+          {item.linkLabel || "Find out more"} <ArrowRight size={13} aria-hidden="true" />
+        </span>
       )}
-      <span aria-hidden="true" className="pl-2 text-[0.8rem]" style={{ color: look.star[0] }}>
+      <span aria-hidden="true" className="pl-1 text-[0.8rem]" style={{ color: look.star[0] }}>
         ★
       </span>
       <span aria-hidden="true" className="text-[0.7rem]" style={{ color: look.star[1] }}>
         ✦
       </span>
-    </span>
+    </Go>
   );
 }
 
@@ -140,20 +176,15 @@ function useBar(place: BarPlace, preview?: BarItem[]) {
 
 export default function AnnouncementBar({ place, variant = "bar", preview }: { place: BarPlace; variant?: "bar" | "card"; preview?: BarItem[] }) {
   const items = useBar(place, preview);
-  const [hidden, setHidden] = useState<string | null>(null);
+  const [hidden, setHidden] = useState<string | null>(hiddenThisLoad);
   const signature = items.map((i) => `${i.id}:${i.title}`).join("|");
 
   useEffect(() => {
-    try {
-      setHidden(sessionStorage.getItem(KEY));
-    } catch {}
     // A super admin who just changed the bar should see the result, even if
-    // they had hidden it earlier in the visit.
+    // they had hidden it earlier.
     const onChange = () => {
+      hiddenThisLoad = null;
       setHidden(null);
-      try {
-        sessionStorage.removeItem(KEY);
-      } catch {}
     };
     window.addEventListener(BAR_CHANGED, onChange);
     return () => window.removeEventListener(BAR_CHANGED, onChange);
@@ -213,11 +244,11 @@ export default function AnnouncementBar({ place, variant = "bar", preview }: { p
   const seconds = run.length * 9;
 
   return (
-    <div role="region" aria-label="Announcements" className="kz-font group relative h-10 overflow-hidden" style={{ background: look.ground, color: look.ink }}>
+    <div role="region" aria-label="Announcements" className="kz-bar kz-font relative h-10 overflow-hidden" style={{ background: look.ground, color: look.ink }}>
       <style>{`
         @keyframes kz-bar-run { to { transform: translateX(-50%); } }
         .kz-bar-track { animation: kz-bar-run var(--s) linear infinite; }
-        .group:hover .kz-bar-track, .group:focus-within .kz-bar-track { animation-play-state: paused; }
+        .kz-bar:focus-within .kz-bar-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .kz-bar-track { animation: none; } }
       `}</style>
       <div className="kz-bar-track flex h-full w-max items-center" style={{ ["--s" as string]: `${seconds}s` }}>
@@ -229,14 +260,12 @@ export default function AnnouncementBar({ place, variant = "bar", preview }: { p
         <button
           type="button"
           onClick={() => {
+            hiddenThisLoad = signature;
             setHidden(signature);
-            try {
-              sessionStorage.setItem(KEY, signature);
-            } catch {}
           }}
           aria-label="Hide announcements"
           className="absolute right-0 top-0 grid h-10 w-10 place-items-center"
-          style={{ background: `linear-gradient(90deg, transparent, ${items[0].theme === "sky" ? "#5eb6ee" : items[0].theme === "festive" ? "#a50d26" : "#1c130c"} 40%)` }}
+          style={{ background: `linear-gradient(90deg, transparent, ${items[0].theme === "sky" ? "#86cdf6" : items[0].theme === "festive" ? "#a50d26" : "#1c130c"} 40%)` }}
         >
           <X size={16} aria-hidden="true" />
         </button>

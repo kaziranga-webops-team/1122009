@@ -100,6 +100,12 @@ Client code only calls `/api/*`; sheet URLs and keys stay on the server. `useFee
 
 **Hero rangoli** (`components/home/RangoliLayer.tsx`): a real powder picture (never vector, no diyas) turning slowly. A hand scatters its powder as single-pixel grains with simple physics (lift, gravity, bounce, friction); flying grains are drawn on a canvas covering the whole hero (z 5: under the postcards and the words), so they can spread across most of it before flying home.
 
+**IITM corner** (`components/pages/IitmCorner.tsx`): about IIT Madras for its BS students, not exam prep (that, and the academic calendar, live in the Study zone). Order: search in the opener; the four most-used links as one cobalt strip (short names via `shortTitle`, no URLs shown); your account and documents; student life as tiles; IIT Madras's official YouTube channels (`lib/officialChannels.ts`, shown like YouTube's channel header: banner, logo, handle, counts); then exams, help and careers. No old museum paintings and no Study zone shortcuts here.
+
+**YouTube previews** (`lib/youtubePreview.ts`, `/api/channel-previews`, `/api/official-channels`): read from YouTube's public pages and RSS feeds, no API key; the small parsed result is cached 6 hours with `unstable_cache` (raw channel pages are over 2 MB and must not go in the fetch cache). The Study zone's YouTube page shows logo-led rows (no video thumbnails).
+
+**Announcement bar placement**: above the navbar, folding away once the page is scrolled; each announcement is one big link; × hides it until the next page load.
+
 **Link reports**: anyone can report an out-of-date link from the Study zone or IITM corner (`components/study/ReportLink.tsx` → `POST /api/link-reports`). Reports are stored in Firestore `linkReports` and super admins get a notification pointing to the right editor. Rate limited per IP.
 
 ## 6. Design system and rules
