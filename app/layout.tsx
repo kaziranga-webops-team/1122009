@@ -15,12 +15,14 @@ const mukta = Mukta({ weight: ["300", "400", "500", "600", "700"], subsets: ["la
 const kalam = Kalam({ weight: ["300", "400", "700"], subsets: ["latin"], variable: "--font-kalam", display: "swap" });
 
 /**
- * The remaining Google faces, used by older parts of the site and the portal.
- * Loaded here rather than with an @import in globals.css: Next.js 16's bundler
- * drops remote @imports from CSS.
+ * The remaining Google faces: Inter, the body's fallback face (globals.css
+ * --app-font-sans), and Montserrat at the one weight the meetup map's counts
+ * use. Playfair Display and Caveat were dropped: nothing on the site uses them
+ * any more. Loaded here rather than with an @import in globals.css: Next.js
+ * 16's bundler drops remote @imports from CSS.
  */
 const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,800;1,400;1,500&family=Inter:wght@400;500;600;700&family=Caveat:wght@400;500;600;700&family=Montserrat:wght@400;500;600;700;800&display=swap";
+  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&display=swap";
 
 
 export const metadata: Metadata = {
@@ -70,7 +72,10 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" data-scroll-behavior="smooth" className={`${yatra.variable} ${mukta.variable} ${kalam.variable}`}>
+    // suppressHydrationWarning: browser extensions add their own attributes to
+    // <html> before React loads (one adds crxemulator=""), which would report
+    // a mismatch. It covers this one tag's attributes only, nothing inside it.
+    <html lang="en" data-scroll-behavior="smooth" className={`${yatra.variable} ${mukta.variable} ${kalam.variable}`} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />

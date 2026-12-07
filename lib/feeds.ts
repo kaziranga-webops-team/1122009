@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchCouncil, fetchEpisodes, fetchEvents, fetchGallery, fetchMeetups } from "@/lib/api";
+import { fetchCouncil, fetchEvents, fetchMeetups } from "@/lib/api";
 
 /**
  * The site's public data feeds (/api/…), fetched once per visit and shared by
@@ -52,34 +52,28 @@ export function useFeed<T>(path: string): T | undefined {
   return value;
 }
 
-const FEEDS = [
-  "/api/academic-dates",
-  "/api/house-events",
-  "/api/revision-sessions",
-  "/api/study-resources",
-  "/api/study-links",
-  "/api/iitm-links",
-  "/api/course-channels",
-  "/api/communities",
-];
+/** The feeds behind the navbar's main pages (Study zone, IITM corner); Events, Council and Meetups are warmed below. */
+const FEEDS = ["/api/academic-dates", "/api/revision-sessions", "/api/study-resources", "/api/iitm-links"];
 
 let warmed = false;
 
 /**
- * Once the page in front of you has settled, quietly fetches what the other
- * pages show (all small JSON from the CDN), so the next page opens with its
- * content already in place rather than filling in a moment later.
+ * Once a visitor has stayed on a page a few seconds, quietly fetches what the
+ * main pages in the navbar show (small JSON from the CDN), so the next of
+ * them opens with its content in place. Kept to those pages, and only on a
+ * fast connection, so a quick visit costs no extra requests; the other pages
+ * fetch their own data when opened.
  */
 export function warmPublicData(): void {
   if (warmed || typeof window === "undefined") return;
   warmed = true;
-  // Not on a slow or data-saving connection.
+  // Only on a fast connection that isn't saving data.
   const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-  if (conn?.saveData || /(^|-)2g$/.test(conn?.effectiveType || "")) return;
+  if (conn?.saveData || (conn?.effectiveType && conn.effectiveType !== "4g")) return;
   const run = () => {
-    for (const f of [fetchEvents, fetchMeetups, fetchCouncil, fetchEpisodes, fetchGallery]) void f().catch(() => {});
+    for (const f of [fetchEvents, fetchMeetups, fetchCouncil]) void f().catch(() => {});
     for (const path of FEEDS) void loadFeed(path);
   };
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
-  window.setTimeout(() => (idle ? idle(run, { timeout: 4000 }) : run()), 1500);
+  window.setTimeout(() => (idle ? idle(run, { timeout: 4000 }) : run()), 4000);
 }

@@ -47,6 +47,27 @@ function shortTitle(title: string): string {
   return t.charAt(0).toUpperCase() + t.slice(1);
 }
 
+const MONTHS: Record<string, string> = { jan: "January", may: "May", sep: "September", sept: "September" };
+
+/**
+ * The words on a "Most used" card: a short name and one line on what is
+ * there, written for students. Matched by what the link is, so it holds when
+ * the link itself changes term; anything else keeps its portal text.
+ */
+function cardCopy(link: IitmLink): { title: string; description: string } {
+  const t = link.title.toLowerCase();
+  if (/student portal/.test(t)) return { title: "Student portal", description: "Your dashboard: courses, announcements and your progress." };
+  if (/syllabus/.test(t)) {
+    // "Sep 2026 term - Exam syllabus and mode" → "September 2026 term"
+    const m = link.title.match(/\b(jan|may|sept?)\w*\s+(\d{4})\b/i);
+    const term = m ? `${MONTHS[m[1].toLowerCase()]} ${m[2]} term` : "this term";
+    return { title: "Exam syllabus and mode", description: `The syllabus and exam mode for the ${term}.` };
+  }
+  if (/oppe/.test(t)) return { title: "OPPE and exams", description: "The link for each exam and OPPE, by subject." };
+  if (/student data|looker|data studio/.test(t)) return { title: "Student Data (Looker Studio)", description: "Your scores and data for every subject, all in one place." };
+  return { title: shortTitle(link.title), description: link.description ?? "" };
+}
+
 /** A student-life link's own icon, from what it is. */
 function lifeIcon(title: string): LucideIcon {
   const t = title.toLowerCase();
@@ -111,8 +132,10 @@ function SectionHead({ id, title, line }: { id: string; title: string; line?: st
 }
 
 /**
- * The four links students open most, as one cobalt strip: short names, each
- * card the link itself.
+ * The four links students open most, as separate cards: one per row on a
+ * phone (a list that is easy to tap), two on a tablet, four across on a
+ * laptop with the icon above the name. White with a cobalt icon; a card
+ * fills with cobalt under the pointer. Short names; the card is the link.
  */
 function MostUsed({ links }: { links: IitmLink[] }) {
   return (
@@ -120,23 +143,37 @@ function MostUsed({ links }: { links: IitmLink[] }) {
       <h2 id="most-used" className="sr-only">
         Most used
       </h2>
-      <ul className="grid grid-cols-2 overflow-hidden rounded-[1.5rem] bg-[#2343b8] text-[#f5e9cf] shadow-[0_22px_40px_-30px_rgba(35,67,184,0.9)] lg:grid-cols-4">
-        {links.map((l, i) => {
+      <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
+        {links.map((l) => {
           const Icon = ICONS[l.group] ?? ScrollText;
+          const copy = cardCopy(l);
           return (
-            <li key={l.url} className={`border-[#f5e9cf]/15 ${i % 2 === 1 ? "border-l" : ""} ${i >= 2 ? "border-t lg:border-t-0" : ""} ${i === 2 ? "lg:border-l" : ""}`}>
+            <li key={l.url}>
               <a
                 href={l.url}
                 {...external(l.url)}
                 title={l.title}
                 aria-label={`${l.title} (opens a new tab)`}
-                className="kz-focus group flex h-full items-center gap-3 p-4 transition-colors duration-200 hover:bg-[#1c3699] sm:p-5"
+                className="kz-focus group flex h-full items-center gap-3.5 rounded-2xl border border-[#2343b8]/15 bg-[#fffaf0] px-4 py-3.5 transition-[background-color,border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#2343b8] hover:bg-[#2343b8] hover:shadow-[0_18px_32px_-24px_rgba(35,67,184,0.9)] lg:min-h-[10rem] lg:flex-col lg:items-start lg:justify-between lg:p-5"
               >
-                <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-[#f6b51e] text-[#1c130c] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-105 sm:h-11 sm:w-11">
-                  <Icon size={18} aria-hidden="true" />
+                <span className="flex shrink-0 items-center lg:w-full lg:items-start lg:justify-between">
+                  <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2343b8] text-[#f6b51e] transition-colors duration-300 group-hover:bg-[#f6b51e] group-hover:text-[#1c130c]">
+                    <Icon size={19} aria-hidden="true" />
+                  </span>
+                  <ArrowUpRight size={18} className="hidden shrink-0 text-[#2343b8] transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#f6b51e] lg:block" aria-hidden="true" />
                 </span>
-                <span className="kz-serif min-w-0 flex-1 text-[1.05rem] leading-tight sm:text-[1.2rem]">{shortTitle(l.title)}</span>
-                <ArrowUpRight size={18} className="hidden shrink-0 text-[#f6b51e] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 sm:block" aria-hidden="true" />
+                <span className="min-w-0 flex-1 lg:flex-none">
+                  <span className="kz-serif block text-[1.12rem] leading-tight text-[#1c130c] transition-colors duration-300 group-hover:text-[#f5e9cf] lg:text-[1.25rem]">
+                    {copy.title}
+                  </span>
+                  {/* one line on what is there, two lines at most; never its address */}
+                  {copy.description && (
+                    <span className="mt-1 line-clamp-2 block text-[0.82rem] leading-snug text-[#5e4a35] transition-colors duration-300 first-letter:uppercase group-hover:text-[#f5e9cf]/80">
+                      {copy.description}
+                    </span>
+                  )}
+                </span>
+                <ArrowUpRight size={18} className="shrink-0 text-[#2343b8] transition-colors duration-300 group-hover:text-[#f6b51e] lg:hidden" aria-hidden="true" />
               </a>
             </li>
           );
