@@ -144,33 +144,23 @@ export const RegistrationCard: React.FC<RegistrationCardProps> = ({
           </div>
         )}
 
-        <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
-          <span className="text-micro font-mono text-ink-faint truncate min-w-0">
-            {reg.id}
-          </span>
-
-          {isConfirmed && (
-            <div className="flex items-center gap-2 shrink-0">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => onEdit(reg)}
-                leftIcon={<Edit3 className="w-3.5 h-3.5" />}
-              >
-                Edit
-              </Button>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={() => onCancel(reg.id)}
-                leftIcon={<XCircle className="w-3.5 h-3.5" />}
-                className="text-signal-danger hover:bg-signal-danger/10 hover:text-signal-danger"
-              >
-                Cancel
-              </Button>
-            </div>
-          )}
-        </div>
+        {/* The everyday action first; cancelling is quieter (it still asks first). */}
+        {isConfirmed && (
+          <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
+            <Button variant="outline" size="sm" onClick={() => onEdit(reg)} leftIcon={<Edit3 className="w-3.5 h-3.5" />}>
+              Edit details
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => onCancel(reg.id)}
+              leftIcon={<XCircle className="w-3.5 h-3.5" />}
+              className="text-ink-muted hover:bg-signal-danger/10 hover:text-signal-danger"
+            >
+              Cancel
+            </Button>
+          </div>
+        )}
       </div>
     </EventCard>
   );

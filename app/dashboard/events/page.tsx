@@ -3,6 +3,8 @@ export const dynamic = 'force-dynamic';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { getDocs, query, where } from 'firebase/firestore';
+import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
+import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { useAuth } from '@/context/AuthContext';
 import type { EventItem, Registration } from '@/types/portal';
 import { isMockMode } from '@/lib/firebase';
@@ -34,7 +36,14 @@ export default function EventsPage() {
 
   const load = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
+    // Back on this page: show the last copy at once, then refresh it quietly.
+    const key = `events:${user.uid}`;
+    const cached = readPageCache<{ events: EventItem[]; regs: Registration[] }>(key);
+    if (cached) {
+      setEvents(cached.events);
+      setRegs(cached.regs);
+      setLoading(false);
+    } else setLoading(true);
     try {
       if (isMockMode) {
         setEvents(mockStore.getEvents());
@@ -42,17 +51,18 @@ export default function EventsPage() {
         return;
       }
       const [evSnap, regSnap] = await Promise.all([
-        getDocs(getAllEventsGroupRef()),
+        getListableEventDocs(user.role),
         getDocs(query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid))),
       ]);
       const seesDrafts = canUsePortalAdmin(user.role);
-      setEvents(
-        evSnap.docs
-          .filter((d) => d.ref.path.startsWith('tenures/'))
-          .map((d) => ({ id: d.id, ...d.data() }) as EventItem)
-          .filter((e) => seesDrafts || ['PUBLISHED', 'CLOSED', 'COMPLETED'].includes(e.status))
-      );
-      setRegs(regSnap.docs.filter((d) => d.ref.path.includes('tenures/')).map((d) => ({ id: d.id, ...d.data() }) as Registration));
+      const nextEvents = evSnap
+        .filter((d) => d.ref.path.startsWith('tenures/'))
+        .map((d) => ({ id: d.id, ...d.data() }) as EventItem)
+        .filter((e) => seesDrafts || ['PUBLISHED', 'CLOSED', 'COMPLETED'].includes(e.status));
+      const nextRegs = regSnap.docs.filter((d) => d.ref.path.includes('tenures/')).map((d) => ({ id: d.id, ...d.data() }) as Registration);
+      setEvents(nextEvents);
+      setRegs(nextRegs);
+      writePageCache(key, { events: nextEvents, regs: nextRegs });
     } catch (err) {
       console.error('Events: could not load', err);
     } finally {
@@ -91,7 +101,7 @@ export default function EventsPage() {
   }, [events, category, search, favourites]);
 
   const card = (e: EventItem) => (
-    <li key={e.id} className="relative">
+    <li key={e.id} className="relative min-w-0">
       {isForYou(e, favourites) && (
         <span className="absolute left-3 top-3 z-10 rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-semibold text-surface">For you</span>
       )}
@@ -99,7 +109,7 @@ export default function EventsPage() {
     </li>
   );
 
-  const grid = 'grid gap-5 sm:grid-cols-2 xl:grid-cols-3';
+  const grid = 'grid grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-3';
   const nothing = !loading && !groups.open.length && !groups.upcoming.length && !groups.past.length;
 
   return (

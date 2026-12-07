@@ -1,12 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
 import { Users } from 'lucide-react';
-import { AnimatedNumber } from '@/components/portal/ui/AnimatedNumber';
 import { ordinal, type RegionStanding } from '@/lib/leaderboard';
 import { MEDAL, type LeaderboardSkin } from './theme';
-
-const SOFT = [0.22, 1, 0.36, 1] as const;
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
 
@@ -18,22 +14,8 @@ export function describeStanding(s: RegionStanding, mine?: boolean): string {
   if (s.wins.third) parts.push(plural(s.wins.third, 'third place'));
   if (s.wins.mentions) parts.push(plural(s.wins.mentions, 'honourable mention'));
   parts.push(`${plural(s.participants, 'participant')} across ${plural(s.events, 'event')}`);
-  const moved = s.previousRank ? s.previousRank - s.rank : 0;
-  if (moved) parts.push(`${moved > 0 ? 'up' : 'down'} ${plural(Math.abs(moved), 'place')} since the last event`);
   if (mine) parts.push('your region');
   return parts.join(', ');
-}
-
-/** ▲2 / ▼1 since the last counted event. Decorative: describeStanding says it in words. */
-export function Movement({ s }: { s: RegionStanding }) {
-  const moved = s.previousRank && s.points > 0 ? s.previousRank - s.rank : 0;
-  if (!moved) return null;
-  return (
-    <span aria-hidden="true" className={`font-sign nums text-[0.72rem] ${moved > 0 ? 'text-[#0f7a52]' : 'text-[#c8102e]'}`} title="Since the last event">
-      {moved > 0 ? '▲' : '▼'}
-      {Math.abs(moved)}
-    </span>
-  );
 }
 
 /** Little medal stamps: gold, silver, bronze and a mention, each with a count. */
@@ -73,28 +55,25 @@ interface ListProps {
   start: number;
   max: number;
   skin: LeaderboardSkin;
-  play: boolean;
-  reduce: boolean;
+  /** Kept for callers; the rows no longer animate in. */
+  play?: boolean;
+  reduce?: boolean;
   highlightRegion?: string;
 }
 
 /** The regions below the podium, each with a bar for its points. */
-export function StandingsList({ rows, start, max, skin, play, reduce, highlightRegion }: ListProps) {
+export function StandingsList({ rows, start, max, skin, highlightRegion }: ListProps) {
   return (
     <ol start={start} className={`divide-y ${skin.hairline}`} aria-label={`Regions ranked ${ordinal(start)} and below`}>
-      {rows.map((s, i) => {
+      {rows.map((s) => {
         const mine = highlightRegion === s.region;
         const ratio = max > 0 ? Math.max(s.points / max, s.points > 0 ? 0.02 : 0) : 0;
-        const delay = 0.45 + i * 0.05;
         return (
-          <motion.li
+          <li
             key={s.region}
             className={`relative grid grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1.5 px-3 py-3 sm:px-4 ${skin.hairline} ${
               mine ? `${skin.rowHighlight} rounded-lg` : ''
             }`}
-            initial={reduce ? false : { opacity: 0, y: 8 }}
-            animate={play || reduce ? { opacity: 1, y: 0 } : undefined}
-            transition={{ duration: 0.35, ease: SOFT, delay }}
           >
             <span className="sr-only">{describeStanding(s, mine)}</span>
             <span aria-hidden="true" className={`font-sign nums text-[1.05rem] leading-none ${s.points > 0 ? skin.ink : skin.faint}`}>
@@ -104,28 +83,21 @@ export function StandingsList({ rows, start, max, skin, play, reduce, highlightR
               <span className={`font-display truncate text-[1rem] leading-tight sm:text-[1.08rem] ${s.points > 0 ? skin.ink : skin.muted}`}>{s.region}</span>
               {mine && <span className={`rounded-full px-2 py-0.5 text-[0.62rem] font-semibold ${skin.tag}`}>Your region</span>}
               <MedalStamps s={s} />
-              <Movement s={s} />
             </span>
             <span aria-hidden="true" className={`font-sign nums text-right text-[1.05rem] leading-none ${skin.ink}`}>
-              <AnimatedNumber value={s.points} />
+              {s.points}
               <span className={`ml-1 text-[0.6rem] ${skin.muted}`}>PTS</span>
             </span>
 
-            {/* The bar grows from the left: transform only. */}
-            <span aria-hidden="true" className={`col-start-2 col-end-4 block h-2 overflow-hidden rounded-full ${skin.track}`}>
-              <motion.span
-                className={`block h-full w-full origin-left rounded-full ${mine ? skin.barHighlight : skin.bar}`}
-                initial={reduce ? false : { scaleX: 0 }}
-                animate={play || reduce ? { scaleX: ratio } : undefined}
-                style={reduce ? { scaleX: ratio } : undefined}
-                transition={{ duration: 0.7, ease: SOFT, delay: delay + 0.1 }}
-              />
+            {/* Points as a share of the leader's, drawn still. */}
+            <span aria-hidden="true" className={`col-start-2 col-end-4 block h-1.5 overflow-hidden rounded-full ${skin.track}`}>
+              <span className={`block h-full rounded-full ${mine ? skin.barHighlight : skin.bar}`} style={{ width: `${Math.round(ratio * 100)}%` }} />
             </span>
             <span aria-hidden="true" className={`col-start-2 col-end-4 flex items-center gap-1.5 text-[0.75rem] ${skin.muted}`}>
               <Users size={12} className="shrink-0" />
               {plural(s.participants, 'person', 'people')} · {plural(s.events, 'event')}
             </span>
-          </motion.li>
+          </li>
         );
       })}
     </ol>

@@ -1,124 +1,89 @@
 'use client';
 
-import { motion } from 'framer-motion';
-import { Crown } from '@/components/icons/animated/crown';
-import { Gamosa } from '@/components/kz/Motifs';
-import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
-import { AnimatedNumber } from '@/components/portal/ui/AnimatedNumber';
-import { ordinal, type RegionStanding } from '@/lib/leaderboard';
-import { MEDAL, TEMPLE_TEETH, type LeaderboardSkin } from './theme';
-import { Movement, describeStanding } from './Standing';
-
-const SOFT = [0.22, 1, 0.36, 1] as const;
-
-/** Step heights (px) by place: the winner's ghat stands tallest. */
-const HEIGHT = { 1: 132, 2: 96, 3: 70 } as const;
-const HEIGHT_COMPACT = { 1: 100, 2: 74, 3: 54 } as const;
-/** Visual order 2nd · 1st · 3rd; DOM (and screen-reader) order stays 1st, 2nd, 3rd. */
-const ORDER = { 1: 'col-start-2 row-start-1', 2: 'col-start-1 row-start-1', 3: 'col-start-3 row-start-1' } as const;
-/** The 3rd step rises first and the winner's last: the peak lands at the end. */
-const DELAY = { 1: 0.32, 2: 0.16, 3: 0.04 } as const;
+import { useState } from 'react';
+import { type RegionStanding } from '@/lib/leaderboard';
+import { MEDAL, type LeaderboardSkin } from './theme';
+import { describeStanding } from './Standing';
 
 interface Props {
   top: RegionStanding[];
   skin: LeaderboardSkin;
-  play: boolean;
-  reduce: boolean;
+  /** Kept for callers; the cards no longer animate in. */
+  play?: boolean;
+  reduce?: boolean;
   compact?: boolean;
   highlightRegion?: string;
 }
 
+/** Each region's own illustrated city (public/images/regions), the same art as its stamps elsewhere. */
+const artFor = (region: string) => `/images/regions/${region.toLowerCase()}-640.webp`;
+
 /**
- * The top three regions on temple steps — a ghat of three stairs standing on
- * a stage draped with a gamosa, with a rangoli laid behind the winner.
+ * Where each card sits: the winner in the middle and highest, 2nd on the left
+ * a step lower, 3rd on the right lowest, as on a podium, but flat cards
+ * rather than steps. DOM (and screen-reader) order stays 1st, 2nd, 3rd.
  */
-export function Podium({ top, skin, play, reduce, compact, highlightRegion }: Props) {
-  const heights = compact ? HEIGHT_COMPACT : HEIGHT;
+const SLOT = {
+  1: 'col-start-2 row-start-1',
+  2: 'col-start-1 row-start-1 mt-5 sm:mt-9',
+  3: 'col-start-3 row-start-1 mt-9 sm:mt-16',
+} as const;
+
+/**
+ * The top three regions as cards: the region's picture, its place on a
+ * medal-coloured disc, its name and points. Nothing animates; position and
+ * medal colour give the hierarchy, and the list below carries everyone else.
+ */
+export function Podium({ top, skin, compact, highlightRegion }: Props) {
+  return (
+    <ol className="grid grid-cols-3 items-start gap-2.5 sm:gap-4" aria-label="Top three regions">
+      {top.map((s) => (
+        <TopCard key={s.region} s={s} skin={skin} compact={compact} mine={highlightRegion === s.region} />
+      ))}
+    </ol>
+  );
+}
+
+function TopCard({ s, skin, compact, mine }: { s: RegionStanding; skin: LeaderboardSkin; compact?: boolean; mine: boolean }) {
+  const place = s.rank as 1 | 2 | 3;
+  const medal = MEDAL[place];
+  const [broken, setBroken] = useState(false);
 
   return (
-    <div className="relative">
-      <ol className="relative grid grid-cols-3 items-end gap-2 px-1 sm:gap-4 sm:px-6" aria-label="Top three regions">
-        {top.map((s) => {
-          const place = s.rank as 1 | 2 | 3;
-          const medal = MEDAL[place];
-          const mine = highlightRegion === s.region;
-          const delay = DELAY[place];
-          return (
-            <li key={s.region} className={`relative flex min-w-0 flex-col items-center ${ORDER[place]}`}>
-              <span className="sr-only">{describeStanding(s, mine)}</span>
+    <li
+      className={`relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-surface-raised ${SLOT[place]} ${mine ? 'border-[rgb(var(--gamosa))]/60' : 'border-hairline'}`}
+      style={{ boxShadow: `inset 0 -3px 0 ${medal.face}` }}
+    >
+      <span className="sr-only">{describeStanding(s, mine)}</span>
 
-              {/* The one strong pattern moment: a rangoli laid behind the winner. */}
-              {place === 1 && (
-                <motion.div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute left-1/2 top-0 z-0 -translate-x-1/2 -translate-y-[18%]"
-                  initial={reduce ? false : { opacity: 0, rotate: -60, scale: 0.8 }}
-                  animate={play || reduce ? { opacity: 0.22, rotate: 0, scale: 1 } : undefined}
-                  style={reduce ? { opacity: 0.22 } : undefined}
-                  transition={{ duration: 1.2, ease: SOFT, delay: delay + 0.1 }}
-                >
-                  <RangoliMedallion variant="festive" size={compact ? 150 : 210} petals={12} />
-                </motion.div>
-              )}
+      <div aria-hidden="true" className={`relative overflow-hidden bg-surface-sunken ${compact ? 'aspect-[4/3]' : 'aspect-square sm:aspect-[4/3]'}`}>
+        {!broken && (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={artFor(s.region)} alt="" loading="lazy" onError={() => setBroken(true)} className="h-full w-full object-cover" />
+        )}
+        {/* the place, on a disc in its medal's colour */}
+        <span
+          className="font-display absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full text-[1rem] font-extrabold leading-none shadow-[0_2px_6px_rgba(0,0,0,0.25)] sm:left-3 sm:top-3 sm:h-10 sm:w-10 sm:text-[1.2rem]"
+          style={{ background: medal.face, color: medal.text }}
+        >
+          {place}
+        </span>
+      </div>
 
-              <motion.div
-                aria-hidden="true"
-                className="relative z-[1] flex w-full flex-col items-center px-0.5 pb-2 text-center"
-                initial={reduce ? false : { opacity: 0, y: 14 }}
-                animate={play || reduce ? { opacity: 1, y: 0 } : undefined}
-                transition={{ duration: 0.45, ease: SOFT, delay: delay + 0.35 }}
-              >
-                {place === 1 && (
-                  <span className="mb-1.5 grid h-9 w-9 place-items-center rounded-full bg-[#1c130c] text-[#f6b51e]">
-                    <Crown size={20} animateOnView animateOnViewOnce animateOnHover />
-                  </span>
-                )}
-                {mine && <span className={`mb-1 rounded-full px-2 py-0.5 text-[0.62rem] font-semibold ${skin.tag}`}>Your region</span>}
-                <span
-                  className={`font-display block w-full break-words leading-tight ${skin.ink} ${
-                    place === 1 ? 'text-[1.05rem] sm:text-[1.5rem]' : 'text-[0.95rem] sm:text-[1.2rem]'
-                  }`}
-                >
-                  {s.region}
-                </span>
-                <span className={`font-sign nums mt-0.5 leading-none ${skin.ink} ${place === 1 ? 'text-[1.6rem] sm:text-[2.2rem]' : 'text-[1.3rem] sm:text-[1.7rem]'}`}>
-                  <AnimatedNumber value={s.points} duration={1100} />
-                  <span className={`ml-1 text-[0.62rem] sm:text-[0.7rem] ${skin.muted}`}>PTS</span>
-                </span>
-                <span className={`mt-1 flex flex-wrap items-center justify-center gap-x-1.5 text-[0.7rem] sm:text-[0.78rem] ${skin.muted}`}>
-                  {s.participants} {s.participants === 1 ? 'person' : 'people'}
-                  <Movement s={s} />
-                </span>
-              </motion.div>
-
-              {/* The step: a cap slab, a row of temple teeth, the painted face. */}
-              <motion.div
-                aria-hidden="true"
-                className={`relative z-[1] w-full origin-bottom ${place === 1 ? skin.offset : ''}`}
-                style={{ height: heights[place] }}
-                initial={reduce ? false : { scaleY: 0 }}
-                animate={play || reduce ? { scaleY: 1 } : undefined}
-                transition={{ duration: 0.65, ease: SOFT, delay }}
-              >
-                <div className="absolute -left-1 -right-1 top-0 h-2.5 sm:-left-1.5 sm:-right-1.5" style={{ background: medal.cap }} />
-                <div className="absolute inset-x-0 bottom-0 top-2.5 overflow-hidden" style={{ background: medal.face }}>
-                  <div className="h-[7px] w-full" style={{ backgroundImage: TEMPLE_TEETH, backgroundRepeat: 'repeat-x' }} />
-                  <span className="font-sign absolute inset-x-0 top-1/2 -translate-y-[40%] text-center leading-none" style={{ color: medal.text }}>
-                    <span className={place === 1 ? 'text-[2.4rem] sm:text-[3rem]' : 'text-[1.9rem] sm:text-[2.4rem]'}>{place}</span>
-                    <span className="text-[0.8rem] sm:text-[0.95rem]">{ordinal(place).slice(-2).toUpperCase()}</span>
-                  </span>
-                  {/* two pillars, as on a temple step */}
-                  <span className="absolute bottom-0 left-2 top-[7px] w-[3px] opacity-25" style={{ background: medal.text }} />
-                  <span className="absolute bottom-0 right-2 top-[7px] w-[3px] opacity-25" style={{ background: medal.text }} />
-                </div>
-              </motion.div>
-            </li>
-          );
-        })}
-      </ol>
-      {/* The stage, draped with a gamosa. */}
-      <div aria-hidden="true" className={`relative z-[1] h-2 w-full ${skin.stageBase}`} />
-      <Gamosa thin className="relative z-[1]" />
-    </div>
+      <div aria-hidden="true" className="flex flex-1 flex-col px-2.5 pb-3.5 pt-2.5 sm:px-4 sm:pb-4 sm:pt-3">
+        {/* Phones: smaller and allowed to wrap, so "Bengaluru" is never cut. */}
+        <p className={`font-display text-[0.8rem] leading-tight [overflow-wrap:anywhere] min-[400px]:text-[0.9rem] sm:truncate sm:text-[1.25rem] ${skin.ink}`}>{s.region}</p>
+        <p className={`nums mt-1 leading-none ${skin.ink}`}>
+          <span className="font-display text-[1.35rem] font-extrabold sm:text-[1.9rem]">{s.points}</span>
+          <span className={`ml-1 text-[0.72rem] sm:text-[0.8rem] ${skin.muted}`}>pts</span>
+        </p>
+        <p className={`mt-1.5 hidden text-[0.8rem] sm:block ${skin.muted}`}>
+          {s.participants} {s.participants === 1 ? 'person' : 'people'} took part
+        </p>
+        {mine && (
+          <span className={`mt-2 self-start rounded-full px-2 py-0.5 text-[0.68rem] font-semibold ${skin.tag}`}>Your region</span>
+        )}
+      </div>
+    </li>
   );
 }

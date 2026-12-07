@@ -25,7 +25,7 @@ const SHORT_NAMES: Record<string, string> = {
 /** Short tab names for the bar. */
 const TAB_NAMES: Record<string, string> = {
   '/dashboard/my-registrations': 'Tickets',
-  '/dashboard/house-cup': 'Cup',
+  '/dashboard/house-cup': 'Leaderboard',
 };
 
 /** Everything a role manages, grouped by what it is for. */
@@ -99,7 +99,12 @@ export const BottomNav: React.FC = () => {
   const groups = manageGroups(user.role);
   const manageName = canManageRoles(user.role) ? 'Manage' : 'Organise';
   const manages = groups.length > 0;
-  const manageActive = groups.some((g) => g.items.some((i) => isNavItemActive(i, pathname)));
+  // Five tabs at most (more and the labels can't fit a phone). Organisers'
+  // fifth is Manage, so Communities moves into that sheet for them.
+  const tabs = manages ? MEMBER_TABS.filter((t) => t.href !== '/dashboard/communities') : MEMBER_TABS;
+  const moved = MEMBER_TABS.filter((t) => !tabs.includes(t));
+  const manageActive =
+    groups.some((g) => g.items.some((i) => isNavItemActive(i, pathname))) || moved.some((i) => isNavItemActive(i, pathname));
 
   return (
     <>
@@ -107,10 +112,10 @@ export const BottomNav: React.FC = () => {
         <ul
           className={cn(
             'pointer-events-auto grid border-t border-hairline bg-surface-raised px-1 pb-[env(safe-area-inset-bottom)]',
-            manages ? 'grid-cols-5' : 'grid-cols-4'
+            tabs.length + (manages ? 1 : 0) >= 5 ? 'grid-cols-5' : 'grid-cols-4'
           )}
         >
-          {MEMBER_TABS.map((item) => (
+          {tabs.map((item) => (
             <Tab
               key={item.href}
               href={item.href}
@@ -128,6 +133,14 @@ export const BottomNav: React.FC = () => {
           <Link href="/admin/events/new" className="mb-2 flex h-12 items-center justify-center gap-2 rounded-xl bg-brand text-[0.9375rem] font-bold text-brand-contrast">
             <PlusCircle className="h-5 w-5" aria-hidden /> New event
           </Link>
+        )}
+        {moved.length > 0 && (
+          <section className="pt-3">
+            <h3 className="px-3 pb-1 font-sign text-[0.7rem] uppercase tracking-[0.12em] text-ink-faint">You</h3>
+            {moved.map((i) => (
+              <SheetLink key={i.href} href={i.href} icon={i.icon} label={i.label} active={isNavItemActive(i, pathname)} />
+            ))}
+          </section>
         )}
         {groups.map((g) => (
           <section key={g.label} className="pt-3">

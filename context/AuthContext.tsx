@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
 import { normalizeDisplayName } from '@/lib/portal/utils/nameNormalization';
 import { isMockMode, auth, googleProvider, db } from '@/lib/firebase';
+import { clearPageCache } from '@/lib/portal/pageCache';
 import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, setDoc, updateDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -99,9 +100,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     const email = fbUser.email!.trim().toLowerCase();
     const isInitialSuperAdmin = INITIAL_SUPER_ADMIN_EMAILS.some((e) => e.toLowerCase() === email);
 
-    // Check allowed users collection, bypass if initial super admin
+    // The access list and the profile are asked for together (one round trip,
+    // not two). The profile read may be refused for someone not on the list;
+    // that only matters once they are let in, and then it is read again below.
     const allowedDocRef = doc(db, 'allowedUsers', email);
-    const allowedSnap = await getDoc(allowedDocRef);
+    const userDocRef = doc(db, 'users', fbUser.uid);
+    const [allowedSnap, earlyUserSnap] = await Promise.all([getDoc(allowedDocRef), getDoc(userDocRef).catch(() => null)]);
 
     if (!allowedSnap.exists() && !isInitialSuperAdmin) {
       // Tell the super admins straight away, so they can let the person in
@@ -133,11 +137,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setDeniedEmail(null);
 
     // Ensure initial profile doc exists in Firestore if first login
-    const userDocRef = doc(db, 'users', fbUser.uid);
-    const userSnap = await getDoc(userDocRef);
+    const userSnap = earlyUserSnap ?? (await getDoc(userDocRef));
 
     if (userSnap.exists()) {
-      await updateDoc(userDocRef, { lastLoginAt: new Date().toISOString() });
+      // Bookkeeping only: the portal does not wait for it.
+      void updateDoc(userDocRef, { lastLoginAt: new Date().toISOString() }).catch(() => {});
     } else {
       const normalizedName = normalizeDisplayName(fbUser.displayName || 'Kaziranga Student');
       const defaultRole: UserRole = isInitialSuperAdmin ? 'SUPER_ADMIN' : 'USER';
@@ -294,6 +298,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async () => {
+    clearPageCache();
     writeViewAs(null);
     setViewAsState(null);
 

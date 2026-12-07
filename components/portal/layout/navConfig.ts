@@ -37,7 +37,7 @@ const youSection: NavSection = {
     { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
     { label: 'Events', href: '/dashboard/events', icon: Calendar, match: ['/dashboard/events'] },
     { label: 'My tickets', href: '/dashboard/my-registrations', icon: Ticket },
-    { label: 'House cup', href: '/dashboard/house-cup', icon: Trophy },
+    { label: 'Leaderboard', href: '/dashboard/house-cup', icon: Trophy },
     { label: 'Communities', href: '/dashboard/communities', icon: Users },
   ],
 };

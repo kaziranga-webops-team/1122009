@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { collection, query, where, getDocs } from 'firebase/firestore';
+import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
 import { CalendarX2 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
@@ -104,7 +105,15 @@ export default function HomePage() {
 
   const fetchPortalData = useCallback(async () => {
     if (!user) return;
-    setLoading(true);
+    // Back on Home: the last copy at once, then a fresh one quietly.
+    const key = `home:${user.uid}`;
+    const cached = readPageCache<{ events: EventItem[]; managed: EventItem[]; regs: Registration[] }>(key);
+    if (cached) {
+      setEvents(cached.events);
+      setManaged(cached.managed);
+      setMyRegistrations(cached.regs);
+      setLoading(false);
+    } else setLoading(true);
     try {
       if (isMockMode) {
         const all = mockStore.getEvents();
@@ -114,6 +123,8 @@ export default function HomePage() {
         return;
       }
 
+      // Your registrations are asked for alongside the events, not after them.
+      const regsPromise = getDocs(query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid)));
       const mainSnap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
       const mainList: MainEvent[] = [];
       mainSnap.forEach((d) => mainList.push({ id: d.id, ...d.data() } as MainEvent));
@@ -133,22 +144,23 @@ export default function HomePage() {
       setEvents(evList);
 
       // A community head's own events, drafts included, for their summary.
+      let nextManaged: EventItem[] = organiser ? evList : [];
       if (organiser && !seesDrafts) {
         const q = organiserEventsQuery(user);
         const snap = q ? await getDocs(q) : null;
         const mine: EventItem[] = [];
         snap?.forEach((d) => mine.push({ id: d.id, ...d.data() } as EventItem));
-        setManaged(mine);
-      } else {
-        setManaged(organiser ? evList : []);
+        nextManaged = mine;
       }
+      setManaged(nextManaged);
 
-      const regsSnap = await getDocs(query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid)));
+      const regsSnap = await regsPromise;
       const regs: Registration[] = [];
       regsSnap.forEach((d) => {
         if (d.ref.path.includes('tenures/')) regs.push({ id: d.id, ...d.data() } as Registration);
       });
       setMyRegistrations(regs);
+      writePageCache(key, { events: evList, managed: nextManaged, regs });
     } catch (err) {
       console.error('Home: could not load events', err);
     } finally {

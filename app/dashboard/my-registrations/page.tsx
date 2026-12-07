@@ -9,6 +9,8 @@ import { isMockMode, db } from '@/lib/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { query, where, getDocs, updateDoc, doc, collection, setDoc, increment } from 'firebase/firestore';
+import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
+import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { getAllRegistrationsGroupRef, getAllEventsGroupRef, getRegistrationRef, getMainEventsCollectionRef, getEventRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { Button } from '@/components/portal/ui/Button';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
@@ -69,7 +71,15 @@ export default function MyRegistrationsPage() {
 
   const fetchMyRegs = async () => {
     if (!user) return;
-    setLoading(true);
+    // Back on this page: the last copy at once, then a fresh one quietly.
+    const key = `myregs:${user.uid}`;
+    const cached = readPageCache<{ regs: Registration[]; eventsMap: Record<string, EventItem>; mainEvents: MainEvent[] }>(key);
+    if (cached) {
+      setRegistrations(cached.regs);
+      setEventsMap(cached.eventsMap);
+      setMainEvents(cached.mainEvents);
+      setLoading(false);
+    } else setLoading(true);
 
     if (isMockMode) {
       const userRegs = mockStore.getRegistrationsForUser(user.uid);
@@ -82,8 +92,13 @@ export default function MyRegistrationsPage() {
       setLoading(false);
     } else {
       try {
+        // All three asked for at once, not one after another.
         const q = query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid));
-        const snap = await getDocs(q);
+        const [snap, eventsSnap, mainSnap] = await Promise.all([
+          getDocs(q),
+          getListableEventDocs(user.role),
+          getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID)),
+        ]);
         const items: Registration[] = [];
         snap.forEach((doc) => {
           if (doc.ref.path.includes('tenures/')) {
@@ -101,20 +116,19 @@ export default function MyRegistrationsPage() {
           }
         });
 
-        // Fetch events to get submission metadata
-        const eventsSnap = await getDocs(getAllEventsGroupRef());
+        // Events, for submission details
         const eMap: Record<string, EventItem> = {};
         eventsSnap.forEach((doc) => {
           eMap[doc.id] = { id: doc.id, ...doc.data() } as EventItem;
         });
         setEventsMap(eMap);
 
-        const mainSnap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
         const mainList: MainEvent[] = [];
         mainSnap.forEach((d) => mainList.push({ id: d.id, ...d.data() } as MainEvent));
 
         setRegistrations(items);
         setMainEvents(mainList);
+        writePageCache(key, { regs: items, eventsMap: eMap, mainEvents: mainList });
       } catch (err) {
         console.error('Error fetching registrations:', err);
       } finally {
@@ -253,7 +267,7 @@ export default function MyRegistrationsPage() {
     (r) => !mainEvents.some((m) => m.id === r.mainEventId)
   );
   if (orphaned.length > 0 && festivalFilter === 'ALL') {
-    groups.push({ id: '__other', label: 'Other Events', items: orphaned });
+    groups.push({ id: '__other', label: 'Other events', items: orphaned });
   }
 
   const chronologicalRegs = useMemo(() => {
@@ -274,7 +288,7 @@ export default function MyRegistrationsPage() {
         size="lg"
         as="h1"
         actions={
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <div
               className="inline-flex p-1 rounded-xl bg-surface-sunken border border-hairline"
               role="group"

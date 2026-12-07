@@ -67,7 +67,7 @@ export const SKINS: Record<LeaderboardVariant, LeaderboardSkin> = {
 /** Gold, silver, bronze — as marigold, brass-light and brass. */
 export const MEDAL = {
   1: { face: '#f6b51e', cap: '#d99a0b', text: '#1c130c', label: 'Gold' },
-  2: { face: '#e3a936', cap: '#c08a22', text: '#1c130c', label: 'Silver' },
+  2: { face: '#c9ced6', cap: '#9aa1ab', text: '#1c130c', label: 'Silver' },
   3: { face: '#9c5d14', cap: '#7a470d', text: '#f5e9cf', label: 'Bronze' },
 } as const;
 

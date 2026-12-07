@@ -2,7 +2,7 @@
 
 import { initializeApp, getApps, type FirebaseApp } from "firebase/app";
 import type { Database } from "firebase/database";
-import { getFirestore, type Firestore } from "firebase/firestore";
+import { getFirestore, initializeFirestore, persistentLocalCache, persistentMultipleTabManager, type Firestore } from "firebase/firestore";
 import { getAuth, signInWithEmailAndPassword, signOut as firebaseSignOut, onAuthStateChanged, GoogleAuthProvider, type User } from "firebase/auth";
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -80,7 +80,24 @@ function getOrInitApp(name: string, config: Record<string, unknown>): FirebaseAp
 export const app = isFirebaseConfigured ? getOrInitApp("[DEFAULT]", firebaseConfig) : undefined;
 
 export const auth = app ? getAuth(app) : (null as unknown as ReturnType<typeof getAuth>);
-export const db = app ? getFirestore(app) : (null as unknown as Firestore);
+/**
+ * In the browser Firestore keeps a copy of what it has read on the device
+ * (IndexedDB, shared by open tabs), so a returning member's profile and live
+ * lists show at once from that copy and then update from the server. Reads
+ * that ask the server (getDocs) still get fresh data. On the server, or if
+ * the browser refuses storage, it is the plain in-memory client.
+ */
+function makeDb(a: FirebaseApp): Firestore {
+  if (typeof window === "undefined") return getFirestore(a);
+  try {
+    return initializeFirestore(a, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) });
+  } catch {
+    // Already set up (a hot reload) or storage unavailable.
+    return getFirestore(a);
+  }
+}
+
+export const db = app ? makeDb(app) : (null as unknown as Firestore);
 export const googleProvider = new GoogleAuthProvider();
 
 // Gallery likes RTDB. Prefer the primary project when it declares a databaseURL,

@@ -246,8 +246,8 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
               {!sheet && (
                 <Link
                   href={portal.href}
-                  // The same signboard tag as the hero's "Join the house" (.kz-btn), so the page has one button shape.
-                  className={`kz-btn kz-btn--sm kz-focus hidden whitespace-nowrap lg:inline-flex ${lightText ? "bg-[#f6b51e] text-[#1c130c] hover:brightness-105" : "kz-btn--ink"}`}
+                  // The same signboard tag as the hero's "Join the house" (.kz-btn), so the page has one button shape; house red on the cream bar so it stands out.
+                  className={`kz-btn kz-btn--sm kz-focus hidden whitespace-nowrap lg:inline-flex ${lightText ? "bg-[#f6b51e] text-[#1c130c] hover:brightness-105" : "kz-btn--red"}`}
                 >
                   <portal.Icon size={14} aria-hidden />
                   {portal.label}

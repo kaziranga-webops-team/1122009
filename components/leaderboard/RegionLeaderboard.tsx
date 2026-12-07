@@ -1,11 +1,11 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import Link from 'next/link';
 import { useInView, useReducedMotion } from 'framer-motion';
-import { ChevronDown, Info } from 'lucide-react';
-import { Trophy } from '@/components/icons/animated/trophy';
+import { ArrowRight, ChevronDown, Info } from 'lucide-react';
 import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
-import { LEADERBOARD_CONFIG, PLACEMENT_LABEL, type LeaderboardData, type Placement } from '@/lib/leaderboard';
+import { LEADERBOARD_CONFIG, PLACEMENT_LABEL, type LeaderboardData, type Placement, type RegionStanding } from '@/lib/leaderboard';
 import { toRegion } from '@/lib/portal/regions';
 import { Podium } from './Podium';
 import { StandingsList } from './Standing';
@@ -72,8 +72,12 @@ export default function RegionLeaderboard({
         ) : board.empty ? (
           <Empty skin={skin} />
         ) : (
-          <div className={compact ? 'mt-5' : 'mt-8'}>
-            <Podium top={board.top} skin={skin} play={inView} reduce={reduce} compact={compact} highlightRegion={mine} />
+          <div className={compact ? 'mt-5' : variant === 'portal' ? 'mt-2' : 'mt-8'}>
+            {/* In the portal, the member's own region comes first: where it
+                stands and how close the next place is (goal gradient). */}
+            {variant === 'portal' && !compact && mine && <YourRegion standings={data!.standings} region={mine} />}
+            {/* The portal's podium is the short one: three numbers do not need a screen. */}
+            <Podium top={board.top} skin={skin} play={inView} reduce={reduce} compact={compact || variant === 'portal'} highlightRegion={mine} />
             {restShown.length > 0 && (
               <div className="mt-4">
                 <StandingsList
@@ -109,6 +113,65 @@ export default function RegionLeaderboard({
 
 /* ─── pieces ─────────────────────────────────────────────────────────── */
 
+const ordinal = (n: number) => {
+  const t = n % 100;
+  if (t >= 11 && t <= 13) return `${n}th`;
+  return `${n}${({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'}`;
+};
+
+/**
+ * The member's region, before anything else: its place, its points, and the
+ * gap to the place above, with a bar that fills as the gap closes, and the
+ * one thing that closes it (take part in an event) a tap away.
+ */
+function YourRegion({ standings, region }: { standings: RegionStanding[]; region: string }) {
+  const me = standings.find((s) => s.region === region);
+  if (!me) return null;
+  const above = standings.find((s) => s.rank === me.rank - 1);
+  const below = standings.find((s) => s.rank === me.rank + 1);
+
+  let line: string;
+  let progress: number;
+  if (me.points === 0) {
+    line = `No points yet. Take part in any event to put ${region} on the board.`;
+    progress = 0;
+  } else if (!above) {
+    const lead = below ? me.points - below.points : me.points;
+    line = lead > 0 ? `${region} leads the house by ${lead} ${lead === 1 ? 'point' : 'points'}${below ? ` over ${below.region}` : ''}.` : `${region} is level at the top.`;
+    progress = 1;
+  } else {
+    const gap = Math.max(0, above.points - me.points);
+    line = gap === 0 ? `Level with ${above.region}. One more point takes ${ordinal(above.rank)}.` : `${gap} ${gap === 1 ? 'point' : 'points'} behind ${above.region} for ${ordinal(above.rank)} place.`;
+    progress = above.points ? me.points / above.points : 0;
+  }
+
+  return (
+    <div className="mb-6 rounded-xl border border-hairline bg-surface-sunken/60 p-4 sm:p-5">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+        <p className="font-display text-[2.6rem] font-extrabold leading-none text-ink nums">{ordinal(me.rank)}</p>
+        <div className="min-w-[11rem] flex-1">
+          <p className="text-[1.05rem] font-semibold text-ink">
+            {region} <span className="ml-1 whitespace-nowrap rounded-full bg-[rgb(var(--gamosa))]/12 px-2 py-0.5 text-[0.75rem] font-semibold text-[rgb(var(--gamosa))]">Your region</span>
+          </p>
+          <p className="mt-0.5 text-[0.9rem] text-ink-muted nums">
+            {me.points} {me.points === 1 ? 'point' : 'points'} · {me.participants} {me.participants === 1 ? 'person' : 'people'} took part
+          </p>
+        </div>
+        <Link
+          href="/dashboard/events"
+          className="inline-flex h-11 w-full shrink-0 items-center justify-center gap-1.5 rounded-xl bg-brand px-4 sm:h-10 sm:w-auto text-[0.875rem] font-semibold text-brand-contrast transition-transform hover:-translate-y-0.5"
+        >
+          Earn points <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      </div>
+      <p className="mt-4 text-[0.95rem] font-medium text-ink">{line}</p>
+      <div className="mt-2 h-2 overflow-hidden rounded-full bg-hairline" role="img" aria-label={line}>
+        <div className="h-full rounded-full bg-[rgb(var(--gamosa))]" style={{ width: `${Math.round(Math.min(1, progress) * 100)}%` }} />
+      </div>
+    </div>
+  );
+}
+
 function Header({
   skin,
   variant,
@@ -131,19 +194,17 @@ function Header({
   return (
     <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div className="min-w-0">
-        <p className={`${skin.eyebrow} flex items-center gap-2 text-[0.74rem] uppercase tracking-[0.14em]`}>
-          <Trophy size={15} animateOnView animateOnViewOnce aria-hidden="true" />
-          House cup · Region leaderboard
-        </p>
+        {/* In the portal the page's own title already says this, so the
+            board's title is for screen readers only and its intro is dropped. */}
         <h2
           id={`${id}-title`}
-          className={`${skin.title} mt-2 leading-tight ${skin.ink} ${
+          className={`${variant === 'portal' && !compact ? 'sr-only' : ''} ${skin.title} leading-tight ${skin.ink} ${
             compact ? 'text-[1.35rem]' : variant === 'site' ? 'text-[clamp(1.7rem,3.4vw,2.4rem)]' : 'text-[1.6rem] sm:text-[1.85rem]'
           }`}
         >
           Which region leads the house?
         </h2>
-        {!compact && (
+        {!compact && variant !== 'portal' && (
           <p className={`mt-1.5 max-w-xl text-[0.95rem] ${skin.muted}`}>
             Take part in an event and your region earns a point. Place, and it earns more.
           </p>

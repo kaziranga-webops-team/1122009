@@ -167,12 +167,17 @@ export const RegistrationTable: React.FC<RegistrationTableProps> = ({
       id: 'event',
       header: 'Event',
       sortValue: (r) => r.eventTitle || '',
-      cell: (r) => <span className="text-ink-muted">{r.eventTitle || 'Event'}</span>,
+      // One line per row, as in any spreadsheet: long names are cut, the full name is on hover and in the row's details.
+      cell: (r) => (
+        <span className="block max-w-[16rem] truncate text-ink-muted" title={r.eventTitle || undefined}>
+          {r.eventTitle || 'Event'}
+        </span>
+      ),
     },
     {
       id: 'phone',
       header: 'Phone',
-      cell: (r) => <span className="nums text-ink-muted">{r.phoneSnapshot || '—'}</span>,
+      cell: (r) => <span className="nums whitespace-nowrap text-ink-muted">{r.phoneSnapshot || '—'}</span>,
     },
     {
       id: 'region',

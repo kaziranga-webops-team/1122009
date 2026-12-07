@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { TeamInvitation, EventItem } from '@/types/portal';
 import { isMockMode } from '@/lib/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -54,7 +55,7 @@ export default function TeamInvitationPage() {
           setInvitation(inv);
 
           // Fetch the event
-          const eventsSnap = await getDocs(getAllEventsGroupRef());
+          const eventsSnap = await getListableEventDocs(user?.role);
           eventsSnap.forEach(d => {
             if (d.id === inv.eventId) {
               setEvent({ id: d.id, ...d.data() } as EventItem);

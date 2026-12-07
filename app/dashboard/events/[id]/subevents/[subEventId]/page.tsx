@@ -4,6 +4,7 @@ export const dynamic = 'force-dynamic';
 import React, { useState, useEffect } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { EventItem, Registration } from '@/types/portal';
 import { isMockMode } from '@/lib/firebase';
 import { getDoc, getDocs, query, where, updateDoc, increment } from 'firebase/firestore';
@@ -210,8 +211,8 @@ export default function SubEventDetailPage() {
         let tenureId = DEFAULT_TENURE_ID;
         let mainId = groupId;
         if (!evData) {
-          const all = await getDocs(getAllEventsGroupRef());
-          const hit = all.docs.find(
+          const all = await getListableEventDocs(user?.role);
+          const hit = all.find(
             (d) => d.ref.path.startsWith('tenures/') && (d.id === subEventId || d.get('slug') === subEventId)
           );
           if (hit) {
