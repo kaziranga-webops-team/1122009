@@ -58,7 +58,7 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
         onClose={() => setIsCommandPaletteOpen(false)}
       />
 
-      <div className="flex-1 w-full flex items-start">
+      <div data-portal-row className="flex-1 w-full flex items-start">
         <Sidebar />
 
         <div className="flex-1 min-w-0 flex flex-col px-4 sm:px-6 lg:px-8">

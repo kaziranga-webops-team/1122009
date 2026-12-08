@@ -1,5 +1,7 @@
 'use client';
 
+
+
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Reorder } from 'framer-motion';
 import { Check, ChevronLeft, ChevronRight, ExternalLink, Lock, Maximize2, Pencil, Plus, RefreshCw, Trash2, X } from 'lucide-react';
@@ -7,6 +9,7 @@ import { DragRow, orderPatches } from '@/components/portal/admin/DragRow';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Modal } from '@/components/portal/ui/Modal';
+import { useFullWindow } from './useFullWindow';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
@@ -415,18 +418,23 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
     }
 
     try {
+      // The saved row comes back from the server and goes straight into the
+      // list, so the change shows the moment it is saved; the full list then
+      // refreshes quietly behind it (others may have changed it meanwhile).
       if (editing === 'new') {
-        const { location } = await createContent(resource, payload);
+        const { row, location } = await createContent(resource, payload);
+        if (row) setRows((list) => [...list, row]);
         toast.success(`${labels.singular[0].toUpperCase()}${labels.singular.slice(1)} added`, 'It is live on the website now.');
         tellLocation(location);
       } else {
-        const { ignored, location } = await updateContent(resource, editing.id, payload);
+        const { row, ignored, location } = await updateContent(resource, editing.id, payload);
+        if (row) setRows((list) => list.map((r) => (r.id === row.id ? row : r)));
         if (ignored?.length) toast.success('Saved', `Some fields were not yours to change: ${ignored.join(', ')}.`);
         else toast.success('Saved', 'The website has been updated.');
         tellLocation(location);
       }
       setEditing(null);
-      await load(true);
+      void load(true);
     } catch (e) {
       if (e instanceof ContentApiError) {
         if (e.fieldErrors) setFieldErrors(e.fieldErrors);
@@ -709,11 +717,17 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
   }
 
   const noun = labels.title.toLowerCase();
+  const orderHelp = canArrange
+    ? 'Drag a row by its grip to change where it shows on the website.'
+    : sort !== 'site'
+      ? 'Choose “Website order” to arrange this list by dragging.'
+      : '';
   const nextYear = nextTenure(years[0] ?? FIRST_TENURE);
   const showSheet = wide && (visible.length > 0 || editing === 'new');
+  useFullWindow(showSheet);
 
   return (
-    <div className="space-y-4">
+    <div data-sheet-manager className="space-y-4">
       {/* ─── One toolbar: year, search, sort, filters, count, actions ─── */}
       <div className="flex flex-wrap items-center gap-2">
         {isCouncil && !loading && !loadError && (
@@ -730,7 +744,7 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
         <SearchInput value={query} onChange={setQuery} size="sm" placeholder={`Search ${noun}…`} containerClassName="w-full sm:w-56" />
         {!loading && !loadError && rows.length > 1 && (
           <>
-            <select aria-label="Sort" value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={toolSelect}>
+            <select aria-label="Sort" title={hasOrder ? orderHelp : undefined} value={sort} onChange={(e) => setSort(e.target.value as SortKey)} className={toolSelect}>
               {SORTS.map((o) => (
                 <option key={o.value} value={o.value}>
                   {o.label}
@@ -763,14 +777,9 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
         <span className="ml-auto whitespace-nowrap text-caption text-ink-faint">
           {loading ? 'Loading…' : visible.length === rows.length ? `${rows.length} ${rows.length === 1 ? labels.singular : noun}` : `${visible.length} of ${rows.length}`}
         </span>
-        {hasOrder && !loading && !loadError && rows.length > 1 && (
-          <p aria-live="polite" className="order-last basis-full text-caption text-ink-muted">
-            {orderNote ||
-              (canArrange
-                ? 'Drag a row by its grip to change where it shows on the website.'
-                : sort !== 'site'
-                  ? 'Choose “Website order” to arrange this list by dragging.'
-                  : '')}
+        {hasOrder && !loading && !loadError && rows.length > 1 && (orderNote || !wide) && (
+          <p aria-live="polite" className={cn('text-caption text-ink-muted', !wide && 'order-last basis-full')}>
+            {orderNote || orderHelp}
           </p>
         )}
         <Button variant="ghost" size="icon" aria-label="Refresh" title="Refresh" onClick={() => void load()}>
@@ -799,8 +808,9 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
           action={mayCreate && !query ? <Button size="sm" onClick={openCreate}>Add the first one</Button> : undefined}
         />
       ) : showSheet ? (
-        /* Wide screens: the sheet. */
-        <div className="relative overflow-hidden rounded-xl border border-hairline bg-surface-raised">
+        /* Wide screens: the sheet, filling the window like a spreadsheet (useFullWindow),
+           out to the column's edges (the column has lg:px-8). */
+        <div className="relative -mx-8 flex min-h-0 flex-1 flex-col overflow-hidden border-t border-hairline bg-surface-raised">
           {edges.left && (
             <button
               type="button"
@@ -832,7 +842,7 @@ export function ContentManager({ resource }: { resource: ContentResource }) {
             onPointerMove={onSheetPointerMove}
             onPointerUp={onSheetPointerUp}
             onPointerCancel={onSheetPointerUp}
-            className={cn('ed-sheet-scroll max-h-[calc(100vh-13rem)] overflow-auto', dragging && 'is-dragging')}
+            className={cn('ed-sheet-scroll min-h-0 flex-1 overflow-auto', dragging && 'is-dragging')}
           >
             <table className="ed-sheet w-max min-w-full border-separate border-spacing-0 text-left">
               <thead>

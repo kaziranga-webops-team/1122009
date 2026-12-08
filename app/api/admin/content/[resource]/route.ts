@@ -24,8 +24,10 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
 function purgeCacheTag(tag: string) {
   try {
-    // Next.js 16 requires a 2nd argument ('max' / profile); typed as any for backwards compatibility.
-    (revalidateTag as any)(tag, 'max');
+    // Expire at once ({ expire: 0 }), so the very next visitor gets the saved
+    // change. ('max' only marked it stale: the next visitor still saw the old
+    // copy while it refreshed, and the change showed one visit later.)
+    revalidateTag(tag, { expire: 0 });
   } catch (err) {
     console.warn(`[revalidateTag] Failed to purge ${tag}:`, err);
   }

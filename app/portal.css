@@ -1356,3 +1356,43 @@ html:has(.ed-app) {
 html:has(.ed-app) {
   scrollbar-gutter: stable;
 }
+
+/* The website editor's sheet fills the window (useFullWindow): the portal
+   frame is exactly the window's height and every box from #main down to the
+   sheet (whatever wrappers the app adds, such as app/template.tsx's) stretches
+   to fill it, so the sheet reaches the bottom edge and its rows scroll inside
+   it; the page under it does not scroll. The sheet takes the full width of
+   the column, from the sidebar to the window's edge. */
+:root.ed-full-sheet {
+  scrollbar-gutter: auto;
+}
+:root.ed-full-sheet body {
+  overflow: hidden;
+}
+:root.ed-full-sheet .ed-app {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+:root.ed-full-sheet [data-portal-row] {
+  min-height: 0;
+  align-items: stretch;
+}
+:root.ed-full-sheet [data-portal-sidebar] {
+  height: auto;
+}
+:root.ed-full-sheet #main {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-width: none;
+  padding-top: 1rem;
+  padding-bottom: 0;
+}
+:root.ed-full-sheet #main :has([data-sheet-manager]),
+:root.ed-full-sheet [data-sheet-manager] {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}

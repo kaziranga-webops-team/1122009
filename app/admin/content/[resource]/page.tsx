@@ -26,9 +26,12 @@ export default function ContentResourcePage() {
   const canOpen = writableResources(user?.role).includes(resource);
 
   return (
-    <div className="space-y-4">
+    <div data-sheet-page className="space-y-4">
+      {/* The super admin's place works like a spreadsheet on a laptop: the
+          tables as tabs on top, then the toolbar and the sheet; no big title. */}
+      {hub && <h1 className="sr-only hidden lg:block">{hub.label}</h1>}
       {hub && <NavTabs id={hub.id} tabs={hub.tabs} />}
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+      <div className={`flex flex-wrap items-center gap-x-5 gap-y-3 ${hub ? 'lg:hidden' : ''}`}>
         <h1 className="font-display text-display-sm font-semibold tracking-tight text-ink">{hub?.label ?? 'Website'}</h1>
         {!hub && <ContentSectionPicker />}
         {resource === 'events' && (

@@ -77,6 +77,7 @@ export const Sidebar: React.FC = () => {
 
   return (
     <aside
+      data-portal-sidebar
       className={`hidden md:flex sticky top-0 z-30 h-dvh shrink-0 flex-col border-r border-hairline bg-surface-raised
         transition-[width] duration-200 ease-out ${rail ? 'w-[72px]' : 'w-[240px]'}`}
     >
