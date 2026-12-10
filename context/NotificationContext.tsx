@@ -7,7 +7,6 @@ import { isMockMode, db } from '@/lib/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { collection, query, where, onSnapshot, updateDoc, doc } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { useToast } from '@/components/portal/ui/Toast';
 
 interface NotificationContextType {
   notifications: NotificationItem[];
@@ -49,7 +48,6 @@ const saveAllReadGlobalIds = (uid: string, notifIds: string[]) => {
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
-  const toast = useToast();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
 
   useEffect(() => {
@@ -71,40 +69,22 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       let userNotifs: NotificationItem[] = [];
       let globalNotifs: NotificationItem[] = [];
       let adminNotifs: NotificationItem[] = [];
-      let accessRequestItems: NotificationItem[] = [];
 
       const publishNotifications = () => {
         const readGlobalSet = getReadGlobalIds(user.uid);
         const notifMap = new Map<string, NotificationItem>();
 
-        // 1. Process direct accessRequests collection items
-        const seenAccessEmails = new Set<string>();
-        accessRequestItems.forEach((item) => {
-          const emailMatch = item.title.match(/Access Request:\s*(\S+)/i);
-          const email = emailMatch ? emailMatch[1].toLowerCase() : item.id;
-          seenAccessEmails.add(email);
-          notifMap.set(`accessRequest:${email}`, item);
-        });
-
-        // 2. Process super admin notifications, preventing duplicates with access requests
+        // 1. Process super admin notifications
         adminNotifs.forEach((item) => {
-          if (item.title.startsWith('Access Request:')) {
-            const emailMatch = item.title.match(/Access Request:\s*(\S+)/i);
-            const email = emailMatch ? emailMatch[1].toLowerCase() : item.id;
-            if (seenAccessEmails.has(email)) return;
-            seenAccessEmails.add(email);
-            notifMap.set(`accessRequest:${email}`, item);
-          } else {
-            notifMap.set(item.id, item);
-          }
+          notifMap.set(item.id, item);
         });
 
-        // 3. Process direct user notifications
+        // 2. Process direct user notifications
         userNotifs.forEach((item) => {
           notifMap.set(item.id, item);
         });
 
-        // 4. Process global announcements with user-scoped read status
+        // 3. Process global announcements with user-scoped read status
         globalNotifs.forEach((item) => {
           const isRead = Boolean(item.read || readGlobalSet.has(item.id));
           notifMap.set(item.id, { ...item, read: isRead });
@@ -171,53 +151,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
             )
           : undefined;
 
-      // 4. Access Requests (Super Admin)
-      let firstAccessSnapshot = true;
-      const unsubAccessRequests =
-        user.role === 'SUPER_ADMIN'
-          ? onSnapshot(
-              query(collection(db, 'accessRequests'), where('status', '==', 'PENDING')),
-              (snapshot) => {
-                // Someone was just turned away at sign-in (or asked again):
-                // say so on screen, not only in the bell. Not for the requests
-                // already waiting when the page loads.
-                if (!firstAccessSnapshot) {
-                  snapshot.docChanges().forEach((c) => {
-                    if (c.type === 'removed' || c.doc.get('read')) return;
-                    const personal = c.doc.get('studyEmail') === false ? ' (personal email)' : '';
-                    const tries = Number(c.doc.get('attempts')) > 1 ? `, try ${c.doc.get('attempts')}` : '';
-                    toast.toast({
-                      tone: 'info',
-                      title: 'Someone tried to sign in',
-                      description: `${c.doc.get('email')}${personal}${tries}. Approve or reject in House → Access list.`,
-                    });
-                  });
-                }
-                firstAccessSnapshot = false;
-                accessRequestItems = [];
-                snapshot.forEach((docSnap) => {
-                  const request = docSnap.data();
-                  const tries = Number(request.attempts) > 1 ? ` (${request.attempts} tries)` : '';
-                  accessRequestItems.push({
-                    id: `accessRequest:${docSnap.id}`,
-                    userId: 'SUPER_ADMIN',
-                    title: 'Wants access',
-                    message: `${request.email} tried to sign in${tries}.${request.note ? ` "${request.note}"` : ''}`,
-                    type: 'WARNING',
-                    linkUrl: `/super-admin/allowed-users?email=${encodeURIComponent(request.email || '')}`,
-                    read: Boolean(request.read),
-                    createdAt: request.createdAt,
-                  });
-                });
-                publishNotifications();
-              },
-              (error) => {
-                console.debug('Access request snapshot notice:', error?.message || error);
-              }
-            )
-          : undefined;
-
-      // 5. Active Deadline Alerts (Firestore mode)
+      // 4. Active Deadline Alerts (Firestore mode)
       // The server writes "closing soon" notices; it skips any already sent.
       try {
         if (!sessionStorage.getItem('kz-deadlines-checked')) {
@@ -232,7 +166,6 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         unsubUser();
         unsubGlobal();
         unsubAdmin?.();
-        unsubAccessRequests?.();
       };
     }
   }, [user]);
@@ -250,24 +183,14 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     try {
       const item = notifications.find((n) => n.id === id);
 
-      // 1. Access Request notification
-      if (id.startsWith('accessRequest:')) {
-        const rawId = id.replace('accessRequest:', '');
-        try {
-          await updateDoc(doc(db, 'accessRequests', rawId), { read: true });
-        } catch {}
-        setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-        return;
-      }
-
-      // 2. Global announcement: user-scoped read tracking (prevents permission denied and cross-user pollution)
+      // 1. Global announcement: user-scoped read tracking (prevents permission denied and cross-user pollution)
       if (item?.userId === 'GLOBAL' || item?.isGlobal) {
         saveReadGlobalId(user.uid, id);
         setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
         return;
       }
 
-      // 3. User direct personal notification
+      // 2. User direct personal notification
       const docRef = doc(db, 'notifications', id);
       await updateDoc(docRef, { read: true });
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
@@ -287,16 +210,10 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
     try {
       const unread = notifications.filter((n) => !n.read);
       const globalIdsToMark: string[] = [];
-      const accessReqUpdates: Promise<any>[] = [];
       const personalNotifUpdates: Promise<any>[] = [];
 
       unread.forEach((n) => {
-        if (n.id.startsWith('accessRequest:')) {
-          const rawId = n.id.replace('accessRequest:', '');
-          accessReqUpdates.push(
-            updateDoc(doc(db, 'accessRequests', rawId), { read: true }).catch(() => {})
-          );
-        } else if (n.userId === 'GLOBAL' || n.isGlobal) {
+        if (n.userId === 'GLOBAL' || n.isGlobal) {
           globalIdsToMark.push(n.id);
         } else {
           personalNotifUpdates.push(
@@ -313,7 +230,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
 
-      await Promise.all([...accessReqUpdates, ...personalNotifUpdates]);
+      await Promise.all(personalNotifUpdates);
     } catch (err) {
       console.error('Error marking all notifications read:', err);
     }

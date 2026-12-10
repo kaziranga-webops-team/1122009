@@ -13,7 +13,6 @@ import {
   User,
   Bell,
   Shield,
-  FileSpreadsheet,
   Users,
   History,
   PlusCircle,
@@ -199,16 +198,6 @@ export const CommandPalette: React.FC<CommandPaletteProps> = ({ isOpen, onClose 
           icon: Shield,
           onSelect: () => {
             router.push('/super-admin/dashboard');
-            onClose();
-          },
-        },
-        {
-          id: 'super-allowed',
-          label: 'Access list',
-          category: 'House admin',
-          icon: FileSpreadsheet,
-          onSelect: () => {
-            router.push('/super-admin/allowed-users');
             onClose();
           },
         },

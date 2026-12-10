@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { KazirangaLogo } from '@/components/portal/branding/KazirangaLogo';
 import { canManageRoles, canOpenAdminPath } from '@/lib/portal/permissions';
 
-const PUBLIC_ROUTES = ['/login', '/access-denied'];
+const PUBLIC_ROUTES = ['/login'];
 
 /** Full-screen holding state shown while auth resolves or a redirect runs. */
 const AuthSplash: React.FC<{ message: string }> = ({ message }) => (

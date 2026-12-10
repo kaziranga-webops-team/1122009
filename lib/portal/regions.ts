@@ -17,11 +17,31 @@ export const REGIONS = [
 
 export type Region = (typeof REGIONS)[number];
 
-/** Matches older free-text regions ("mumbai ", "MUMBAI") to the list. */
+/** Matches older free-text regions ("mumbai ", "MUMBAI", "Chandigarh Region") to the list. */
 export function toRegion(value: string | null | undefined): Region | '' {
-  const v = (value || '').trim().toLowerCase();
+  const v = (value || '')
+    .trim()
+    .replace(/\s+region$/i, '')
+    .trim()
+    .toLowerCase();
   if (!v) return '';
-  return REGIONS.find((r) => r.toLowerCase() === v) ?? 'Other';
+  const alias = v === 'bangalore' ? 'bengaluru' : v;
+  return REGIONS.find((r) => r.toLowerCase() === alias) ?? 'Other';
+}
+
+/**
+ * Normalizes an Allocated_Region cell from the house sheet (e.g. "Chandigarh Region" -> "Chandigarh").
+ * Preserves unknown region names cleanly instead of forcing "Other" on the stored profile.
+ */
+export function normalizeAllocatedRegion(value: string | null | undefined): string {
+  const stripped = (value || '')
+    .trim()
+    .replace(/\s+region$/i, '')
+    .trim();
+  if (!stripped) return '';
+  const lower = stripped.toLowerCase() === 'bangalore' ? 'bengaluru' : stripped.toLowerCase();
+  const known = REGIONS.find((r) => r.toLowerCase() === lower);
+  return known ?? stripped;
 }
 
 /** How many RCs a region may have. Chennai is big enough for two; every other region has one. */

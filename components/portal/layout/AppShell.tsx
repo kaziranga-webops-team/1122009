@@ -13,7 +13,7 @@ import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
 import AnnouncementBar from '@/components/kz/AnnouncementBar';
 
-const AUTH_PAGES = ['/login', '/access-denied'];
+const AUTH_PAGES = ['/login'];
 
 /**
  * Two floating panels on the page ground: the sidebar runs the full height on

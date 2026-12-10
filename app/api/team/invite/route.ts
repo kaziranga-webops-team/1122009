@@ -3,6 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
+import { lookupAllocation } from '@/lib/allocations';
 
 export async function POST(req: NextRequest) {
   try {
@@ -81,7 +82,7 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      // Teammates must be IITM study accounts on the house's access list.
+      // Teammates must be IITM study accounts allocated to Kaziranga House in the Google Sheet.
       if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         errors.push(`${email}: Not a valid email address.`);
         continue;
@@ -90,9 +91,13 @@ export async function POST(req: NextRequest) {
         errors.push(`${cleanEmail}: Must be an IITM study email (@...study.iitm.ac.in).`);
         continue;
       }
-      const allowed = await adminDb.collection('allowedUsers').doc(cleanEmail).get();
-      if (!allowed.exists) {
-        errors.push(`${cleanEmail}: Not on the house's access list yet.`);
+      const allocation = await lookupAllocation(cleanEmail);
+      if (allocation.status === 'UNCONFIGURED' || allocation.status === 'ERROR') {
+        errors.push(`${cleanEmail}: ${allocation.message}`);
+        continue;
+      }
+      if (allocation.status !== 'APPROVED') {
+        errors.push(`${cleanEmail}: Not listed under Kaziranga House in the allocation sheet.`);
         continue;
       }
 

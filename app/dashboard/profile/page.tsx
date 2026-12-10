@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { query, where, getDoc, getDocs } from 'firebase/firestore';
-import { ArrowRight, Check, LogOut, Mail } from 'lucide-react';
+import { ArrowRight, Check, Lock, LogOut, Mail } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/portal/ui/Toast';
 import { userProfileSchema } from '@/lib/portal/validation/schemas';
@@ -17,7 +17,7 @@ import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { LazyAccountCard } from '@/components/portal/fx/lazy';
 import { getRegionArt } from '@/components/portal/patterns';
 import { rollNumberOf } from '@/components/portal/home/MemberCard';
-import { REGIONS, toRegion } from '@/lib/portal/regions';
+import { toRegion } from '@/lib/portal/regions';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { communityBySlug } from '@/lib/communities';
 import { fetchCouncil, type CouncilRow } from '@/lib/api';
@@ -61,7 +61,6 @@ export default function ProfilePage() {
   const toast = useToast();
 
   const [phone, setPhone] = useState(user?.phone || '');
-  const [region, setRegion] = useState(user?.region || '');
   const [level, setLevel] = useState(user?.level || '');
   const [programme, setProgramme] = useState(user?.programme || '');
   const [saving, setSaving] = useState(false);
@@ -89,10 +88,9 @@ export default function ProfilePage() {
   useEffect(() => {
     if (!user) return;
     setPhone(user.phone || '');
-    setRegion(user.region || '');
     setLevel(user.level || '');
     setProgramme(user.programme || '');
-  }, [user?.phone, user?.region, user?.level, user?.programme]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [user?.phone, user?.level, user?.programme]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!user?.uid) return;
@@ -143,15 +141,14 @@ export default function ProfilePage() {
   }, [user?.uid]);
 
   const filled = useMemo(
-    () => [phone.trim().length >= 10, Boolean(region), Boolean(level), Boolean(programme)].filter(Boolean).length,
-    [phone, region, level, programme]
+    () => [phone.trim().length >= 10, Boolean(level), Boolean(programme)].filter(Boolean).length,
+    [phone, level, programme]
   );
 
   if (!user) return null;
 
   const changed =
     phone !== (user.phone || '') ||
-    region !== (user.region || '') ||
     level !== (user.level || '') ||
     programme !== (user.programme || '');
 
@@ -166,7 +163,7 @@ export default function ProfilePage() {
     setSaving(true);
     try {
       // Saving the level here counts as this term's confirmation.
-      await updateProfile({ ...userProfileSchema.parse({ phone, region, level, programme }), levelConfirmedAt: new Date().toISOString() });
+      await updateProfile({ ...userProfileSchema.parse({ phone, level, programme }), levelConfirmedAt: new Date().toISOString() });
       toast.success('Details saved', 'Event sign-ups will use them.');
     } catch (err: any) {
       toast.error('Not saved', err?.errors?.[0]?.message || err?.message || 'Check the details and try again.');
@@ -177,7 +174,6 @@ export default function ProfilePage() {
 
   const undo = () => {
     setPhone(user.phone || '');
-    setRegion(user.region || '');
     setLevel(user.level || '');
     setProgramme(user.programme || '');
   };
@@ -210,6 +206,7 @@ export default function ProfilePage() {
               rcRegion: user.rcRegion,
               level: user.level,
               programme: user.programme,
+              term: user.term,
               createdAt: user.createdAt,
               avatarUrl: user.avatarUrl,
               uid: user.uid,
@@ -234,7 +231,7 @@ export default function ProfilePage() {
                     {regionName} region, painted in <span className="font-semibold text-ink">{folk.tradition}</span>. {folk.blurb}
                   </>
                 ) : (
-                  'Add your city below and your pass is painted in its folk art.'
+                  'Your house, term and region are synced automatically from the house allocation sheet.'
                 )}
               </p>
             </div>
@@ -245,7 +242,7 @@ export default function ProfilePage() {
               </div>
               <div>
                 <dt className="text-caption text-ink-faint">Region</dt>
-                <dd className="mt-1 truncate text-[1rem] font-semibold text-ink">{regionName || '—'}</dd>
+                <dd className="mt-1 truncate text-[1rem] font-semibold text-ink">{user.allocatedRegion || regionName || user.region || '—'}</dd>
               </div>
               <div>
                 <dt className="text-caption text-ink-faint">Roll no.</dt>
@@ -263,22 +260,44 @@ export default function ProfilePage() {
             <h2 id="details" className="text-[1.0625rem] font-semibold text-ink">
               Your details
             </h2>
-            <span className={`text-[0.875rem] ${filled === 4 ? 'text-signal-live' : 'text-ink-muted'}`}>
-              {filled === 4 ? (
+            <span className={`text-[0.875rem] ${filled === 3 ? 'text-signal-live' : 'text-ink-muted'}`}>
+              {filled === 3 ? (
                 <span className="inline-flex items-center gap-1">
                   <Check className="h-4 w-4" aria-hidden /> All set
                 </span>
               ) : (
-                `${filled} of 4 filled`
+                `${filled} of 3 filled`
               )}
             </span>
           </div>
           <p className="mt-1 text-[0.875rem] text-ink-muted">Event sign-up forms fill these in for you, {firstName}.</p>
-          {filled < 4 && (
+          {filled < 3 && (
             <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-              <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(filled / 4) * 100}%` }} />
+              <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(filled / 3) * 100}%` }} />
             </div>
           )}
+
+          {/* Locked house allocation details from the official Google Sheet */}
+          <div className="mt-5 rounded-2xl border border-hairline bg-surface-sunken/70 p-4">
+            <div className="flex items-center gap-2 text-[0.8125rem] font-semibold text-ink-muted">
+              <Lock className="h-3.5 w-3.5 shrink-0 text-ink-faint" aria-hidden />
+              <span>Synced from the house allocation sheet — cannot be changed</span>
+            </div>
+            <dl className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="min-w-0">
+                <dt className="text-[0.75rem] text-ink-faint">House</dt>
+                <dd className="mt-0.5 truncate text-[0.9375rem] font-semibold text-ink">{user.house || 'Kaziranga House'}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[0.75rem] text-ink-faint">Term</dt>
+                <dd className="mt-0.5 truncate text-[0.9375rem] font-semibold text-ink">{user.term || '—'}</dd>
+              </div>
+              <div className="min-w-0">
+                <dt className="text-[0.75rem] text-ink-faint">Region</dt>
+                <dd className="mt-0.5 truncate text-[0.9375rem] font-semibold text-ink">{user.allocatedRegion || regionName || user.region || '—'}</dd>
+              </div>
+            </dl>
+          </div>
 
           <form onSubmit={save} className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-1.5">
@@ -297,19 +316,6 @@ export default function ProfilePage() {
               />
             </div>
             <div className="space-y-1.5">
-              <label htmlFor="pf-region" className="block text-[0.875rem] font-medium text-ink">
-                Region
-              </label>
-              <select id="pf-region" value={region} onChange={(e) => setRegion(e.target.value)} className="ed-field ed-select">
-                <option value="">Choose your city</option>
-                {withCurrent([...REGIONS], user.region || '', region).map((r) => (
-                  <option key={r} value={r}>
-                    {r}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="space-y-1.5">
               <label htmlFor="pf-level" className="block text-[0.875rem] font-medium text-ink">
                 Level
               </label>
@@ -322,7 +328,7 @@ export default function ProfilePage() {
                 ))}
               </select>
             </div>
-            <div className="space-y-1.5">
+            <div className="space-y-1.5 sm:col-span-2">
               <label htmlFor="pf-programme" className="block text-[0.875rem] font-medium text-ink">
                 Programme
               </label>

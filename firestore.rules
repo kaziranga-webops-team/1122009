@@ -56,55 +56,45 @@ service cloud.firestore {
       return isAuthenticated() && request.auth.uid == userId;
     }
 
-    // The house's founding super admins (mirrors INITIAL_SUPER_ADMIN_EMAILS).
-    // Only these addresses may create their own profile as SUPER_ADMIN.
-    function isFoundingAdmin() {
-      return isAuthenticated()
-        && request.auth.token.email_verified == true
-        && myEmail() in ['24f2002110@ds.study.iitm.ac.in', '25f2002531@ds.study.iitm.ac.in'];
-    }
-
     function isIITMEmail() {
       return isAuthenticated()
         && request.auth.token.email_verified == true
         && myEmail().matches('[^@\\s]+@([a-z0-9-]+\\.)*study\\.iitm\\.ac\\.in');
     }
 
+    // Populated exclusively by the server (/api/auth/verify-access) after
+    // verifying the member against the house Google Sheet.
     function isAllowedMember() {
       return isIITMEmail()
-        && (exists(/databases/$(database)/documents/allowedUsers/$(myEmail())) || isFoundingAdmin());
+        && exists(/databases/$(database)/documents/allowedUsers/$(myEmail()));
     }
 
-    // A member of the house right now: on the access list (or a founding
-    // admin) and not revoked. Portal data is for members only; any other
-    // Google account that signs in sees nothing.
+    // A member of the house right now: approved via the house Google Sheet
+    // and not revoked. Portal data is for members only.
     function isMember() {
       return isAllowedMember() && !isRevoked();
     }
 
-    // Fields only an admin may set on a user profile.
+    // Fields only the server or an admin may set on a user profile.
+    // term, house, region, and allocatedRegion come from the Google Sheet
+    // and cannot be modified by the user.
     function privilegedUserFields() {
-      return ['role', 'email', 'uid', 'createdAt', 'isAccessRevoked', 'revokedAt', 'revokedBy', 'councilMemberId', 'communitySlugs', 'rcRegion'];
+      return ['role', 'email', 'uid', 'createdAt', 'term', 'house', 'region', 'allocatedRegion', 'isAccessRevoked', 'revokedAt', 'revokedBy', 'councilMemberId', 'communitySlugs', 'rcRegion'];
     }
 
     // ─── Users ──────────────────────────────────────────────────────────────
     match /users/{userId} {
       allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
 
-      // First sign-in: an allowed member creates their own profile as a plain
-      // USER. Nobody can create themselves with a higher role, except the
-      // founding super admins.
+      // Profiles are created and updated with sheet fields by the server Admin SDK.
       allow create: if isOwner(userId)
         && isAllowedMember()
         && request.resource.data.uid == userId
         && request.resource.data.email.lower() == myEmail()
-        && (
-          request.resource.data.role == 'USER'
-          || (request.resource.data.role == 'SUPER_ADMIN' && isFoundingAdmin())
-        )
+        && request.resource.data.role == 'USER'
         && !request.resource.data.keys().hasAny(['isAccessRevoked', 'revokedAt', 'revokedBy', 'councilMemberId', 'communitySlugs', 'rcRegion']);
 
-      // Owners edit their own profile but never their role, email or access state.
+      // Owners edit their own editable fields but never their role, email, access state, or sheet-assigned fields.
       allow update: if (
           isOwner(userId)
           && !request.resource.data.diff(resource.data).affectedKeys().hasAny(privilegedUserFields())
@@ -113,14 +103,11 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // ─── Allowed users (the member registry) ────────────────────────────────
-    // Anyone signed in may look up their own email (the sign-in check);
-    // members may look up one exact email (teammate checks); only super
-    // admins may list the whole registry. A stranger cannot probe who is in.
+    // ─── Allowed users (synced from the Google Sheet by the server) ─────────
     match /allowedUsers/{emailId} {
       allow get: if isAuthenticated() && (emailId == myEmail() || isMember());
       allow list: if isSuperAdmin();
-      allow write: if isSuperAdmin();
+      allow write: if false;
     }
 
     match /allowedUserImportBatches/{batchId} {
@@ -298,17 +285,9 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // ─── Access requests ────────────────────────────────────────────────────
-    // A signed-in student asks for access in their own name only.
+    // ─── Access requests (removed: access is automatic via Google Sheet) ──
     match /accessRequests/{requestId} {
-      allow create: if isIITMEmail()
-        && request.resource.data.email == myEmail()
-        && request.resource.data.status == 'PENDING'
-        && request.resource.data.keys().hasOnly(['email', 'note', 'status', 'read', 'createdAt'])
-        && request.resource.data.note is string
-        && request.resource.data.note.size() <= 500;
-      allow read, update: if isSuperAdmin();
-      allow delete: if false;
+      allow read, write: if false;
     }
 
     // ─── Audit logs ─────────────────────────────────────────────────────────

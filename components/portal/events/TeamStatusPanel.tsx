@@ -3,9 +3,9 @@
 import React, { useState, useEffect } from 'react';
 import { Registration, EventItem, TeamInvitation } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode } from '@/lib/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { query, where, getDocs, doc, getDoc } from 'firebase/firestore';
+import { query, where, getDocs } from 'firebase/firestore';
 import { getTeamInvitationsCollectionRef, getAllRegistrationsGroupRef, DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
@@ -81,18 +81,27 @@ export const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ registration, 
     setInviting(true);
 
     try {
-      // Instant verification against allowed users: one exact-email lookup,
-      // which signed-in members may do but which cannot list the registry.
-      const isAllowed = isMockMode
-        ? mockStore.isEmailAllowed(email)
-        : (await getDoc(doc(db, 'allowedUsers', email))).exists();
+      let isAllowed = false;
+      let reason = 'Either it is an invalid email or it is not an email associated with Kaziranga.';
+      if (isMockMode) {
+        isAllowed = mockStore.isEmailAllowed(email);
+      } else {
+        const { getAuth } = await import('firebase/auth');
+        const idToken = await getAuth().currentUser?.getIdToken();
+        const checkRes = await fetch(`/api/auth/check-member?email=${encodeURIComponent(email)}`, {
+          headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
+        });
+        const checkData = (await checkRes.json().catch(() => null)) as { allowed?: boolean; reason?: string } | null;
+        isAllowed = Boolean(checkRes.ok && checkData?.allowed);
+        if (checkData?.reason) reason = checkData.reason;
+      }
 
       if (!isAllowed) {
-        setInviteError('Either it is an invalid email or it is not an email associated with Kaziranga.');
+        setInviteError(reason);
         setInviting(false);
         return;
       }
-    } catch (err) {
+    } catch {
       setInviteError('Error verifying email. Please try again.');
       setInviting(false);
       return;

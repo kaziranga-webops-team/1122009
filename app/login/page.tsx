@@ -205,7 +205,7 @@ function LoginContent() {
               <p className="mt-3 text-center text-[0.85rem] text-[#5e4a35]">Or tap the Google button.</p>
 
               <p className="mt-6 text-[0.85rem] leading-relaxed text-[#5e4a35]">
-                The portal is for Kaziranga House members. Not on the list yet? Ask your house coordinator to add you.
+                Access is verified automatically against the Kaziranga House allocation sheet when you sign in, and your house, term and region are synced to your account.
               </p>
             </div>
           </motion.article>

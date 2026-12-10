@@ -718,8 +718,8 @@ export const RoleManager: React.FC<RoleManagerProps> = ({ users, onRoleUpdated }
                     <span>Super Admin</span>
                   </div>
                   <div className="text-caption text-ink-muted leading-relaxed">
-                    Full system access. Can manage allowed-user whitelists, assign roles, configure
-                    tenures, and inspect security audit logs.
+                    Full system access. Can assign roles, configure tenures, manage site content,
+                    and inspect security audit logs.
                   </div>
                 </div>
               </label>

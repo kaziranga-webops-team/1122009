@@ -68,14 +68,10 @@ export default function ArchivedUsersPage() {
       setLoading(false);
     } else {
       try {
-        const [usersSnap, allowedSnap, regsSnap] = await Promise.all([
+        const [usersSnap, regsSnap] = await Promise.all([
           getDocs(collection(db, 'users')),
-          getDocs(collection(db, 'allowedUsers')),
           getDocs(getAllRegistrationsGroupRef()),
         ]);
-
-        const allowedEmailSet = new Set<string>();
-        allowedSnap.forEach((d) => allowedEmailSet.add(d.id.toLowerCase()));
 
         const allRegs: Registration[] = [];
         regsSnap.forEach((d) => allRegs.push({ id: d.id, ...d.data() } as Registration));
@@ -84,7 +80,7 @@ export default function ArchivedUsersPage() {
 
         usersSnap.forEach((doc) => {
           const u = { uid: doc.id, ...doc.data() } as UserProfile;
-          if (!allowedEmailSet.has(u.email.toLowerCase())) {
+          if (u.isAccessRevoked === true) {
             const userRegs = allRegs.filter(
               (r) => r.userId === u.uid || r.emailSnapshot?.toLowerCase() === u.email.toLowerCase(),
             );
@@ -153,7 +149,7 @@ export default function ArchivedUsersPage() {
         title="Past members"
         size="lg"
         as="h1"
-        description="People no longer on the access list. They can't sign in, but their event history is kept."
+        description="People no longer allocated to Kaziranga House on the sheet. They can't sign in, but their event history is kept."
       />
 
       {/* Search & Filter Controls */}

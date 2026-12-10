@@ -43,6 +43,8 @@ export interface AccountCardUser {
   rcRegion?: string;
   level?: string;
   programme?: string;
+  /** Academic term from the allocation sheet, e.g. "26DS". */
+  term?: string;
   /** ISO date: "member since". */
   createdAt?: string;
   avatarUrl?: string;
@@ -430,11 +432,21 @@ export function AccountCard({
                 <div className="flex min-w-0 flex-1 flex-col">
                   <p className={cn(SIGN, 'text-[0.55rem] opacity-70')}>Holder</p>
                   <p className={cn(BODY, 'truncate text-[0.85rem] font-semibold')}>{user.email ?? user.name}</p>
-                  {user.programme && (
-                    <>
-                      <p className={cn(SIGN, 'mt-1.5 text-[0.55rem] opacity-70')}>Programme</p>
-                      <p className={cn(BODY, 'truncate text-[0.8rem]')}>{user.programme}</p>
-                    </>
+                  {(user.programme || user.term) && (
+                    <div className="mt-1.5 flex items-baseline gap-3">
+                      {user.programme && (
+                        <div className="min-w-0 flex-1">
+                          <p className={cn(SIGN, 'text-[0.55rem] opacity-70')}>Programme</p>
+                          <p className={cn(BODY, 'truncate text-[0.8rem]')}>{user.programme}</p>
+                        </div>
+                      )}
+                      {user.term && (
+                        <div className="shrink-0">
+                          <p className={cn(SIGN, 'text-[0.55rem] opacity-70')}>Term</p>
+                          <p className={cn(BODY, 'text-[0.8rem]')}>{user.term}</p>
+                        </div>
+                      )}
+                    </div>
                   )}
                   <p className={cn(BODY, 'mt-auto text-[0.66rem] leading-snug opacity-70')}>
                     This pass belongs to the holder named on the front. If found, please return it to Kaziranga House.

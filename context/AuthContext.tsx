@@ -1,15 +1,13 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
-import { normalizeDisplayName } from '@/lib/portal/utils/nameNormalization';
 import { isMockMode, auth, googleProvider, db } from '@/lib/firebase';
 import { clearPageCache } from '@/lib/portal/pageCache';
 import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc, setDoc, updateDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { INITIAL_SUPER_ADMIN_EMAILS } from '@/lib/portal/firebase/mockData';
 import { useToast } from '@/components/portal/ui/Toast';
 import { canViewAs, effectiveScope } from '@/lib/portal/roles';
 import { readViewAs, writeViewAs, type ViewAs } from '@/lib/portal/viewAs';
@@ -27,11 +25,9 @@ interface AuthContextType {
   viewAs: ViewAs | null;
   /** Switch the portal to a lower role (or back to your own). */
   setViewAs: (role: UserRole, community?: string | null) => Promise<void>;
-  deniedEmail: string | null;
   loginError: string | null;
   clearLoginError: () => void;
   loading: boolean;
-  isAccessDenied: boolean;
   loginWithGoogle: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
@@ -81,11 +77,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const toast = useToast();
   const [account, setAccount] = useState<UserProfile | null>(null);
   const [viewAs, setViewAsState] = useState<ViewAs | null>(null);
-  const [deniedEmail, setDeniedEmail] = useState<string | null>(null);
   const [loginError, setLoginError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
-  const [isAccessDenied, setIsAccessDenied] = useState<boolean>(false);
   const router = useRouter();
+  const inFlightVerifyRef = useRef<Map<string, Promise<boolean>>>(new Map());
 
   const clearLoginError = useCallback(() => setLoginError(null), []);
 
@@ -102,16 +97,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const handleFirebaseUserLogin = async (fbUser: FirebaseUser): Promise<boolean> => {
+  const verifyFirebaseUserWithSheet = async (fbUser: FirebaseUser): Promise<boolean> => {
     const email = (fbUser.email || '').trim().toLowerCase();
 
-    // Block any non-IITM account immediately at sign-in: sign out, never record
-    // an access request, and keep the person on /login with a clear message.
+    // Block any non-IITM account immediately at sign-in.
     if (!isIITMEmail(email)) {
       clearLastActive();
       setAccount(null);
-      setIsAccessDenied(false);
-      setDeniedEmail(null);
       setLoginError(
         email
           ? `${email} is not an IIT Madras study account. Use your IITM email (@ds, @es, @mg, @ae… .study.iitm.ac.in).`
@@ -121,72 +113,49 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return false;
     }
 
-    setLoginError(null);
-    const isInitialSuperAdmin = INITIAL_SUPER_ADMIN_EMAILS.some((e) => e.toLowerCase() === email);
+    const token = await fbUser.getIdToken();
+    const res = await fetch('/api/auth/verify-access', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({
+        displayName: fbUser.displayName || '',
+        photoURL: fbUser.photoURL || '',
+      }),
+    });
 
-    // The access list and the profile are asked for together (one round trip,
-    // not two). The profile read may be refused for someone not on the list;
-    // that only matters once they are let in, and then it is read again below.
-    const allowedDocRef = doc(db, 'allowedUsers', email);
-    const userDocRef = doc(db, 'users', fbUser.uid);
-    const [allowedSnap, earlyUserSnap] = await Promise.all([getDoc(allowedDocRef), getDoc(userDocRef).catch(() => null)]);
+    const data = (await res.json().catch(() => null)) as {
+      approved?: boolean;
+      message?: string;
+      profile?: UserProfile;
+    } | null;
 
-    if (!allowedSnap.exists() && !isInitialSuperAdmin) {
-      // Tell the super admins straight away, so they can let the person in
-      // without waiting to be asked. Once per browser session.
-      {
-        try {
-          if (!sessionStorage.getItem(`kz-asked-${email}`)) {
-            sessionStorage.setItem(`kz-asked-${email}`, '1');
-            const token = await fbUser.getIdToken();
-            void fetch('/api/auth/request-access', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
-              body: JSON.stringify({ email, auto: true }),
-            }).catch(() => {});
-          }
-        } catch {
-          // storage or token unavailable: they can still ask from the page
-        }
-      }
-      setIsAccessDenied(true);
-      setDeniedEmail(email);
+    if (!res.ok || !data?.approved) {
+      clearLastActive();
       setAccount(null);
-      router.push('/access-denied');
+      setLoginError(data?.message || 'Access declined. Your email is not approved for Kaziranga House.');
+      await firebaseSignOut(auth).catch(() => {});
       return false;
     }
 
-    setIsAccessDenied(false);
-    setDeniedEmail(null);
-
-    // Ensure initial profile doc exists in Firestore if first login
-    const userSnap = earlyUserSnap ?? (await getDoc(userDocRef));
-
-    if (userSnap.exists()) {
-      // Bookkeeping only: the portal does not wait for it.
-      void updateDoc(userDocRef, { lastLoginAt: new Date().toISOString() }).catch(() => {});
-    } else {
-      const normalizedName = normalizeDisplayName(fbUser.displayName || 'Kaziranga Student');
-      const defaultRole: UserRole = isInitialSuperAdmin ? 'SUPER_ADMIN' : 'USER';
-
-      const newProfile: UserProfile = {
-        uid: fbUser.uid,
-        email: fbUser.email!,
-        name: normalizedName,
-        phone: '',
-        region: '',
-        level: '',
-        programme: '',
-        role: defaultRole,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        lastLoginAt: new Date().toISOString(),
-        avatarUrl: fbUser.photoURL || undefined,
-      };
-
-      await setDoc(userDocRef, newProfile);
+    setLoginError(null);
+    if (data.profile) {
+      setAccount(data.profile);
     }
     return true;
+  };
+
+  const handleFirebaseUserLogin = (fbUser: FirebaseUser): Promise<boolean> => {
+    const existing = inFlightVerifyRef.current.get(fbUser.uid);
+    if (existing) return existing;
+
+    const promise = verifyFirebaseUserWithSheet(fbUser).finally(() => {
+      inFlightVerifyRef.current.delete(fbUser.uid);
+    });
+    inFlightVerifyRef.current.set(fbUser.uid, promise);
+    return promise;
   };
 
   useEffect(() => {
@@ -198,15 +167,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       const unsubscribe = mockStore.subscribe(() => {
         const activeUser = mockStore.getActiveUser();
         if (activeUser) {
-          const isSuperAdminEmail = INITIAL_SUPER_ADMIN_EMAILS.some(
-            (e) => e.toLowerCase() === activeUser.email.toLowerCase()
-          );
-          if (!mockStore.isEmailAllowed(activeUser.email) && !isSuperAdminEmail) {
-            console.warn('[AuthContext] User access revoked in latest allowed list:', activeUser.email);
+          if (activeUser.isAccessRevoked) {
             setAccount(null);
-            setIsAccessDenied(true);
-            setDeniedEmail(activeUser.email);
-            router.push('/access-denied');
+            setLoginError('Access declined. This account is not currently active for Kaziranga House.');
+            router.push('/login');
             return;
           }
           setAccount(activeUser);
@@ -226,7 +190,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       let unsubscribeProfileDoc: Unsubscribe | null = null;
 
-      // Real Firebase Auth Listener with real-time Firestore profile subscription
+      // Real Firebase Auth Listener with Google Sheet verification & real-time profile subscription
       const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser) => {
         setLoading(true);
 
@@ -258,7 +222,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
               (snapshot) => {
                 if (snapshot.exists()) {
                   const liveProfile = { uid: snapshot.id, ...snapshot.data() } as UserProfile;
-                  console.log('[AuthContext] Real-time profile/role update received:', liveProfile.role);
+                  if (liveProfile.isAccessRevoked) {
+                    clearLastActive();
+                    setAccount(null);
+                    setLoginError('Access declined. Your email is no longer active on the Kaziranga House sheet.');
+                    void firebaseSignOut(auth).catch(() => {});
+                    setLoading(false);
+                    return;
+                  }
                   setAccount(liveProfile);
                   handleDemotionCheck(liveProfile.role);
                 }
@@ -271,9 +242,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             );
           } catch (err) {
             console.error('Login error:', err);
-            setIsAccessDenied(true);
+            clearLastActive();
             setAccount(null);
-            router.push('/access-denied');
+            setLoginError('Could not verify your access against the house sheet. Please try again.');
+            await firebaseSignOut(auth).catch(() => {});
             setLoading(false);
           }
         } else {
@@ -291,7 +263,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const loginWithGoogle = async () => {
     setLoading(true);
-    setIsAccessDenied(false);
     setLoginError(null);
 
     if (isMockMode) {
@@ -299,17 +270,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       mockStore.setActiveUser(currentMock);
       setAccount(currentMock);
       setLoading(false);
-      router.push('/dashboard');
       return;
     }
 
     try {
       const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
-        const isAllowed = await handleFirebaseUserLogin(result.user);
-        if (isAllowed) {
-          router.push('/dashboard');
-        }
+        await handleFirebaseUserLogin(result.user);
       }
     } catch (error: any) {
       console.error('Google Sign In Error:', error);
@@ -358,20 +325,30 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const updateProfile = async (data: Partial<UserProfile>) => {
     if (!account) return;
 
+    // Sheet-assigned and identity fields cannot be modified by the user.
+    const updates: Record<string, any> = {
+      ...data,
+      updatedAt: new Date().toISOString(),
+    };
+    delete updates.role;
+    delete updates.email;
+    delete updates.uid;
+    delete updates.createdAt;
+    delete updates.term;
+    delete updates.house;
+    delete updates.region;
+    delete updates.allocatedRegion;
+    delete updates.isAccessRevoked;
+    delete updates.revokedAt;
+    delete updates.revokedBy;
+
     if (isMockMode) {
-      const updated = mockStore.updateUserProfile(account.uid, data);
+      const updated = mockStore.updateUserProfile(account.uid, updates);
       setAccount(updated);
       return;
     }
 
     const docRef = doc(db, 'users', account.uid);
-    const updates = {
-      ...data,
-      updatedAt: new Date().toISOString(),
-    };
-    delete (updates as any).role;
-    delete (updates as any).email;
-
     await updateDoc(docRef, updates);
     setAccount((prev) => (prev ? { ...prev, ...updates } : null));
   };
@@ -457,11 +434,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         realRole: account?.role ?? null,
         viewAs,
         setViewAs,
-        deniedEmail,
         loginError,
         clearLoginError,
         loading,
-        isAccessDenied,
         loginWithGoogle,
         logout,
         updateProfile,

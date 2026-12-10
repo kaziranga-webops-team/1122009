@@ -1,4 +1,4 @@
-import { LayoutDashboard, Calendar, CalendarCog, ClipboardList, Users, Shield, Crown, FileSpreadsheet, History, FolderArchive, PlusCircle, Globe, Megaphone, UsersRound, Ticket, Trophy, HeartHandshake, GraduationCap, RadioTower, type LucideIcon } from 'lucide-react';
+import { LayoutDashboard, Calendar, CalendarCog, ClipboardList, Users, Shield, Crown, History, FolderArchive, PlusCircle, Globe, Megaphone, UsersRound, Ticket, Trophy, HeartHandshake, GraduationCap, RadioTower, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/types/portal';
 import { canManageRoles, canOrganiseEvents, canUsePortalAdmin, writableResources } from '@/lib/portal/permissions';
 
@@ -76,7 +76,7 @@ export function organiseItems(role?: UserRole): NavItem[] {
  * law) and every screen is two clicks away at most:
  *   Events         running events: the list, sign-ups, the numbers
  *   Announcements  telling people: portal posts, the website bar, community pages
- *   People         who is in: members, roles, the access list, contributors, the log
+ *   People         who is in: members, roles, contributors, the log
  *   Website        what the public site shows
  *   Study zone     the Study zone and IITM corner pages of the site
  * Other roles keep Organise and Website (workSection below).
@@ -146,7 +146,6 @@ export const SUPER_ADMIN_HUBS: Hub[] = [
     tabs: [
       { label: 'Overview', href: '/super-admin/dashboard', icon: Crown },
       { label: 'Members & roles', href: '/super-admin/roles', icon: Users },
-      { label: 'Access list', href: '/super-admin/allowed-users', icon: FileSpreadsheet },
       { label: 'Contributors', href: '/admin/contributors', icon: HeartHandshake },
       { label: 'Past members', href: '/super-admin/historical-users', icon: FolderArchive },
       { label: 'Activity log', href: '/super-admin/audit-logs', icon: History },

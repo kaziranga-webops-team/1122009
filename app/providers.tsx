@@ -28,7 +28,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/super-admin") ||
     pathname === "/login" ||
-    pathname === "/access-denied" ||
     pathname.startsWith("/team-invitation") ||
     pathname === "/my-registrations" ||
     pathname === "/notifications" ||

@@ -4,8 +4,7 @@ export const dynamic = 'force-dynamic';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { collection, getDocs, limit, orderBy, query, where } from 'firebase/firestore';
-import { UserPlus } from 'lucide-react';
+import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
 import { isMockMode, db } from '@/lib/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -15,15 +14,6 @@ import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { TenureManager } from '@/components/portal/super-admin/TenureManager';
-import { AddMemberButton } from '@/components/portal/super-admin/AddMember';
-
-interface AccessRequest {
-  id: string;
-  email: string;
-  note?: string;
-  createdAt?: string;
-}
-
 
 const ago = (iso?: string) => {
   const t = iso ? new Date(iso).getTime() : NaN;
@@ -41,20 +31,17 @@ const readable = (action: string) => {
 };
 
 /**
- * The super admin's start page (People → Overview): what is waiting for them
- * first, then the house in numbers and the latest changes. Adding members is
- * the button by the title; everything else is in the sidebar's five places.
+ * The super admin's start page (People → Overview): the house in numbers,
+ * latest changes and active tenure. Access is verified automatically from
+ * the house allocation sheet on sign-in.
  */
 export default function HouseOverviewPage() {
   const { user } = useAuth();
   const router = useRouter();
 
-  const [requests, setRequests] = useState<AccessRequest[]>([]);
   const [members, setMembers] = useState<UserProfile[]>([]);
-  const [allowedCount, setAllowedCount] = useState(0);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
-  const [reload, setReload] = useState(0);
 
   useEffect(() => {
     if (user && user.role !== 'SUPER_ADMIN') {
@@ -67,23 +54,14 @@ export default function HouseOverviewPage() {
       try {
         if (isMockMode) {
           setMembers(mockStore.getUsers());
-          setAllowedCount(mockStore.getAllowedUsers().length);
           setLogs(mockStore.getAuditLogs().slice(0, 6));
           return;
         }
-        const [reqSnap, userSnap, allowedSnap, logSnap] = await Promise.all([
-          getDocs(query(collection(db, 'accessRequests'), where('status', '==', 'PENDING'))),
+        const [userSnap, logSnap] = await Promise.all([
           getDocs(collection(db, 'users')),
-          getDocs(collection(db, 'allowedUsers')),
           getDocs(query(collection(db, 'auditLogs'), orderBy('timestamp', 'desc'), limit(6))),
         ]);
-        setRequests(
-          reqSnap.docs
-            .map((d) => ({ id: d.id, ...(d.data() as Omit<AccessRequest, 'id'>) }))
-            .sort((a, b) => String(b.createdAt).localeCompare(String(a.createdAt)))
-        );
         setMembers(userSnap.docs.map((d) => ({ uid: d.id, ...d.data() }) as UserProfile));
-        setAllowedCount(allowedSnap.size);
         setLogs(logSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as AuditLog));
       } catch (err) {
         console.error('House overview: could not load', err);
@@ -91,13 +69,12 @@ export default function HouseOverviewPage() {
         setLoading(false);
       }
     })();
-  }, [user, router, reload]);
+  }, [user, router]);
 
   if (!user || user.role !== 'SUPER_ADMIN') return null;
 
   const count = (role: UserProfile['role']) => members.filter((m) => m.role === role && !m.isAccessRevoked).length;
   const numbers = [
-    { label: 'On the access list', value: allowedCount, href: '/super-admin/allowed-users' },
     { label: 'Members signed up', value: members.filter((m) => !m.isAccessRevoked).length, href: '/super-admin/roles' },
     { label: 'RCs', value: count('RC'), href: '/super-admin/roles' },
     { label: 'Community heads', value: count('COMMUNITY_HEAD'), href: '/super-admin/roles' },
@@ -109,55 +86,14 @@ export default function HouseOverviewPage() {
       <SuperAdminNavTabs />
 
       <div className="space-y-8">
-        <SectionHeading title="House overview" size="lg" as="h1" actions={<AddMemberButton onAdded={() => setReload((n) => n + 1)} />} />
-
-        {/* ─── Needs you ─── */}
-        <section aria-labelledby="needs-you">
-          <h2 id="needs-you" className="mb-3 text-[1.0625rem] font-semibold text-ink">
-            Needs you
-            {requests.length > 0 && (
-              <span className="ml-2 rounded-full bg-signal-warn/15 px-2 py-0.5 text-[0.8125rem] font-semibold text-signal-warn">
-                {requests.length}
-              </span>
-            )}
-          </h2>
-          <Card elevation={1}>
-            {loading ? (
-              <div className="p-4">
-                <RowSkeleton />
-              </div>
-            ) : requests.length === 0 ? (
-              <p className="px-5 py-4 text-[0.9375rem] text-ink-muted">Nothing waiting. No one has asked for access.</p>
-            ) : (
-              <ul className="divide-y divide-hairline">
-                {requests.map((r) => (
-                  <li key={r.id} className="flex flex-col gap-3 px-5 py-4 sm:flex-row sm:items-center">
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate font-mono text-[0.9rem] text-ink">{r.email}</p>
-                      <p className="text-[0.8125rem] text-ink-muted">
-                        Asked for access {ago(r.createdAt)}
-                        {r.note ? ` · “${r.note}”` : ''}
-                      </p>
-                    </div>
-                    <Link
-                      href={`/super-admin/allowed-users?email=${encodeURIComponent(r.email)}`}
-                      className="inline-flex h-10 shrink-0 items-center justify-center gap-2 rounded-xl bg-brand px-4 text-[0.875rem] font-semibold text-brand-contrast"
-                    >
-                      <UserPlus className="h-4 w-4" aria-hidden /> Add to access list
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-        </section>
+        <SectionHeading title="House overview" size="lg" as="h1" />
 
         {/* ─── The house in numbers ─── */}
         <section aria-labelledby="numbers">
           <h2 id="numbers" className="mb-3 text-[1.0625rem] font-semibold text-ink">
             The house in numbers
           </h2>
-          <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-hairline bg-surface-raised shadow-e-1 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="grid grid-cols-2 overflow-hidden rounded-2xl border border-hairline bg-surface-raised shadow-e-1 sm:grid-cols-2 lg:grid-cols-4">
             {numbers.map((n) => (
               <Link key={n.label} href={n.href} className="border-b border-r border-hairline p-4 transition-colors hover:bg-surface-sunken/60">
                 <dt className="text-[0.8125rem] text-ink-muted">{n.label}</dt>

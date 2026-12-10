@@ -12,12 +12,11 @@ import { isMockMode, db } from '@/lib/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { CheckCircle2, Lock, User, Phone, MapPin, GraduationCap, BookOpen, AlertCircle, Users, Plus, X, Mail, Loader2, Info, ArrowLeft, Check, Edit3, ExternalLink } from 'lucide-react';
-import { setDoc, updateDoc, increment, doc, getDoc, collection } from 'firebase/firestore';
+import { setDoc, updateDoc, increment, doc, collection } from 'firebase/firestore';
 import { getRegistrationRef, getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import { TeamStatusPanel } from './TeamStatusPanel';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { cn } from '@/lib/utils';
-import { REGIONS } from '@/lib/portal/regions';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 
 /** A registration that has just been made (not an edit): enough to print its ticket. */
@@ -117,9 +116,6 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     const userPhone = normalizePhone(user.phone);
     const formPhone = normalizePhone(phone);
 
-    const userRegion = normalizeText(user.region);
-    const formRegion = normalizeText(region);
-
     const userLevel = normalizeText(user.level);
     const formLevel = normalizeText(level);
 
@@ -128,22 +124,10 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
     return (
       formPhone !== userPhone ||
-      formRegion !== userRegion ||
       formLevel !== userLevel ||
       formProgramme !== userProgramme
     );
-  }, [user, phone, region, level, programme]);
-
-  const availableRegions = useMemo(() => {
-    const defaultList: string[] = [...REGIONS];
-    const list = [...defaultList];
-    if (user?.region && !list.includes(user.region)) list.push(user.region);
-    if (existingRegistration?.regionSnapshot && !list.includes(existingRegistration.regionSnapshot)) {
-      list.push(existingRegistration.regionSnapshot);
-    }
-    if (region && !list.includes(region)) list.push(region);
-    return Array.from(new Set(list));
-  }, [user?.region, existingRegistration?.regionSnapshot, region]);
+  }, [user, phone, level, programme]);
 
   const availableLevels = useMemo(() => {
     const defaultList = ['Foundation', 'Diploma', 'Degree'];
@@ -177,7 +161,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   useEffect(() => {
     if (existingRegistration) {
       setPhone(existingRegistration.phoneSnapshot || user?.phone || '');
-      setRegion(existingRegistration.regionSnapshot || user?.region || '');
+      setRegion(existingRegistration.regionSnapshot || user?.region || user?.allocatedRegion || '');
       setLevel(existingRegistration.levelSnapshot || user?.level || '');
       setProgramme(existingRegistration.programmeSnapshot || user?.programme || '');
       if (existingRegistration.customAnswers) {
@@ -190,7 +174,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       }
     } else if (user) {
       setPhone(user.phone || '');
-      setRegion(user.region || '');
+      setRegion(user.region || user.allocatedRegion || '');
       setLevel(user.level || '');
       setProgramme(user.programme || '');
       setSubmissionAnswers({});
@@ -238,21 +222,32 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       return;
     }
 
-    // Instant validation against allowed users
+    // Instant validation against the house allocation sheet
     setIsVerifyingEmail(true);
     setTeammateError(null);
     try {
       let isAllowed = false;
+      let reason = '';
       if (isMockMode) {
         isAllowed = mockStore.isEmailAllowed(email);
       } else {
-        const allowedDocRef = doc(db, 'allowedUsers', email);
-        const allowedSnap = await getDoc(allowedDocRef);
-        isAllowed = allowedSnap.exists();
+        const { getAuth } = await import('firebase/auth');
+        const idToken = await getAuth().currentUser?.getIdToken();
+        if (!idToken) {
+          setTeammateError('Please sign in again to verify teammate emails.');
+          setIsVerifyingEmail(false);
+          return;
+        }
+        const res = await fetch(`/api/auth/check-member?email=${encodeURIComponent(email)}`, {
+          headers: { Authorization: `Bearer ${idToken}` },
+        });
+        const checkData = await res.json().catch(() => null);
+        isAllowed = Boolean(res.ok && checkData?.allowed);
+        reason = checkData?.reason || '';
       }
 
       if (!isAllowed) {
-        setTeammateError('Either it is an invalid email or it is not an email associated with Kaziranga.');
+        setTeammateError(reason || 'Either it is an invalid email or it is not an email associated with Kaziranga.');
         setIsVerifyingEmail(false);
         return;
       }
@@ -283,7 +278,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     }
 
     if (!region.trim()) {
-      setError('Please select your region.');
+      setError('Your region is missing from your synced house record. Please contact the house council.');
       return;
     }
     if (!level.trim()) {
@@ -601,10 +596,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
           }
         }
 
-        // Update user profile
+        // Update editable user profile fields (region is synced from the house sheet)
         await updateProfile({
           phone: validated.phone,
-          region: validated.region,
           level: validated.level,
           programme: validated.programme,
         });
@@ -944,25 +938,19 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
               />
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:[&>div:last-child]:col-span-2">
-              {/* Region */}
-              <div>
-                <label className="block text-caption font-bold text-ink mb-1">
-                  Region <span className="text-signal-danger">*</span>
-                </label>
-                <select
-                  value={region}
-                  onChange={(e) => setRegion(e.target.value)}
-                  className="ed-field ed-select"
-                  required
-                >
-                  <option value="" disabled>Select Region</option>
-                  {availableRegions.map((r) => (
-                    <option key={r} value={r}>{r}</option>
-                  ))}
-                </select>
+            {/* Region (locked to house allocation sheet) */}
+            <div>
+              <label className="flex items-center gap-1.5 text-caption font-bold text-ink mb-1">
+                <span>Region</span>
+                <Lock className="w-3 h-3 text-ink-faint" aria-hidden />
+              </label>
+              <div className="ed-field flex items-center justify-between gap-2 bg-surface-sunken text-ink-muted cursor-not-allowed">
+                <span className="truncate font-medium text-ink">{user.allocatedRegion || region || '—'}</span>
+                <span className="text-micro text-ink-faint shrink-0">Synced from house sheet</span>
               </div>
+            </div>
 
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {/* Level */}
               <div>
                 <label className="block text-caption font-bold text-ink mb-1">

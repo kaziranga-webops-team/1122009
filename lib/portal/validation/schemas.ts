@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import { isValidUrl } from '@/lib/portal/utils/urlValidation';
-import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 export const userProfileSchema = z.object({
   phone: z
@@ -9,7 +8,7 @@ export const userProfileSchema = z.object({
     .regex(/^(\+\d{1,3}[- ]?)?\d{10}$/, {
       message: 'Please enter a valid 10-digit phone number (e.g. 9876543210 or +919876543210)',
     }),
-  region: z.string().min(1, 'Region is required'),
+  region: z.string().optional(),
   level: z.string().min(1, 'Academic Level is required'),
   programme: z.string().min(1, 'Programme is required'),
 });
@@ -115,12 +114,3 @@ export const registrationSchema = z.object({
   teamInvitationId: z.string().optional(),
   teammateEmails: z.array(z.string().email()).optional(),
 });
-
-export const allowedUserEmailSchema = z
-  .string()
-  .trim()
-  .toLowerCase()
-  .email('Invalid email address')
-  .refine((val) => isIITMEmail(val), {
-    message: 'Must be an official IITM study email (@ds, @es, @mg, @ae… .study.iitm.ac.in)',
-  });

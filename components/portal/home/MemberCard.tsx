@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchCouncil, getCachedCouncil } from '@/lib/api';
 import { joinNames, rcsByRegion } from '@/lib/rcs';
-import Link from 'next/link';
 import { RegionArt, REGION_THEMES } from './RegionArt';
 import { toRegion } from '@/lib/portal/regions';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
@@ -57,13 +56,7 @@ export const MemberCard: React.FC<MemberCardProps> = ({ user, role, tenure = '20
     .filter(Boolean)
     .join(', ');
 
-  const regionLine = region ? (
-    region
-  ) : (
-    <Link href="/dashboard/profile" className="underline underline-offset-2">
-      Add your city
-    </Link>
-  );
+  const regionLine = region || '—';
 
   return (
     <article

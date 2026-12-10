@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 /** Every crawler, AI crawlers included, may read the public site; the portal and its API stay out of results. */
 export default function robots(): MetadataRoute.Robots {
-  const disallow = ["/admin", "/super-admin", "/dashboard", "/api/", "/login", "/access-denied"];
+  const disallow = ["/admin", "/super-admin", "/dashboard", "/api/", "/login"];
   return {
     rules: [
       { userAgent: "*", allow: "/", disallow },

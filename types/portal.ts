@@ -24,6 +24,12 @@ export interface UserProfile {
   councilMemberId?: string | null;
   /** Communities (slugs from lib/communities.ts) a COMMUNITY_HEAD runs. */
   communitySlugs?: string[];
+  /** Academic term from the house allocation sheet (e.g. "26DS"). Unchangeable by the member. */
+  term?: string;
+  /** Allocated house from the sheet (e.g. "Kaziranga House"). Unchangeable by the member. */
+  house?: string;
+  /** Raw Allocated_Region from the sheet (e.g. "Chandigarh Region"). Unchangeable by the member. */
+  allocatedRegion?: string;
   /** For an RC: the region they coordinate. Set by a super admin with the role. */
   rcRegion?: string;
   isAccessRevoked?: boolean;
@@ -228,12 +234,6 @@ export interface Winner {
   updatedAt: any;
 }
 
-export interface AllowedUser {
-  email: string;
-  importBatchId: string;
-  importedAt: string;
-}
-
 export interface NotificationItem {
   id: string;
   userId: string; // Target user or 'GLOBAL'
@@ -256,14 +256,4 @@ export interface AuditLog {
   target: string;
   timestamp: string;
   metadata?: Record<string, any>;
-}
-
-export interface SpreadsheetParseResult {
-  validRows: string[];
-  invalidRows: { row: number; email: string; reason: string }[];
-  duplicateCount: number;
-  totalParsed: number;
-  addedCount?: number;
-  retainedCount?: number;
-  deactivatedCount?: number;
 }

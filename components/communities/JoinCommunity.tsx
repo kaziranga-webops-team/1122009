@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence } from "framer-motion";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Loader2, LogIn, Users } from "lucide-react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Check, Loader2, Lock, LogIn, Users } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import BottomSheet from "@/components/kz/BottomSheet";
 import CommunityPatch from "@/components/communities/CommunityPatch";
@@ -127,8 +127,13 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
   // Dark patches (ink) would vanish as an accent on white; use the house red there.
   const accent = c.bg === "#1c130c" || c.bg === "#0a3b2f" ? "#c8102e" : c.bg === "#f6b51e" || c.bg === "#f08a24" ? "#9c5d14" : c.bg;
 
+  const lockedRegion = useMemo(
+    () => (JOIN_REGIONS as readonly string[]).find((r) => r.toLowerCase() === (user?.region ?? "").trim().toLowerCase()) ?? "",
+    [user?.region]
+  );
+
   const [name, setName] = useState(user?.name ?? "");
-  const [region, setRegion] = useState(() => (JOIN_REGIONS as readonly string[]).find((r) => r.toLowerCase() === (user?.region ?? "").trim().toLowerCase()) ?? "");
+  const [region, setRegion] = useState(() => lockedRegion);
   const [phone, setPhone] = useState(user?.phone ?? "");
   const [extra, setExtra] = useState<JoinAnswers["extra"]>(() => Object.fromEntries(ALL_QUESTIONS.map((q) => [q.id, q.type === "checkboxes" ? [] : ""])));
   const [declarations, setDeclarations] = useState<boolean[]>(DECLARATIONS.map(() => false));
@@ -147,6 +152,10 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
       headingRef.current?.focus({ preventScroll: true });
     });
   };
+
+  useEffect(() => {
+    if (lockedRegion) setRegion(lockedRegion);
+  }, [lockedRegion]);
 
   useEffect(() => {
     if (!redirect) return;
@@ -170,7 +179,7 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
         if (!f) return;
         setCommunities(Array.from(new Set([...(f.communities ?? []), ...(c.slug ? [c.slug] : [])])));
         if (f.name) setName(f.name);
-        if (f.region) setRegion(f.region);
+        if (!lockedRegion && f.region) setRegion(f.region);
         if (f.phone) setPhone(f.phone);
         if (f.extra) setExtra((x) => ({ ...x, ...f.extra }));
       })
@@ -178,7 +187,7 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
     return () => {
       alive = false;
     };
-  }, [c.slug]);
+  }, [c.slug, lockedRegion]);
 
   // WhatsApp group links of every community, for the "you're in" step.
   const [links, setLinks] = useState<Record<string, string>>({});
@@ -341,13 +350,22 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
 
           <div className="grid gap-5 sm:grid-cols-2">
             <div>
-              <Label htmlFor="join-region">Region</Label>
-              <select id="join-region" value={region} onChange={(e) => setRegion(e.target.value)} aria-invalid={!!errors.region} aria-describedby="join-region-err" className={`${inputCls} appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c130c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>
-                <option value="">Choose</option>
-                {JOIN_REGIONS.map((r) => (
-                  <option key={r}>{r}</option>
-                ))}
-              </select>
+              <Label htmlFor={lockedRegion ? undefined : "join-region"}>
+                Region{lockedRegion ? " (from house sheet)" : ""}
+              </Label>
+              {lockedRegion ? (
+                <p className="flex h-12 items-center justify-between gap-2 truncate rounded-[12px] bg-[#1c130c]/[0.05] px-4 text-[1rem] text-[#4a3a29]">
+                  <span className="truncate">{lockedRegion}</span>
+                  <Lock size={15} className="shrink-0 text-[#5e4a35]/70" aria-hidden="true" />
+                </p>
+              ) : (
+                <select id="join-region" value={region} onChange={(e) => setRegion(e.target.value)} aria-invalid={!!errors.region} aria-describedby="join-region-err" className={`${inputCls} appearance-none bg-[length:16px] bg-[right_1rem_center] bg-no-repeat pr-10`} style={{ backgroundImage: "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%231c130c' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E\")" }}>
+                  <option value="">Choose</option>
+                  {JOIN_REGIONS.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              )}
               <Err id="join-region-err" text={errors.region} />
             </div>
             <div>

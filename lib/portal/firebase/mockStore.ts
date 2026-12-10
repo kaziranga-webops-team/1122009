@@ -1,10 +1,10 @@
-import { AllowedUser, AuditLog, EventItem, NotificationItem, Registration, UserProfile, UserRole, Tenure, TeamInvitation } from '@/types/portal';
-import { INITIAL_ALLOWED_USERS, INITIAL_AUDIT_LOGS, INITIAL_EVENTS, INITIAL_EVENT_GROUPS, INITIAL_NOTIFICATIONS, INITIAL_REGISTRATIONS, INITIAL_USERS, INITIAL_TENURES } from './mockData';
+import { AuditLog, EventItem, NotificationItem, Registration, UserProfile, UserRole, Tenure, TeamInvitation } from '@/types/portal';
+import { INITIAL_AUDIT_LOGS, INITIAL_EVENTS, INITIAL_EVENT_GROUPS, INITIAL_NOTIFICATIONS, INITIAL_REGISTRATIONS, INITIAL_USERS, INITIAL_TENURES } from './mockData';
 import { formatRoleName } from '../utils/roleFormatter';
+import { isIITMEmail } from '../utils/emailValidation';
 
 class MockStore {
   private users: UserProfile[];
-  private allowedUsers: AllowedUser[];
   private events: EventItem[];
   private registrations: Registration[];
   private notifications: NotificationItem[];
@@ -29,7 +29,6 @@ class MockStore {
         this.users = [...INITIAL_USERS];
       }
 
-      this.allowedUsers = JSON.parse(localStorage.getItem('kazi_allowed_users') || 'null') || INITIAL_ALLOWED_USERS;
       const storedEvents = JSON.parse(localStorage.getItem('kazi_events') || 'null');
       if (storedEvents && Array.isArray(storedEvents)) {
         const existingEventIds = new Set(storedEvents.map((e: EventItem) => e.id));
@@ -82,7 +81,6 @@ class MockStore {
       }
     } else {
       this.users = [...INITIAL_USERS];
-      this.allowedUsers = [...INITIAL_ALLOWED_USERS];
       this.events = INITIAL_EVENTS.map((e) => ({
         ...e,
         hasBeenPublished: e.hasBeenPublished ?? (e.status === 'PUBLISHED'),
@@ -99,7 +97,6 @@ class MockStore {
   private save() {
     if (typeof window !== 'undefined') {
       localStorage.setItem('kazi_users', JSON.stringify(this.users));
-      localStorage.setItem('kazi_allowed_users', JSON.stringify(this.allowedUsers));
       localStorage.setItem('kazi_events', JSON.stringify(this.events));
       localStorage.setItem('kazi_registrations', JSON.stringify(this.registrations));
       localStorage.setItem('kazi_notifications', JSON.stringify(this.notifications));
@@ -136,7 +133,9 @@ class MockStore {
 
   public isEmailAllowed(email: string): boolean {
     const cleanEmail = email.trim().toLowerCase();
-    return this.allowedUsers.some((u) => u.email.trim().toLowerCase() === cleanEmail);
+    const existing = this.users.find((u) => u.email.trim().toLowerCase() === cleanEmail);
+    if (existing?.isAccessRevoked) return false;
+    return Boolean(existing) || isIITMEmail(cleanEmail);
   }
 
   // Users
@@ -156,9 +155,23 @@ class MockStore {
   public updateUserProfile(uid: string, updates: Partial<UserProfile>): UserProfile {
     const index = this.users.findIndex((u) => u.uid === uid);
     if (index !== -1) {
+      const {
+        term: _t,
+        house: _h,
+        region: _r,
+        allocatedRegion: _ar,
+        role: _role,
+        email: _e,
+        uid: _uid,
+        createdAt: _ca,
+        isAccessRevoked: _rev,
+        revokedAt: _ra,
+        revokedBy: _rb,
+        ...editableUpdates
+      } = updates;
       this.users[index] = {
         ...this.users[index],
-        ...updates,
+        ...editableUpdates,
         updatedAt: new Date().toISOString(),
       };
       if (this.activeUser && this.activeUser.uid === uid) {
@@ -210,221 +223,11 @@ class MockStore {
     return updatedUser;
   }
 
-  // Allowed Users
-  public getAllowedUsers(): AllowedUser[] {
-    return this.allowedUsers;
-  }
-
-  public removeAllowedUser(email: string, actorUser: UserProfile): { success: boolean; email: string } {
-    const cleanEmail = email.trim().toLowerCase();
-    const prevCount = this.allowedUsers.length;
-    this.allowedUsers = this.allowedUsers.filter((u) => u.email.trim().toLowerCase() !== cleanEmail);
-
-    const targetUserIdx = this.users.findIndex((u) => u.email.trim().toLowerCase() === cleanEmail);
-    if (targetUserIdx !== -1) {
-      this.users[targetUserIdx] = {
-        ...this.users[targetUserIdx],
-        isAccessRevoked: true,
-        revokedAt: new Date().toISOString(),
-        revokedBy: actorUser.email,
-        updatedAt: new Date().toISOString(),
-      };
-    } else {
-      // Create user profile record for revoked user so it is tracked in archived list
-      const rawName = cleanEmail.split('@')[0].replace(/[._]/g, ' ');
-      const formattedName = rawName.replace(/\b\w/g, (l) => l.toUpperCase());
-      const newArchivedUser: UserProfile = {
-        uid: 'user_' + Date.now(),
-        email: cleanEmail,
-        name: formattedName,
-        phone: '',
-        region: 'Unassigned',
-        level: 'Foundation',
-        programme: 'BS Degree',
-        role: 'USER',
-        isAccessRevoked: true,
-        revokedAt: new Date().toISOString(),
-        revokedBy: actorUser.email,
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        lastLoginAt: '',
-      };
-      this.users.push(newArchivedUser);
-    }
-
-    // If revoked user was active user, clear session
-    if (this.activeUser && this.activeUser.email.trim().toLowerCase() === cleanEmail) {
-      this.activeUser = null;
-    }
-
-    this.addAuditLog({
-      actorUserId: actorUser.uid,
-      actorEmail: actorUser.email,
-      action: 'USER_ACCESS_REVOKED',
-      target: cleanEmail,
-      timestamp: new Date().toISOString(),
-      metadata: {
-        revokedEmail: cleanEmail,
-        previousAllowedCount: prevCount,
-        newAllowedCount: this.allowedUsers.length,
-      },
-    });
-
-    this.save();
-    return { success: true, email: cleanEmail };
-  }
-
-  public replaceAllowedUsers(
-    newEmails: string[],
-    actorUser: UserProfile,
-    filename: string
-  ): {
-    total: number;
-    batchId: string;
-    addedCount: number;
-    retainedCount: number;
-    deactivatedCount: number;
-  } {
-    const batchId = 'batch_' + Date.now();
-    const importedAt = new Date().toISOString();
-
-    const currentEmailSet = new Set(this.allowedUsers.map((u) => u.email.trim().toLowerCase()));
-    const newEmailSet = new Set(newEmails.map((e) => e.trim().toLowerCase()));
-
-    let addedCount = 0;
-    let retainedCount = 0;
-    let deactivatedCount = 0;
-
-    newEmailSet.forEach((email) => {
-      if (currentEmailSet.has(email)) {
-        retainedCount++;
-      } else {
-        addedCount++;
-      }
-    });
-
-    currentEmailSet.forEach((email) => {
-      if (!newEmailSet.has(email)) {
-        deactivatedCount++;
-      }
-    });
-
-    const previousCount = this.allowedUsers.length;
-    this.allowedUsers = Array.from(newEmailSet).map((email) => ({
-      email,
-      importBatchId: batchId,
-      importedAt,
-    }));
-
-    // Update isAccessRevoked flag on existing users
-    this.users = this.users.map((u) => {
-      const cleanEmail = u.email.trim().toLowerCase();
-      if (!newEmailSet.has(cleanEmail)) {
-        return {
-          ...u,
-          isAccessRevoked: true,
-          revokedAt: importedAt,
-          revokedBy: actorUser.email,
-          updatedAt: importedAt,
-        };
-      } else if (u.isAccessRevoked) {
-        return {
-          ...u,
-          isAccessRevoked: false,
-          revokedAt: undefined,
-          revokedBy: undefined,
-          updatedAt: importedAt,
-        };
-      }
-      return u;
-    });
-
-    // Ensure all deactivated emails have a user entry
-    currentEmailSet.forEach((email) => {
-      if (!newEmailSet.has(email)) {
-        const exists = this.users.some((u) => u.email.trim().toLowerCase() === email);
-        if (!exists) {
-          const rawName = email.split('@')[0].replace(/[._]/g, ' ');
-          const formattedName = rawName.replace(/\b\w/g, (l) => l.toUpperCase());
-          this.users.push({
-            uid: 'user_' + Math.random().toString(36).substr(2, 9),
-            email,
-            name: formattedName,
-            phone: '',
-            region: 'Unassigned',
-            level: 'Foundation',
-            programme: 'BS Degree',
-            role: 'USER',
-            isAccessRevoked: true,
-            revokedAt: importedAt,
-            revokedBy: actorUser.email,
-            createdAt: importedAt,
-            updatedAt: importedAt,
-            lastLoginAt: '',
-          });
-        }
-      }
-    });
-
-    // Check if active user is still allowed
-    if (this.activeUser && !this.isEmailAllowed(this.activeUser.email)) {
-      this.activeUser = null;
-    }
-
-    // Automatically send in-app notification to all active Admins
-    const activeAdmins = this.users.filter(
-      (u) =>
-        (u.role === 'ADMIN' || u.role === 'SUPER_ADMIN') &&
-        this.isEmailAllowed(u.email)
-    );
-
-    activeAdmins.forEach((admin) => {
-      this.addNotification({
-        userId: admin.uid,
-        title: 'Allowed User List Updated',
-        message: `The latest allowed-user list (${filename}) has been uploaded and is now active. (${newEmails.length} active users, +${addedCount} added, -${deactivatedCount} deactivated).`,
-        type: 'INFO',
-        linkUrl: '/super-admin/allowed-users',
-      });
-    });
-
-    this.addAuditLog({
-      actorUserId: actorUser.uid,
-      actorEmail: actorUser.email,
-      action: 'ALLOWED_USERS_SYNCHRONIZED',
-      target: 'allowedUsers Collection',
-      timestamp: importedAt,
-      metadata: {
-        totalValidEmails: newEmails.length,
-        replacedPreviousCount: previousCount,
-        addedCount,
-        retainedCount,
-        deactivatedCount,
-        filename,
-        batchId,
-      },
-    });
-
-    this.save();
-    return {
-      total: newEmails.length,
-      batchId,
-      addedCount,
-      retainedCount,
-      deactivatedCount,
-    };
-  }
-
   public getHistoricalUsers(): {
     formerUsers: { user: UserProfile; eventRegistrationsCount: number; registrations: Registration[] }[];
     pastUsers: { user: UserProfile; eventRegistrationsCount: number; registrations: Registration[] }[];
   } {
-    const allowedEmailSet = new Set(this.allowedUsers.map((u) => u.email.trim().toLowerCase()));
-    
-    // Users in database who are NOT in current allowed list
-    const historicalList = this.users.filter(
-      (u) => !allowedEmailSet.has(u.email.trim().toLowerCase())
-    );
+    const historicalList = this.users.filter((u) => Boolean(u.isAccessRevoked));
 
     const formerUsers: { user: UserProfile; eventRegistrationsCount: number; registrations: Registration[] }[] = [];
     const pastUsers: { user: UserProfile; eventRegistrationsCount: number; registrations: Registration[] }[] = [];
@@ -677,7 +480,6 @@ class MockStore {
     if (formData.phone && formData.phone !== user.phone) {
       this.updateUserProfile(user.uid, {
         phone: formData.phone,
-        region: formData.region,
         level: formData.level,
         programme: formData.programme,
       });
@@ -1018,7 +820,7 @@ class MockStore {
       this.addAuditLog({
         actorUserId: actorUser.uid,
         actorEmail: actorUser.email,
-        action: 'ALLOWED_USERS_IMPORTED',
+        action: 'TENURE_CREATED',
         target: `Tenure (${tenure.id})`,
         timestamp: new Date().toISOString(),
         metadata: { displayName: tenure.displayName, active: tenure.active }

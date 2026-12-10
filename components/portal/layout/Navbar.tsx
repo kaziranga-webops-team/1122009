@@ -79,7 +79,7 @@ export const Navbar: React.FC = () => {
 
   const openSearch = () => window.dispatchEvent(new CustomEvent('open-command-palette'));
 
-  if (pathname === '/login' || pathname === '/access-denied' || !user) return null;
+  if (pathname === '/login' || !user) return null;
 
   return (
     <header className="sticky top-0 z-30 -mx-4 flex h-14 items-center gap-2 border-b border-hairline bg-surface px-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">

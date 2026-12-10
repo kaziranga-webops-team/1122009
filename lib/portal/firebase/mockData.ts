@@ -1,20 +1,5 @@
-import { AllowedUser, AuditLog, EventItem, NotificationItem, Registration, UserProfile } from '@/types/portal';
+import { AuditLog, EventItem, NotificationItem, Registration, UserProfile } from '@/types/portal';
 import { SEED_EVENTS, SEED_GROUPS, SEED_NOTIFICATIONS, SEED_REGISTRATIONS, SEED_USERS } from './mockSeed';
-
-export const INITIAL_SUPER_ADMIN_EMAILS = [
-  '24f2002110@ds.study.iitm.ac.in',
-  '25f2002531@ds.study.iitm.ac.in',
-];
-
-export const INITIAL_ALLOWED_USERS: AllowedUser[] = [
-  { email: '24f2002110@ds.study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: '25f2002531@ds.study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: 'admin@study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: 'student1@study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: 'student2@study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: 'student3@study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-  { email: 'kaziranga.head@study.iitm.ac.in', importBatchId: 'initial_seed', importedAt: new Date().toISOString() },
-];
 
 export const INITIAL_USERS: UserProfile[] = [
   {
@@ -22,7 +7,10 @@ export const INITIAL_USERS: UserProfile[] = [
     email: '24f2002110@ds.study.iitm.ac.in',
     name: 'Amrutanshu Sahoo',
     phone: '+91 9876543210',
+    term: '26DS',
+    house: 'Kaziranga House',
     region: 'Kolkata',
+    allocatedRegion: 'Kolkata Region',
     level: 'Diploma',
     programme: 'Data Science',
     role: 'SUPER_ADMIN',
@@ -36,7 +24,10 @@ export const INITIAL_USERS: UserProfile[] = [
     email: '25f2002531@ds.study.iitm.ac.in',
     name: 'Ananya Sharma',
     phone: '+91 9123456789',
+    term: '26DS',
+    house: 'Kaziranga House',
     region: 'Chennai',
+    allocatedRegion: 'Chennai Region',
     level: 'Degree',
     programme: 'BS Data Science & Applications',
     role: 'SUPER_ADMIN',
@@ -435,7 +426,6 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     action: 'SYSTEM_BOOTSTRAP',
     target: 'SUPER_ADMIN_ROLES',
     timestamp: new Date(Date.now() - 30 * 86400000).toISOString(),
-    metadata: { initialSuperAdmins: INITIAL_SUPER_ADMIN_EMAILS },
   },
   {
     id: 'log_002',
@@ -445,15 +435,6 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
     target: 'user_admin_1 (admin@study.iitm.ac.in)',
     timestamp: new Date(Date.now() - 20 * 86400000).toISOString(),
     metadata: { oldRole: 'USER', newRole: 'ADMIN' },
-  },
-  {
-    id: 'log_003',
-    actorUserId: 'user_super_admin_2',
-    actorEmail: '25f2002531@ds.study.iitm.ac.in',
-    action: 'ALLOWED_USERS_IMPORTED',
-    target: 'allowedUsers Collection',
-    timestamp: new Date(Date.now() - 10 * 86400000).toISOString(),
-    metadata: { count: 7, batchId: 'initial_seed' },
   },
 ];
 
