@@ -69,12 +69,11 @@ export async function POST(req: NextRequest) {
     const cleanEmail = email.trim().toLowerCase();
     const cleanNote = typeof note === 'string' ? note.trim().slice(0, 500) : '';
 
-    // Anyone turned away at sign-in is recorded, so the super admin hears of
-    // every attempt; only study accounts can ask in their own words.
+    // Only official IITM study accounts may create access requests.
     const studyEmail = isIITMEmail(cleanEmail);
-    if (!studyEmail && !auto) {
+    if (!studyEmail) {
       return NextResponse.json(
-        { success: false, error: 'Access requests are restricted to official IITM study email accounts (@study.iitm.ac.in).' },
+        { success: false, error: 'Access requests are restricted to official IITM study email accounts (@ds, @es, @mg, @ae… .study.iitm.ac.in).' },
         { status: 403 }
       );
     }

@@ -2,6 +2,7 @@
 
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 export async function POST(req: NextRequest) {
   try {
@@ -80,9 +81,13 @@ export async function POST(req: NextRequest) {
         continue;
       }
 
-      // Teammates must be on the house's access list, like everyone who signs in.
+      // Teammates must be IITM study accounts on the house's access list.
       if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
         errors.push(`${email}: Not a valid email address.`);
+        continue;
+      }
+      if (!isIITMEmail(cleanEmail)) {
+        errors.push(`${cleanEmail}: Must be an IITM study email (@...study.iitm.ac.in).`);
         continue;
       }
       const allowed = await adminDb.collection('allowedUsers').doc(cleanEmail).get();

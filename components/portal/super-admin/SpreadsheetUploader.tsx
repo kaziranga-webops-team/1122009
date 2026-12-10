@@ -5,6 +5,7 @@ import Papa from 'papaparse';
 import * as XLSX from 'xlsx';
 import { SpreadsheetParseResult } from '@/types/portal';
 import { allowedUserEmailSchema } from '@/lib/portal/validation/schemas';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 import { Upload, FileSpreadsheet, AlertCircle, X, FileText, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/portal/ui/Button';
 
@@ -141,8 +142,8 @@ export const SpreadsheetUploader: React.FC<SpreadsheetUploaderProps> = ({ onPars
         if (!validation.success) {
           const reason = !trimmed.includes('@')
             ? 'Invalid email format'
-            : !trimmed.endsWith('study.iitm.ac.in')
-              ? 'Non-IITM domain (must end with study.iitm.ac.in)'
+            : !isIITMEmail(trimmed)
+              ? 'Non-IITM domain (must be @...study.iitm.ac.in)'
               : 'Invalid IITM study email';
           invalidRows.push({ row: idx + 2, email: rawVal, reason });
           return;
@@ -159,7 +160,7 @@ export const SpreadsheetUploader: React.FC<SpreadsheetUploaderProps> = ({ onPars
 
       if (validRows.length === 0) {
         throw new Error(
-          'No valid IITM student emails (ending with study.iitm.ac.in) found in the spreadsheet.',
+          'No valid IITM student emails (@ds, @es, @mg, @ae… .study.iitm.ac.in) found in the spreadsheet.',
         );
       }
 

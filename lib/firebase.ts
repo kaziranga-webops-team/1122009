@@ -99,6 +99,16 @@ function makeDb(a: FirebaseApp): Firestore {
 
 export const db = app ? makeDb(app) : (null as unknown as Firestore);
 export const googleProvider = new GoogleAuthProvider();
+// `hd: '*'` hides consumer @gmail.com accounts in Google's account picker while
+// keeping all Workspace domains (@ds.study.iitm.ac.in, @es.study.iitm.ac.in, etc.)
+// visible, and `prompt: 'select_account'` lets a user pick another account easily.
+// Google OAuth `hd` is only a UI hint and accepts a single domain or `*` (not
+// multiple subdomains), so AuthContext and Firestore rules strictly enforce
+// `study.iitm.ac.in` right after sign-in.
+googleProvider.setCustomParameters({
+  hd: '*',
+  prompt: 'select_account',
+});
 
 // Gallery likes RTDB. Prefer the primary project when it declares a databaseURL,
 // otherwise fall back to the legacy kaziranga-now project that holds the data.

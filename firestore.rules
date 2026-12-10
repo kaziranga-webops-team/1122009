@@ -64,8 +64,14 @@ service cloud.firestore {
         && myEmail() in ['24f2002110@ds.study.iitm.ac.in', '25f2002531@ds.study.iitm.ac.in'];
     }
 
-    function isAllowedMember() {
+    function isIITMEmail() {
       return isAuthenticated()
+        && request.auth.token.email_verified == true
+        && myEmail().matches('[^@\\s]+@([a-z0-9-]+\\.)*study\\.iitm\\.ac\\.in');
+    }
+
+    function isAllowedMember() {
+      return isIITMEmail()
         && (exists(/databases/$(database)/documents/allowedUsers/$(myEmail())) || isFoundingAdmin());
     }
 
@@ -295,7 +301,7 @@ service cloud.firestore {
     // ─── Access requests ────────────────────────────────────────────────────
     // A signed-in student asks for access in their own name only.
     match /accessRequests/{requestId} {
-      allow create: if isAuthenticated()
+      allow create: if isIITMEmail()
         && request.resource.data.email == myEmail()
         && request.resource.data.status == 'PENDING'
         && request.resource.data.keys().hasOnly(['email', 'note', 'status', 'read', 'createdAt'])

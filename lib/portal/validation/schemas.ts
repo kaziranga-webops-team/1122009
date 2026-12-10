@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isValidUrl } from '@/lib/portal/utils/urlValidation';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 export const userProfileSchema = z.object({
   phone: z
@@ -120,6 +121,6 @@ export const allowedUserEmailSchema = z
   .trim()
   .toLowerCase()
   .email('Invalid email address')
-  .refine((val) => val.endsWith('study.iitm.ac.in'), {
-    message: 'Must be an official IITM study email ending with study.iitm.ac.in',
+  .refine((val) => isIITMEmail(val), {
+    message: 'Must be an official IITM study email (@ds, @es, @mg, @ae… .study.iitm.ac.in)',
   });

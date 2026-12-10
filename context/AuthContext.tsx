@@ -13,6 +13,7 @@ import { INITIAL_SUPER_ADMIN_EMAILS } from '@/lib/portal/firebase/mockData';
 import { useToast } from '@/components/portal/ui/Toast';
 import { canViewAs, effectiveScope } from '@/lib/portal/roles';
 import { readViewAs, writeViewAs, type ViewAs } from '@/lib/portal/viewAs';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 interface AuthContextType {
   /**
@@ -27,6 +28,8 @@ interface AuthContextType {
   /** Switch the portal to a lower role (or back to your own). */
   setViewAs: (role: UserRole, community?: string | null) => Promise<void>;
   deniedEmail: string | null;
+  loginError: string | null;
+  clearLoginError: () => void;
   loading: boolean;
   isAccessDenied: boolean;
   loginWithGoogle: () => Promise<void>;
@@ -79,9 +82,12 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [account, setAccount] = useState<UserProfile | null>(null);
   const [viewAs, setViewAsState] = useState<ViewAs | null>(null);
   const [deniedEmail, setDeniedEmail] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<string | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [isAccessDenied, setIsAccessDenied] = useState<boolean>(false);
   const router = useRouter();
+
+  const clearLoginError = useCallback(() => setLoginError(null), []);
 
   const handleDemotionCheck = (newRole: UserRole) => {
     if (typeof window === 'undefined') return;
@@ -97,7 +103,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const handleFirebaseUserLogin = async (fbUser: FirebaseUser): Promise<boolean> => {
-    const email = fbUser.email!.trim().toLowerCase();
+    const email = (fbUser.email || '').trim().toLowerCase();
+
+    // Block any non-IITM account immediately at sign-in: sign out, never record
+    // an access request, and keep the person on /login with a clear message.
+    if (!isIITMEmail(email)) {
+      clearLastActive();
+      setAccount(null);
+      setIsAccessDenied(false);
+      setDeniedEmail(null);
+      setLoginError(
+        email
+          ? `${email} is not an IIT Madras study account. Use your IITM email (@ds, @es, @mg, @ae… .study.iitm.ac.in).`
+          : 'Use your IIT Madras study email (@ds, @es, @mg, @ae… .study.iitm.ac.in).'
+      );
+      await firebaseSignOut(auth).catch(() => {});
+      return false;
+    }
+
+    setLoginError(null);
     const isInitialSuperAdmin = INITIAL_SUPER_ADMIN_EMAILS.some((e) => e.toLowerCase() === email);
 
     // The access list and the profile are asked for together (one round trip,
@@ -109,8 +133,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     if (!allowedSnap.exists() && !isInitialSuperAdmin) {
       // Tell the super admins straight away, so they can let the person in
-      // without waiting to be asked. Every attempt is recorded (personal
-      // accounts are marked as such). Once per browser session.
+      // without waiting to be asked. Once per browser session.
       {
         try {
           if (!sessionStorage.getItem(`kz-asked-${email}`)) {
@@ -212,7 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           unsubscribeProfileDoc = null;
         }
 
-        if (fbUser && fbUser.email) {
+        if (fbUser) {
           // Unused for longer than the limit: close the old session quietly.
           const last = readLastActive();
           if (last && Date.now() - last > IDLE_LIMIT_MS) {
@@ -220,13 +243,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             await firebaseSignOut(auth);
             return; // the listener runs again with no user
           }
-          markActive();
           try {
             const isAllowed = await handleFirebaseUserLogin(fbUser);
             if (!isAllowed) {
               setLoading(false);
               return;
             }
+            markActive();
 
             // Real-time Firestore Listener for logged-in user profile / role changes
             const userDocRef = doc(db, 'users', fbUser.uid);
@@ -269,6 +292,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const loginWithGoogle = async () => {
     setLoading(true);
     setIsAccessDenied(false);
+    setLoginError(null);
 
     if (isMockMode) {
       const currentMock = mockStore.getActiveUser() || mockStore.getUsers()[0];
@@ -434,6 +458,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         viewAs,
         setViewAs,
         deniedEmail,
+        loginError,
+        clearLoginError,
         loading,
         isAccessDenied,
         loginWithGoogle,

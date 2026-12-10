@@ -112,7 +112,7 @@ function Poster({ region, className = '' }: { region: Region; className?: string
 }
 
 function LoginContent() {
-  const { loginWithGoogle, loading, user } = useAuth();
+  const { loginWithGoogle, loginError, clearLoginError, loading, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduce = useReducedMotion();
@@ -123,6 +123,8 @@ function LoginContent() {
   useEffect(() => {
     if (user) router.replace(redirectTarget);
   }, [user, redirectTarget, router]);
+
+  useEffect(() => () => clearLoginError(), [clearLoginError]);
 
   if (user) return null;
 
@@ -185,10 +187,19 @@ function LoginContent() {
                 Welcome back
               </h1>
               <p className="kz-body mt-4 text-[#5e4a35]">
-                Sign in with your IIT Madras student Google account to register for events, build a team and follow your submissions.
+                Sign in with your IIT Madras study Google account (<span className="font-mono text-[0.9em] text-[#1c130c]">@ds</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@es</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@mg</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@ae…</span><span className="font-mono text-[0.9em] text-[#1c130c]">.study.iitm.ac.in</span>) to register for events, build a team and follow your submissions.
               </p>
 
               <div className="my-7 border-t-2 border-dashed border-[#1c130c]/25" />
+
+              {loginError && (
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl border-2 border-[#c8102e]/35 bg-[#c8102e]/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-[#8f0b20]"
+                >
+                  {loginError}
+                </div>
+              )}
 
               <SlideToEnter onEnter={loginWithGoogle} busy={loading} />
               <p className="mt-3 text-center text-[0.85rem] text-[#5e4a35]">Or tap the Google button.</p>

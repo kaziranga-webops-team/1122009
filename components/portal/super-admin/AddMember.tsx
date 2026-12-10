@@ -8,15 +8,15 @@ import { isMockMode, db } from '@/lib/firebase';
 import { Button } from '@/components/portal/ui/Button';
 import { Modal } from '@/components/portal/ui/Modal';
 import { useToast } from '@/components/portal/ui/Toast';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
-const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MAX = 100;
 
-/** Splits pasted text into clean, unique addresses, and the bits that are not addresses. */
+/** Splits pasted text into clean, unique IITM study addresses, and the bits that are not valid IITM emails. */
 function readEmails(text: string) {
   const parts = text.split(/[\s,;]+/).map((p) => p.trim().toLowerCase()).filter(Boolean);
-  const good = Array.from(new Set(parts.filter((p) => EMAIL.test(p))));
-  const bad = parts.filter((p) => !EMAIL.test(p));
+  const good = Array.from(new Set(parts.filter((p) => isIITMEmail(p))));
+  const bad = parts.filter((p) => !isIITMEmail(p));
   return { good, bad };
 }
 
@@ -131,7 +131,7 @@ export function AddMemberButton({ onAdded, variant = 'primary' }: { onAdded?: ()
         </p>
         {bad.length > 0 && (
           <p className="mt-2 text-caption text-signal-danger">
-            Not an email: {bad.slice(0, 3).join(', ')}
+            Must be an IITM study email (@ds, @es, @mg, @ae… .study.iitm.ac.in): {bad.slice(0, 3).join(', ')}
             {bad.length > 3 ? ` and ${bad.length - 3} more` : ''}
           </p>
         )}

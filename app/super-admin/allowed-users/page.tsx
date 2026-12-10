@@ -23,6 +23,7 @@ import { DataTable } from '@/components/portal/ui/DataTable';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { AccessRequests } from '@/components/portal/super-admin/AccessRequests';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 export default function SuperAdminAllowedUsersPage() {
   const { user } = useAuth();
@@ -56,8 +57,8 @@ export default function SuperAdminAllowedUsersPage() {
     e.preventDefault();
     if (!user) return;
     const email = addEmail.trim().toLowerCase();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      toast.error('Check the email', 'Enter a full address, like 24f1000123@ds.study.iitm.ac.in.');
+    if (!isIITMEmail(email)) {
+      toast.error('Use an IITM study email', 'Enter an address ending with study.iitm.ac.in (e.g. 24f1000123@ds.study.iitm.ac.in).');
       return;
     }
     if (allowedUsers.some((u) => u.email.toLowerCase() === email)) {
