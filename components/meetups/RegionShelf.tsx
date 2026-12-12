@@ -10,7 +10,7 @@ import { regionFromRole, tenureLabel, tenureOf, tenures } from "@/lib/council/co
 import { Gamosa } from "@/components/kz/Motifs";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
 import { regionPalette } from "@/components/meetups/regionColors";
-import RegionDeck from "@/components/meetups/RegionDeck";
+import RegionDeck from "@/components/meetups/region-deck/RegionDeck";
 
 /*
  * Every meetup, filed by region (moved here from the gallery's Meetups tab).
