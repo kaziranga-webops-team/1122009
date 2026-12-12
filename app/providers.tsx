@@ -6,8 +6,6 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 
-import { TooltipProvider } from "@/components/ui/tooltip";
-import { Toaster } from "@/components/ui/toaster";
 import { ToastProvider } from "@/components/portal/ui/Toast";
 import { AuthProvider } from "@/context/AuthContext";
 import { PortalProviders } from "@/components/portal/layout/PortalProviders";
@@ -42,7 +40,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TooltipProvider>
         <ToastProvider>
           <AuthProvider>
             {/* Smooth scrolling is for the public site. Inside the portal it hijacked
@@ -63,11 +60,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
               ) : (
                 children
               )}
-              <Toaster />
             </SmoothScroll>
           </AuthProvider>
         </ToastProvider>
-      </TooltipProvider>
     </QueryClientProvider>
   );
 }
