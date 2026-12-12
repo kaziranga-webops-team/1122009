@@ -8,10 +8,6 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "firebase:deploy-rules": "firebase deploy --only firestore:rules,firestore:indexes",
-    "migrate:firestore": "tsx scripts/migrate-firestore.ts",
-    "verify:firestore-migration": "tsx scripts/verify-firestore-migration.ts",
-    "import:sheets": "tsx scripts/import-sheets.ts",
-    "geocode:meetups": "tsx scripts/geocode-meetups.ts",
     "geo:build": "tsx scripts/build-india-geo.ts",
     "check:permissions": "tsx scripts/check-permissions.ts"
   },
@@ -43,7 +39,6 @@
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@types/topojson-client": "^3.1.5",
-    "dotenv": "^17.4.2",
     "mapshaper": "0.7.86",
     "tailwindcss": "^4.1.14",
     "tsx": "^4.23.15",

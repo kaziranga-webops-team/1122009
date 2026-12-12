@@ -2,9 +2,8 @@
 // Client-side data layer.
 //
 // Every function here fetches from the app's OWN Next.js API routes (/api/*),
-// which proxy Google Sheets server-side. The Google Sheet URLs never reach the
-// browser. Swap the data source by editing the server routes (app/api/*), not
-// this file.
+// which read Supabase server-side (lib/content.ts). Keys never reach the
+// browser. Change the data source in the server routes, not in this file.
 // ─────────────────────────────────────────────────────────────────────────────
 
 // ─── Types ───────────────────────────────────────────────────────────
@@ -100,7 +99,7 @@ export function cdnImage(url: string, width = 1200): string {
 }
 
 // ─── Convert Google Drive share links to direct image URLs ───────────
-/** A direct, CDN-served URL for an image link from the content sheets. */
+/** A direct, CDN-served URL for an image link stored in the content tables. */
 export function toDirectImageUrl(url: string, width = 1200): string {
   if (!url) return "";
   const trimmed = url.trim();

@@ -1,8 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Meetup rows -> things a map can draw.
 //
-// MeetupRow carries strings for every field, because the spreadsheet fallback
-// can only hand back strings (see lib/sheets.ts). The map needs numbers, a
+// MeetupRow carries strings for every field (the row shape dates from the
+// spreadsheet the site once read). The map needs numbers, a
 // state to group by, and the certainty that every pin it is given is real —
 // a half-parsed coordinate is worse than a missing one, since it silently
 // puts a meetup in the wrong state. All of that parsing lives here, once.

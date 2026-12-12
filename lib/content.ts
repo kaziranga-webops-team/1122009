@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-only content layer. Runs inside Next.js route handlers (app/api/*).
 //
-// Reads the public content from Supabase Postgres and returns it in exactly the
-// shapes `lib/sheets.ts` used to return, so every /api route and every page
-// component downstream is untouched. That one seam is what makes the cutover
-// safe — and reversible: with Supabase unconfigured, or CONTENT_SOURCE=sheets,
-// this falls straight back to the published spreadsheet.
+// Reads the public content from Supabase Postgres. The first five getters keep
+// the row shapes the site's pages were written against (they began life as
+// Google Sheet columns), so the pages downstream never had to change.
+// With Supabase unconfigured every getter returns an empty list: the site
+// renders empty sections rather than crashing.
 //
 // Reads go over PostgREST with plain fetch rather than @supabase/supabase-js:
 // nothing here needs realtime, storage or auth, and fetch gets Next's own
@@ -18,7 +18,6 @@ import type {
   MeetupRow,
   CouncilRow,
 } from "@/lib/api";
-import * as sheets from "@/lib/sheets";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -27,17 +26,8 @@ const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
 /** Mirrors the route handlers' own `export const revalidate = 300`. */
 const REVALIDATE_SECONDS = 300;
 
-/**
- * Which store the site is actually reading. `sheets` wins when explicitly
- * asked for, or when Supabase credentials are missing — a half-configured
- * deploy serves the spreadsheet rather than an empty site.
- */
-export const contentSource: "supabase" | "sheets" =
-  process.env.CONTENT_SOURCE === "sheets" || !SUPABASE_URL || !SERVICE_KEY
-    ? "sheets"
-    : "supabase";
-
-const usingSupabase = contentSource === "supabase";
+/** Whether Supabase is configured; without it every getter returns []. */
+const usingSupabase = Boolean(SUPABASE_URL && SERVICE_KEY);
 
 async function pg<T>(table: string, query = ""): Promise<T[]> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
@@ -77,7 +67,7 @@ interface DbEvent {
   sort_order: number;
 }
 
-// ─── Public API — same signatures as lib/sheets.ts ───────────────────
+// ─── Public API ───────────────────────────────────────────────────────
 
 /** "09/08/2026" for an instant, in Indian time. */
 function dayMonthYear(iso: string): string {
@@ -87,7 +77,7 @@ function dayMonthYear(iso: string): string {
 }
 
 export async function getEpisodes(): Promise<EpisodeRow[]> {
-  if (!usingSupabase) return sheets.getEpisodes();
+  if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("episodes", "select=*&order=sort_order.asc");
   return rows.map((r) => ({
     "Episode No.": str(r.episode_no),
@@ -100,7 +90,7 @@ export async function getEpisodes(): Promise<EpisodeRow[]> {
 }
 
 export async function getGallery(): Promise<GalleryRow[]> {
-  if (!usingSupabase) return sheets.getGallery();
+  if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("gallery_items", "select=*&order=sort_order.asc");
   return rows.map((r) => ({
     Student: str(r.student),
@@ -113,7 +103,7 @@ export async function getGallery(): Promise<GalleryRow[]> {
 }
 
 export async function getMeetups(): Promise<MeetupRow[]> {
-  if (!usingSupabase) return sheets.getMeetups();
+  if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("meetups", "select=*&order=sort_order.asc");
   return rows.map((r) => ({
     // The date picked in the portal, written the way every meetup page reads
@@ -135,7 +125,7 @@ export async function getMeetups(): Promise<MeetupRow[]> {
 }
 
 export async function getCouncil(): Promise<CouncilRow[]> {
-  if (!usingSupabase) return sheets.getCouncil();
+  if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("council_members", "select=*&order=sort_order.asc");
   return rows.map((r) => ({
     Name: str(r.name),
@@ -180,7 +170,7 @@ function youtubeCover(url: string): Promise<string> {
 }
 
 export async function getEvents(): Promise<EventRow[]> {
-  if (!usingSupabase) return sheets.getEvents();
+  if (!usingSupabase) return [];
   const rows = await pg<DbEvent>("events", "select=*&order=source.asc,sort_order.asc");
 
   // No cover image but a YouTube link: the session shows the video's thumbnail.
@@ -223,7 +213,7 @@ export async function getEvents(): Promise<EventRow[]> {
   });
 }
 
-// ─── New content, which never lived in lib/sheets.ts ─────────────────
+// ─── Study zone and site settings ─────────────────────────────────────
 
 export interface StudyLinkRow {
   Degree: string;
