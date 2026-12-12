@@ -1,6 +1,6 @@
 # Kaziranga House: project guide for coding agents
 
-This file tells any coding agent or new contributor how this project works, what exists, and how to change it safely. Read it before editing. Deeper design notes are in `docs/portal-redesign-strategy.md`.
+This file tells any coding agent or new contributor how this project works, what exists, and how to change it safely. Read it before editing. Deeper design notes are in `docs/design/` (portal strategy, system design, image prompts for the site pictures).
 
 ## 1. What this is
 
