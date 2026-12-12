@@ -34,19 +34,11 @@ export { SwipeTabs, type SwipeTabItem, type SwipeTabsProps } from './SwipeTabs';
 export { ScrollIndex, type ScrollIndexSection, type ScrollIndexProps } from './ScrollIndex';
 
 /* buttons */
-export {
-  HoldButton,
-  SlideToConfirm,
-  SaveButton,
-  UndoButton,
-  ParticleButton,
-  type HoldButtonProps,
-  type SlideToConfirmProps,
-  type SaveButtonProps,
-  type SaveStatus,
-  type UndoButtonProps,
-  type ParticleButtonProps,
-} from './Buttons';
+export { HoldButton, type HoldButtonProps } from './buttons/HoldButton';
+export { SlideToConfirm, type SlideToConfirmProps } from './buttons/SlideToConfirm';
+export { SaveButton, type SaveButtonProps, type SaveStatus } from './buttons/SaveButton';
+export { UndoButton, type UndoButtonProps } from './buttons/UndoButton';
+export { ParticleButton, type ParticleButtonProps } from './buttons/ParticleButton';
 export { BellButton, type BellButtonProps } from './BellButton';
 export { CommandButton, openCommandPalette, type CommandButtonProps } from './CommandButton';
 

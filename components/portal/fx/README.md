@@ -93,7 +93,7 @@ Where: event rules or handbook, a "house diary" or announcements archive, onboar
 This is the Kaziranga House member pass. The front is forest green with a mekhela band and jaali. It shows the initials (or the photo) in a brass jharokha window, the name in Yatra One, a role rubber stamp (`ROLE_STAMP`), and the region, level and member-since date, plus a KH-number. The back is cream paper with a QR-style grid, email, programme, an "if found" line, and a faint rangoli. The card tilts towards the mouse and flips on click, Enter or Space. A "Flip pass" button sits under it. `links` renders an account menu under the pass, which gives the profile-dropdown pattern.
 Where: the profile page hero, and the avatar menu popover (`links`: Profile, Settings, Sign out). Because it carries the signature shadow, it should be the one featured item on that screen.
 
-## Buttons: `Buttons.tsx`, `BellButton.tsx`, `CommandButton.tsx`
+## Buttons: `buttons/`, `BellButton.tsx`, `CommandButton.tsx`
 These are painted signboards with cut corners, Akasha capitals and an inner pinstripe. Tones: `red | forest | ink | marigold`.
 
 | Export | Props | Where |
