@@ -11,7 +11,7 @@ import { getMainEventRef, getEventsCollectionRef, DEFAULT_TENURE_ID } from '@/li
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { INITIAL_EVENT_GROUPS } from '@/lib/portal/firebase/mockData';
 import { EventCard } from '@/components/portal/events/EventCard';
-import { RegistrationModal } from '@/components/portal/events/RegistrationModal';
+import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
 import { EmptyState } from '@/components/portal/ui/EmptyState';

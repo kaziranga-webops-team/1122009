@@ -13,7 +13,7 @@ import { getAllEventsGroupRef, getAllRegistrationsGroupRef } from '@/lib/portal/
 import { canUsePortalAdmin } from '@/lib/portal/permissions';
 import { CATEGORIES, categoriesOf, favouriteCategories, isForYou, rankForYou, type Category } from '@/lib/portal/forYou';
 import { EventCard } from '@/components/portal/events/EventCard';
-import { RegistrationModal } from '@/components/portal/events/RegistrationModal';
+import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { EmptyState } from '@/components/portal/ui/EmptyState';

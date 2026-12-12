@@ -9,7 +9,7 @@ import { CalendarX2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { EventCard } from '@/components/portal/events/EventCard';
 import { ResultCard } from '@/components/portal/events/ResultCard';
-import { RegistrationModal } from '@/components/portal/events/RegistrationModal';
+import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';

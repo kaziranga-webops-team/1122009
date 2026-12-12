@@ -19,7 +19,7 @@ import { SectionHeading } from '@/components/portal/ui/Section';
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { Stagger, StaggerItem } from '@/components/portal/ui/Motion';
 import { RegistrationCard } from '@/components/portal/events/RegistrationCard';
-import { RegistrationModal } from '@/components/portal/events/RegistrationModal';
+import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { SubmissionModal } from '@/components/portal/events/SubmissionModal';
 import { Card } from '@/components/portal/ui/Card';
 import { Badge } from '@/components/portal/ui/Badge';

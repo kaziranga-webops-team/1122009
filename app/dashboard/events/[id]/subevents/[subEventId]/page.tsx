@@ -11,7 +11,7 @@ import { getDoc, getDocs, query, where, updateDoc, increment } from 'firebase/fi
 import { getAllEventsGroupRef, getEventRef, getEventsCollectionRef, getRegistrationsCollectionRef, getRegistrationRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { EventStatusBadge } from '@/components/portal/events/EventStatusBadge';
-import { RegistrationModal, type RegistrationResult } from '@/components/portal/events/RegistrationModal';
+import { RegistrationModal, type RegistrationResult } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { SubmissionModal } from '@/components/portal/events/SubmissionModal';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { Button } from '@/components/portal/ui/Button';
