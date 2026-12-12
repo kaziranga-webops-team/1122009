@@ -23,10 +23,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/admin") ||
     pathname.startsWith("/super-admin") ||
     pathname === "/login" ||
-    pathname.startsWith("/team-invitation") ||
-    pathname === "/my-registrations" ||
-    pathname === "/notifications" ||
-    pathname === "/profile";
+    pathname.startsWith("/team-invitation");
 
   // A page switched off in the portal (Website → Sections) shows a short note instead.
   const hidden = useHiddenSections();

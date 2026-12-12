@@ -23,6 +23,16 @@ const nextConfig = {
       { source: "/gallery", has: [{ type: "query", key: "tab", value: "meetups" }], destination: "/meetups#regions", permanent: true },
       { source: "/gallery", destination: "/tak#memes", permanent: true },
       { source: "/gallery/:path*", destination: "/tak#memes", permanent: true },
+      // Old portal addresses. Not permanent: the organiser dashboards may take
+      // /admin and /super-admin back as real pages.
+      { source: "/my-registrations", destination: "/dashboard/my-registrations", permanent: false },
+      { source: "/notifications", destination: "/dashboard/notifications", permanent: false },
+      { source: "/profile", destination: "/dashboard/profile", permanent: false },
+      { source: "/admin", destination: "/admin/dashboard", permanent: false },
+      { source: "/admin/content", destination: "/admin/content/council_members", permanent: false },
+      { source: "/super-admin", destination: "/super-admin/dashboard", permanent: false },
+      { source: "/super-admin/tenures", destination: "/super-admin/dashboard", permanent: false },
+      { source: "/super-admin/archived-users", destination: "/super-admin/historical-users", permanent: false },
     ];
   },
 
