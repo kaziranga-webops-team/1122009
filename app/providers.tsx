@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import { usePathname } from "next/navigation";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 
@@ -18,7 +16,6 @@ import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
 const PORTAL_SHELL = ["/dashboard", "/admin", "/super-admin"];
 
 export default function Providers({ children }: { children: React.ReactNode }) {
-  const [queryClient] = useState(() => new QueryClient());
   const pathname = usePathname();
 
   const isPortalRoute =
@@ -39,31 +36,29 @@ export default function Providers({ children }: { children: React.ReactNode }) {
 
 
   return (
-    <QueryClientProvider client={queryClient}>
-        <ToastProvider>
-          <AuthProvider>
-            {/* Smooth scrolling is for the public site. Inside the portal it hijacked
-                the wheel, so the sidebar and other inner lists would not scroll:
-                anything under .ed-app scrolls natively, and nested scrollers
-                elsewhere (modals, panels) keep their own scroll. */}
-            <SmoothScroll enabled={!isPortalRoute && !inPortalShell}>
-              <NavProgress />
-              {/* Every page brings its own header (KzHeader on the public site, the
-                  portal's top bar inside it, and the 404's own), so there is no global one. */}
+    <ToastProvider>
+      <AuthProvider>
+        {/* Smooth scrolling is for the public site. Inside the portal it hijacked
+            the wheel, so the sidebar and other inner lists would not scroll:
+            anything under .ed-app scrolls natively, and nested scrollers
+            elsewhere (modals, panels) keep their own scroll. */}
+        <SmoothScroll enabled={!isPortalRoute && !inPortalShell}>
+          <NavProgress />
+          {/* Every page brings its own header (KzHeader on the public site, the
+              portal's top bar inside it, and the 404's own), so there is no global one. */}
 
-              {pageOff ? (
-                <PageOff />
-              ) : inPortalShell ? (
-                <div className={`${portalFontVars} contents`}>
-                  <PortalProviders>{children}</PortalProviders>
-                </div>
-              ) : (
-                children
-              )}
-            </SmoothScroll>
-          </AuthProvider>
-        </ToastProvider>
-    </QueryClientProvider>
+          {pageOff ? (
+            <PageOff />
+          ) : inPortalShell ? (
+            <div className={`${portalFontVars} contents`}>
+              <PortalProviders>{children}</PortalProviders>
+            </div>
+          ) : (
+            children
+          )}
+        </SmoothScroll>
+      </AuthProvider>
+    </ToastProvider>
   );
 }
 

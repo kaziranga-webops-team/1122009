@@ -1,6 +1,6 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
+import { useFeed } from "@/lib/feeds";
 
 export type SiteConfig = {
   name: string;
@@ -122,24 +122,7 @@ export type ContentData = {
 
 
 
-export function useContent() {
-  return useQuery<ContentData>({
-    queryKey: ["content"],
-    queryFn: async () => {
-      // Fetch static JSON
-      const res = await fetch("/data/content.json", {
-        cache: "no-store",
-        headers: { "Cache-Control": "no-cache" },
-      });
-      if (!res.ok) throw new Error(`Failed to load content.json (HTTP ${res.status})`);
-      const data = await res.json() as ContentData;
-
-
-
-      return data;
-    },
-    staleTime: 0,
-    refetchOnWindowFocus: true,
-    retry: 1,
-  });
+/** The home page's static copy (public/data/content.json), kept for the visit by the shared feed cache. */
+export function useContent(): { data: ContentData | undefined } {
+  return { data: useFeed<ContentData>("/data/content.json") };
 }
