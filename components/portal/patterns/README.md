@@ -37,7 +37,7 @@ import { OrnateHeader, OrnateDivider, getRegionArt, Rhino } from '@/components/p
 | `MekhelaBand` | same | `.ed-mekhela` (18px), `.ed-mekhela-lg` (24px), `.ed-mekhela-v` | Page header band, sheet tops, the member pass. |
 | `TruckArtBorder` | same | `.ed-truckart` (18px), `.ed-truckart-lg`, `.ed-truckart-v` | Playful places: leaderboard, results, Tak, notifications. |
 | `WavesBorder` | — | `.ed-waves` | The foot of a panel, or a water edge under a hero. |
-| — | — | `.ed-gamosa-stripe`, `.ed-gamosa-top` | A plain 7px red stripe, or that stripe along the top of any box (`::before`). |
+| — | — | `.ed-gamosa-stripe` | A plain 7px red stripe. |
 
 ## Textures (mono, re-inked at night, very faint)
 
@@ -45,7 +45,7 @@ Components render an absolute `inset-0` layer, so give the parent `relative` (pl
 
 | Export | CSS class | Where to use it |
 |---|---|---|
-| `JaaliLattice` | `.ed-jaali` (`.ed-jaali-faint` is used on `.ed-app`) | Sidebar, header panels, hero banners. |
+| `JaaliLattice` | `.ed-jaali` (the faint jaali tile is drawn on `.ed-app`) | Sidebar, header panels, hero banners. |
 | `PaisleyTile` / `ButaTile` | `.ed-paisley` | Profile and welcome areas, the empty side of a split panel. |
 | `LotusTile` | `.ed-lotus` | Calm grounds: settings and the member pass back. |
 | `BlockPrintTile` | `.ed-blockprint` | Gallery and event detail grounds. |
@@ -61,7 +61,6 @@ Helpers: `.ed-fade-mask` (uses `--fade-to`, default `to left`) and `.ed-fade-rad
 | `AlpanaCorner` | `corner?: 'tl' \| 'tr' \| 'bl' \| 'br'`, `size?`, `tone?` | One corner of a card, sheet or photo. |
 | `KolamCorner` | same | The Chennai variant: a dot grid with threaded loops. |
 | `CornerOrnaments` | `kind?: 'alpana' \| 'kolam'`, `corners?: 2 \| 4`, `size?`, `inset?`, `tone?`, `opacity?` | Place it first in an `isolate relative` box and it sits behind the content (used by `Card ornament="corners"`). |
-| `.ed-corners` / `.ed-corners-2` | CSS vars `--corner`, `--corner-inset`, `--corner-opacity` | The same with no component. Uses `::after`. |
 | `RangoliMedallion` | `size?`, `variant?: 'line' \| 'festive'`, `tone?`, `petals?: 8 \| 12 \| 16`, `spin?` | `line` at about 15% opacity behind headings, stats and avatars. `festive` for celebrations and podiums. |
 
 ## Architecture and folk poster
@@ -109,12 +108,11 @@ The drawings follow each tradition's visual grammar. The research sketches in th
 
 `Gamosa`, `Burst` (film-hoarding sunburst), `Postmark`, `Stamp`, `ChapterTitle` (components/kz/Motifs) and `TicketCard`, `DateStamp`, `TICKET_STOCK` (components/kz/TicketCard).
 
-## Other CSS in app/portal.css
+## Other CSS in app/styles/portal/
 
-- `.ed-signature` / `.ed-signature-lg`, `shadow-signature`: the offset-print signature (1–2 per screen).
-- `.ed-paper-card`: a flat paper card.
-- `.ed-btn` (`--btn-face`, `--btn-edge`, `--cut`, `.ed-btn--signature`): the signboard button plate used by `Button`.
+- `.ed-signature`: the offset-print signature (1–2 per screen).
+- `.ed-btn` (`--btn-face`, `--btn-edge`, `--cut`): the signboard button plate used by `Button`.
 - `.ed-ledger`: the bahi-khata table (red margin rule, ruled rows, Akasha head), used by `DataTable`.
 - `.ed-skeleton`: a warm paper shimmer.
-- `.ed-stamp`, `.ed-ticket` (+ `.ed-ticket-shadow`, `.ed-tearline`), `.ed-perforated`, `.ed-signboard`, `.ed-ruled`, `.ed-offset`, `.ed-hatch`, `.ed-halftone`: retro print pieces.
-- Motion: `.ed-spin-slow` (90s), `.ed-flicker`, `.ed-settle`, `.ed-pop-in`, `.ed-wobble`, `.ed-press`. All are transform or opacity only and are disabled under reduced motion.
+- `.ed-signboard`, `.ed-offset`: retro print pieces.
+- Motion: `.ed-spin-slow` (90s), `.ed-flicker`. Both are transform or opacity only and are disabled under reduced motion.

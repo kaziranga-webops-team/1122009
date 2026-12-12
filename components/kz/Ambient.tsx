@@ -16,7 +16,7 @@ type Props = {
 /**
  * The small movement over a still illustration: a few birds crossing and some
  * motes drifting. Purely decorative, so it is hidden from assistive tech and
- * stops entirely under prefers-reduced-motion (see kz.css).
+ * stops entirely under prefers-reduced-motion (see app/styles/site/kz.css).
  */
 export default function Ambient({ birds = 3, specks = 10, seed = 1, sky = [10, 50] }: Props) {
   const r = rng(seed);

@@ -42,7 +42,7 @@ const variants: Record<Variant, string> = {
   ghost: 'bg-transparent border-0',
 };
 
-// e-1/e-2 are near-flat by design (see portal.css); 3/4 are for floating.
+// e-1/e-2 are near-flat by design (see app/styles/portal/tokens.css); 3/4 are for floating.
 const elevations: Record<Elevation, string> = {
   0: '',
   1: 'shadow-e-1',

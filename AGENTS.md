@@ -39,8 +39,9 @@ app/                      routes (App Router)
   admin/                  organiser screens (events, registrations, announcements, community pages, website content editor)
   super-admin/            people, roles, access list, audit log, tenures
   api/                    server routes (see section 5)
-  kz.css, kz-calm.css, kz-scene.css   public-site design system
-  portal.css              portal tokens, patterns and utilities
+  styles/site/            public-site design system (kz.css, kz-calm.css)
+  styles/portal/          portal tokens, utilities, components, retro pieces, folk art, shell
+  globals.css             Tailwind setup, theme and base styles; imports everything in styles/
   providers.tsx           global providers; decides portal shell vs public pages
 components/
   kz/                     public-site building blocks (header, footer, hero, motifs, TicketCard)
@@ -112,8 +113,8 @@ Client code only calls `/api/*`; sheet URLs and keys stay on the server. `useFee
 
 Two visual languages that share a palette:
 
-- **Public site ("kz")**: `app/kz.css`. Colours: cream `#f5e9cf`, ink `#1c130c`, forest `#0f5e48`, gamosa red `#c8102e`, marigold `#f6b51e`, cobalt `#2343b8`, rani `#e2387a`, brass `#9c5d14`. Type: Yatra One (titles, `.kz-serif`/`.kz-display`), Akasha (signwriter labels), Mukta (body).
-- **Portal**: tokens in `app/portal.css` as RGB triplets (`--surface`, `--ink`, `--brand`, `--ed-accent`...) used through classes like `bg-surface-raised`, `text-ink`, `border-hairline`. Light = cream paper; dark = night indigo with marigold. Indian folk-art patterns (gamosa, mekhela, alpana, kolam, jaali, Warli, Madhubani...) are in `components/portal/patterns/`; each member's region has its own tradition via `getRegionArt(region)`.
+- **Public site ("kz")**: `app/styles/site/kz.css`. Colours: cream `#f5e9cf`, ink `#1c130c`, forest `#0f5e48`, gamosa red `#c8102e`, marigold `#f6b51e`, cobalt `#2343b8`, rani `#e2387a`, brass `#9c5d14`. Type: Yatra One (titles, `.kz-serif`/`.kz-display`), Akasha (signwriter labels), Mukta (body).
+- **Portal**: tokens in `app/styles/portal/tokens.css` as RGB triplets (`--surface`, `--ink`, `--brand`, `--ed-accent`...) used through classes like `bg-surface-raised`, `text-ink`, `border-hairline`. Light = cream paper; dark = night indigo with marigold. Indian folk-art patterns (gamosa, mekhela, alpana, kolam, jaali, Warli, Madhubani...) are in `components/portal/patterns/`; each member's region has its own tradition via `getRegionArt(region)`.
 
 Rules that came from real feedback (follow them):
 

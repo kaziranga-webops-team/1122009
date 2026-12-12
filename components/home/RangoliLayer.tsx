@@ -428,7 +428,7 @@ export default function RangoliLayer() {
       ref={spinRef}
       aria-hidden="true"
       // The page's one continuous motion; it stops for anyone who asks for
-      // reduced motion (.kz-spin, app/kz.css).
+      // reduced motion (.kz-spin, app/styles/site/kz.css).
       className="kz-spin pointer-events-none absolute left-1/2 top-1/2 w-[108%] -translate-x-1/2 -translate-y-1/2"
       style={{ ["--d" as string]: "120s" }}
     >

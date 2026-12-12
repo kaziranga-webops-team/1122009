@@ -1,0 +1,202 @@
+/* ═══════════════════════════════════════════════════════════════
+   KAZIRANGA RHINOS — Portal Design System
+   The member portal in the house's own "Indian retro" voice: raw-silk
+   paper, deep brown-black ink, the forest green of the logo for structure
+   and gamosa red for anything that asks to be acted on. At night the
+   sheet turns to the Brahmaputra after dark: indigo-black ground, cream
+   ink and marigold lamps.
+
+   Every token is a space-separated RGB triplet so it can be used as
+   rgb(var(--token)) or rgb(var(--token) / 0.5). The names are a contract
+   with the whole portal; only the values change here.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Surfaces — paper. The ground is raw silk; cards are a lighter,
+     freshly cut sheet; wells are the older, darker stock. */
+  --surface: 245 233 207;         /* #F5E9CF raw-silk paper ground */
+  --surface-raised: 251 243 223;  /* #FBF3DF fresh sheet: cards, tables */
+  --surface-sunken: 239 225 193;  /* #EFE1C1 older stock: wells, thead */
+  --surface-overlay: 255 250 240; /* #FFFAF0 modals, popovers, menus */
+  --surface-tint: 235 217 178;    /* #EBD9B2 kz paper-2 */
+
+  /* Ink */
+  --ink: 28 19 12;                /* #1C130C brown-black ink   15.2:1 on ground */
+  --ink-muted: 94 74 53;          /* #5E4A35 faded ink          7.0:1 */
+  --ink-faint: 112 92 68;         /* #705C44 pencil             5.3:1 (4.9 on wells) */
+  --ink-invert: 245 233 207;      /* cream, for text on ink */
+
+  /* Lines — ink laid over the paper at low strength */
+  --hairline: 210 199 176;        /* ink @ 16% over the ground */
+  --hairline-strong: 180 169 149; /* ink @ 30% over the ground */
+
+  /* Brand — forest green, for structure and primary actions */
+  --brand: 15 94 72;              /* #0F5E48 forest             6.4:1 on ground */
+  --brand-soft: 220 232 220;      /* #DCE8DC pale sage */
+  --brand-contrast: 245 233 207;  /* cream on forest            6.4:1 */
+
+  /* Accent — gamosa red, for calls to action and the odd highlight */
+  --ed-accent: 200 16 46;         /* #C8102E gamosa red         4.9:1 on ground */
+  --accent-vivid: 200 16 46;
+  --accent-soft: 250 229 223;     /* #FAE5DF blush */
+  --accent-contrast: 255 250 240; /* ivory on red               5.7:1 */
+
+  /* Signals — all readable as text on the paper (≥4.5:1) */
+  --signal-live: 26 110 68;       /* #1A6E44 leaf green         5.2:1 */
+  --signal-warn: 150 86 0;        /* #965600 turmeric           4.8:1 */
+  --signal-danger: 190 18 45;     /* #BE122D deep gamosa        5.4:1 */
+  --signal-info: 35 67 184;       /* #2343B8 cobalt             6.8:1 */
+  --signal-contrast: 255 250 240; /* text on a solid signal fill */
+
+  /* Poster-shop accents, the same in both themes, for decoration */
+  --forest: 15 94 72;
+  --forest-deep: 10 59 47;
+  --gamosa: 200 16 46;
+  --marigold: 246 181 30;
+  --rani: 226 56 122;
+  --cobalt: 35 67 184;
+  --sage: 150 180 165;
+  --brass: 156 93 20;
+  --brass-light: 227 169 54;
+  --cream: 245 233 207;
+  --night: 14 20 36;
+
+  /* Ornament — the line colour of alpana, kolam and corner trims. Gamosa
+     red and brass by day; marigold and rani at night. */
+  --ornament: 200 16 46;
+  --ornament-2: 156 93 20;
+  /* Outline of the spot illustrations (rhino, japi, xorai …) */
+  --motif-line: 28 19 12;
+
+  /* The colour printed offset shadows are pulled in */
+  --offset-ink: 28 19 12;
+
+  /* Elevation is a hierarchy, not a texture:
+       e-1  flat      — cards, rows, inputs, tables, bars (a contact line only)
+       e-2  resting   — a card that must lift a hair off the page
+       e-3  floating  — popovers, menus, dropdowns, toasts
+       e-4  overlay   — modals and sheets
+     All soft and warm (brown, never grey). The hard "offset print" block is
+     a SIGNATURE (--elev-signature / .ed-signature): the one primary action
+     and at most one featured item per screen. Scarcity is the point. */
+  --elev-1: 0 1px 0 rgba(28, 19, 12, 0.04);
+  --elev-2: 0 1px 2px rgba(28, 19, 12, 0.05), 0 6px 14px -8px rgba(74, 46, 18, 0.16);
+  --elev-3: 0 2px 6px -2px rgba(74, 46, 18, 0.12), 0 18px 36px -14px rgba(74, 46, 18, 0.3);
+  --elev-4: 0 4px 10px -4px rgba(74, 46, 18, 0.16), 0 32px 64px -22px rgba(74, 46, 18, 0.45);
+  --elev-signature: 3px 3px 0 rgb(28 19 12);
+  --elev-signature-lg: 5px 5px 0 rgb(28 19 12);
+  --elev-press: 1px 1px 0 rgb(28 19 12);
+
+  /* Paper grain: a fine noise tile multiplied into the ground. */
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36  0 0 0 0 0.28  0 0 0 0 0.18  0 0 0 0.1 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --paper-wash:
+    radial-gradient(120% 80% at 0% 0%, rgba(255, 250, 240, 0.55), transparent 60%),
+    radial-gradient(90% 70% at 100% 100%, rgba(227, 169, 54, 0.1), transparent 65%);
+
+  --sidebar-width: 232px;
+  --navbar-height: 0px;
+}
+
+.dark {
+  /* Surfaces — the Brahmaputra at night */
+  --surface: 14 20 36;            /* #0E1424 indigo-black ground */
+  --surface-raised: 23 32 54;     /* #172036 cards, tables */
+  --surface-sunken: 10 15 28;     /* #0A0F1C wells, inputs */
+  --surface-overlay: 28 38 64;    /* #1C2640 modals, menus */
+  --surface-tint: 36 48 80;       /* #243050 */
+
+  /* Ink — cream */
+  --ink: 245 233 207;             /* #F5E9CF                   15.2:1 on ground */
+  --ink-muted: 201 185 154;       /* #C9B99A                    9.5:1 */
+  --ink-faint: 160 148 126;       /* #A0947E                    6.1:1 (5.4 on cards) */
+  --ink-invert: 14 20 36;
+
+  /* Lines — cream laid over the night */
+  --hairline: 51 54 63;           /* cream @ 16% */
+  --hairline-strong: 83 84 87;    /* cream @ 30% */
+
+  /* Brand — a marigold lamp */
+  --brand: 246 181 30;            /* #F6B51E marigold          10.1:1 on ground */
+  --brand-soft: 56 49 35;         /* marigold @ 18% over the night */
+  --brand-contrast: 28 19 12;     /* ink on marigold           10.1:1 */
+
+  /* Accent — rani-red, lifted for the dark */
+  --ed-accent: 244 96 126;        /* #F4607E   6.0:1 ground · 4.9:1 on modals */
+  --accent-vivid: 244 96 126;
+  --accent-soft: 54 31 50;        /* rani @ 18% over the night */
+  --accent-contrast: 14 20 36;    /* night on rani              6.0:1 */
+
+  --signal-live: 76 195 138;      /* #4CC38A */
+  --signal-warn: 246 181 30;      /* #F6B51E marigold */
+  --signal-danger: 255 120 120;   /* #FF7878 */
+  --signal-info: 125 155 255;     /* #7D9BFF */
+  --signal-contrast: 14 20 36;
+
+  --ornament: 246 181 30;          /* marigold lamp */
+  --ornament-2: 244 96 126;        /* rani */
+  --motif-line: 245 233 207;       /* chalk outline on the night */
+
+  /* At night the offset is chalk: cream laid under the shape. */
+  --offset-ink: 245 233 207;
+
+  --elev-1: 0 1px 0 rgba(0, 0, 0, 0.25);
+  --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
+  --elev-3: 0 2px 6px -2px rgba(0, 0, 0, 0.45), 0 20px 40px -14px rgba(0, 0, 0, 0.7);
+  --elev-4: 0 4px 12px -4px rgba(0, 0, 0, 0.5), 0 34px 70px -20px rgba(0, 0, 0, 0.85);
+  --elev-signature: 3px 3px 0 rgb(245 233 207 / 0.7);
+  --elev-signature-lg: 5px 5px 0 rgb(245 233 207 / 0.7);
+  --elev-press: 1px 1px 0 rgb(245 233 207 / 0.7);
+
+  --paper-grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.96  0 0 0 0 0.91  0 0 0 0 0.81  0 0 0 0.05 0'/></filter><rect width='180' height='180' filter='url(%23n)'/></svg>");
+  --paper-wash:
+    radial-gradient(110% 70% at 0% 0%, rgba(29, 42, 91, 0.55), transparent 60%),
+    radial-gradient(80% 60% at 100% 100%, rgba(246, 181, 30, 0.06), transparent 65%);
+}
+
+/* The tokens as Tailwind colours, so opacity modifiers work across the
+   portal (bg-brand/10, border-ink/40, text-signal-live/80 …). `inline` keeps
+   each one a live reference, so .dark re-values them. */
+@theme inline {
+  --color-surface: rgb(var(--surface));
+  --color-surface-raised: rgb(var(--surface-raised));
+  --color-surface-sunken: rgb(var(--surface-sunken));
+  --color-surface-overlay: rgb(var(--surface-overlay));
+  --color-surface-tint: rgb(var(--surface-tint));
+  --color-ink: rgb(var(--ink));
+  --color-ink-muted: rgb(var(--ink-muted));
+  --color-ink-faint: rgb(var(--ink-faint));
+  --color-ink-invert: rgb(var(--ink-invert));
+  --color-hairline: rgb(var(--hairline));
+  --color-hairline-strong: rgb(var(--hairline-strong));
+  --color-brand: rgb(var(--brand));
+  --color-brand-soft: rgb(var(--brand-soft));
+  --color-brand-contrast: rgb(var(--brand-contrast));
+  --color-accent-soft: rgb(var(--accent-soft));
+  --color-accent-contrast: rgb(var(--accent-contrast));
+  --color-accent-vivid: rgb(var(--accent-vivid));
+  --color-signal-live: rgb(var(--signal-live));
+  --color-signal-warn: rgb(var(--signal-warn));
+  --color-signal-danger: rgb(var(--signal-danger));
+  --color-signal-info: rgb(var(--signal-info));
+  --color-signal-contrast: rgb(var(--signal-contrast));
+  --color-gamosa: rgb(var(--gamosa));
+  --color-marigold: rgb(var(--marigold));
+  --color-rani: rgb(var(--rani));
+  --color-cobalt: rgb(var(--cobalt));
+  --color-forest: rgb(var(--forest));
+  --color-sage: rgb(var(--sage));
+  --color-brass: rgb(var(--brass));
+  --color-cream: rgb(var(--cream));
+  --color-night: rgb(var(--night));
+  --color-offset-ink: rgb(var(--offset-ink));
+  --color-ornament: rgb(var(--ornament));
+  --color-ornament-2: rgb(var(--ornament-2));
+  --color-motif-line: rgb(var(--motif-line));
+
+  --ease-editorial: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+
+  --animate-live-ping: ed-live-ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+  --animate-shimmer: ed-shimmer 1.8s linear infinite;
+  --animate-fade-in: ed-fade-in 0.2s ease-out both;
+}

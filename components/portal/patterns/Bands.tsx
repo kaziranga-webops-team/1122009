@@ -4,7 +4,7 @@ import { cn } from '@/lib/core/utils';
 
 /*
  * Woven and painted bands. Each is one <div> with a CSS data-URI background
- * (classes in app/portal.css), so a band costs nothing to render and can be
+ * (classes in app/styles/portal/retro.css and folk-art.css), so a band costs nothing to render and can be
  * used in lists. They keep their own cloth/tin ground in both themes.
  */
 

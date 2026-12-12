@@ -1,0 +1,240 @@
+/* Portal form fields, native form controls and base element styles. */
+
+/* ─── Fields ───
+   Cream paper with an ink rule, flat (no offset shadow — inputs are calm),
+   a forest ring on focus (marigold at night). In @layer components so a
+   caller's Tailwind classes (pl-10, h-9, rounded-lg …) still win. */
+@layer components {
+  .ed-field,
+  .ed-cell {
+    width: 100%;
+    color: rgb(var(--ink));
+    background-color: rgb(var(--surface-overlay));
+    border: 1.5px solid rgb(var(--ink) / 0.28);
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ed-field {
+    min-height: 2.75rem;
+    padding: 0.625rem 0.875rem;
+    border-radius: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .ed-cell {
+    height: 2.25rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 0.3rem;
+    font-size: 0.875rem;
+    border-width: 1px;
+  }
+  textarea.ed-cell {
+    height: auto;
+    min-height: 2.25rem;
+    line-height: 1.4;
+    resize: vertical;
+  }
+  .dark .ed-field,
+  .dark .ed-cell {
+    background-color: rgb(var(--surface-sunken));
+    border-color: rgb(var(--ink) / 0.26);
+  }
+  .ed-field:hover:not(:disabled):not(:focus),
+  .ed-cell:hover:not(:disabled):not(:focus) {
+    border-color: rgb(var(--ink) / 0.5);
+  }
+  .ed-field:focus,
+  .ed-cell:focus {
+    outline: none;
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.22);
+  }
+  .ed-field[aria-invalid='true'],
+  .ed-cell[aria-invalid='true'] {
+    border-color: rgb(var(--signal-danger));
+  }
+  .ed-field[aria-invalid='true']:focus,
+  .ed-cell[aria-invalid='true']:focus {
+    box-shadow: 0 0 0 3px rgb(var(--signal-danger) / 0.2);
+  }
+  .ed-field:disabled,
+  .ed-cell:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .ed-field::placeholder,
+  .ed-cell::placeholder {
+    color: rgb(var(--ink-faint));
+  }
+
+  /* A select: the field's paper and rule (so a bare .ed-select still looks
+     like a control) plus a painted chevron. */
+  .ed-select {
+    appearance: none;
+    color: rgb(var(--ink));
+    background-color: rgb(var(--surface-overlay));
+    border: 1.5px solid rgb(var(--ink) / 0.28);
+    border-radius: 0.375rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 2.5rem 0.5rem 0.875rem;
+    /* stroke = ink-muted (#5E4A35) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%235E4A35' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 0.85rem center;
+    background-size: 1.15rem 1.15rem;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .ed-select:hover:not(:disabled):not(:focus) {
+    border-color: rgb(var(--ink) / 0.5);
+  }
+  .ed-select:focus {
+    outline: none;
+    border-color: rgb(var(--brand));
+    box-shadow: 0 0 0 3px rgb(var(--brand) / 0.22);
+  }
+  .ed-select:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+  .dark .ed-select {
+    background-color: rgb(var(--surface-sunken));
+    border-color: rgb(var(--ink) / 0.26);
+    /* stroke = ink-muted at night (#C9B99A) */
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 20 20'%3e%3cpath stroke='%23C9B99A' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='M6 8l4 4 4-4'/%3e%3c/svg%3e");
+  }
+  /* The compact select used in admin rows. */
+  .ed-field-sm {
+    min-height: 2.25rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.3rem;
+    font-size: 0.875rem;
+  }
+}
+
+/* Fields: 16px text on phones so iOS does not zoom the page on tap. */
+@media (max-width: 767px) {
+  .ed-field,
+  .ed-app select {
+    font-size: 1rem;
+  }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ─── Native form controls in dark mode ───
+   Without a colour scheme the browser draws <select> lists, date pickers and
+   scrollbars for a light page: the open list came up white with the pale
+   dark-mode text on it, so the options could not be read. */
+:root { color-scheme: light; }
+.dark { color-scheme: dark; }
+.dark select option,
+.dark select optgroup {
+  background-color: rgb(var(--surface-raised));
+  color: rgb(var(--ink));
+}
+
+/* Portal density. The portal is a working tool, so it runs one step smaller
+   than the public site: text, controls, cards and spacing are all in rem and
+   scale together from here. Applies only while a portal page is on screen. */
+html:has(.ed-app) {
+  font-size: 100%;
+}
+
+/* Phones keep the full 16px base so every control is a comfortable tap; the
+   compact size starts where there is a mouse and room for it. */
+@media (min-width: 768px) {
+  html:has(.ed-app) {
+    font-size: 87.5%;
+  }
+}
+
+/* One visible focus ring for every control in the portal.
+   In @layer base, so a component can swap it for its own ring with a
+   utility (focus-visible:outline-none + ring) without fighting it. */
+@layer base {
+  .ed-app :focus-visible {
+    outline: 2px solid rgb(var(--brand));
+    outline-offset: 2px;
+  }
+  /* Fields carry their own ring, so they skip the outline. */
+  .ed-app :is(.ed-field, .ed-cell, .ed-select):focus-visible {
+    outline: none;
+  }
+}
+
+/* The website editor's sheet: a row lights up under the pointer, and the
+   row being edited is tinted. Cells are opaque so the frozen first and last
+   columns cover what scrolls under them. */
+.ed-sheet td {
+  background-color: rgb(var(--surface-raised));
+}
+.ed-sheet tbody tr:not([data-editing]):hover > td {
+  background-color: rgb(var(--surface-sunken));
+}
+.ed-sheet tr[data-editing] > td {
+  background-color: rgb(var(--brand-soft));
+}
+.border-brand {
+  border-color: rgb(var(--brand));
+}
+
+/* Its scrollbars: thick enough to grab, and always visible. */
+.ed-sheet-scroll {
+  scrollbar-width: auto;
+  scrollbar-color: rgb(var(--ink-faint)) rgb(var(--surface-sunken));
+  cursor: grab;
+}
+.ed-sheet-scroll :is(input, select, textarea, button, a, label, thead),
+.ed-sheet-scroll tr[data-editing] {
+  cursor: auto;
+}
+.ed-sheet-scroll :is(button, a, select, label) {
+  cursor: pointer;
+}
+.ed-sheet-scroll.is-dragging,
+.ed-sheet-scroll.is-dragging * {
+  cursor: grabbing !important;
+  user-select: none;
+}
+.ed-sheet-scroll::-webkit-scrollbar {
+  width: 14px;
+  height: 14px;
+}
+.ed-sheet-scroll::-webkit-scrollbar-track {
+  background: rgb(var(--surface-sunken));
+}
+.ed-sheet-scroll::-webkit-scrollbar-thumb {
+  background: rgb(var(--ink-faint));
+  border: 3px solid rgb(var(--surface-sunken));
+  border-radius: 999px;
+}
+.ed-sheet-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgb(var(--ink-muted));
+}
+.ed-sheet-scroll::-webkit-scrollbar-corner {
+  background: rgb(var(--surface-sunken));
+}
+
+/* The round arrows on its edges that slide it a screen at a time. */
+.ed-sheet-arrow {
+  display: grid;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 999px;
+  color: rgb(var(--ink));
+  background-color: rgb(var(--surface-raised));
+  border: 1.5px solid rgb(var(--ink) / 0.7);
+  box-shadow: var(--elev-2);
+  opacity: 0.95;
+  transition: scale 0.15s ease, opacity 0.15s ease;
+}
+.ed-sheet-arrow:hover {
+  opacity: 1;
+  scale: 1.08;
+}

@@ -15,7 +15,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 /*
- * A painted signboard (.ed-btn in portal.css): Akasha capitals on a plate
+ * A painted signboard (.ed-btn in app/styles/portal/retro.css): Akasha capitals on a plate
  * with cut corners. The plate is a ::before layer, so its colour is set
  * through --btn-face / --btn-edge.
  *

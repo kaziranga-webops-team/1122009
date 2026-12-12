@@ -200,20 +200,6 @@
     box-shadow: inset 0 0 0 1.5px currentColor;
   }
 
-  /* ─── Rules between cells ─────────────────────────────────────── */
-
-  /* ─── Ambient motion ──────────────────────────────────────────── */
-
-  @keyframes kz-float {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(var(--fy, -12px));
-    }
-  }
-
   .kz-spin {
     animation: kz-spin var(--d, 60s) linear infinite;
   }
@@ -224,7 +210,6 @@
     }
   }
 
-  .kz-dust,
   .kz-speck {
     position: absolute;
     width: var(--s, 3px);
@@ -296,16 +281,13 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .kz-float,
     .kz-spin,
-    .kz-dust,
     .kz-speck,
     .kz-bird,
     .kz-bird > path {
       animation: none;
     }
     .kz-bird,
-    .kz-dust,
     .kz-speck {
       opacity: 0.35;
     }
@@ -368,57 +350,28 @@
     }
   }
 
-  /* ─── Sea (meetup map) ──────────────────────────────────────────── */
-
-  /* Open water: sky blue with scattered wave marks, two per tile at different
-     offsets so the repeat does not read as a grid. */
-
-  /* ─── Flip card (council) ───────────────────────────────────── */
-
-  .kz-flip {
-    perspective: 1400px;
+  /* ─── Marquee (communities rows) ─── */
+  .kz-marquee {
+    display: flex;
+    width: max-content;
+    animation: kz-marquee var(--d, 40s) linear infinite;
   }
 
-  .kz-flip-inner {
-    position: relative;
-    width: 100%;
-    height: 100%;
-    transform-style: preserve-3d;
-    transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
+  .kz-marquee--rev {
+    animation-direction: reverse;
   }
 
-  .kz-flip[data-flipped="true"] .kz-flip-inner {
-    transform: rotateY(180deg);
-  }
-
-  .kz-flip-face {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
-  }
-
-  .kz-flip-face--back {
-    transform: rotateY(180deg);
+  @keyframes kz-marquee {
+    to {
+      transform: translateX(-50%);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .kz-flip-inner {
-      transition: none;
+    .kz-marquee {
+      animation: none;
     }
   }
-}
-
-/* The events dial turns; its cards don't also lift or tilt on hover. One
-   movement is enough. */
-.kz-dial .group:hover,
-.kz-dial article:hover {
-  transform: none;
-  box-shadow: 0 2px 0 rgba(28, 19, 12, 0.15);
-}
-.kz-dial .group:hover img {
-  transform: none;
 }
 
 /* The website announcement bar sits under the nav row; pages already pad by

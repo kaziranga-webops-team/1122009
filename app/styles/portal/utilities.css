@@ -1,0 +1,210 @@
+/* Portal utilities: semantic colour, border, signal, elevation and type
+   classes, built on the tokens in tokens.css. */
+
+/* ─── Semantic Background Utilities ─── */
+.bg-surface { background-color: rgb(var(--surface)); }
+.bg-surface-raised { background-color: rgb(var(--surface-raised)); }
+.bg-surface-sunken { background-color: rgb(var(--surface-sunken)); }
+.bg-surface-overlay { background-color: rgb(var(--surface-overlay)); }
+
+.bg-brand { background-color: rgb(var(--brand)); }
+.bg-brand-soft { background-color: rgb(var(--brand-soft)); }
+.bg-accent { background-color: rgb(var(--ed-accent)); }
+.bg-accent-soft { background-color: rgb(var(--accent-soft)); }
+
+/* ─── Semantic Text Utilities ─── */
+.text-ink { color: rgb(var(--ink)); }
+.text-ink-muted { color: rgb(var(--ink-muted)); }
+.text-ink-faint { color: rgb(var(--ink-faint)); }
+.text-ink-invert { color: rgb(var(--ink-invert)); }
+
+.text-brand { color: rgb(var(--brand)); }
+.text-brand-contrast { color: rgb(var(--brand-contrast)); }
+.text-accent { color: rgb(var(--ed-accent)); }
+.text-accent-contrast { color: rgb(var(--accent-contrast)); }
+
+/* ─── Border Utilities ─── */
+.border-hairline { border-color: rgb(var(--hairline)); }
+.border-hairline-strong { border-color: rgb(var(--hairline-strong)); }
+
+/* ─── Signal Utilities ─── */
+.text-signal-live { color: rgb(var(--signal-live)); }
+.bg-signal-live { background-color: rgb(var(--signal-live)); }
+.border-signal-live { border-color: rgb(var(--signal-live)); }
+
+.text-signal-warn { color: rgb(var(--signal-warn)); }
+.bg-signal-warn { background-color: rgb(var(--signal-warn)); }
+.border-signal-warn { border-color: rgb(var(--signal-warn)); }
+
+.text-signal-danger { color: rgb(var(--signal-danger)); }
+.bg-signal-danger { background-color: rgb(var(--signal-danger)); }
+.border-signal-danger { border-color: rgb(var(--signal-danger)); }
+
+.text-signal-info { color: rgb(var(--signal-info)); }
+.bg-signal-info { background-color: rgb(var(--signal-info)); }
+.border-signal-info { border-color: rgb(var(--signal-info)); }
+
+.text-signal-contrast { color: rgb(var(--signal-contrast)); }
+
+/* ─── Elevation / Shadow Utilities ─── */
+.shadow-e-1 { box-shadow: var(--elev-1); }
+.shadow-e-2 { box-shadow: var(--elev-2); }
+.shadow-e-3 { box-shadow: var(--elev-3); }
+.shadow-e-4 { box-shadow: var(--elev-4); }
+
+/* ─── Typography Scales ─── */
+
+.text-micro {
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.text-caption {
+  font-size: 0.8125rem;
+  line-height: 1.5;
+}
+
+.text-body {
+  font-size: 0.9375rem;
+  line-height: 1.65;
+}
+
+.text-title-sm {
+  font-size: 1.0625rem;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  font-weight: 700;
+}
+
+.text-title {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+.text-title-lg {
+  font-size: 1.45rem;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  font-weight: 700;
+}
+
+/* Display sizes are always set in Yatra One: the hand-painted signage of
+   the local trains. It has one weight, so no bold is faked. */
+.text-display-sm {
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-size: clamp(1.45rem, 1.15rem + 1.2vw, 1.95rem);
+  line-height: 1.12;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+.text-display-lg {
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-size: clamp(2.1rem, 1.35rem + 2.8vw, 3.25rem);
+  line-height: 1.04;
+  letter-spacing: 0;
+  font-weight: 400;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+.font-display {
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-synthesis: none;
+}
+
+/* Akasha: the signwriter's hand for labels, numerals and buttons. It is
+   declared in styles/site/kz.css with a size-adjust that levels it with Mukta. */
+.font-sign {
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+}
+
+/* A signwriter's label: Akasha, capitals, open tracking. */
+.ed-label {
+  font-family: 'Akasha', ui-monospace, 'Courier New', monospace;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 0.72rem;
+  line-height: 1.2;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Tabular figures for counts and money. */
+.nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The portal reads in Mukta and titles in Yatra One — the same two voices
+   as the public site (both are loaded in app/layout.tsx). */
+.ed-app {
+  font-family: var(--font-mukta), 'Mukta', ui-sans-serif, system-ui, sans-serif;
+  font-feature-settings: 'kern';
+  color: rgb(var(--ink));
+  /* raw-silk grain and a faint jaali screen over the ground colour
+     (bg-surface sets the colour). It scrolls with the page: a fixed
+     background repaints on every scroll frame. */
+  background-image: var(--paper-grain), var(--tile-jaali-faint), var(--paper-wash);
+  background-size: 180px 180px, 32px 32px, 100% 100%, 100% 100%;
+  background-repeat: repeat, repeat, no-repeat, no-repeat;
+}
+.ed-app .font-display {
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  letter-spacing: 0;
+}
+
+.ed-app ::selection {
+  background-color: rgb(var(--ed-accent) / 0.22);
+}
+
+/* ─── Editorial Primitives ─── */
+
+/* A dark stage: a poster at night. */
+.ed-stage {
+  background-color: #0e1424;
+  color: #f5e9cf;
+  isolation: isolate;
+}
+
+.bg-stage { background-color: rgb(var(--surface-sunken)); }
+.dark .bg-stage { background-color: #0a0f1c; }
+
+/* A faint grain and mesh for the dark stages. */
+.ed-grain {
+  background-image: var(--paper-grain);
+  background-size: 180px 180px;
+}
+.ed-mesh {
+  background-image:
+    radial-gradient(90% 60% at 10% 0%, rgba(29, 42, 91, 0.75), transparent 60%),
+    radial-gradient(70% 50% at 100% 100%, rgba(15, 94, 72, 0.45), transparent 60%),
+    radial-gradient(40% 30% at 85% 10%, rgba(246, 181, 30, 0.12), transparent 70%);
+}
+.ed-mesh.ed-grain {
+  background-image:
+    var(--paper-grain),
+    radial-gradient(90% 60% at 10% 0%, rgba(29, 42, 91, 0.75), transparent 60%),
+    radial-gradient(70% 50% at 100% 100%, rgba(15, 94, 72, 0.45), transparent 60%),
+    radial-gradient(40% 30% at 85% 10%, rgba(246, 181, 30, 0.12), transparent 70%);
+  background-size: 180px 180px, auto, auto, auto;
+}
+
+/* A section heading inside a card or form: Yatra One, full ink. */
+.ed-subhead {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-yatra), 'Yatra One', var(--font-mukta), ui-serif, Georgia, serif;
+  font-weight: 400;
+  font-synthesis: none;
+  font-size: 1.05rem;
+  line-height: 1.3;
+  color: rgb(var(--ink));
+}

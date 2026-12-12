@@ -118,22 +118,9 @@
     --brand-ink: #0b1a10;
   }
 
-  /* ─── Swing: a card hanging from a peg, swaying gently ─── */
-
-  @keyframes kz-swing {
-    from {
-      transform: rotate(calc(var(--tilt, 0deg) - 1.3deg));
-    }
-    to {
-      transform: rotate(calc(var(--tilt, 0deg) + 1.3deg));
-    }
-  }
-
   /* ─── Fog bank: a soft cream cloud that drifts back and forth ─── */
 
   @media (prefers-reduced-motion: reduce) {
-    .kz-fog,
-    .kz-swing,
     .kz-social,
     .kz-social::before {
       animation: none;

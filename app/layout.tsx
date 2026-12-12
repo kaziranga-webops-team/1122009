@@ -7,7 +7,7 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/content
 /**
  * The site's own faces, self-hosted by Next.js and preloaded with the page, so
  * the title is set in Yatra One from the first paint rather than swapping in
- * after a trip to Google. They are exposed as CSS variables that kz.css and
+ * after a trip to Google. They are exposed as CSS variables that app/styles/site/kz.css and
  * globals.css read.
  */
 const yatra = Yatra_One({ weight: "400", subsets: ["latin"], variable: "--font-yatra", display: "swap" });

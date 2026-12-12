@@ -1,7 +1,7 @@
 /**
  * The house palette for ornament.
  *
- * KZ holds the fixed poster-shop colours (the same as --kz-* in app/kz.css):
+ * KZ holds the fixed poster-shop colours (the same as --kz-* in app/styles/site/kz.css):
  * use them for things that are "cloth" or "painted tin" and keep their
  * colours at night too (gamosa, mekhela, truck art, spot illustrations).
  *

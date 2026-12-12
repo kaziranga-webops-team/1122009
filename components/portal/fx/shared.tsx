@@ -2,13 +2,13 @@
 
 /**
  * Shared bits for the portal FX kit: the house palette as CSS variables (with
- * fallbacks, so a component still reads right if kz.css is missing), class
+ * fallbacks, so a component still reads right if the site stylesheet is missing), class
  * shortcuts for the three house typefaces, a cut-corner signboard clip-path,
  * a perforated postage-stamp chip and a reduced-motion helper.
  *
  * Everything colour-related goes through either the portal tokens
  * (bg-surface-raised, text-ink, border-hairline...) or the --kz-* variables,
- * so the foundation agent's re-theme of app/portal.css carries through.
+ * so the foundation agent's re-theme of the portal tokens (app/styles/portal/tokens.css) carries through.
  */
 
 import React, { useEffect, useState, type CSSProperties, type ReactNode } from 'react';
