@@ -6,10 +6,7 @@
 // district and state when those were left blank. Nobody copies coordinates
 // out of Google Maps any more; typing them is still possible, and wins.
 //
-// Server only. The lookup is OpenStreetMap's Nominatim, the same service
-// scripts/geocode-meetups.ts uses for the one-off backfill (that script keeps
-// its own copy of the venue-cleaning rules below, because it runs outside
-// Next.js). Nominatim's policy asks for at most one request a second and an
+// Server only. The lookup is OpenStreetMap's Nominatim. Nominatim's policy asks for at most one request a second and an
 // identifying User-Agent; both are kept, and answers are cached for the life
 // of the server process. Only the place text is sent — never who saved it.
 // ─────────────────────────────────────────────────────────────────────────────

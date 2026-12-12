@@ -55,9 +55,9 @@ export interface MeetupRow {
   // ─── Geography, for the map ───
   // `Region` is an IITM BS zone (Lucknow, Patna, Kolkata), not a place, and
   // `Venue` is free text, so these five are what the map actually reads.
-  // Filled by scripts/geocode-meetups.ts. Strings, like every other field
-  // here, because the spreadsheet fallback can only ever hand back strings —
-  // lib/meetups.ts is what parses them into numbers.
+  // Filled by placeMeetup() (lib/geocode.ts) when a meetup is saved. Strings,
+  // like every other field here (the row shape dates from the spreadsheet the
+  // site once read); lib/meetups.ts is what parses them into numbers.
   City: string;
   District: string;
   State: string;
