@@ -17,10 +17,10 @@ import { Field } from '@/components/portal/ui/Field';
 import { useToast } from '@/components/portal/ui/Toast';
 import { FieldControl } from '@/components/portal/admin/FieldControl';
 import { YouTubePreview, youtubeFallbackCover } from '@/components/portal/admin/YouTubePreview';
-import { youtubeId } from '@/lib/youtube';
+import { youtubeId } from '@/lib/media/youtube';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/firebase';
-import { cn } from '@/lib/utils';
+import { isMockMode } from '@/lib/core/firebase';
+import { cn } from '@/lib/core/utils';
 import { can, type ContentResource } from '@/lib/portal/permissions';
 import { CONTENT_FIELDS, type FieldConfig } from '@/lib/portal/contentFields';
 import { RESOURCE_LABELS } from '@/lib/portal/contentSchema';
@@ -33,7 +33,7 @@ import {
   updateContent,
   type ContentRow,
 } from '@/lib/portal/contentClient';
-import { FIRST_TENURE, tenureLabel } from '@/lib/council';
+import { FIRST_TENURE, tenureLabel } from '@/lib/council/council';
 
 /** '' for text, false for booleans — never undefined, so inputs stay controlled. */
 function blankRow(fields: FieldConfig[]): Record<string, unknown> {

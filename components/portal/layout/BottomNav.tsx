@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { Briefcase, Globe, PlusCircle, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { canManageRoles, writableResources } from '@/lib/portal/permissions';
 import { MEMBER_TABS, SUPER_ADMIN_HUBS, isNavItemActive, organiseItems, type NavItem } from './navConfig';
 import { Sheet, SheetLink } from './Sheet';

@@ -4,7 +4,7 @@ import React, { useState } from 'react';
 import { Card } from '@/components/portal/ui/Card';
 import { SlidersHorizontal, RotateCcw } from 'lucide-react';
 import { FilterModal } from './FilterModal';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 export interface FilterToolbarProps {
   search?: React.ReactNode;

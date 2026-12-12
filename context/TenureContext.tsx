@@ -2,7 +2,7 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Tenure } from '@/types/portal';
-import { db, isMockMode } from '@/lib/firebase';
+import { db, isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { collection, doc, getDocs, setDoc, query, orderBy, serverTimestamp, writeBatch } from 'firebase/firestore';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';

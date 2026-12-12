@@ -5,9 +5,9 @@ import { Check, ChevronDown, Eye, Undo2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { VIEW_AS_OPTIONS } from '@/lib/portal/roles';
-import { COMMUNITIES, communityBySlug } from '@/lib/communities';
+import { COMMUNITIES, communityBySlug } from '@/lib/communities/communities';
 import type { UserRole } from '@/types/portal';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 const HINTS: Record<UserRole, string> = {
   SUPER_ADMIN: 'Everything, including roles and access',

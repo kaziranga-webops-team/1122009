@@ -2,7 +2,7 @@
 // profile, for the panel that opens from their card. Public by design: it is
 // what the council page shows, plus what they chose to share.
 import { NextResponse } from "next/server";
-import { getCouncilPerson } from "@/lib/councilProfile";
+import { getCouncilPerson } from "@/lib/council/councilProfile";
 
 export const runtime = "nodejs";
 export const revalidate = 300;

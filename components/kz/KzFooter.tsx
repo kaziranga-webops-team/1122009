@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
+import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 import { ArrowRight } from "lucide-react";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { SiLinktree } from "react-icons/si";
 import { JOIN_URL } from "@/components/kz/KzHeader";
 import { Postmark } from "@/components/kz/Motifs";
-import { HERITAGE_CREDIT } from "@/lib/heritage";
+import { HERITAGE_CREDIT } from "@/lib/content/heritage";
 
 const INSTAGRAM = "https://www.instagram.com/kaziranga_iitm/";
 

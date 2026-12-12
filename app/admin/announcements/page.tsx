@@ -24,7 +24,7 @@ import {
   type AnnouncementAudience,
 } from '@/lib/portal/announcements';
 import { postAnnouncement, removeAnnouncement, setAnnouncementPinned } from '@/lib/portal/portalApi';
-import { COMMUNITIES, communityBySlug } from '@/lib/communities';
+import { COMMUNITIES, communityBySlug } from '@/lib/communities/communities';
 
 function audienceLabel(a: Pick<Announcement, 'audience' | 'region' | 'communitySlug'>) {
   if (a.audience === 'REGION') return a.region || 'Region';

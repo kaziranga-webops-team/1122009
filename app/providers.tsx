@@ -9,8 +9,8 @@ import { AuthProvider } from "@/context/AuthContext";
 import { PortalProviders } from "@/components/portal/layout/PortalProviders";
 import { portalFontVars } from "@/lib/portal/fonts";
 import PageOff from "@/components/kz/PageOff";
-import NavProgress from "@/components/NavProgress";
-import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
+import NavProgress from "@/components/shared/NavProgress";
+import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 
 /** The portal's sections. They share one shell, mounted once while you move between them. */
 const PORTAL_SHELL = ["/dashboard", "/admin", "/super-admin"];

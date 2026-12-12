@@ -2,7 +2,7 @@
 // Client-side data layer.
 //
 // Every function here fetches from the app's OWN Next.js API routes (/api/*),
-// which read Supabase server-side (lib/content.ts). Keys never reach the
+// which read Supabase server-side (lib/content/server.ts). Keys never reach the
 // browser. Change the data source in the server routes, not in this file.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -55,9 +55,9 @@ export interface MeetupRow {
   // ─── Geography, for the map ───
   // `Region` is an IITM BS zone (Lucknow, Patna, Kolkata), not a place, and
   // `Venue` is free text, so these five are what the map actually reads.
-  // Filled by placeMeetup() (lib/geocode.ts) when a meetup is saved. Strings,
+  // Filled by placeMeetup() (lib/meetups/geocode.ts) when a meetup is saved. Strings,
   // like every other field here (the row shape dates from the spreadsheet the
-  // site once read); lib/meetups.ts is what parses them into numbers.
+  // site once read); lib/meetups/meetups.ts is what parses them into numbers.
   City: string;
   District: string;
   State: string;

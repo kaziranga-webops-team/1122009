@@ -1,6 +1,6 @@
-import { toDirectImageUrl, type EventRow } from "@/lib/api";
-import { freshYoutubeThumb, youtubeCover } from "@/lib/youtube";
-import { findCommunity, type Community } from "@/lib/communities";
+import { toDirectImageUrl, type EventRow } from "@/lib/content/api";
+import { freshYoutubeThumb, youtubeCover } from "@/lib/media/youtube";
+import { findCommunity, type Community } from "@/lib/communities/communities";
 
 export type Category = "guest-sessions" | "arohan-culturals" | "arohan-technicals" | "arohan-esports" | "curiosity-hour" | "community";
 export type Status = "upcoming" | "past-recorded" | "past-unrecorded" | "live-now";

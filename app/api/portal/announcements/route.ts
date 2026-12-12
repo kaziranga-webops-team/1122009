@@ -17,7 +17,7 @@ import {
   type Announcement,
   type AnnouncementAudience,
 } from '@/lib/portal/announcements';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 import { REGIONS } from '@/lib/portal/regions';
 
 export const runtime = 'nodejs';

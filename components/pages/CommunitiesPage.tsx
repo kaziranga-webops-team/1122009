@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useState } from "react";
-import { loadFeed } from "@/lib/feeds";
+import { loadFeed } from "@/lib/core/feeds";
 import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowRight } from "lucide-react";
@@ -11,9 +11,9 @@ import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import CommunityMotif from "@/components/communities/CommunityMotif";
 import JoinCommunity from "@/components/communities/JoinCommunity";
-import { fetchEvents, getCachedEvents } from "@/lib/api";
-import { COMMUNITIES, GROUPS, type CommunityGroup } from "@/lib/communities";
-import { toEvents } from "@/lib/events";
+import { fetchEvents, getCachedEvents } from "@/lib/content/api";
+import { COMMUNITIES, GROUPS, type CommunityGroup } from "@/lib/communities/communities";
+import { toEvents } from "@/lib/events/events";
 import { withPage, type CommunityPage, type ShownCommunity } from "@/lib/portal/communityPages";
 
 const SOFT = [0.22, 1, 0.36, 1] as const;

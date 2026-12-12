@@ -5,12 +5,12 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, MainEvent } from '@/types/portal';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getDocs, updateDoc, deleteDoc } from 'firebase/firestore';
 import { organiserEventsQuery } from '@/lib/portal/organiser';
 import { sendNotice } from '@/lib/portal/portalApi';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 import {
   getEventRef,
   getMainEventsCollectionRef,
@@ -29,7 +29,7 @@ import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { FilterSelect } from '@/components/portal/ui/FilterSelect';
 import { FilterToolbar } from '@/components/portal/ui/FilterToolbar';
 import { useToast } from '@/components/portal/ui/Toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { PlusCircle, CalendarX2, ChevronDown, Calendar, Filter } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 

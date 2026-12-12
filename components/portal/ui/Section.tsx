@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { OrnateDivider } from '@/components/portal/patterns/Ornate';
 import { TruckArtPanel } from '@/components/portal/patterns/TruckArt';
 

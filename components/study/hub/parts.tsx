@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useFeed } from "@/lib/feeds";
+import { useFeed } from "@/lib/core/feeds";
 import { type ComponentProps } from "react";
 import { ArrowUpRight, Clock, FileText, Info } from "lucide-react";
 import {

@@ -24,7 +24,7 @@ import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useTransform } from 'framer-motion';
 import { Scissors } from 'lucide-react';
 import { PartyPopper } from '@/components/icons/animated/party-popper';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BODY, DISPLAY, KZ, MONO, PRINT_SHADOW, SIGN, haptic, useReducedMotionFlag } from './shared';
 import { KolamRule, Rivets, WeaveBand } from './ornament';
 import { useTear } from './TearButton';

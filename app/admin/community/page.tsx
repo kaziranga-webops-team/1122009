@@ -10,7 +10,7 @@ import { Card } from '@/components/portal/ui/Card';
 import { Button } from '@/components/portal/ui/Button';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { useToast } from '@/components/portal/ui/Toast';
-import { COMMUNITIES } from '@/lib/communities';
+import { COMMUNITIES } from '@/lib/communities/communities';
 import { canManageCommunity } from '@/lib/portal/permissions';
 import { COMMUNITY_PAGE_LIMITS, withPage, type CommunityPage } from '@/lib/portal/communityPages';
 import { saveCommunityPage } from '@/lib/portal/portalApi';

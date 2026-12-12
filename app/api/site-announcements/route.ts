@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/portal/firebase/admin";
 import { ApiError, requireUser, writeAudit } from "@/lib/portal/apiAuth";
-import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type BarPlace } from "@/lib/announcementBar";
+import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type BarPlace } from "@/lib/content/announcementBar";
 
 /**
- * The announcement bar (lib/announcementBar.ts).
+ * The announcement bar (lib/content/announcementBar.ts).
  *   GET ?place=website|portal|events  what is showing there now (public)
  *   GET ?all=1                         the whole setting, for the editor (super admins)
  *   PUT                                save the whole setting (super admins)

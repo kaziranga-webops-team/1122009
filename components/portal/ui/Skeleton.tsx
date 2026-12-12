@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 /** Warm paper with a slow light sweep (transform only; still under reduced motion). */
 export const Skeleton: React.FC<{ className?: string }> = ({ className }) => (

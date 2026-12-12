@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useInView, useReducedMotion } from 'framer-motion';
 import { ArrowRight, ChevronDown, Info } from 'lucide-react';
 import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
-import { LEADERBOARD_CONFIG, PLACEMENT_LABEL, type LeaderboardData, type Placement, type RegionStanding } from '@/lib/leaderboard';
+import { LEADERBOARD_CONFIG, PLACEMENT_LABEL, type LeaderboardData, type Placement, type RegionStanding } from '@/lib/events/leaderboard';
 import { toRegion } from '@/lib/portal/regions';
 import { Podium } from './Podium';
 import { StandingsList } from './Standing';
@@ -32,7 +32,7 @@ export interface RegionLeaderboardProps {
  * The house cup: which region leads, from points earned at events. The top
  * three stand on temple steps; everyone else follows as a ranked list with a
  * bar for their points. Animates once when scrolled into view; static under
- * reduced motion. Data comes from /api/leaderboard (see lib/leaderboard.ts).
+ * reduced motion. Data comes from /api/leaderboard (see lib/events/leaderboard.ts).
  */
 export default function RegionLeaderboard({
   variant = 'site',

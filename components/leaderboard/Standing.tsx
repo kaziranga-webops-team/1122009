@@ -1,7 +1,7 @@
 'use client';
 
 import { Users } from 'lucide-react';
-import { ordinal, type RegionStanding } from '@/lib/leaderboard';
+import { ordinal, type RegionStanding } from '@/lib/events/leaderboard';
 import { MEDAL, type LeaderboardSkin } from './theme';
 
 const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;

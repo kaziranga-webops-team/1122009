@@ -30,7 +30,7 @@ import { ArrowRight } from '@/components/icons/animated/arrow-right';
 import { LoaderCircle } from '@/components/icons/animated/loader-circle';
 import { Undo2 } from '@/components/icons/animated/undo-2';
 import { RotateCcw } from '@/components/icons/animated/rotate-ccw';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { RubberStamp, SIGN, cutCorners, haptic, useReducedMotionFlag } from './shared';
 import { BUTTON_TONE, PaperBurst, svgUrl, type FxButtonTone } from './ornament';
 

@@ -1,7 +1,7 @@
 "use client";
 
-import { useFeed } from "@/lib/feeds";
-import data from "@/lib/iitm-data.json";
+import { useFeed } from "@/lib/core/feeds";
+import data from "@/lib/study/iitm-data.json";
 
 /** An official IIT Madras BS link, as listed in the IITM corner. */
 export interface IitmLink {

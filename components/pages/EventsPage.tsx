@@ -14,9 +14,9 @@ import { FaYoutube } from "react-icons/fa";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
-import { fetchEvents, getCachedEvents } from "@/lib/api";
-import { communityBySlug } from "@/lib/communities";
-import { byWebsiteOrder, formatDate, hasResults, isSoon, parseDate, primaryAction, seriesLabel, toEvents, toTime, type EventItem } from "@/lib/events";
+import { fetchEvents, getCachedEvents } from "@/lib/content/api";
+import { communityBySlug } from "@/lib/communities/communities";
+import { byWebsiteOrder, formatDate, hasResults, isSoon, parseDate, primaryAction, seriesLabel, toEvents, toTime, type EventItem } from "@/lib/events/events";
 
 type Tab = "guest-sessions" | "curiosity-hour" | "aarohan" | "communities";
 

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getMeetups } from "@/lib/content";
+import { getMeetups } from "@/lib/content/server";
 
 export const revalidate = 300;
 

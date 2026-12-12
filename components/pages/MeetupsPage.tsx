@@ -9,7 +9,7 @@ import Ambient from "@/components/kz/Ambient";
 import IndiaMeetupMap, { LAND_CAP, LAND_GRADIENT, landFill, type MapSelection, type Spotlight } from "@/components/meetups/IndiaMeetupMap";
 import MeetupCard from "@/components/meetups/MeetupCard";
 import RegionShelf from "@/components/meetups/RegionShelf";
-import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/api";
+import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/content/api";
 import {
   byCity,
   byState,
@@ -21,7 +21,7 @@ import {
   toMeetupPins,
   unplaced,
   type MeetupPin,
-} from "@/lib/meetups";
+} from "@/lib/meetups/meetups";
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
 

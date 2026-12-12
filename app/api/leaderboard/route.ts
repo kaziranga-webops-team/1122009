@@ -7,7 +7,7 @@ import {
   type LeaderboardData,
   type ScoringEvent,
   type ScoringRegistration,
-} from '@/lib/leaderboard';
+} from '@/lib/events/leaderboard';
 
 export const dynamic = 'force-dynamic';
 

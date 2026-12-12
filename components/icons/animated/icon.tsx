@@ -9,7 +9,7 @@
  *  - Slot / useIsInView / reduced-motion helpers are inlined (no extra files or deps)
  *  - lucide-compatible defaults: size 24 (accepts number | string), `strokeWidth`,
  *    `absoluteStrokeWidth`, `aria-hidden` true unless the icon is labelled
- *  - `cn` comes from "@/lib/utils"
+ *  - `cn` comes from "@/lib/core/utils"
  *  - prefers-reduced-motion: icons render their static (initial) frame and never animate
  */
 
@@ -28,7 +28,7 @@ import {
   type HTMLMotionProps,
 } from 'framer-motion';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 /* -------------------------------------------------------------------------- */
 /*                                    Slot                                    */

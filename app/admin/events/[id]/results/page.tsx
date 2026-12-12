@@ -7,7 +7,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import { organiserEventsQuery } from '@/lib/portal/organiser';

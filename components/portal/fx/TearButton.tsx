@@ -25,7 +25,7 @@ import {
 } from 'framer-motion';
 import { Scissors } from 'lucide-react';
 import { Check } from '@/components/icons/animated/check';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BODY, SIGN, haptic, useReducedMotionFlag } from './shared';
 import { BUTTON_TONE, PaperBurst, type FxButtonTone } from './ornament';
 

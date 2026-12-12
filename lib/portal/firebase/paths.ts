@@ -1,5 +1,5 @@
 import { collection, doc, collectionGroup } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db } from '@/lib/core/firebase';
 
 export const DEFAULT_TENURE_ID = '2026-2027';
 export const DEFAULT_MAIN_EVENT_ID = 'communityDayAug26';

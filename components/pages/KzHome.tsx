@@ -6,7 +6,7 @@ import KzEvents from "@/components/home/KzEvents";
 import KzCouncil from "@/components/home/KzCouncil";
 import KzCommunities from "@/components/home/KzCommunities";
 import { ChapterRail, ComeHome, Gatherings, PosterHero, PosterWall, TheLand, ThreeSteps } from "@/components/home/Story";
-import { useHiddenSections } from "@/lib/siteSections";
+import { useHiddenSections } from "@/lib/content/siteSections";
 
 /**
  * The homepage, told as a story for someone arriving for the first time:

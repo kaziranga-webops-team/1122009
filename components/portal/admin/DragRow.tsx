@@ -3,7 +3,7 @@
 import React from 'react';
 import { Reorder, useDragControls } from 'framer-motion';
 import { GripVertical } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import type { ContentRow } from '@/lib/portal/contentClient';
 
 /**

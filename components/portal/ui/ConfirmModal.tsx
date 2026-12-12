@@ -4,7 +4,7 @@ import React from 'react';
 import { AlertTriangle, AlertCircle, Info } from 'lucide-react';
 import { Button } from './Button';
 import { Modal } from './Modal';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 interface ConfirmModalProps {
   isOpen: boolean;

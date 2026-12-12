@@ -16,7 +16,7 @@ import { CircleCheckBig } from '@/components/icons/animated/circle-check-big';
 import { CircleX } from '@/components/icons/animated/circle-x';
 import { TriangleAlert } from '@/components/icons/animated/triangle-alert';
 import { Info } from '@/components/icons/animated/info';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 /* ─── Palette ─────────────────────────────────────────────────────────── */
 

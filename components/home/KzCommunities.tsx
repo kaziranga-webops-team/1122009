@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import { SectionHead } from "@/components/home/sections";
 import { vars } from "@/components/kz/util";
-import { COMMUNITIES, type Community } from "@/lib/communities";
+import { COMMUNITIES, type Community } from "@/lib/communities/communities";
 
 /** One sliding row of patches; it pauses while the pointer is over it. */
 function Row({ items, reverse = false, d }: { items: Community[]; reverse?: boolean; d: string }) {

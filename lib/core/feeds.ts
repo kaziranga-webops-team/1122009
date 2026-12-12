@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { fetchCouncil, fetchEvents, fetchMeetups } from "@/lib/api";
+import { fetchCouncil, fetchEvents, fetchMeetups } from "@/lib/content/api";
 
 /**
  * The site's public data feeds (/api/…), fetched once per visit and shared by

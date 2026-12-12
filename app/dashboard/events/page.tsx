@@ -7,7 +7,7 @@ import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
 import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { useAuth } from '@/context/AuthContext';
 import type { EventItem, Registration } from '@/types/portal';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getAllEventsGroupRef, getAllRegistrationsGroupRef } from '@/lib/portal/firebase/paths';
 import { canUsePortalAdmin } from '@/lib/portal/permissions';

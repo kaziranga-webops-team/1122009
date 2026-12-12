@@ -1,12 +1,12 @@
 'use client';
 
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import type { FieldConfig } from '@/lib/portal/contentFields';
-import { tenureLabel } from '@/lib/council';
+import { tenureLabel } from '@/lib/council/council';
 import { DateTimeInput } from '@/components/portal/admin/DateTimeInput';
 import { CompactImageInput, ImageField } from '@/components/portal/admin/ImageField';
 import { YouTubePreview } from '@/components/portal/admin/YouTubePreview';
-import { youtubeId } from '@/lib/youtube';
+import { youtubeId } from '@/lib/media/youtube';
 
 /**
  * The input for one field of a website entry. `compact` sizes it for a cell

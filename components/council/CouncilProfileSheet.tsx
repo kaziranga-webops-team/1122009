@@ -8,9 +8,9 @@ import BottomSheet from "@/components/kz/BottomSheet";
 import { Burst } from "@/components/kz/Motifs";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import { useAuth } from "@/context/AuthContext";
-import { communityBySlug } from "@/lib/communities";
-import { tenureLabel, type Tier } from "@/lib/council";
-import type { CouncilPerson } from "@/lib/councilProfile";
+import { communityBySlug } from "@/lib/communities/communities";
+import { tenureLabel, type Tier } from "@/lib/council/council";
+import type { CouncilPerson } from "@/lib/council/councilProfile";
 
 /** Each part of the council keeps the colour it has on the council page. */
 const TIER_ACCENT: Record<Tier, string> = { leadership: "#2343b8", rc: "#0f5e48", heads: "#e2387a", teams: "#c8102e" };

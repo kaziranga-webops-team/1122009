@@ -6,7 +6,7 @@ import { convertRegistrationsToCSV, downloadCsvFile } from '@/lib/portal/utils/e
 import { Button } from '@/components/portal/ui/Button';
 import { Download } from 'lucide-react';
 import { useToast } from '@/components/portal/ui/Toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 interface CSVExportButtonProps {
   registrations: Registration[];

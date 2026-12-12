@@ -9,11 +9,11 @@ import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { JOIN_URL } from "@/components/kz/KzHeader";
 import HeroPostcard from "@/components/home/HeroPostcard";
 import { ChapterTitle, Gamosa, Stamp } from "@/components/kz/Motifs";
-import { HERITAGE, type Heritage } from "@/lib/heritage";
-import { POSTERS } from "@/lib/posters";
-import { useContent } from "@/hooks/useData";
-import { useSiteImages } from "@/lib/siteImages";
-import { cdnImage } from "@/lib/api";
+import { HERITAGE, type Heritage } from "@/lib/content/heritage";
+import { POSTERS } from "@/lib/content/posters";
+import { useContent } from "@/lib/content/useContent";
+import { useSiteImages } from "@/lib/content/siteImages";
+import { cdnImage } from "@/lib/content/api";
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
 const INSTAGRAM = "https://www.instagram.com/kaziranga_iitm/";

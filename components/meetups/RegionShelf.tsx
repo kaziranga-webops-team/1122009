@@ -2,11 +2,11 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronDown, Search, X } from "lucide-react";
-import { fetchCouncil, getCachedCouncil, type CouncilRow, type MeetupRow } from "@/lib/api";
-import { meetupHosts, parseMeetupDate, placeKey, stateKey } from "@/lib/meetups";
+import { fetchCouncil, getCachedCouncil, type CouncilRow, type MeetupRow } from "@/lib/content/api";
+import { meetupHosts, parseMeetupDate, placeKey, stateKey } from "@/lib/meetups/meetups";
 import { REGIONS, toRegion, type Region } from "@/lib/portal/regions";
-import { joinNames } from "@/lib/rcs";
-import { regionFromRole, tenureLabel, tenureOf, tenures } from "@/lib/council";
+import { joinNames } from "@/lib/council/rcs";
+import { regionFromRole, tenureLabel, tenureOf, tenures } from "@/lib/council/council";
 import { Gamosa } from "@/components/kz/Motifs";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
 import { regionPalette } from "@/components/meetups/regionColors";

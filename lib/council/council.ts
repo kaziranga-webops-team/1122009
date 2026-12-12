@@ -6,8 +6,8 @@
 // Where someone sits is read from their council type and role, which are typed
 // by hand, so the matching is forgiving.
 // ─────────────────────────────────────────────────────────────────────────────
-import type { CouncilRow } from "@/lib/api";
-import { COMMUNITIES, type Community } from "@/lib/communities";
+import type { CouncilRow } from "@/lib/content/api";
+import { COMMUNITIES, type Community } from "@/lib/communities/communities";
 import { REGIONS, type Region } from "@/lib/portal/regions";
 
 export const FIRST_TENURE = "2025-26";

@@ -4,9 +4,9 @@
 // city is taken from the role and matched to the house's regions, allowing
 // for the spellings people actually type.
 // ─────────────────────────────────────────────────────────────────────────────
-import type { CouncilRow } from "@/lib/api";
+import type { CouncilRow } from "@/lib/content/api";
 import { REGIONS, type Region } from "@/lib/portal/regions";
-import { currentCouncil } from "@/lib/council";
+import { currentCouncil } from "@/lib/council/council";
 
 const ALIASES: Record<string, Region> = {
   bangalore: "Bengaluru",

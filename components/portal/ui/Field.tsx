@@ -2,7 +2,7 @@
 
 import React, { useId } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 interface FieldShellProps {
   label?: React.ReactNode;

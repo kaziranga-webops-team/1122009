@@ -1,6 +1,6 @@
 "use client";
 
-import { useFeed } from "@/lib/feeds";
+import { useFeed } from "@/lib/core/feeds";
 
 /** One date on the IIT Madras BS academic calendar (Website → Academic calendar in the portal). */
 export type AcademicDate = {

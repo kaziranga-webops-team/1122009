@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { ApiError, requireUser, writeAudit } from '@/lib/portal/apiAuth';
 import { canViewAs, ALL_ROLES } from '@/lib/portal/roles';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 import type { UserRole } from '@/types/portal';
 
 export const runtime = 'nodejs';

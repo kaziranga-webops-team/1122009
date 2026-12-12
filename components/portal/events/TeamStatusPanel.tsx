@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Registration, EventItem, TeamInvitation } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { query, where, getDocs } from 'firebase/firestore';
 import { getTeamInvitationsCollectionRef, getAllRegistrationsGroupRef, DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';

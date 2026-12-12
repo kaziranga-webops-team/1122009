@@ -16,7 +16,7 @@ import React, { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { ChevronLeft } from '@/components/icons/animated/chevron-left';
 import { ChevronRight } from '@/components/icons/animated/chevron-right';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BODY, SIGN, useReducedMotionFlag } from './shared';
 
 export interface PageFlipProps {

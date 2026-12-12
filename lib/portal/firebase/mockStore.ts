@@ -1,7 +1,7 @@
 import { AuditLog, EventItem, NotificationItem, Registration, UserProfile, UserRole, Tenure, TeamInvitation } from '@/types/portal';
 import { INITIAL_AUDIT_LOGS, INITIAL_EVENTS, INITIAL_EVENT_GROUPS, INITIAL_NOTIFICATIONS, INITIAL_REGISTRATIONS, INITIAL_USERS, INITIAL_TENURES } from './mockData';
-import { formatRoleName } from '../utils/roleFormatter';
-import { isIITMEmail } from '../utils/emailValidation';
+import { formatRoleName } from '@/lib/portal/utils/roleFormatter';
+import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 class MockStore {
   private users: UserProfile[];

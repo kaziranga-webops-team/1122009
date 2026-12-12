@@ -9,7 +9,7 @@
 // statuses explicitly. Admins and RCs get the whole collection group.
 // ─────────────────────────────────────────────────────────────────────────────
 import { collection, getDocs, query, where, type QueryDocumentSnapshot } from 'firebase/firestore';
-import { db } from '@/lib/firebase';
+import { db } from '@/lib/core/firebase';
 import { DEFAULT_TENURE_ID, getAllEventsGroupRef, getMainEventsCollectionRef } from '@/lib/portal/firebase/paths';
 import { canUsePortalAdmin } from '@/lib/portal/permissions';
 import type { UserRole } from '@/types/portal';

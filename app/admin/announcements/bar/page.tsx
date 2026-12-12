@@ -7,7 +7,7 @@ import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { useAuth } from '@/context/AuthContext';
 
 /**
- * The website bar (lib/announcementBar.ts): big news under the website's
+ * The website bar (lib/content/announcementBar.ts): big news under the website's
  * navbar, at the top of the portal and on the Events page. The switch that
  * turns it all off is at the top right of the card. Super admins only.
  */

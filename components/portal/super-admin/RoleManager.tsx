@@ -1,11 +1,11 @@
 import React, { useState, useMemo } from 'react';
 import { UserProfile, UserRole } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
-import { auth, db, isMockMode } from '@/lib/firebase';
+import { auth, db, isMockMode } from '@/lib/core/firebase';
 import { doc, updateDoc, setDoc } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { formatRoleName } from '@/lib/portal/utils/roleFormatter';
-import { COMMUNITIES } from '@/lib/communities';
+import { COMMUNITIES } from '@/lib/communities/communities';
 import { REGIONS, toRegion } from '@/lib/portal/regions';
 import {
   Shield,

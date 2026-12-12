@@ -6,8 +6,8 @@ import { Card } from '@/components/portal/ui/Card';
 import { Button } from '@/components/portal/ui/Button';
 import { useToast } from '@/components/portal/ui/Toast';
 import { loadAnnouncementBar, saveAnnouncementBar } from '@/lib/portal/portalApi';
-import { BAR_CHANGED, BAR_LIMITS, BAR_PLACES, BAR_THEMES, type BarConfig, type BarItem } from '@/lib/announcementBar';
-import { cn } from '@/lib/utils';
+import { BAR_CHANGED, BAR_LIMITS, BAR_PLACES, BAR_THEMES, type BarConfig, type BarItem } from '@/lib/content/announcementBar';
+import { cn } from '@/lib/core/utils';
 import AnnouncementBar from '@/components/kz/AnnouncementBar';
 
 /**

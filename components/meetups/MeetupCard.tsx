@@ -3,8 +3,8 @@
 import { useState } from "react";
 import { ArrowLeft, ArrowRight, MapPin } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
-import { toDirectImageUrl } from "@/lib/api";
-import { formatMeetupDate, type MeetupPin } from "@/lib/meetups";
+import { toDirectImageUrl } from "@/lib/content/api";
+import { formatMeetupDate, type MeetupPin } from "@/lib/meetups/meetups";
 
 /**
  * One meetup, as the map shows it. It sits in the page beside the map (under

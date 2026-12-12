@@ -13,8 +13,8 @@ const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { useAuth } from "@/context/AuthContext";
 import AnnouncementBar from "@/components/kz/AnnouncementBar";
-import { isPageHidden, useHiddenSections } from "@/lib/siteSections";
-import { warmPublicData } from "@/lib/feeds";
+import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
+import { warmPublicData } from "@/lib/core/feeds";
 
 /** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
 export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";

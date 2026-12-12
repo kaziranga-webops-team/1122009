@@ -3,7 +3,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
-import { lookupAllocation } from '@/lib/allocations';
+import { lookupAllocation } from '@/lib/auth/allocations';
 
 export async function POST(req: NextRequest) {
   try {

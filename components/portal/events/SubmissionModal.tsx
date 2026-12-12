@@ -5,7 +5,7 @@ import { UrlInput } from '@/components/portal/ui/UrlInput';
 import { Registration, EventItem } from '@/types/portal';
 import { updateDoc, doc, collection, setDoc } from 'firebase/firestore';
 import { getRegistrationRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { AlertTriangle } from 'lucide-react';
 import { formatDate } from '@/lib/portal/utils/formatDate';

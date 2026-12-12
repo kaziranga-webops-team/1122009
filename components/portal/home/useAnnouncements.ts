@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db, isMockMode } from '@/lib/firebase';
+import { db, isMockMode } from '@/lib/core/firebase';
 import type { Announcement } from '@/lib/portal/announcements';
 
 /** The latest announcements, pinned ones first. `reload` re-reads after a change. */

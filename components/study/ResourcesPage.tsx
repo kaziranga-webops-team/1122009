@@ -1,7 +1,7 @@
 "use client";
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
-import { loadFeed } from "@/lib/feeds";
+import { loadFeed } from "@/lib/core/feeds";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Check, ChevronDown, FolderOpen, LayoutGrid, Library, List, Search, X } from "lucide-react";

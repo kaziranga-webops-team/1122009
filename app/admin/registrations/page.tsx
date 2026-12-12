@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { organiserEventsQuery, organiserRegistrationsQuery } from '@/lib/portal/organiser';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';

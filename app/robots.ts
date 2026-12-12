@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
+import { SITE_URL } from "@/lib/content/site";
 
 /** Every crawler, AI crawlers included, may read the public site; the portal and its API stay out of results. */
 export default function robots(): MetadataRoute.Robots {

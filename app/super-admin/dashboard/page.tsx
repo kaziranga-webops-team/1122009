@@ -6,7 +6,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import type { AuditLog, UserProfile } from '@/types/portal';
 import { Card } from '@/components/portal/ui/Card';

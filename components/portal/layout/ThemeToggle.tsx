@@ -3,8 +3,8 @@
 import React, { useState, useEffect } from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/theme';
+import { cn } from '@/lib/core/utils';
+import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/core/theme';
 
 export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => {
   const [isDark, setIsDark] = useState(false);

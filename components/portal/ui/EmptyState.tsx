@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
 import { KolamTile } from '@/components/portal/patterns/Tiles';
 import { SpotMotif, type SpotMotifName } from '@/components/portal/patterns/SpotMotifs';

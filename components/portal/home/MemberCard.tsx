@@ -1,12 +1,12 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { fetchCouncil, getCachedCouncil } from '@/lib/api';
-import { joinNames, rcsByRegion } from '@/lib/rcs';
+import { fetchCouncil, getCachedCouncil } from '@/lib/content/api';
+import { joinNames, rcsByRegion } from '@/lib/council/rcs';
 import { RegionArt, REGION_THEMES } from './RegionArt';
 import { toRegion } from '@/lib/portal/regions';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 import type { UserProfile, UserRole } from '@/types/portal';
 
 const PAPER = '#f5e9cf';

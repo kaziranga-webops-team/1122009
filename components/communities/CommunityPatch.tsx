@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { logoFor, type Community } from "@/lib/communities";
+import { logoFor, type Community } from "@/lib/communities/communities";
 
 /**
  * A community's badge, made like a sew-on patch: a coloured disc with a
  * stitched ring inside the edge. The icon is always drawn; the logo (from
- * /public/images/communities/<slug>.png, or `logo` in lib/communities.ts) is
+ * /public/images/communities/<slug>.png, or `logo` in lib/communities/communities.ts) is
  * laid on top once it has loaded, so a missing logo simply leaves the icon.
  */
 export default function CommunityPatch({ c, size = 88, className = "" }: { c: Community; size?: number; className?: string }) {

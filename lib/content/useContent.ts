@@ -1,6 +1,6 @@
 "use client";
 
-import { useFeed } from "@/lib/feeds";
+import { useFeed } from "@/lib/core/feeds";
 
 export type SiteConfig = {
   name: string;

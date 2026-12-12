@@ -10,10 +10,10 @@ import BottomSheet from '@/components/kz/BottomSheet';
 import CommunityPatch from '@/components/communities/CommunityPatch';
 import { JoinForm, type SavedJoin } from '@/components/communities/JoinCommunity';
 import { useAuth } from '@/context/AuthContext';
-import { auth, isMockMode } from '@/lib/firebase';
-import { communityBySlug } from '@/lib/communities';
-import { ALL_QUESTIONS } from '@/lib/communityJoin';
-import { loadFeed } from '@/lib/feeds';
+import { auth, isMockMode } from '@/lib/core/firebase';
+import { communityBySlug } from '@/lib/communities/communities';
+import { ALL_QUESTIONS } from '@/lib/communities/communityJoin';
+import { loadFeed } from '@/lib/core/feeds';
 import { withPage, type CommunityPage } from '@/lib/portal/communityPages';
 
 const day = (iso: string) => {

@@ -6,9 +6,9 @@ import { ArrowRight } from "lucide-react";
 import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
-import { loadFeed } from "@/lib/feeds";
-import { tenureLabel } from "@/lib/council";
-import { HERITAGE, HERITAGE_CREDIT } from "@/lib/heritage";
+import { loadFeed } from "@/lib/core/feeds";
+import { tenureLabel } from "@/lib/council/council";
+import { HERITAGE, HERITAGE_CREDIT } from "@/lib/content/heritage";
 import type { Contributor } from "@/lib/portal/contributors";
 
 /*

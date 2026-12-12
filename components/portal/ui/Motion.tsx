@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 /**
  * Shared easing. Matches `ease-editorial` in the Tailwind config so CSS

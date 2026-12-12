@@ -19,7 +19,7 @@
  */
 
 import React, { forwardRef, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BODY, SIGN, SOFT_SHADOW } from './shared';
 import { AlpanaCorner, KolamRule, WeaveBand } from './ornament';
 import { Rhino } from '@/components/portal/patterns/SpotMotifs';

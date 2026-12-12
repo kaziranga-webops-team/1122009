@@ -3,9 +3,9 @@
 import React from 'react';
 import { Shield, User, Crown } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { UserRole } from '@/types/portal';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 const ROLES: { role: UserRole; label: string; icon: React.ElementType }[] = [
   { role: 'USER', label: 'Student', icon: User },

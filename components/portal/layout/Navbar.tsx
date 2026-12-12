@@ -10,7 +10,7 @@ import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
 import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
 import { Badge } from '@/components/portal/ui/Badge';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { ViewAsSwitcher } from './ViewAsSwitcher';
 
 export const roleBadge = (role?: string) => {

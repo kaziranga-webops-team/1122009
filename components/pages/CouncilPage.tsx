@@ -11,8 +11,8 @@ import CommunityPatch from "@/components/communities/CommunityPatch";
 import CommunityMotif from "@/components/communities/CommunityMotif";
 import { toMember, type Member } from "@/components/home/KzCouncil";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
-import { fetchCouncil, getCachedCouncil, type CouncilRow } from "@/lib/api";
-import type { Community } from "@/lib/communities";
+import { fetchCouncil, getCachedCouncil, type CouncilRow } from "@/lib/content/api";
+import type { Community } from "@/lib/communities/communities";
 import type { Region } from "@/lib/portal/regions";
 import {
   TEAM_ORDER,
@@ -26,7 +26,7 @@ import {
   tenures,
   tierOf,
   type Tier,
-} from "@/lib/council";
+} from "@/lib/council/council";
 
 type Person = Member & { tier: Tier; team: string; tenure: string; region: Region | null; community: Community | null };
 

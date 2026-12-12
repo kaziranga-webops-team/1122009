@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { AdminFieldValue, adminAuth, adminDb, adminLoadError } from '@/lib/portal/firebase/admin';
-import { lookupAllocation } from '@/lib/allocations';
+import { lookupAllocation } from '@/lib/auth/allocations';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 import { normalizeDisplayName } from '@/lib/portal/utils/nameNormalization';
 import type { UserProfile, UserRole } from '@/types/portal';

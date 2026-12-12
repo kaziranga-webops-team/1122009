@@ -7,13 +7,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { ArrowRight, BookOpen, CalendarCheck, CalendarClock, CalendarPlus, ClipboardList, Crown, FileText, LayoutDashboard, MapPin, Megaphone, Ticket, UserRound, Users, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { canManageRoles, canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import type { EventItem, UserRole } from '@/types/portal';
 import type { Announcement } from '@/lib/portal/announcements';
 import { isSafeLink } from '@/lib/portal/announcements';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 
 export const eventHref = (e: Pick<EventItem, 'id' | 'slug' | 'mainEventId'>) =>
   `/dashboard/events/${e.mainEventId || DEFAULT_MAIN_EVENT_ID}/subevents/${e.slug || e.id}`;

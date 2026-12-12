@@ -3,7 +3,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { NotificationItem } from '@/types/portal';
 import { useAuth } from './AuthContext';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { collection, query, where, onSnapshot, updateDoc, doc } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';

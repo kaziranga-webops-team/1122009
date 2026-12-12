@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { type RegionStanding } from '@/lib/leaderboard';
+import { type RegionStanding } from '@/lib/events/leaderboard';
 import { MEDAL, type LeaderboardSkin } from './theme';
 import { describeStanding } from './Standing';
 

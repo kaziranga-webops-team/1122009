@@ -1,5 +1,5 @@
 import React from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { RangoliMedallion } from '@/components/portal/patterns/FloorArt';
 import type { Tone as OrnTone } from '@/components/portal/patterns/palette';
 

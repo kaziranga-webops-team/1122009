@@ -3,7 +3,7 @@
 import React, { useEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { AlpanaCorner } from '@/components/portal/patterns/FloorArt';
 
 interface ModalProps {

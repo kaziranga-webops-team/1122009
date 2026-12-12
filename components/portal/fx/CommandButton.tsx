@@ -12,7 +12,7 @@
 import React from 'react';
 import { Search } from '@/components/icons/animated/search';
 import { AnimateIcon } from '@/components/icons/animated/icon';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BODY } from './shared';
 import { KeyCombo, useModKey } from './CommandPalettePieces';
 

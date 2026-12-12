@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { ref, onValue, runTransaction, type Database } from "firebase/database";
-import { getLikesDatabase, getCurrentMonth } from "../lib/firebase";
+import { getLikesDatabase, getCurrentMonth } from "@/lib/core/firebase";
 
 /** The likes database, once it has loaded (it is loaded on first use). */
 function useLikesDatabase(): Database | null {

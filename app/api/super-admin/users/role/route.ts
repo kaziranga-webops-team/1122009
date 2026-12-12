@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import type { UserRole } from '@/types/portal';
 import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
 import { ALL_ROLES } from '@/lib/portal/roles';
-import { COMMUNITIES } from '@/lib/communities';
+import { COMMUNITIES } from '@/lib/communities/communities';
 import { rcSeats, REGIONS } from '@/lib/portal/regions';
 
 export const runtime = 'nodejs';

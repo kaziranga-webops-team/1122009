@@ -1,16 +1,16 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
-import { buildLeaderboard, emptyLeaderboard, type LeaderboardData } from '@/lib/leaderboard';
+import { buildLeaderboard, emptyLeaderboard, type LeaderboardData } from '@/lib/events/leaderboard';
 
 /** Same as the server's cache: a board older than this is fetched again. */
 const FRESH_MS = 5 * 60 * 1000;
 
 /**
- * Boards loaded this visit, by URL. Not the shared feed cache (lib/feeds.ts),
+ * Boards loaded this visit, by URL. Not the shared feed cache (lib/core/feeds.ts),
  * which keeps a copy for the whole visit: results get published while the
  * portal is open, so the board must refresh after a few minutes.
  */

@@ -12,7 +12,7 @@ import type {
   Topology,
 } from "topojson-specification";
 import { ArrowLeft, Loader2 } from "lucide-react";
-import { newestFirst, placeKey, stateKey, type MeetupPin } from "@/lib/meetups";
+import { newestFirst, placeKey, stateKey, type MeetupPin } from "@/lib/meetups/meetups";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // India, then one state. Two levels on purpose: past a state the districts

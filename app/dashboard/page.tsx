@@ -27,7 +27,7 @@ import {
   type MeetupCardData,
 } from '@/components/portal/home/HomeBlocks';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import {
   getAllRegistrationsGroupRef,
@@ -37,9 +37,9 @@ import {
 import { organiserEventsQuery } from '@/lib/portal/organiser';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
-import { communityBySlug } from '@/lib/communities';
-import { toEvents, hasResults } from '@/lib/events';
-import { fetchEvents, fetchMeetups, toDirectImageUrl, type EventRow, type MeetupRow } from '@/lib/api';
+import { communityBySlug } from '@/lib/communities/communities';
+import { toEvents, hasResults } from '@/lib/events/events';
+import { fetchEvents, fetchMeetups, toDirectImageUrl, type EventRow, type MeetupRow } from '@/lib/content/api';
 
 /** Public results from the house sheet, shaped like portal events. */
 function sheetResultsToEvents(rows: EventRow[]): EventItem[] {

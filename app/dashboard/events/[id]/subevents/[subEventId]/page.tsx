@@ -6,7 +6,7 @@ import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { EventItem, Registration } from '@/types/portal';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { getDoc, getDocs, query, where, updateDoc, increment } from 'firebase/firestore';
 import { getAllEventsGroupRef, getEventRef, getEventsCollectionRef, getRegistrationsCollectionRef, getRegistrationRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -21,7 +21,7 @@ import { useToast } from '@/components/portal/ui/Toast';
 import { LazyRegistrationReceipt } from '@/components/portal/fx/lazy';
 import { GamosaBorder } from '@/components/portal/patterns';
 import { Burst } from '@/components/kz/Motifs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import {
   Calendar,
   MapPin,
@@ -41,7 +41,7 @@ import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { CountdownTimer } from '@/components/portal/events/CountdownTimer';
 import { ResultsPanel } from '@/components/portal/events/ResultsPanel';
-import { useSafeHtml } from '@/lib/safeHtml';
+import { useSafeHtml } from '@/lib/core/safeHtml';
 
 /** An event's description, cleaned of anything but formatting before it is shown. */
 function SafeDescription({ html, className }: { html: string; className?: string }) {

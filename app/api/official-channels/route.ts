@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { OFFICIAL_CHANNELS } from "@/lib/officialChannels";
-import { cachedPreviewFor, type ChannelPreview } from "@/lib/youtubePreview";
+import { OFFICIAL_CHANNELS } from "@/lib/study/officialChannels";
+import { cachedPreviewFor, type ChannelPreview } from "@/lib/media/youtubePreview";
 
 /**
  * GET /api/official-channels: IIT Madras's programme channels, in order, each

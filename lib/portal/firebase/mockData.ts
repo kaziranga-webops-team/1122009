@@ -246,7 +246,7 @@ export const INITIAL_EVENTS: EventItem[] = [
 
 /**
  * Seed registrations for the finished events, spread across regions, so the
- * region leaderboard (lib/leaderboard.ts) has something to rank in mock mode.
+ * region leaderboard (lib/events/leaderboard.ts) has something to rank in mock mode.
  */
 const seedReg = (
   id: string,

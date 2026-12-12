@@ -4,8 +4,8 @@
 // events per community. Read through the Apps Script web app in
 // scripts/community-sheets.gs (COMMUNITY_SHEET_URL), cached 5 minutes.
 // ─────────────────────────────────────────────────────────────────────────────
-import type { EventRow } from "@/lib/api";
-import { communityBySlug } from "@/lib/communities";
+import type { EventRow } from "@/lib/content/api";
+import { communityBySlug } from "@/lib/communities/communities";
 import { cleanHttpsUrl, type CommunityPage } from "@/lib/portal/communityPages";
 
 interface Workspace {
@@ -44,7 +44,7 @@ export async function getWorkspace(): Promise<Workspace> {
       const c = communityBySlug(slug);
       if (!c) continue;
       // The heads' friendly column names → the event feed's row shape, so
-      // lib/events.ts treats these exactly like the main events sheet.
+      // lib/events/events.ts treats these exactly like the main events sheet.
       events[slug] = rows.map((r) => ({
         Title: r["Title"] || "",
         Category: c.name,

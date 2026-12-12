@@ -4,7 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import { X, SlidersHorizontal, Check } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from './Button';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 export interface FilterModalProps {
   isOpen: boolean;

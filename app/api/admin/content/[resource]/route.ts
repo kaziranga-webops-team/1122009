@@ -15,7 +15,7 @@ import { revalidateTag } from 'next/cache';
 import { ApiError, requireUser, writeAudit, type AuthedUser } from '@/lib/portal/apiAuth';
 import { can, CONTENT_RESOURCES, type ContentResource } from '@/lib/portal/permissions';
 import { restrictFields, schemaFor } from '@/lib/portal/contentSchema';
-import { placeMeetup, type LocationNote } from '@/lib/geocode';
+import { placeMeetup, type LocationNote } from '@/lib/meetups/geocode';
 
 export const dynamic = 'force-dynamic';
 
@@ -161,7 +161,7 @@ function withDisplayDate(resource: ContentResource, data: Record<string, unknown
 }
 
 /**
- * A meetup is put on the map from the place written for it (lib/geocode.ts):
+ * A meetup is put on the map from the place written for it (lib/meetups/geocode.ts):
  * organisers write where it was, not coordinates. Other content passes through.
  */
 async function withLocation(

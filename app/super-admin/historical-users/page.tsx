@@ -5,7 +5,7 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { UserProfile, Registration } from '@/types/portal';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { collection, getDocs } from 'firebase/firestore';
 import { getAllRegistrationsGroupRef } from '@/lib/portal/firebase/paths';

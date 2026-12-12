@@ -18,7 +18,7 @@
 import React, { forwardRef, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Bell } from '@/components/icons/animated/bell';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { SIGN, useReducedMotionFlag } from './shared';
 
 export interface BellButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {

@@ -11,7 +11,7 @@
 import { NextResponse } from "next/server";
 import { adminDb } from "@/lib/portal/firebase/admin";
 import { ApiError, requireUser } from "@/lib/portal/apiAuth";
-import { communityBySlug } from "@/lib/communities";
+import { communityBySlug } from "@/lib/communities/communities";
 import {
   ALL_QUESTIONS,
   checkAnswers,
@@ -20,7 +20,7 @@ import {
   FORM_COMMUNITY_NAME,
   SHEET_COLUMNS,
   type JoinAnswers,
-} from "@/lib/communityJoin";
+} from "@/lib/communities/communityJoin";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

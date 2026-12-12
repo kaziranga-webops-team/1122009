@@ -4,7 +4,7 @@
 // Browser-side calls to the portal's own API (/api/portal/*). Each request
 // carries a fresh ID token and any "view as" headers, like the content API.
 // ─────────────────────────────────────────────────────────────────────────────
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/core/firebase';
 import { viewAsHeaders } from '@/lib/portal/viewAs';
 import type { Notice } from '@/lib/portal/notices';
 import type { AnnouncementAudience } from '@/lib/portal/announcements';
@@ -77,7 +77,7 @@ export const saveCommunityPage = (input: CommunityPageInput) =>
 
 // ─── The announcement bar (super admins) ───
 export const loadAnnouncementBar = () =>
-  request<import('@/lib/announcementBar').BarConfig & { saved: boolean }>('/api/site-announcements?all=1', 'GET');
+  request<import('@/lib/content/announcementBar').BarConfig & { saved: boolean }>('/api/site-announcements?all=1', 'GET');
 
-export const saveAnnouncementBar = (config: import('@/lib/announcementBar').BarConfig) =>
-  request<import('@/lib/announcementBar').BarConfig>('/api/site-announcements', 'PUT', config);
+export const saveAnnouncementBar = (config: import('@/lib/content/announcementBar').BarConfig) =>
+  request<import('@/lib/content/announcementBar').BarConfig>('/api/site-announcements', 'PUT', config);

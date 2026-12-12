@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
-import { SITE_URL } from "@/lib/site";
-import { COMMUNITIES } from "@/lib/communities";
+import { SITE_URL } from "@/lib/content/site";
+import { COMMUNITIES } from "@/lib/communities/communities";
 
 /** Every public page, for search engines. The portal is left out: it needs a sign-in. */
 const PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] }[] = [

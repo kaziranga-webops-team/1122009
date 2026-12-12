@@ -6,9 +6,9 @@ import { ArrowUpRight, BookOpenText, FileText, Library, ListVideo, Play, Search,
 import { Segmented } from "@/components/kz/PageHero";
 import { ToolLink, card } from "@/components/study/hub/parts";
 import { RECOMMENDED_BOOKS } from "@/lib/study/hub";
-import { useCourseChannels, type CourseChannel } from "@/lib/iitm";
-import { useFeed } from "@/lib/feeds";
-import type { ChannelPreview } from "@/lib/youtubePreview";
+import { useCourseChannels, type CourseChannel } from "@/lib/study/iitm";
+import { useFeed } from "@/lib/core/feeds";
+import type { ChannelPreview } from "@/lib/media/youtubePreview";
 import { LEVELS, SUBJECTS, formatSubjectTitle, getSubjectShortName, type Level } from "@/lib/study/subjects";
 
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;

@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { Registration, MainEvent, EventItem } from '@/types/portal';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { query, where, getDocs, updateDoc, doc, collection, setDoc, increment } from 'firebase/firestore';
@@ -26,7 +26,7 @@ import { Badge } from '@/components/portal/ui/Badge';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { FilterSelect } from '@/components/portal/ui/FilterSelect';
 import { FilterToolbar } from '@/components/portal/ui/FilterToolbar';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { CalendarX2, ArrowRight, ChevronDown, LayoutGrid, CalendarDays, Calendar, MapPin, Clock, UploadCloud, CheckCircle2 } from 'lucide-react';
 

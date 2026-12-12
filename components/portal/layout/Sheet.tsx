@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ChevronRight, X, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { EASE_EDITORIAL } from '@/components/portal/ui/Motion';
 import { GamosaBorder } from '@/components/portal/patterns';
 

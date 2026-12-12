@@ -1,9 +1,9 @@
 "use client";
 
 import { ArrowUpRight, Youtube } from "lucide-react";
-import { useFeed } from "@/lib/feeds";
-import type { OfficialChannel } from "@/lib/officialChannels";
-import type { ChannelPreview } from "@/lib/youtubePreview";
+import { useFeed } from "@/lib/core/feeds";
+import type { OfficialChannel } from "@/lib/study/officialChannels";
+import type { ChannelPreview } from "@/lib/media/youtubePreview";
 
 type Row = OfficialChannel & { preview: ChannelPreview | null };
 

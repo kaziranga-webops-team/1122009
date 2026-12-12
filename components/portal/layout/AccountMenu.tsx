@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { Avatar } from './Navbar';
 import { ThemeToggle } from './ThemeToggle';
 import { Sheet, SheetLink } from './Sheet';

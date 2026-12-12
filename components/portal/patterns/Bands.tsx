@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Gamosa } from '@/components/kz/Motifs';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 /*
  * Woven and painted bands. Each is one <div> with a CSS data-URI background

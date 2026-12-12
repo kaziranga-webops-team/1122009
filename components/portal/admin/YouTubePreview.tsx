@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { youtubeId, youtubeThumb } from '@/lib/youtube';
+import { cn } from '@/lib/core/utils';
+import { youtubeId, youtubeThumb } from '@/lib/media/youtube';
 
 type Info = { title: string; channel: string } | null;
 

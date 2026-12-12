@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Mail, MessageCircle, Phone } from 'lucide-react';
-import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from '@/lib/api';
-import { currentCouncil, regionFromRole } from '@/lib/council';
+import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from '@/lib/content/api';
+import { currentCouncil, regionFromRole } from '@/lib/council/council';
 import { toRegion } from '@/lib/portal/regions';
 import { RegionArt } from './RegionArt';
 

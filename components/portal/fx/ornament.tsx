@@ -25,7 +25,7 @@
 
 import React, { useMemo, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { CONFETTI, useReducedMotionFlag } from './shared';
 
 /* ─── helpers ─────────────────────────────────────────────────────────── */

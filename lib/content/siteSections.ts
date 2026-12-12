@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { SITE_PAGES } from "@/lib/siteSectionsList";
+import { SITE_PAGES } from "@/lib/content/siteSectionsList";
 
 let loaded: Promise<Set<string>> | null = null;
 

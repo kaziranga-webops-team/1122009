@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { ApiError, requireUser } from '@/lib/portal/apiAuth';
-import { lookupAllocation } from '@/lib/allocations';
+import { lookupAllocation } from '@/lib/auth/allocations';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 
 export const runtime = 'nodejs';

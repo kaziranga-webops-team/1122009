@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
-import { isMockMode, auth, googleProvider, db } from '@/lib/firebase';
+import { isMockMode, auth, googleProvider, db } from '@/lib/core/firebase';
 import { clearPageCache } from '@/lib/portal/pageCache';
 import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
 import { doc, getDoc, updateDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';

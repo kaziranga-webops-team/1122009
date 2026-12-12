@@ -3,9 +3,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, MotionConfig, motion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Heart, ImageOff, RefreshCw, X } from "lucide-react";
-import { fetchGallery, getCachedGallery, toDirectImageUrl, type GalleryRow } from "@/lib/api";
-import { useAllLikes, useLikes } from "@/hooks/useLikes";
-import { generateImageId } from "@/lib/firebase";
+import { fetchGallery, getCachedGallery, toDirectImageUrl, type GalleryRow } from "@/lib/content/api";
+import { useAllLikes, useLikes } from "@/lib/tak/useLikes";
+import { generateImageId } from "@/lib/core/firebase";
 import { Segmented } from "@/components/kz/PageHero";
 import { GALLERY_FORM_URL, WALL_KINDS, isApprovedRow, kindLabel, kindOf, type WallKind } from "@/components/tak/memes";
 

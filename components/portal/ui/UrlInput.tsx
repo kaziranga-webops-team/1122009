@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { AlertCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 
 export interface UrlInputProps

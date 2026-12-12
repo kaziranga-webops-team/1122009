@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import { HERITAGE_CREDIT, type Heritage } from "@/lib/heritage";
+import { HERITAGE_CREDIT, type Heritage } from "@/lib/content/heritage";
 
 /** Gamosa weave band — opens a chapter. */
 export function Gamosa({ thin = false, dark = false, className = "" }: { thin?: boolean; dark?: boolean; className?: string }) {

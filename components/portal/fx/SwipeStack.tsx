@@ -32,7 +32,7 @@ import React, {
   useState,
 } from 'react';
 import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { EASE_OUT, prefersReducedMotion, useReducedMotionFlag } from './shared';
 
 export interface SwipeStackItem {

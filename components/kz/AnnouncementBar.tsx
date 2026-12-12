@@ -4,13 +4,13 @@ import { useEffect, useState, type CSSProperties } from "react";
 import Link from "next/link";
 import { Lilita_One } from "next/font/google";
 import { ArrowRight, X } from "lucide-react";
-import { BAR_CHANGED, type BarItem, type BarPlace, type BarTheme } from "@/lib/announcementBar";
+import { BAR_CHANGED, type BarItem, type BarPlace, type BarTheme } from "@/lib/content/announcementBar";
 
 /** Margazhi's own display face, for the ribbon and the card's title. */
 const lilita = Lilita_One({ weight: "400", subsets: ["latin"], display: "swap", preload: false });
 
 /*
- * The announcement bar (lib/announcementBar.ts). "bar" is the slim strip that
+ * The announcement bar (lib/content/announcementBar.ts). "bar" is the slim strip that
  * scrolls slowly under the website's navbar and at the top of the portal.
  * Each announcement in it is one big link: a click anywhere on it opens the
  * announcement's link. It keeps moving under the pointer; it pauses only for

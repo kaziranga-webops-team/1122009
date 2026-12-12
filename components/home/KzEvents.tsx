@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { freshYoutubeThumb, youtubeCover } from "@/lib/youtube";
+import { freshYoutubeThumb, youtubeCover } from "@/lib/media/youtube";
 import { AnimatePresence } from "framer-motion";
 import BottomSheet from "@/components/kz/BottomSheet";
-import { loadFeed, peekFeed } from "@/lib/feeds";
+import { loadFeed, peekFeed } from "@/lib/core/feeds";
 import Link from "next/link";
 import { ArrowRight, MapPin, Mic, Trophy } from "lucide-react";
 import {
@@ -12,9 +12,9 @@ import {
   getCachedEvents,
   toDirectImageUrl,
   type EventRow,
-} from "@/lib/api";
+} from "@/lib/content/api";
 import { SectionHead } from "@/components/home/sections";
-import { isSoon, mapRowToEvent, seriesLabel } from "@/lib/events";
+import { isSoon, mapRowToEvent, seriesLabel } from "@/lib/events/events";
 import { FaYoutube } from "react-icons/fa";
 import { DateStamp, TicketCard, type TicketStock } from "@/components/kz/TicketCard";
 import MomentumRail from "@/components/home/MomentumRail";

@@ -20,7 +20,7 @@ import {
 import KzHeader from "@/components/kz/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
-import { groupLinks, useIitmLinks, type IitmLink } from "@/lib/iitm";
+import { groupLinks, useIitmLinks, type IitmLink } from "@/lib/study/iitm";
 import OfficialChannels from "@/components/iitm/OfficialChannels";
 import ReportLink from "@/components/study/ReportLink";
 

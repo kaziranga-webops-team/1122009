@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { auth, isMockMode } from '@/lib/firebase';
+import { auth, isMockMode } from '@/lib/core/firebase';
 import { Button } from '@/components/portal/ui/Button';
 import { useToast } from '@/components/portal/ui/Toast';
 import { PROFILE_LIMITS, type PublicProfile } from '@/lib/portal/publicProfile';

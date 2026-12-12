@@ -17,8 +17,8 @@ import type {
   GalleryRow,
   MeetupRow,
   CouncilRow,
-} from "@/lib/api";
-import { youtubeId, youtubeThumb } from "@/lib/youtube";
+} from "@/lib/content/api";
+import { youtubeId, youtubeThumb } from "@/lib/media/youtube";
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
 const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -117,7 +117,7 @@ export async function getMeetups(): Promise<MeetupRow[]> {
     City: str(r.city),
     District: str(r.district),
     State: str(r.state),
-    // Null coordinates stay empty rather than becoming "0": lib/meetups.ts
+    // Null coordinates stay empty rather than becoming "0": lib/meetups/meetups.ts
     // drops a meetup with no usable pair, and 0,0 is a point in the Atlantic.
     Lat: r.lat == null ? "" : str(r.lat),
     Lon: r.lon == null ? "" : str(r.lon),
@@ -136,7 +136,7 @@ export async function getCouncil(): Promise<CouncilRow[]> {
     Email: str(r.email),
     "Image URL": str(r.image_url),
     Color: str(r.color),
-    // Rows from before tenures existed have none; lib/council.ts reads that as 2025-26.
+    // Rows from before tenures existed have none; lib/council/council.ts reads that as 2025-26.
     Tenure: str(r.tenure),
   }));
 }

@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { TeamInvitation, EventItem } from '@/types/portal';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getDoc, getDocs } from 'firebase/firestore';
 import { getTeamInvitationRef, getAllEventsGroupRef } from '@/lib/portal/firebase/paths';

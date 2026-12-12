@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { loadFeed, peekFeed } from "@/lib/feeds";
+import { loadFeed, peekFeed } from "@/lib/core/feeds";
 import { CalendarDays, Play, Video } from "lucide-react";
 
 interface Session {

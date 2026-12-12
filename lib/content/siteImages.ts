@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 
-export { SITE_IMAGE_SLOTS, type SiteImageSlot } from "@/lib/siteImageSlots";
+export { SITE_IMAGE_SLOTS, type SiteImageSlot } from "@/lib/content/siteImageSlots";
 
 type SiteImage = { url: string; alt: string };
 

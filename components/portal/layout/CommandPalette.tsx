@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useMemo } from 'react';
-import { THEME_STORAGE_KEY } from '@/lib/theme';
+import { THEME_STORAGE_KEY } from '@/lib/core/theme';
 import { useRouter } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -24,9 +24,9 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { EASE_EDITORIAL } from '@/components/portal/ui/Motion';
 

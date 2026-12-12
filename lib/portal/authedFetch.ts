@@ -1,5 +1,5 @@
 // Browser: a fetch to our own API with the signed-in member's token.
-import { auth } from "@/lib/firebase";
+import { auth } from "@/lib/core/firebase";
 
 export async function authedFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
   const token = await auth?.currentUser?.getIdToken();

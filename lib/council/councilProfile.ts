@@ -3,9 +3,9 @@
 // (from the council table) and what they chose to show about themselves
 // (publicProfiles, matched by email).
 // ─────────────────────────────────────────────────────────────────────────────
-import { getCouncil } from "@/lib/content";
-import { toDirectImageUrl } from "@/lib/api";
-import { communityFromRole, personSlug, regionFromRole, tenureOf, tenures, tierOf, type Tier } from "@/lib/council";
+import { getCouncil } from "@/lib/content/server";
+import { toDirectImageUrl } from "@/lib/content/api";
+import { communityFromRole, personSlug, regionFromRole, tenureOf, tenures, tierOf, type Tier } from "@/lib/council/council";
 import { adminDb } from "@/lib/portal/firebase/admin";
 import type { PublicProfile } from "@/lib/portal/publicProfile";
 

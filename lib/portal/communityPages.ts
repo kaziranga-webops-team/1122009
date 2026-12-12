@@ -1,11 +1,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Community pages: the parts of each community's public card its heads edit.
 //
-// The fixed facts (name, colours, icon, group) stay in lib/communities.ts. The
+// The fixed facts (name, colours, icon, group) stay in lib/communities/communities.ts. The
 // words and links a head keeps current live in Firestore at communities/{slug}
 // and are laid over those defaults wherever a community is shown.
 // ─────────────────────────────────────────────────────────────────────────────
-import type { Community } from '@/lib/communities';
+import type { Community } from '@/lib/communities/communities';
 
 export interface CommunityPage {
   /** Short subject line, e.g. "Cybersecurity". */

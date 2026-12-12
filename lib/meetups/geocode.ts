@@ -10,7 +10,7 @@
 // identifying User-Agent; both are kept, and answers are cached for the life
 // of the server process. Only the place text is sent — never who saved it.
 // ─────────────────────────────────────────────────────────────────────────────
-import { INDIA_BBOX, stateKey } from '@/lib/meetups';
+import { INDIA_BBOX, stateKey } from '@/lib/meetups/meetups';
 
 const NOMINATIM = 'https://nominatim.openstreetmap.org/search';
 const USER_AGENT = 'kaziranga-house-site/1.0 (meetup editor)';

@@ -7,11 +7,11 @@
 // ─────────────────────────────────────────────────────────────────────────────
 import type { ContentResource } from '@/lib/portal/permissions';
 import { EVENT_SOURCES, EVENT_STATUSES } from '@/lib/portal/contentSchema';
-import { COMMUNITIES } from '@/lib/communities';
+import { COMMUNITIES } from '@/lib/communities/communities';
 import { REGIONS } from '@/lib/portal/regions';
 import { LEVELS, SUBJECTS } from '@/lib/study/subjects';
-import { SITE_IMAGE_SLOTS } from '@/lib/siteImageSlots';
-import { SITE_SECTIONS } from '@/lib/siteSectionsList';
+import { SITE_IMAGE_SLOTS } from '@/lib/content/siteImageSlots';
+import { SITE_SECTIONS } from '@/lib/content/siteSectionsList';
 
 /**
  * What a website event is. The site reads these case-insensitively: the
@@ -178,7 +178,7 @@ export const CONTENT_FIELDS: Record<ContentResource, ResourceConfig> = {
       // Geography: what puts the meetup on the map. The server finds the spot
       // from the venue (plus city and state, if given) when the meetup is
       // saved, and fills in the coordinates and any of city, district and
-      // state left blank (lib/geocode.ts). Typed coordinates win.
+      // state left blank (lib/meetups/geocode.ts). Typed coordinates win.
       { name: 'city', label: 'City', type: 'text', placeholder: 'Agra',
         hint: 'Optional. Helps find the venue; filled in for you if left blank.' },
       { name: 'district', label: 'District', type: 'text', placeholder: 'Agra',

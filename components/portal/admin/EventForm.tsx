@@ -1,11 +1,11 @@
 'use client';
 
-import { sanitizeHtml } from '@/lib/safeHtml';
+import { sanitizeHtml } from '@/lib/core/safeHtml';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { EventItem, EventStatus, RegistrationType, MainEvent } from '@/types/portal';
-import { eventSchema } from '@/lib/portal/validation/schemas';
-import { cn } from '@/lib/utils';
+import { eventSchema } from '@/lib/portal/utils/schemas';
+import { cn } from '@/lib/core/utils';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 import { Button } from '@/components/portal/ui/Button';
 import { Card } from '@/components/portal/ui/Card';
@@ -14,7 +14,7 @@ import { EventStatusBadge } from '@/components/portal/events/EventStatusBadge';
 import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
 import { AlertCircle, Calendar, Link as LinkIcon, MapPin, Users, Layers, Hash, SortAsc, Plus, Trash2, CheckCircle2, AlertTriangle, Eye, X, FileText, ExternalLink, Clock, UploadCloud, GripVertical, UserCheck } from 'lucide-react';
 import { getDocs, setDoc, doc, query, where } from 'firebase/firestore';
-import { isMockMode } from '@/lib/firebase';
+import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import {
   getMainEventsCollectionRef,
@@ -23,7 +23,7 @@ import {
 } from '@/lib/portal/firebase/paths';
 import { RichDescriptionEditor } from '@/components/portal/ui/RichDescriptionEditor';
 import { useAuth } from '@/context/AuthContext';
-import { COMMUNITIES } from '@/lib/communities';
+import { COMMUNITIES } from '@/lib/communities/communities';
 
 interface EventFormProps {
   initialData?: Partial<EventItem>;

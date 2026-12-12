@@ -9,7 +9,7 @@
 //
 // Safe in a client component: it imports nothing but the row type.
 // ─────────────────────────────────────────────────────────────────────────────
-import type { MeetupRow } from "@/lib/api";
+import type { MeetupRow } from "@/lib/content/api";
 
 /**
  * Mainland + islands. Anything outside is a bad row rather than a meetup

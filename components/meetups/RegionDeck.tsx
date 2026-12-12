@@ -30,8 +30,8 @@ import { type KeyboardEvent, type PointerEvent, useCallback, useEffect, useRef, 
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowRight, Loader2, MapPin, RotateCcw } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
-import { toDirectImageUrl, type MeetupRow } from "@/lib/api";
-import { formatMeetupDate, instagramEmbedUrl, meetupHosts } from "@/lib/meetups";
+import { toDirectImageUrl, type MeetupRow } from "@/lib/content/api";
+import { formatMeetupDate, instagramEmbedUrl, meetupHosts } from "@/lib/meetups/meetups";
 import type { RegionPalette } from "@/components/meetups/regionColors";
 
 /* ─── Physics ─────────────────────────────────────────────────────── */

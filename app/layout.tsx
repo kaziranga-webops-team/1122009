@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Kalam, Mukta, Yatra_One } from "next/font/google";
 import Providers from "./providers";
-import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
+import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/content/site";
 
 /**
  * The site's own faces, self-hosted by Next.js and preloaded with the page, so

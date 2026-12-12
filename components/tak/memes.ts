@@ -1,4 +1,4 @@
-import type { GalleryRow } from "@/lib/api";
+import type { GalleryRow } from "@/lib/content/api";
 
 /**
  * The gallery page is gone: everything members send in through the gallery

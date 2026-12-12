@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, User } from "lucide-react";
-import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from "@/lib/api";
-import { currentCouncil, personSlug, tenureOf } from "@/lib/council";
+import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from "@/lib/content/api";
+import { currentCouncil, personSlug, tenureOf } from "@/lib/council/council";
 import { AnimatePresence } from "framer-motion";
 import CouncilProfileSheet, { type ProfileSeed } from "@/components/council/CouncilProfileSheet";
 import { SectionHead } from "@/components/home/sections";

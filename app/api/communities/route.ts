@@ -3,7 +3,7 @@
 // the head and links the sheet wins when it has a value, since it is where
 // heads manage their community. Public: it is what the pages show anyone.
 import { NextResponse } from 'next/server';
-import { getWorkspace } from '@/lib/communitySheet';
+import { getWorkspace } from '@/lib/communities/communitySheet';
 import { adminDb } from '@/lib/portal/firebase/admin';
 import { PUBLIC_PAGE_FIELDS, type CommunityPage } from '@/lib/portal/communityPages';
 

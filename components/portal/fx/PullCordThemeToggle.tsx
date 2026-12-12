@@ -16,8 +16,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
-import { cn } from '@/lib/utils';
-import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/theme';
+import { cn } from '@/lib/core/utils';
+import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/core/theme';
 import { haptic, useReducedMotionFlag } from './shared';
 import { Diya, Tassel } from './ornament';
 

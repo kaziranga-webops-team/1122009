@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { toneColor, type Tone } from './palette';
 import { GamosaBorder, MekhelaBand, TruckArtBorder } from './Bands';
 import { JaaliLattice, PaisleyTile, LotusTile, BlockPrintTile, KolamTile } from './Tiles';

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ImageUp, Loader2 } from 'lucide-react';
 import { Field } from '@/components/portal/ui/Field';
 import { useToast } from '@/components/portal/ui/Toast';
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/core/firebase';
 
 /**
  * Uploading a picture to the house's Cloudinary account: a hidden file input,

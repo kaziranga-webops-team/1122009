@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { getCourseChannels } from "@/lib/content";
-import { cachedPreviewFor, type ChannelPreview } from "@/lib/youtubePreview";
+import { getCourseChannels } from "@/lib/content/server";
+import { cachedPreviewFor, type ChannelPreview } from "@/lib/media/youtubePreview";
 
 /**
  * GET /api/channel-previews: every course channel's YouTube preview (name,

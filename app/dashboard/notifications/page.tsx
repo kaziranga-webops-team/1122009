@@ -8,7 +8,7 @@ import { Button } from '@/components/portal/ui/Button';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { Reveal } from '@/components/portal/ui/Motion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { BellOff, CheckCheck, Info, CheckCircle2, AlertTriangle, Calendar, Crown, ArrowUpRight, Users, SlidersHorizontal, RotateCcw, Bell, Layers } from 'lucide-react';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { FilterSelect } from '@/components/portal/ui/FilterSelect';

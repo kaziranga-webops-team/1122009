@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Play } from "lucide-react";
 import { FaInstagram } from "react-icons/fa";
-import { fetchEpisodes, getCachedEpisodes, toDirectImageUrl, type EpisodeRow } from "@/lib/api";
+import { fetchEpisodes, getCachedEpisodes, toDirectImageUrl, type EpisodeRow } from "@/lib/content/api";
 
 interface Episode {
   number: number;

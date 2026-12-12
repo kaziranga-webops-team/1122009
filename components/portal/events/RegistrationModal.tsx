@@ -7,8 +7,8 @@ import { Modal } from '@/components/portal/ui/Modal';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
 import { UrlInput } from '@/components/portal/ui/UrlInput';
-import { registrationSchema } from '@/lib/portal/validation/schemas';
-import { isMockMode, db } from '@/lib/firebase';
+import { registrationSchema } from '@/lib/portal/utils/schemas';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { CheckCircle2, Lock, User, Phone, MapPin, GraduationCap, BookOpen, AlertCircle, Users, Plus, X, Mail, Loader2, Info, ArrowLeft, Check, Edit3, ExternalLink } from 'lucide-react';
@@ -16,7 +16,7 @@ import { setDoc, updateDoc, increment, doc, collection } from 'firebase/firestor
 import { getRegistrationRef, getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
 import { TeamStatusPanel } from './TeamStatusPanel';
 import { formatDate } from '@/lib/portal/utils/formatDate';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 
 /** A registration that has just been made (not an edit): enough to print its ticket. */

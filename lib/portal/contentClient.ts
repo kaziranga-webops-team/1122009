@@ -7,7 +7,7 @@
 // getIdToken() is called per request rather than cached — the SDK returns the
 // current one and refreshes it only when it is close to expiring.
 // ─────────────────────────────────────────────────────────────────────────────
-import { auth } from '@/lib/firebase';
+import { auth } from '@/lib/core/firebase';
 import type { ContentResource } from '@/lib/portal/permissions';
 import { viewAsHeaders } from '@/lib/portal/viewAs';
 

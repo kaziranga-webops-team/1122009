@@ -13,7 +13,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import { motion, useMotionValue } from 'framer-motion';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import { SIGN, prefersReducedMotion } from './shared';
 
 export interface ScrollIndexSection {

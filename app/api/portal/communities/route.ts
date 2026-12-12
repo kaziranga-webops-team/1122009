@@ -5,7 +5,7 @@ import { revalidatePath } from 'next/cache';
 import { adminDb } from '@/lib/portal/firebase/admin';
 import { ApiError, requireUser, writeAudit } from '@/lib/portal/apiAuth';
 import { canManageCommunity } from '@/lib/portal/permissions';
-import { communityBySlug } from '@/lib/communities';
+import { communityBySlug } from '@/lib/communities/communities';
 import { cleanHttpsUrl, COMMUNITY_PAGE_LIMITS } from '@/lib/portal/communityPages';
 
 export const runtime = 'nodejs';

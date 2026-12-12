@@ -5,7 +5,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventGroup, EventItem, Registration } from '@/types/portal';
-import { isMockMode, db } from '@/lib/firebase';
+import { isMockMode, db } from '@/lib/core/firebase';
 import { getDoc, getDocs, query, where } from 'firebase/firestore';
 import { getMainEventRef, getEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { mockStore } from '@/lib/portal/firebase/mockStore';

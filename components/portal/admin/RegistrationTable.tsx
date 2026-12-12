@@ -24,7 +24,7 @@ import { FilterSelect } from '@/components/portal/ui/FilterSelect';
 import { FilterToolbar } from '@/components/portal/ui/FilterToolbar';
 import { CSVExportButton } from './CSVExportButton';
 import { useToast } from '@/components/portal/ui/Toast';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 
 interface RegistrationTableProps {
   registrations: Registration[];

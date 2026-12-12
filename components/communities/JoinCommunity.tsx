@@ -8,11 +8,11 @@ import { FaWhatsapp } from "react-icons/fa";
 import BottomSheet from "@/components/kz/BottomSheet";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import { useAuth } from "@/context/AuthContext";
-import { auth, isMockMode } from "@/lib/firebase";
-import { COMMUNITIES, communityBySlug } from "@/lib/communities";
-import { ALL_QUESTIONS, checkAnswers, COMMUNITY_QUESTIONS, DECLARATIONS, INTEREST_GROUPS, JOIN_REGIONS, type JoinAnswers, type JoinField } from "@/lib/communityJoin";
+import { auth, isMockMode } from "@/lib/core/firebase";
+import { COMMUNITIES, communityBySlug } from "@/lib/communities/communities";
+import { ALL_QUESTIONS, checkAnswers, COMMUNITY_QUESTIONS, DECLARATIONS, INTEREST_GROUPS, JOIN_REGIONS, type JoinAnswers, type JoinField } from "@/lib/communities/communityJoin";
 import type { CommunityPage, ShownCommunity } from "@/lib/portal/communityPages";
-import { loadFeed } from "@/lib/feeds";
+import { loadFeed } from "@/lib/core/feeds";
 
 /** A join request as GET /api/communities/join?mine=1 returns it. */
 export interface SavedJoin {
@@ -542,7 +542,7 @@ export default function JoinCommunity({ c, className = "", tone }: { c?: ShownCo
         type="button"
         onClick={start}
         disabled={loading}
-        // on a community's own colour the button takes the opposite colour (lib/contrastCta.ts)
+        // on a community's own colour the button takes the opposite colour (lib/core/contrastCta.ts)
         className={`kz-btn ${tone ? "shadow-[0_10px_24px_-12px_rgba(0,0,0,0.55)] hover:brightness-105" : "kz-btn--red"} ${className}`}
         style={tone ? { background: tone.bg, color: tone.ink } : undefined}
       >

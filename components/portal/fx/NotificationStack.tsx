@@ -32,7 +32,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { X as XIcon } from 'lucide-react';
 import { CheckCheck } from '@/components/icons/animated/check-check';
 import { ArrowRight } from '@/components/icons/animated/arrow-right';
-import { cn } from '@/lib/utils';
+import { cn } from '@/lib/core/utils';
 import type { NotificationItem } from '@/types/portal';
 import { SwipeStack, type SwipeStackRenderState } from './SwipeStack';
 import { BODY, DISPLAY, SIGN, SOFT_SHADOW, TONE, ToneStamp, type FxTone } from './shared';
