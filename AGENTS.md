@@ -16,7 +16,7 @@ Audience: students on phones first, laptops second. Copy is plain English, sente
 - Next.js 16 (App Router, Turbopack), React 19, TypeScript, Tailwind CSS v4.
 - Motion: framer-motion 12 (import from `framer-motion`), Lenis smooth scroll (public site only, never inside the portal).
 - Data: Firebase (Auth + Firestore), Supabase (Postgres over REST) for website content, Cloudinary (images), Google Sheets through Apps Script only (house allocation, community heads' workspace), a public Google Calendar `.ics` (academic dates).
-- Client fetching: `lib/feeds.ts` (`useFeed`, `loadFeed`) is the one shared cache for public data; there is no React Query.
+- Client fetching: `lib/core/feeds.ts` (`useFeed`, `loadFeed`) is the one shared cache for public data; there is no React Query.
 - Icons: `lucide-react`; animated versions in `components/icons/animated/` (see its README).
 
 ```
@@ -47,19 +47,30 @@ components/
   kz/                     public-site building blocks (header, footer, hero, motifs, TicketCard)
   home/                   home page sections (KzEvents + MomentumRail carousel, Story, Council...)
   pages/                  one component per public page
-  meetups/ tak/ iitm/ study/ communities/   page-specific parts
+  meetups/ tak/ iitm/ study/ communities/ council/   page-specific parts (meetups: india-map/, region-deck/)
   leaderboard/            region leaderboard (podium + standings)
+  shared/                 pieces used by both the site and the portal (NavProgress)
   portal/
     layout/               shell: Sidebar, Navbar (top bar), BottomNav (phones), AccountMenu, Sheet, CommandPalette, navConfig
     ui/                   base components (Button, Card, Modal, Field, DataTable, Toast...)
     fx/                   interaction kit (notification stack, registration receipt, tear button, swipe tabs...) + README
     patterns/             Indian folk-art patterns and region art + README
-    events/ home/ admin/ super-admin/ notifications/
+    events/               member event screens: registration-modal/, activity-page/, SubmissionModal...
+    tickets/              My tickets
+    admin/                organiser screens: event-form/, content-manager/, registration-table/...
+    super-admin/          people and roles: role-manager/...
+    home/ notifications/ branding/
   icons/animated/         animated icon set + README
 context/                  AuthContext, NotificationContext, TenureContext
-lib/                      data access and helpers (see section 5); lib/portal/* for the portal
+lib/                      data access and helpers, by topic (see section 5)
+  core/                   utils (cn), feeds (shared client cache), firebase, theme, safeHtml
+  content/                public content: server.ts (Supabase reads), api.ts (client fetchers + row types),
+                          site images/sections, announcement bar, useContent
+  communities/ council/ events/ meetups/ study/ media/ auth/ tak/   one folder per topic
+  portal/                 portal logic: permissions, roles, API clients, utils/, firebase/ (paths, demo data)
 types/portal.ts           portal data types (EventItem, Registration, UserProfile, NotificationItem...)
-docs/                     design strategy and system notes
+docs/design/              portal strategy, system design, image prompts
+docs/superpowers/         design specs and implementation plans, one pair per piece of work
 public/                   images (regions/, heritage/, hero/), fonts (Akasha)
 ```
 
@@ -67,43 +78,43 @@ public/                   images (regions/, heritage/, hero/), fonts (Akasha)
 
 - **Roles** (`types/portal.ts`): `USER`, `COMMUNITY_HEAD`, `RC` (regional coordinator), `ADMIN`, `SUPER_ADMIN`. All checks live in `lib/portal/permissions.ts`; use those helpers, never compare role strings in components.
 - **Navigation** (`components/portal/layout/navConfig.ts`): Member (Home, Events, My tickets, Leaderboard, Communities) for everyone; Organise (and Website for roles that edit part of the site) for other organisers. The super admin gets **five places, never more** (`SUPER_ADMIN_HUBS`): Events (events, registrations, insights), Announcements (portal posts, Website bar, community pages), People (overview, members & roles, contributors, past members, activity log), Website (council, sessions & results, meetups, gallery, Kaziranga Tak, site images, sections) and Study zone (academic calendar, revision sessions, study resources, YouTube channels, study links, IITM corner). Each place's screens are the tab row at the top of its pages (`AdminNavTabs` picks it from the path via `hubFor`); add a screen as a tab, not a sidebar link. Desktop: full-height sidebar. Tablet: icon rail. Phone: bottom tab bar ("Manage" sheet for the super admin) plus an account sheet from the top-right avatar.
-- **Automatic member access**: Sign-in checks the house allocation sheet through its private Apps Script web app only (`scripts/allocations-sheet.gs`; `SHEET_ALLOCATIONS_URL` is its `/exec` URL plus `SHEET_ALLOCATIONS_SECRET`; `lib/allocations.ts`, `POST /api/auth/verify-access`; the sheet is never published as CSV) with columns `Student_Email`, `Term`, `Allocated_House`, `Allocated_Region`. Members allocated to Kaziranga House are auto-approved and have `term`, `house`, `region`, and `allocatedRegion` synced onto their profile (locked against user edits in UI and Firestore rules); everyone else is auto-declined. Roles are given from People → Members & roles after first sign-in.
-- **Announcement bar** (`lib/announcementBar.ts`, `components/kz/AnnouncementBar.tsx`, `GET/PUT /api/site-announcements`, Firestore `siteSettings/announcementBar`): big news under the website's navbar, at the top of the portal and as a card on the Events page. Super admins run it at Announcements → Website bar: the On/Off switch and each announcement's Showing/Hidden switch save at once; words, links, looks, dates and places need "Save changes". Until the first save it shows `STARTING_ITEMS` (Margazhi 27). **Artwork**: the `Art` slot in `AnnouncementBar.tsx` (marked ANNOUNCEMENT ARTWORK) holds the drawing for each look (now Margazhi's plane on a dashed path); change it per big announcement to echo that event's branding.
+- **Automatic member access**: Sign-in checks the house allocation sheet through its private Apps Script web app only (`scripts/allocations-sheet.gs`; `SHEET_ALLOCATIONS_URL` is its `/exec` URL plus `SHEET_ALLOCATIONS_SECRET`; `lib/auth/allocations.ts`, `POST /api/auth/verify-access`; the sheet is never published as CSV) with columns `Student_Email`, `Term`, `Allocated_House`, `Allocated_Region`. Members allocated to Kaziranga House are auto-approved and have `term`, `house`, `region`, and `allocatedRegion` synced onto their profile (locked against user edits in UI and Firestore rules); everyone else is auto-declined. Roles are given from People → Members & roles after first sign-in.
+- **Announcement bar** (`lib/content/announcementBar.ts`, `components/kz/AnnouncementBar.tsx`, `GET/PUT /api/site-announcements`, Firestore `siteSettings/announcementBar`): big news under the website's navbar, at the top of the portal and as a card on the Events page. Super admins run it at Announcements → Website bar: the On/Off switch and each announcement's Showing/Hidden switch save at once; words, links, looks, dates and places need "Save changes". Until the first save it shows `STARTING_ITEMS` (Margazhi 27). **Artwork**: the `Art` slot in `AnnouncementBar.tsx` (marked ANNOUNCEMENT ARTWORK) holds the drawing for each look (now Margazhi's plane on a dashed path); change it per big announcement to echo that event's branding.
 - **Events** live in Firestore at `tenures/{tenure}/mainEvents/{festival}/events/{event}` with `registrations` (and optional `subEvents`) underneath. A festival page lists its activities; an activity page (`app/dashboard/events/[id]/subevents/[subEventId]`) has the registration card.
 - **Registration flow**: Register → one-step form pre-filled from the profile (`RegistrationModal`) → a printed ticket (`fx/RegistrationReceipt`, loaded lazily) → tear the stub or tap anywhere to close. The registration is saved before the ticket appears.
 - **Notifications**: Firestore `notifications`, addressed to a user id/email, `GLOBAL`, or `SUPER_ADMIN`. The bell opens a swipeable notification stack; toasts use the same stack (`useToast()` API in `components/portal/ui/Toast.tsx`).
-- **Region leaderboard** (shown as "Leaderboard"; the route is still `/dashboard/house-cup`). The portal page is a plain title, the member's own region with the gap to the next place, the top three as flat cards with each region's city art (1st in the middle and highest, 2nd left, 3rd right), then the list. No up/down movement markers and no animations: `lib/leaderboard.ts` (pure scoring; +1 per confirmed participant once the event has happened; 10/7/5/3 for winner, runner-ups, honourable mention, matched by roll number, team name or name) and `GET /api/leaderboard` (aggregate only, no personal data, cached 5 min). Shown only on `/dashboard/house-cup`.
-- **Website content editor** (`/admin/content/[resource]`, `components/portal/admin/ContentManager.tsx`): one sheet per Supabase table. Lists with a website order are arranged by **dragging rows** (grip handle or arrow keys); `sort_order` is never typed by hand (`DragRow.tsx` computes it). Resources: events, council_members, gallery_items, meetups, episodes, study_links, revision_sessions, academic_dates, study_resources, iitm_links, course_channels, site_images, site_sections.
+- **Region leaderboard** (shown as "Leaderboard"; the route is still `/dashboard/house-cup`). The portal page is a plain title, the member's own region with the gap to the next place, the top three as flat cards with each region's city art (1st in the middle and highest, 2nd left, 3rd right), then the list. No up/down movement markers and no animations: `lib/events/leaderboard.ts` (pure scoring; +1 per confirmed participant once the event has happened; 10/7/5/3 for winner, runner-ups, honourable mention, matched by roll number, team name or name) and `GET /api/leaderboard` (aggregate only, no personal data, cached 5 min). Shown only on `/dashboard/house-cup`.
+- **Website content editor** (`/admin/content/[resource]`, `components/portal/admin/content-manager/`): one sheet per Supabase table. Lists with a website order are arranged by **dragging rows** (grip handle or arrow keys); `sort_order` is never typed by hand (`content-manager/DragRow.tsx` computes it). Resources: events, council_members, gallery_items, meetups, episodes, study_links, revision_sessions, academic_dates, study_resources, iitm_links, course_channels, site_images, site_sections.
 
 ## 5. Data and server routes
 
 | Source | Where | Used for |
 |---|---|---|
-| Supabase (Postgres REST) | `lib/content.ts`, `app/api/admin/content/[resource]` | everything the public site shows that admins edit (no fallback: unconfigured means empty lists) |
+| Supabase (Postgres REST) | `lib/content/server.ts`, `app/api/admin/content/[resource]` | everything the public site shows that admins edit (no fallback: unconfigured means empty lists) |
 | Firestore (client + `lib/portal/firebase/admin.ts` on the server) | `lib/portal/*`, `context/*` | users, roles, events, registrations, notifications, `linkReports` |
 | Google Calendar (public `.ics`) | `app/api/iitm-calendar` (env `IITM_CALENDAR_ICS` overrides the feed) | academic dates and deadlines, cached 30 min |
 | Cloudinary | `app/api/admin/upload` | image uploads |
-| Google Sheets via Apps Script (`scripts/community-sheets.gs`, env `COMMUNITY_SHEET_URL`/`_SECRET`) | `lib/communitySheet.ts`, `app/api/communities/{events,join}` | community heads' workspace and join requests (below) |
+| Google Sheets via Apps Script (`scripts/community-sheets.gs`, env `COMMUNITY_SHEET_URL`/`_SECRET`) | `lib/communities/communitySheet.ts`, `app/api/communities/{events,join}` | community heads' workspace and join requests (below) |
 
 **Regions**: Firestore lives in Mumbai (`asia-south1`), so `vercel.json` runs the server code in Vercel's Mumbai region (`bom1`); left on the default (Washington, `iad1`) every portal action crossed the world twice. Supabase is in Europe; its public feeds are cached for 5 minutes, so its distance is rarely felt.
 
-**Portal speed**: member pages keep their last load for the visit (`lib/portal/pageCache.ts`) and show it at once on return, refreshing quietly; Firestore keeps a device copy (`persistentLocalCache` in `lib/firebase.ts`); sign-in reads the access list and profile together. Ask Firestore for independent things in parallel (`Promise.all`), never one after another.
+**Portal speed**: member pages keep their last load for the visit (`lib/portal/pageCache.ts`) and show it at once on return, refreshing quietly; Firestore keeps a device copy (`persistentLocalCache` in `lib/core/firebase.ts`); sign-in reads the access list and profile together. Ask Firestore for independent things in parallel (`Promise.all`), never one after another.
 
-Client code only calls `/api/*`; sheet URLs and keys stay on the server. `useFeed(path)` in `lib/feeds.ts` is the shared cached client fetch.
+Client code only calls `/api/*`; sheet URLs and keys stay on the server. `useFeed(path)` in `lib/core/feeds.ts` is the shared cached client fetch.
 
 **Academic calendar**: `useAcademicDates()` in `lib/study/calendar.ts` merges the Google Calendar feed with dates added in the portal (deduplicated) and is the single source for the Study zone and IITM corner calendars (`components/study/hub/AcademicCalendar.tsx`). Titles are classified into kinds (Quiz, OPPE, End term, Deadline...) by `kindFromTitle`.
 
-**Meetup map pins**: organisers write only the venue (city and state optional). When a meetup is saved, `placeMeetup()` in `lib/geocode.ts` looks it up on OpenStreetMap Nominatim (one request a second, cached) and fills latitude, longitude and any blank city, district or state; typed coordinates win, and the editor shows a note when a place is approximate or not found.
+**Meetup map pins**: organisers write only the venue (city and state optional). When a meetup is saved, `placeMeetup()` in `lib/meetups/geocode.ts` looks it up on OpenStreetMap Nominatim (one request a second, cached) and fills latitude, longitude and any blank city, district or state; typed coordinates win, and the editor shows a note when a place is approximate or not found.
 
-**Communities**: each community has a page at `/communities/[slug]` (head card, its events, Join community). Logos go in `public/images/communities/<slug>.png` and are picked up by themselves (`CommunityPatch` falls back to the icon). Heads manage their community from a Google Sheet, "Kaziranga Communities - Workspace": an About tab (head name, photo, note, links) and one events tab per community; it is read through the Apps Script web app and merged with the portal editor (`/admin/community`; the sheet wins for head and links) and the main events feed. **Join community** needs a portal sign-in (signed out → `/login?redirect=…?join=1`, which reopens the form). The form (`components/communities/JoinCommunity.tsx`, questions in `lib/communityJoin.ts`) is the same on every page and mirrors the house's Google Form; the page's community is pre-ticked. `POST /api/communities/join` checks the answers, keeps a copy in Firestore `communityJoins/{slug}_{uid}` and appends a row to "Kaziranga Communities - Join requests" (All requests + each chosen community's tab).
+**Communities**: each community has a page at `/communities/[slug]` (head card, its events, Join community). Logos go in `public/images/communities/<slug>.png` and are picked up by themselves (`CommunityPatch` falls back to the icon). Heads manage their community from a Google Sheet, "Kaziranga Communities - Workspace": an About tab (head name, photo, note, links) and one events tab per community; it is read through the Apps Script web app and merged with the portal editor (`/admin/community`; the sheet wins for head and links) and the main events feed. **Join community** needs a portal sign-in (signed out → `/login?redirect=…?join=1`, which reopens the form). The form (`components/communities/JoinCommunity.tsx`, questions in `lib/communities/communityJoin.ts`) is the same on every page and mirrors the house's Google Form; the page's community is pre-ticked. `POST /api/communities/join` checks the answers, keeps a copy in Firestore `communityJoins/{slug}_{uid}` and appends a row to "Kaziranga Communities - Join requests" (All requests + each chosen community's tab).
 
 **Public navbar** (`components/kz/KzHeader.tsx`): the house's name, then Study zone, IITM corner, Events, Council, Meetups and "The house", a menu (hover or click) with Contributors, Internal communities and Kaziranga Tak. Keep the bar to about six items so the name fits at a laptop's normal zoom. The phone menu is every page in one plain list, Home first. The portal button is house red on the cream bar.
 
 **Hero rangoli** (`components/home/RangoliLayer.tsx`): a real powder picture (never vector, no diyas) turning slowly. A hand scatters its powder as single-pixel grains with simple physics (lift, gravity, bounce, friction); flying grains are drawn on a canvas covering the whole hero (z 5: under the postcards and the words), so they can spread across most of it before flying home.
 
-**IITM corner** (`components/pages/IitmCorner.tsx`): about IIT Madras for its BS students, not exam prep (that, and the academic calendar, live in the Study zone). Order: search in the opener; the four most-used links as one cobalt strip (short names via `shortTitle`, no URLs shown); your account and documents; student life as tiles; IIT Madras's official YouTube channels (`lib/officialChannels.ts`, shown like YouTube's channel header: banner, logo, handle, counts); then exams, help and careers. No old museum paintings and no Study zone shortcuts here.
+**IITM corner** (`components/pages/IitmCorner.tsx`): about IIT Madras for its BS students, not exam prep (that, and the academic calendar, live in the Study zone). Order: search in the opener; the four most-used links as one cobalt strip (short names via `shortTitle`, no URLs shown); your account and documents; student life as tiles; IIT Madras's official YouTube channels (`lib/study/officialChannels.ts`, shown like YouTube's channel header: banner, logo, handle, counts); then exams, help and careers. No old museum paintings and no Study zone shortcuts here.
 
-**YouTube previews** (`lib/youtubePreview.ts`, `/api/channel-previews`, `/api/official-channels`): read from YouTube's public pages and RSS feeds, no API key; the small parsed result is cached 6 hours with `unstable_cache` (raw channel pages are over 2 MB and must not go in the fetch cache). The Study zone's YouTube page shows logo-led rows (no video thumbnails).
+**YouTube previews** (`lib/media/youtubePreview.ts`, `/api/channel-previews`, `/api/official-channels`): read from YouTube's public pages and RSS feeds, no API key; the small parsed result is cached 6 hours with `unstable_cache` (raw channel pages are over 2 MB and must not go in the fetch cache). The Study zone's YouTube page shows logo-led rows (no video thumbnails).
 
 **Announcement bar placement**: above the navbar, folding away once the page is scrolled; each announcement is one big link; × hides it until the next page load.
 
@@ -134,6 +145,9 @@ Rules that came from real feedback (follow them):
 - Test portal changes in demo mode; check 375px and desktop widths.
 - Don't write test data into the live Firebase or Supabase.
 - Comments explain *why*, in plain language, matching the existing style.
+- **Where things go.** Library code lives in a topic folder under `lib/` (never loose in `lib/`); a hook lives next to the topic it serves (no top-level `hooks/`). Import with the `@/` alias; relative imports only within one folder. No new barrel `index.ts` files (only `components/portal/fx` and `components/portal/patterns` keep theirs).
+- **File size.** Keep a file to about 350 lines with one job. When a component grows past that, turn `Foo.tsx` into a kebab-case folder (`foo/`) holding `Foo.tsx` (the composition), sub-components, `useSomething.ts` hooks, and `utils.ts` / `types.ts` / `constants.ts` as needed (see `components/portal/admin/event-form/`). Route files in `app/` stay thin and render a component.
+- **Styles.** Public-site CSS goes in `app/styles/site/`, portal CSS in the matching `app/styles/portal/` file; `globals.css` only holds the Tailwind setup and imports. Delete a class when its last user goes.
 
 ## 8. Known gaps and next steps
 
