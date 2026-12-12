@@ -110,10 +110,6 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    match /allowedUserImportBatches/{batchId} {
-      allow read, write: if isSuperAdmin();
-    }
-
     // ─── Tenures and main events ────────────────────────────────────────────
     match /tenures/{tenureId} {
       allow read: if isMember();
