@@ -1,0 +1,10 @@
+export const FALLBACK_HEIGHT = 76;
+export const DISMISS_DISTANCE = 100;
+export const DISMISS_VELOCITY = 0.11;
+export const AXIS_LOCK = 6;
+export const SPRING_STIFFNESS = 520;
+export const SPRING_DAMPING = 2 * Math.sqrt(SPRING_STIFFNESS);
+export const FLIGHT_MIN_SPEED = 1400;
+export const FLIGHT_ACCEL = 4200;
+export const VELOCITY_WINDOW_MS = 80;
+export const EXIT_MS = 220;

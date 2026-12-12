@@ -24,7 +24,8 @@ export {
   type NotificationStackCardProps,
   type NotificationStackPopoverProps,
 } from './NotificationStack';
-export { SwipeStack, type SwipeStackItem, type SwipeStackProps, type SwipeStackRenderState } from './SwipeStack';
+export { SwipeStack } from './swipe-stack/SwipeStack';
+export type { SwipeStackItem, SwipeStackProps, SwipeStackRenderState } from './swipe-stack/types';
 
 /* tear */
 export { TearButton, useTear, raggedEdge, type TearButtonProps, type UseTear, type UseTearOptions } from './TearButton';
