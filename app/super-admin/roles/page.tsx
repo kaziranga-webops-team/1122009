@@ -8,7 +8,7 @@ import { UserProfile } from '@/types/portal';
 import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { collection, onSnapshot } from 'firebase/firestore';
-import { RoleManager } from '@/components/portal/super-admin/RoleManager';
+import { RoleManager } from '@/components/portal/super-admin/role-manager/RoleManager';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { SectionHeading } from '@/components/portal/ui/Section';
 
