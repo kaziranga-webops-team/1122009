@@ -5,12 +5,11 @@
 //   Student_Email   Term   Allocated_House   Allocated_Region
 //   26ds2000013@ds.study.iitm.ac.in   26DS   Kaziranga House   Chandigarh Region
 //
-// Supports either:
-//   1. Private sheet via scripts/allocations-sheet.gs (SHEET_ALLOCATIONS_URL +
-//      SHEET_ALLOCATIONS_SECRET) — fast single-email POST lookup.
-//   2. Published CSV / public sheet URL (SHEET_ALLOCATIONS_URL).
+// Read only through the private Apps Script web app in
+// scripts/allocations-sheet.gs (SHEET_ALLOCATIONS_URL = its /exec URL, plus
+// SHEET_ALLOCATIONS_SECRET): one email per request, so the sheet of student
+// emails is never published.
 // ─────────────────────────────────────────────────────────────────────────────
-import Papa from 'papaparse';
 import { normalizeAllocatedRegion } from '@/lib/portal/regions';
 
 if (typeof window !== 'undefined') {
@@ -41,65 +40,6 @@ function isAppsScriptUrl(rawUrl: string): boolean {
   }
 }
 
-/** Normalizes a Google Sheet share/pubhtml/export URL into a CSV download URL. */
-export function resolveAllocationsCsvUrl(rawUrl: string): string {
-  const trimmed = rawUrl.trim();
-  if (!trimmed) return '';
-
-  try {
-    const u = new URL(trimmed);
-    const isGoogleSheets = u.hostname.includes('docs.google.com') && u.pathname.includes('/spreadsheets/');
-    if (!isGoogleSheets) return trimmed;
-
-    // Already a CSV export or published CSV link.
-    if (u.searchParams.get('output') === 'csv' || u.searchParams.get('format') === 'csv') {
-      return u.toString();
-    }
-
-    // Published link (/d/e/.../pubhtml or /d/e/.../pub)
-    if (u.pathname.includes('/d/e/')) {
-      u.pathname = u.pathname.replace(/\/pubhtml$/, '/pub');
-      if (!u.pathname.endsWith('/pub')) {
-        u.pathname = u.pathname.replace(/\/[^/]*$/, '/pub');
-      }
-      u.searchParams.set('output', 'csv');
-      if (!u.searchParams.has('single')) u.searchParams.set('single', 'true');
-      return u.toString();
-    }
-
-    // Standard sheet link (/d/<id>/edit#gid=0 or /d/<id>/view...)
-    const idMatch = u.pathname.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
-    if (idMatch) {
-      const gidFromHash = u.hash.match(/gid=(\d+)/)?.[1];
-      const gid = u.searchParams.get('gid') || gidFromHash;
-      const exportUrl = new URL(`https://docs.google.com/spreadsheets/d/${idMatch[1]}/export`);
-      exportUrl.searchParams.set('format', 'csv');
-      if (gid) exportUrl.searchParams.set('gid', gid);
-      return exportUrl.toString();
-    }
-
-    return trimmed;
-  } catch {
-    return trimmed;
-  }
-}
-
-function normalizeHeader(key: string): string {
-  return key.trim().toLowerCase().replace(/[\s-]+/g, '_');
-}
-
-function pickCell(row: Record<string, unknown>, candidates: string[]): string {
-  const entries = Object.entries(row);
-  for (const candidate of candidates) {
-    const found = entries.find(([k]) => normalizeHeader(k) === candidate);
-    if (found && found[1] != null) {
-      const value = String(found[1]).trim();
-      if (value) return value;
-    }
-  }
-  return '';
-}
-
 export function isKazirangaHouse(house: string): boolean {
   const clean = house.trim().toLowerCase();
   return clean === 'kaziranga house' || clean === 'kaziranga';
@@ -119,57 +59,6 @@ function buildRecord(raw: {
     allocatedRegion,
     region: normalizeAllocatedRegion(allocatedRegion),
   };
-}
-
-/** Fetches and parses all allocation rows from a CSV SHEET_ALLOCATIONS_URL without stale caching. */
-export async function fetchAllocations(): Promise<AllocationRecord[]> {
-  const rawUrl = (process.env.SHEET_ALLOCATIONS_URL || '').trim();
-  const csvUrl = resolveAllocationsCsvUrl(rawUrl);
-  if (!csvUrl) {
-    throw new Error('SHEET_ALLOCATIONS_URL_UNCONFIGURED');
-  }
-  if (isAppsScriptUrl(csvUrl)) {
-    throw new Error('Apps Script allocation endpoints only support single-email POST lookup via lookupAllocation().');
-  }
-
-  const res = await fetch(csvUrl, { redirect: 'follow', cache: 'no-store' });
-  if (!res.ok) {
-    throw new Error(`Failed to fetch allocation sheet (HTTP ${res.status})`);
-  }
-
-  const csvText = await res.text();
-  if (!csvText.trim()) {
-    return [];
-  }
-
-  // Guard against Google returning an HTML sign-in page for a private sheet.
-  if (/^\s*<!doctype html/i.test(csvText) || /^\s*<html/i.test(csvText)) {
-    throw new Error(
-      'Allocation sheet returned HTML instead of CSV. Use scripts/allocations-sheet.gs for private sheets, or publish/share the sheet.'
-    );
-  }
-
-  const parsed = Papa.parse<Record<string, unknown>>(csvText, {
-    header: true,
-    skipEmptyLines: true,
-  });
-
-  const records: AllocationRecord[] = [];
-  for (const row of parsed.data) {
-    const email = pickCell(row, ['student_email', 'email', 'iitm_email', 'studentemail']).toLowerCase();
-    if (!email) continue;
-
-    records.push(
-      buildRecord({
-        email,
-        term: pickCell(row, ['term', 'academic_term', 'batch']),
-        allocatedHouse: pickCell(row, ['allocated_house', 'house', 'allocatedhouse']),
-        allocatedRegion: pickCell(row, ['allocated_region', 'region', 'allocatedregion']),
-      })
-    );
-  }
-
-  return records;
 }
 
 async function lookupViaAppsScript(rawUrl: string, cleanEmail: string): Promise<AllocationRecord | null> {
@@ -260,27 +149,15 @@ export async function lookupAllocation(email: string): Promise<AllocationCheckRe
   }
 
   try {
-    if (isAppsScriptUrl(rawUrl)) {
-      const match = await lookupViaAppsScript(rawUrl, cleanEmail);
-      return evaluateAllocation(cleanEmail, match);
-    }
-
-    const rows = await fetchAllocations();
-    // Last matching row in the sheet takes precedence for updated terms/allocations.
-    let match: AllocationRecord | undefined;
-    for (const row of rows) {
-      if (row.email === cleanEmail) {
-        match = row;
-      }
-    }
-    return evaluateAllocation(cleanEmail, match);
-  } catch (err: any) {
-    if (err?.message === 'SHEET_ALLOCATIONS_URL_UNCONFIGURED') {
+    if (!isAppsScriptUrl(rawUrl)) {
       return {
         status: 'UNCONFIGURED',
-        message: 'House allocation sheet is not configured on the server (SHEET_ALLOCATIONS_URL).',
+        message: 'House allocation sheet must be the Apps Script /exec URL (scripts/allocations-sheet.gs).',
       };
     }
+    const match = await lookupViaAppsScript(rawUrl, cleanEmail);
+    return evaluateAllocation(cleanEmail, match);
+  } catch (err: any) {
     console.error('[allocations] failed to read sheet:', err);
     return {
       status: 'ERROR',
