@@ -48,7 +48,7 @@ The codebase carries libraries, components, scripts and data paths nobody uses a
 
 ## Fixed in passing
 
-- `INITIAL_SUPER_ADMIN_EMAILS` moves out of `lib/portal/firebase/mockData.ts` into a small config module that both real and demo mode import.
+- None needed: the pulled allocation-sheet change already removed `INITIAL_SUPER_ADMIN_EMAILS` from real sign-in. (`app/dashboard/events/[id]/page.tsx` still imports `INITIAL_EVENT_GROUPS` from mock data; that goes with demo mode in job 2.)
 
 ## Deploy note
 
