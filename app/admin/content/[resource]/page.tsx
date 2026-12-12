@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { notFound, useParams, usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { ContentManager } from '@/components/portal/admin/ContentManager';
+import { ContentManager } from '@/components/portal/admin/content-manager/ContentManager';
 import { ContentSectionPicker } from '@/components/portal/admin/ContentTabs';
 import { NavTabs } from '@/components/portal/layout/NavTabs';
 import { hubFor } from '@/components/portal/layout/navConfig';
