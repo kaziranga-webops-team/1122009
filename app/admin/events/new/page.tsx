@@ -4,7 +4,7 @@ export const dynamic = 'force-dynamic';
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { EventForm } from '@/components/portal/admin/EventForm';
+import { EventForm } from '@/components/portal/admin/event-form/EventForm';
 import { isMockMode } from '@/lib/core/firebase';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { canOrganiseEvents } from '@/lib/portal/permissions';

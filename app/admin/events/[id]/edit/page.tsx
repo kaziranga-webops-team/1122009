@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem } from '@/types/portal';
-import { EventForm } from '@/components/portal/admin/EventForm';
+import { EventForm } from '@/components/portal/admin/event-form/EventForm';
 import { isMockMode } from '@/lib/core/firebase';
 import { organiserEventsQuery } from '@/lib/portal/organiser';
 import { sendNotice } from '@/lib/portal/portalApi';
