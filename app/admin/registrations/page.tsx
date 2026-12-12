@@ -14,7 +14,7 @@ import {
   getMainEventsCollectionRef,
   DEFAULT_TENURE_ID,
 } from '@/lib/portal/firebase/paths';
-import { RegistrationTable } from '@/components/portal/admin/RegistrationTable';
+import { RegistrationTable } from '@/components/portal/admin/registration-table/RegistrationTable';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
