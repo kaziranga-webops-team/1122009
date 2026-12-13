@@ -1,17 +1,16 @@
 'use client';
 
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { Suspense, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'framer-motion';
-import { ArrowLeft, ChevronsRight, Loader2 } from 'lucide-react';
+import { motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { REGION_THEMES, regionImage } from '@/components/portal/home/RegionArt';
 import { REGIONS, type Region } from '@/lib/portal/regions';
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
-const HANDLE = 56;
 
 function GoogleMark() {
   return (
@@ -24,77 +23,18 @@ function GoogleMark() {
   );
 }
 
-/**
- * Slide to enter: the Google token runs along a rail like a gate. Sliding it
- * to the end signs you in; letting go early springs it back. The token is
- * also a button, so a tap, Enter or Space does the same thing.
- */
-function SlideToEnter({ onEnter, busy }: { onEnter: () => void; busy: boolean }) {
-  const rail = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
-  const x = useMotionValue(0);
-  const [max, setMax] = useState(0);
-  const fill = useTransform(x, (v) => v + HANDLE);
-  const hint = useTransform(x, [0, Math.max(max * 0.6, 1)], [1, 0]);
-
-  useEffect(() => {
-    const measure = () => setMax(Math.max((rail.current?.clientWidth ?? 0) - HANDLE - 8, 0));
-    measure();
-    window.addEventListener('resize', measure);
-    return () => window.removeEventListener('resize', measure);
-  }, []);
-
-  // While signing in the token rests at the end; afterwards it comes home.
-  useEffect(() => {
-    animate(x, busy ? max : 0, reduce ? { duration: 0 } : { type: 'spring', stiffness: 380, damping: 32 });
-  }, [busy, max, reduce, x]);
-
-  const release = () => {
-    if (busy) return;
-    if (x.get() >= max * 0.85) {
-      animate(x, max, { duration: 0.15 });
-      onEnter();
-    } else {
-      animate(x, 0, reduce ? { duration: 0 } : { type: 'spring', stiffness: 420, damping: 30 });
-    }
-  };
-
+/** The one action on the page: a plain Google button. */
+function GoogleButton({ onClick, busy }: { onClick: () => void; busy: boolean }) {
   return (
-    <div
-      ref={rail}
-      className="relative h-[4.5rem] w-full overflow-hidden rounded-full border-2 border-[#1c130c] bg-[#ebd9b2] p-1"
+    <button
+      type="button"
+      onClick={onClick}
+      disabled={busy}
+      className="kz-focus flex h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-[#1c130c] bg-white px-6 text-[1.05rem] font-semibold text-[#1c130c] shadow-[0_6px_14px_-8px_rgba(28,19,12,0.55)] transition-colors hover:bg-[#fffaf0] disabled:cursor-wait"
     >
-      <motion.div aria-hidden="true" className="absolute inset-y-1 left-1 rounded-full bg-[#0f5e48]" style={{ width: fill }} />
-      <motion.span
-        aria-hidden="true"
-        style={{ opacity: hint }}
-        className="pointer-events-none absolute inset-0 flex items-center justify-center gap-2 pl-14 text-[1rem] font-semibold text-[#1c130c]"
-      >
-        <span className="sm:hidden">Slide to sign in</span>
-        <span className="hidden sm:inline">Slide to sign in with Google</span>
-        <ChevronsRight size={18} className="shrink-0 animate-pulse" />
-      </motion.span>
-      {busy && (
-        <span className="absolute inset-0 flex items-center justify-center pr-14 text-[1rem] font-semibold text-[#f5e9cf]">
-          Opening Google…
-        </span>
-      )}
-      <motion.button
-        type="button"
-        drag={busy ? false : 'x'}
-        dragConstraints={{ left: 0, right: max }}
-        dragElastic={0.04}
-        dragMomentum={false}
-        onDragEnd={release}
-        onClick={() => !busy && x.get() < 4 && onEnter()}
-        style={{ x, width: HANDLE, height: HANDLE }}
-        disabled={busy}
-        aria-label="Sign in with Google"
-        className="kz-focus relative z-10 grid cursor-grab place-items-center rounded-full bg-white shadow-[0_6px_14px_-6px_rgba(28,19,12,0.6)] active:cursor-grabbing disabled:cursor-wait"
-      >
-        {busy ? <Loader2 size={22} className="animate-spin text-[#0f5e48]" /> : <GoogleMark />}
-      </motion.button>
-    </div>
+      {busy ? <Loader2 size={22} className="animate-spin text-[#0f5e48]" aria-hidden /> : <GoogleMark />}
+      {busy ? 'Opening Google…' : 'Continue with Google'}
+    </button>
   );
 }
 
@@ -179,33 +119,29 @@ function LoginContent() {
             style={{ ['--stamp-bg' as string]: '#fffaf0', ['--perf' as string]: '12px' }}
           >
             <div className="border-2 border-dashed border-[#1c130c]/25 p-6 sm:p-8">
-              <div className="flex items-center justify-between gap-3 text-[0.9rem] font-semibold">
-                <span className="text-[#c8102e]">Member pass</span>
-                <span className="text-[#5e4a35]">IIT Madras BS</span>
-              </div>
-              <h1 className="kz-display kz-offset mt-5 text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]" style={{ ['--offset' as string]: '#f6b51e' }}>
-                Welcome back
+              <h1 className="kz-display kz-offset text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]" style={{ ['--offset' as string]: '#f6b51e' }}>
+                Sign in
               </h1>
-              <p className="kz-body mt-4 text-[#5e4a35]">
-                Sign in with your IIT Madras study Google account (<span className="font-mono text-[0.9em] text-[#1c130c]">@ds</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@es</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@mg</span>, <span className="font-mono text-[0.9em] text-[#1c130c]">@ae…</span><span className="font-mono text-[0.9em] text-[#1c130c]">.study.iitm.ac.in</span>) to register for events, build a team and follow your submissions.
-              </p>
-
-              <div className="my-7 border-t-2 border-dashed border-[#1c130c]/25" />
+              <p className="kz-body mt-3 text-[#5e4a35]">Use your IIT Madras study account.</p>
 
               {loginError && (
                 <div
                   role="alert"
-                  className="mb-4 rounded-xl border-2 border-[#c8102e]/35 bg-[#c8102e]/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-[#8f0b20]"
+                  className="mt-6 rounded-xl border-2 border-[#c8102e]/35 bg-[#c8102e]/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-[#8f0b20]"
                 >
                   {loginError}
                 </div>
               )}
 
-              <SlideToEnter onEnter={loginWithGoogle} busy={loading} />
-              <p className="mt-3 text-center text-[0.85rem] text-[#5e4a35]">Or tap the Google button.</p>
+              <div className="mt-7">
+                <GoogleButton onClick={loginWithGoogle} busy={loading} />
+              </div>
 
-              <p className="mt-6 text-[0.85rem] leading-relaxed text-[#5e4a35]">
-                Access is verified automatically against the Kaziranga House allocation sheet when you sign in, and your house, term and region are synced to your account.
+              <p className="mt-5 text-[0.85rem] leading-relaxed text-[#5e4a35]">
+                Only Kaziranga House members can enter.{' '}
+                <Link href="/privacy" className="kz-focus underline underline-offset-2 hover:text-[#1c130c]">
+                  How we use your data
+                </Link>
               </p>
             </div>
           </motion.article>
