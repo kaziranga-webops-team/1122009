@@ -1,6 +1,7 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
@@ -35,6 +36,9 @@ export const Modal: React.FC<ModalProps> = ({
   maxWidth = 'md',
 }) => {
   const panelRef = useRef<HTMLDivElement>(null);
+  // The page's body only exists in the browser; render nothing until then.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => setMounted(true), []);
   const reduce = useReducedMotion();
 
   // Callers pass a fresh `onClose` on every render (an inline arrow). Reading
@@ -84,7 +88,10 @@ export const Modal: React.FC<ModalProps> = ({
     };
   }, [isOpen]);
 
-  return (
+  // Drawn at the end of the page, not where it is used: a card that moves on
+  // hover would otherwise trap it, and the cards after it would cover it.
+  if (!mounted) return null;
+  return createPortal(
     <AnimatePresence>
       {isOpen && (
         <div className="fixed inset-0 z-50 overflow-y-auto">
@@ -156,6 +163,7 @@ export const Modal: React.FC<ModalProps> = ({
           </div>
         </div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 };
