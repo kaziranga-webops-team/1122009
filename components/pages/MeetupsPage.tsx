@@ -11,7 +11,7 @@ import { LAND_CAP } from "@/components/meetups/india-map/constants";
 import type { MapSelection, Spotlight } from "@/components/meetups/india-map/types";
 import { LAND_GRADIENT, landFill } from "@/components/meetups/india-map/utils";
 import MeetupCard from "@/components/meetups/MeetupCard";
-import RegionShelf from "@/components/meetups/RegionShelf";
+import RegionShelf from "@/components/meetups/region-shelf/RegionShelf";
 import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/content/api";
 import {
   byCity,
