@@ -5,7 +5,13 @@ import KzFooter from "@/components/kz/KzFooter";
 import KzEvents from "@/components/home/KzEvents";
 import KzCouncil from "@/components/home/KzCouncil";
 import KzCommunities from "@/components/home/KzCommunities";
-import { ChapterRail, ComeHome, Gatherings, PosterHero, PosterWall, TheLand, ThreeSteps } from "@/components/home/Story";
+import { ChapterRail } from "@/components/home/story/ChapterRail";
+import { ComeHome } from "@/components/home/story/ComeHome";
+import { Gatherings } from "@/components/home/story/Gatherings";
+import { PosterHero } from "@/components/home/story/PosterHero";
+import { PosterWall } from "@/components/home/story/PosterWall";
+import { TheLand } from "@/components/home/story/TheLand";
+import { ThreeSteps } from "@/components/home/story/ThreeSteps";
 import { useHiddenSections } from "@/lib/content/siteSections";
 
 /**
