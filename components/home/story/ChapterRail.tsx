@@ -7,8 +7,8 @@ import { useEffect, useState } from "react";
 export const CHAPTERS = [
   { id: "top", label: "Arrival" },
   { id: "land", label: "The land" },
-  { id: "steps", label: "Steps in" },
   { id: "doors", label: "The house" },
+  { id: "steps", label: "Steps in" },
   { id: "posters", label: "Poster wall" },
   { id: "communities", label: "Communities" },
   { id: "events", label: "Events" },

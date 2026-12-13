@@ -1,4 +1,4 @@
-import type { Member } from "@/components/home/KzCouncil";
+import type { Member } from "@/components/home/council/members";
 import type { Community } from "@/lib/communities/communities";
 import type { Tier } from "@/lib/council/council";
 import type { Region } from "@/lib/portal/regions";

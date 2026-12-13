@@ -1,4 +1,4 @@
-import { toMember } from "@/components/home/KzCouncil";
+import { toMember } from "@/components/home/council/members";
 import type { CouncilRow } from "@/lib/content/api";
 import { communityFromRole, regionFromRole, teamOf, tenureOf, tierOf } from "@/lib/council/council";
 import type { Person } from "@/components/council/council-page/types";

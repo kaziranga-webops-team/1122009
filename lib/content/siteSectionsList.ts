@@ -5,8 +5,8 @@
  */
 export const HOME_SECTIONS = [
   "Home · Named for a floodplain",
-  "Home · Three steps into the house",
   "Home · What the house does",
+  "Home · Three steps into the house",
   "Home · Poster wall",
   "Home · Communities",
   "Home · Lately in the house",

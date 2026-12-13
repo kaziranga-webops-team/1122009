@@ -372,6 +372,27 @@
       animation: none;
     }
   }
+
+  /* ─── Looping carousel (home council) ───
+     All cards share one grid cell; --side (-1, 0, 1) slides a card to the
+     left or right of the middle one and --far (0 or 1) shrinks it. */
+  .kz-loop > .kz-loop__card {
+    grid-area: 1 / 1;
+    transform: translateX(calc(var(--side, 0) * 64%)) scale(calc(1 - var(--far, 0) * 0.2));
+    transition:
+      transform 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (min-width: 768px) {
+    .kz-loop > .kz-loop__card {
+      transform: translateX(calc(var(--side, 0) * 92%)) scale(calc(1 - var(--far, 0) * 0.16));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kz-loop > .kz-loop__card {
+      transition: none;
+    }
+  }
 }
 
 /* The website announcement bar sits under the nav row; pages already pad by
