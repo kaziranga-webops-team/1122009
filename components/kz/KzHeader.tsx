@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
 import Link from "next/link";
@@ -15,6 +15,13 @@ import { useAuth } from "@/context/AuthContext";
 import AnnouncementBar from "@/components/kz/AnnouncementBar";
 import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 import { warmPublicData } from "@/lib/core/feeds";
+import { hasHubSidebar } from "@/lib/study/hub";
+
+/** How far the page scrolls before the announcement bar folds away: the bar's
+    own height (2.5rem, see :root.kz-announce in app/styles/site/kz.css). Folding
+    any sooner would leave a strip of page showing under the navbar until
+    content pinned below it (the Study zone sidebar) caught up. */
+const BAR_FOLD_AT = 40;
 
 /** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
 export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
@@ -70,6 +77,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   const [sheet, setSheet] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [scrolled, setScrolled] = useState(false);
+  const [folded, setFolded] = useState(false);
   const [mounted, setMounted] = useState(false);
   const burger = useRef<HTMLButtonElement>(null);
   const navRef = useRef<HTMLElement>(null);
@@ -98,7 +106,10 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   // The bar's ground follows the real scroll position: on load (a reload can
   // restore and then reset it) and on every native scroll.
   useEffect(() => {
-    const sync = () => setScrolled(window.scrollY > 12);
+    const sync = () => {
+      setScrolled(window.scrollY > 12);
+      setFolded(window.scrollY > BAR_FOLD_AT);
+    };
     sync();
     window.addEventListener("scroll", sync, { passive: true });
     return () => window.removeEventListener("scroll", sync);
@@ -106,7 +117,23 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
 
   // The bar stays at the top all the way down; it only gains its solid ground once you scroll.
   const { scrollY } = useScroll();
-  useMotionValueEvent(scrollY, "change", (y) => setScrolled(y > 12));
+  useMotionValueEvent(scrollY, "change", (y) => {
+    setScrolled(y > 12);
+    setFolded(y > BAR_FOLD_AT);
+  });
+
+  // The header's live height is shared with things pinned under it
+  // (--kz-header-live in app/styles/site/kz.css). A layout effect, so the
+  // class lands in the same frame as the bar's own fold and both move together.
+  useLayoutEffect(() => {
+    document.documentElement.classList.toggle("kz-bar-folded", folded);
+    return () => document.documentElement.classList.remove("kz-bar-folded");
+  }, [folded]);
+
+  // Pages whose content starts right under the bar (the Study zone's sidebar
+  // pages) have nothing behind it to read as its ground, so it is solid from
+  // the top there, as it is on every page once you scroll.
+  const solid = scrolled || hasHubSidebar(pathname);
 
   // The full-screen menu belongs to small screens; widening the window closes it.
   useEffect(() => {
@@ -167,7 +194,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   const lightText = !sheet && (ground === "ink" || (ground === "color" && !scrolled));
   const bar = sheet
     ? "bg-transparent text-[#f5e9cf]"
-    : scrolled
+    : solid
       ? `${ground === "ink" ? "bg-[#1c130c] text-[#f5e9cf]" : "bg-[#f5e9cf] text-[#1c130c]"} shadow-[0_10px_30px_-22px_rgba(28,19,12,0.55)]`
       : `bg-transparent ${lightText ? "text-[#f5e9cf]" : "text-[#1c130c]"}`;
 
@@ -194,7 +221,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
             only the navbar stays pinned. It stays mounted while folded, so the
             page's top padding (--kz-header-h) never jumps. */}
         {!sheet && (
-          <div className={`overflow-hidden transition-[max-height] duration-300 ease-out ${scrolled ? "max-h-0" : "max-h-10"}`}>
+          <div className={`overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${folded ? "max-h-0" : "max-h-10"}`}>
             <AnnouncementBar place="website" />
           </div>
         )}

@@ -8,7 +8,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { ArrowLeft, ArrowUpRight, Compass, Landmark, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { PanelLink } from "@/components/study/hub/parts";
-import { HUB_GROUPS, HUB_ITEMS, HUB_PATH, getHubItem, type HubItem } from "@/lib/study/hub";
+import { HUB_GROUPS, HUB_ITEMS, HUB_PATH, getHubItem, hasHubSidebar, type HubItem } from "@/lib/study/hub";
 
 const SOFT = [0.22, 1, 0.36, 1] as const;
 const row = "kz-focus group flex h-10 w-full items-center gap-2.5 rounded-xl px-2.5 text-[0.88rem] transition-colors";
@@ -148,16 +148,21 @@ export default function HubShell({ children }: { children: ReactNode }) {
     };
   }, [drawer, lenis]);
 
-  if (pathname === HUB_PATH) return <>{children}</>;
+  if (!hasHubSidebar(pathname)) return <>{children}</>;
 
   return (
-    <div className="flex w-full items-start pt-[var(--kz-header-h)]">
+    <div className="flex w-full items-start">
       {/* Like the portal's sidebar: a white panel flush to the left edge, the
-          window's height under the navbar, in place while the page scrolls.
-          It folds to a rail of icons (remembered), which gives the page room. */}
+          window's height under the header, in place while the page scrolls.
+          Its row starts at the very top of the page (only the content column
+          below makes room for the header), so it is always pinned at the
+          header's live height (--kz-header-live) and moves only with the
+          announcement bar as it folds and unfolds (same 300ms): the page
+          never shows between it and the navbar. It folds to a rail of icons
+          (remembered), which gives the page room. */}
       <aside
         aria-label="Study zone navigation"
-        className={`sticky top-[var(--kz-nav-h)] hidden h-[calc(100dvh-var(--kz-nav-h))] shrink-0 flex-col border-r border-[#1c130c]/10 bg-[#fffaf0] transition-[width] duration-200 ease-out lg:flex ${
+        className={`sticky top-[var(--kz-header-live)] hidden h-[calc(100dvh-var(--kz-header-live))] shrink-0 flex-col border-r border-[#1c130c]/10 bg-[#fffaf0] [transition:width_200ms_var(--ease-out),top_300ms_var(--ease-out),height_300ms_var(--ease-out)] motion-reduce:transition-none lg:flex ${
           collapsed ? "w-[72px]" : "w-64"
         }`}
       >
@@ -183,7 +188,7 @@ export default function HubShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="min-w-0 flex-1 px-5 sm:px-8 md:px-12">
+      <div className="min-w-0 flex-1 px-5 pt-[var(--kz-header-h)] sm:px-8 md:px-12">
         <div className="mx-auto max-w-[84rem]">
         <div className="flex items-center justify-between gap-3 pt-6 lg:hidden">
           <Link href={HUB_PATH} className="kz-focus inline-flex min-h-10 items-center gap-1.5 rounded-full text-[0.85rem] font-bold text-[#0f5e48] hover:text-[#1c130c]">

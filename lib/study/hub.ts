@@ -28,6 +28,15 @@ export type HubItem = {
 
 export const HUB_PATH = "/study";
 
+/**
+ * The Study zone's own pages (everything under /study except the overview)
+ * open in the sidebar shell. Their content starts right under the navbar, so
+ * the navbar is solid there from the top (see KzHeader).
+ */
+export function hasHubSidebar(pathname: string): boolean {
+  return pathname.startsWith(`${HUB_PATH}/`);
+}
+
 export const HUB_GROUPS: { id: HubGroupId; title: string; description: string }[] = [
   { id: "grades", title: "Grades", description: "Work out where you stand and what you need." },
   { id: "documents", title: "Rules and documents", description: "Official handbooks, grading rules and portals." },

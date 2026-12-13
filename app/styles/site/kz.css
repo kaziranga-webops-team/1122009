@@ -379,3 +379,14 @@
 :root.kz-announce {
   --kz-header-h: calc(var(--kz-nav-h) + 2.5rem);
 }
+
+/* The header's height right now: the announcement bar folds away once the
+   page has scrolled its own height (KzHeader puts kz-bar-folded on <html>),
+   leaving only the nav row. Things pinned under the header (the Study zone
+   sidebar) use this, so no gap opens between them and the navbar. */
+:root {
+  --kz-header-live: var(--kz-header-h);
+}
+:root.kz-bar-folded {
+  --kz-header-live: var(--kz-nav-h);
+}
