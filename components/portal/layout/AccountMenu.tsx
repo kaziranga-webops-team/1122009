@@ -12,6 +12,7 @@ import { cn } from '@/lib/core/utils';
 import { Avatar } from './Navbar';
 import { ThemeToggle } from './ThemeToggle';
 import { Sheet, SheetLink } from './Sheet';
+import { ViewAsSection } from './ViewAs';
 
 /** Who you are, and everything about your account, in one list. */
 function AccountContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -33,6 +34,10 @@ function AccountContent({ onNavigate }: { onNavigate?: () => void }) {
             {region ? ` · ${region}` : ''}
           </p>
         </div>
+      </div>
+      {/* Admins only: preview the portal as a lower role. */}
+      <div className="pb-1">
+        <ViewAsSection onDone={onNavigate} />
       </div>
       <SheetLink href="/dashboard/profile" icon={UserIcon} label="Profile & member pass" active={under('/dashboard/profile')} onClick={onNavigate} />
       <SheetLink href="/dashboard/communities" icon={Users} label="My communities" active={under('/dashboard/communities')} onClick={onNavigate} />
@@ -114,7 +119,7 @@ export function TopAccountMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.98 }}
             transition={{ duration: 0.16 }}
-            className="absolute right-0 top-full z-50 mt-2 w-80 origin-top-right rounded-2xl border border-hairline bg-surface-overlay p-2 shadow-e-3"
+            className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-6rem)] w-80 origin-top-right overflow-y-auto rounded-2xl border border-hairline bg-surface-overlay p-2 shadow-e-3"
           >
             <AccountContent onNavigate={() => setOpen(false)} />
           </motion.div>

@@ -7,7 +7,7 @@ import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { DemoRoleSwitcher } from './DemoRoleSwitcher';
-import { ViewAsBanner } from './ViewAsSwitcher';
+import { ViewAsBanner } from './ViewAs';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
 import { createActions } from './organiserShortcuts';

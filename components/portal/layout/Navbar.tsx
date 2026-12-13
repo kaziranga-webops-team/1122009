@@ -8,7 +8,6 @@ import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
 import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
 import { cn } from '@/lib/core/utils';
-import { ViewAsSwitcher } from './ViewAsSwitcher';
 import { InlineSearch } from './command-palette/InlineSearch';
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({
@@ -59,7 +58,6 @@ export const Navbar: React.FC = () => {
       <InlineSearch />
 
       <div className="flex shrink-0 items-center gap-1 ml-auto">
-        <ViewAsSwitcher />
         <NotificationBell />
         {/* You, at the top right: a sheet on phones, a menu from tablets up. */}
         <span aria-hidden className="mx-1 hidden h-6 w-px bg-hairline md:block" />

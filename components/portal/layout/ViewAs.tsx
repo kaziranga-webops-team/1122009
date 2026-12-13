@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, ChevronDown, Eye, Undo2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
@@ -18,29 +18,15 @@ const HINTS: Record<UserRole, string> = {
 };
 
 /**
- * "Viewing as" control for the top bar. Lists the roles the signed-in person
- * may switch the portal into — always lower than their own — and, for
+ * "View the portal as", inside the account drawer (it used to sit in the top
+ * bar). A row that shows the role you are viewing as and opens, in place,
+ * the roles you may switch to — always lower than your own — and, for
  * Community Head, which community to preview. Hidden for plain members.
  */
-export const ViewAsSwitcher: React.FC = () => {
+export const ViewAsSection: React.FC<{ onDone?: () => void }> = ({ onDone }) => {
   const { realRole, viewAs, setViewAs } = useAuth();
   const [open, setOpen] = useState(false);
   const [pickCommunity, setPickCommunity] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (!ref.current?.contains(e.target as Node)) setOpen(false);
-    };
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('mousedown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
 
   useEffect(() => {
     if (!open) setPickCommunity(false);
@@ -60,41 +46,32 @@ export const ViewAsSwitcher: React.FC = () => {
     }
     await setViewAs(role, community ?? null);
     setOpen(false);
+    onDone?.();
   };
 
   return (
-    <div ref={ref} className="relative">
+    <div className={cn('rounded-xl border', viewAs ? 'border-signal-warn/40 bg-signal-warn/10' : 'border-hairline')}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        aria-haspopup="menu"
         aria-expanded={open}
-        title="Switch the role you view the portal as"
-        aria-label={`Viewing as ${ROLE_LABELS[current]}. Switch role`}
-        className={cn(
-          'flex items-center gap-1.5 h-11 px-2.5 sm:px-3 rounded-xl border text-[0.8125rem] font-bold transition-colors',
-          viewAs
-            ? 'border-signal-warn/40 bg-signal-warn/10 text-signal-warn'
-            : 'border-hairline text-ink-muted hover:text-ink hover:border-hairline-strong'
-        )}
+        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left"
       >
-        <Eye className="w-4 h-4 shrink-0" aria-hidden />
-        <span className="hidden xl:inline">Viewing as</span>
-        <span className="hidden sm:inline max-w-[9rem] truncate text-ink">{ROLE_LABELS[current]}</span>
-        <ChevronDown className={cn('w-3.5 h-3.5 transition-transform', open && 'rotate-180')} aria-hidden />
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-sunken">
+          <Eye className="h-[18px] w-[18px] text-ink-muted" aria-hidden />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[0.9375rem] font-semibold text-ink">View the portal as</span>
+          <span className={cn('block truncate text-caption', viewAs ? 'text-signal-warn' : 'text-ink-muted')}>{ROLE_LABELS[current]}</span>
+        </span>
+        <ChevronDown className={cn('h-4 w-4 shrink-0 text-ink-faint transition-transform', open && 'rotate-180')} aria-hidden />
       </button>
 
       {open && (
-        <div
-          role="menu"
-          aria-label="View the portal as"
-          className="fixed inset-x-3 top-[4.75rem] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+0.5rem)] z-50 sm:w-[19rem] max-h-[70vh] overflow-y-auto rounded-2xl border border-hairline bg-surface-raised p-1.5 shadow-e-4"
-        >
+        <div className="px-1.5 pb-1.5">
           {!pickCommunity ? (
-            <>
-              <p className="px-3 pb-1.5 pt-2 text-[0.75rem] text-ink-muted">
-                Preview the portal as a lower role. Actions use that role&apos;s permissions.
-              </p>
+            <div role="radiogroup" aria-label="View the portal as">
+              <p className="px-3 pb-1.5 text-[0.75rem] text-ink-muted">Actions use that role&apos;s permissions.</p>
               {options.map((role) => {
                 const active = role === current;
                 const own = role === realRole;
@@ -102,7 +79,7 @@ export const ViewAsSwitcher: React.FC = () => {
                   <button
                     key={role}
                     type="button"
-                    role="menuitemradio"
+                    role="radio"
                     aria-checked={active}
                     onClick={() => choose(role)}
                     className={cn(
@@ -121,16 +98,15 @@ export const ViewAsSwitcher: React.FC = () => {
                   </button>
                 );
               })}
-            </>
+            </div>
           ) : (
             <>
-              <p className="px-3 pb-1.5 pt-2 text-[0.75rem] text-ink-muted">Which community do you want to preview?</p>
-              <div className="max-h-72 overflow-y-auto" data-lenis-prevent>
+              <p className="px-3 pb-1.5 text-[0.75rem] text-ink-muted">Which community do you want to preview?</p>
+              <div className="max-h-60 overflow-y-auto" data-lenis-prevent>
                 {COMMUNITIES.map((c) => (
                   <button
                     key={c.slug}
                     type="button"
-                    role="menuitem"
                     onClick={() => choose('COMMUNITY_HEAD', c.slug)}
                     className="w-full rounded-xl px-3 py-2 text-left text-[0.875rem] font-semibold text-ink hover:bg-surface-sunken"
                   >
@@ -144,7 +120,7 @@ export const ViewAsSwitcher: React.FC = () => {
                 onClick={() => setPickCommunity(false)}
                 className="mt-1 w-full rounded-xl px-3 py-2 text-left text-[0.8125rem] text-ink-muted hover:bg-surface-sunken"
               >
-                ← Back to roles
+                Back to roles
               </button>
             </>
           )}
