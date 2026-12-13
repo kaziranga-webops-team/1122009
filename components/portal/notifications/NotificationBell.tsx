@@ -15,7 +15,7 @@ import { NotificationRow } from './NotificationRow';
 const SHOWN = 3;
 
 /** Left alone this long, the panel closes by itself. */
-const IDLE_CLOSE_MS = 4000;
+const IDLE_CLOSE_MS = 2000;
 
 function usePhone(): boolean {
   const [phone, setPhone] = useState(false);
