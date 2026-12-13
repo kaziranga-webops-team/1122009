@@ -50,16 +50,14 @@ export const ViewAsSection: React.FC<{ onDone?: () => void }> = ({ onDone }) => 
   };
 
   return (
-    <div className={cn('rounded-xl border', viewAs ? 'border-signal-warn/40 bg-signal-warn/10' : 'border-hairline')}>
+    <div className={cn('rounded-[18px] border', viewAs ? 'border-signal-warn/40 bg-signal-warn/10' : 'border-hairline bg-surface-raised')}>
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left"
+        className="flex min-h-14 w-full items-center gap-4 rounded-[18px] px-4 text-left"
       >
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-surface-sunken">
-          <Eye className="h-[18px] w-[18px] text-ink-muted" aria-hidden />
-        </span>
+        <Eye className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
         <span className="min-w-0 flex-1">
           <span className="block text-[0.9375rem] font-semibold text-ink">View the portal as</span>
           <span className={cn('block truncate text-caption', viewAs ? 'text-signal-warn' : 'text-ink-muted')}>{ROLE_LABELS[current]}</span>

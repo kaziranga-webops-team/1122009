@@ -1,98 +1,196 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
+import Link from 'next/link';
+import { createPortal } from 'react-dom';
 import { usePathname } from 'next/navigation';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, ChevronDown, Globe, LogOut, User as UserIcon, Users } from 'lucide-react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { ArrowLeft, Bell, ChevronDown, ChevronRight, Globe, IdCard, LogOut, Moon, User as UserIcon, Users, type LucideIcon } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useNotifications } from '@/context/NotificationContext';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
 import { cn } from '@/lib/core/utils';
+import { JaaliLattice } from '@/components/portal/patterns';
 import { Avatar } from './Navbar';
 import { ThemeToggle } from './ThemeToggle';
-import { Sheet, SheetLink } from './Sheet';
 import { ViewAsSection } from './ViewAs';
 
-/** Who you are, and everything about your account, in one list. */
-function AccountContent({ onNavigate }: { onNavigate?: () => void }) {
+/** One row of a settings group: icon, name, an optional count, and the way in. */
+function Row({ href, icon: Icon, label, badge, onClick }: { href: string; icon: LucideIcon; label: string; badge?: number; onClick?: () => void }) {
+  return (
+    <Link
+      href={href}
+      onClick={onClick}
+      className="flex min-h-14 items-center gap-4 px-4 transition-colors hover:bg-surface-sunken focus-visible:bg-surface-sunken focus-visible:outline-none"
+    >
+      <Icon className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
+      <span className="min-w-0 flex-1 truncate text-[0.95rem] font-semibold text-ink">{label}</span>
+      {!!badge && (
+        <span className="grid h-6 min-w-6 place-items-center rounded-full bg-signal-danger px-1.5 text-[0.75rem] font-bold text-white">{badge > 99 ? '99+' : badge}</span>
+      )}
+      <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
+    </Link>
+  );
+}
+
+/** A group of rows on one card, hairlines between them. */
+function Group({ children }: { children: React.ReactNode }) {
+  return <div className="divide-y divide-hairline overflow-hidden rounded-[18px] border border-hairline bg-surface-raised">{children}</div>;
+}
+
+/**
+ * Your account as a page of its own, the way a payments app shows it: your
+ * photo large at the top on the house's jaali, your name, email and role,
+ * the way to your member pass, then your settings in groups, and signing
+ * out on its own at the end. Phones: the whole screen. Laptops: a tall
+ * panel from the right.
+ */
+function AccountPage({ onClose }: { onClose: () => void }) {
   const { user, logout } = useAuth();
   const { unreadCount } = useNotifications();
-  const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const closeRef = useRef(onClose);
+  useEffect(() => {
+    closeRef.current = onClose;
+  }, [onClose]);
+
+  // The page behind stays put, and Escape closes.
+  useEffect(() => {
+    const { overflow } = document.body.style;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = overflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, []);
+
   if (!user) return null;
   const region = toRegion(user.region);
-  const under = (p: string) => pathname === p || pathname.startsWith(p + '/');
+  const close = () => closeRef.current();
 
   return (
-    <div className="space-y-1">
-      <div className="mb-2 flex items-center gap-3 rounded-xl bg-surface-sunken p-3">
-        <Avatar src={user.avatarUrl} name={user.name} className="h-12 w-12 shrink-0 text-[1.05rem] ring-2 ring-brand/25 ring-offset-2 ring-offset-[rgb(var(--surface-sunken))]" />
-        <div className="min-w-0 flex-1">
-          <p className="truncate font-semibold text-ink">{user.name}</p>
-          <p className="truncate text-caption text-ink-muted">
-            {ROLE_LABELS[user.role] ?? 'Member'}
-            {region ? ` · ${region}` : ''}
-          </p>
-        </div>
-      </div>
-      {/* Admins only: preview the portal as a lower role. */}
-      <div className="pb-1">
-        <ViewAsSection onDone={onNavigate} />
-      </div>
-      <SheetLink href="/dashboard/profile" icon={UserIcon} label="Profile & member pass" active={under('/dashboard/profile')} onClick={onNavigate} />
-      <SheetLink href="/dashboard/communities" icon={Users} label="My communities" active={under('/dashboard/communities')} onClick={onNavigate} />
-      <SheetLink href="/dashboard/notifications" icon={Bell} label="All notifications" active={under('/dashboard/notifications')} badge={unreadCount} onClick={onNavigate} />
-      <SheetLink href="/" icon={Globe} label="Go to the website" onClick={onNavigate} />
-      <div className="flex min-h-12 items-center justify-between gap-3 px-3">
-        <span className="text-[0.9375rem] font-semibold text-ink">Theme</span>
-        <ThemeToggle />
-      </div>
-      <button
-        type="button"
-        onClick={logout}
-        className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-semibold text-signal-danger hover:bg-signal-danger/10"
+    <div className="fixed inset-0 z-[60]" role="dialog" aria-modal="true" aria-label="Your account">
+      {/* Laptops: the portal stays in view beside the panel, a little dimmed. */}
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 hidden bg-[rgb(28_19_12/0.35)] md:block"
+        initial={reduce ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        onClick={close}
+      />
+      <motion.div
+        initial={reduce ? false : { x: '100%' }}
+        animate={{ x: 0 }}
+        exit={reduce ? { opacity: 0 } : { x: '100%' }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        className="absolute inset-y-0 right-0 flex w-full flex-col bg-surface md:w-[440px] md:border-l md:border-hairline md:shadow-e-4"
       >
-        <span className="grid h-9 w-9 place-items-center rounded-lg bg-signal-danger/10">
-          <LogOut className="h-[18px] w-[18px]" aria-hidden />
-        </span>
-        Sign out
-      </button>
+        <div className="flex h-14 shrink-0 items-center gap-2 px-2 pt-[env(safe-area-inset-top)]">
+          <button
+            type="button"
+            onClick={close}
+            aria-label="Close"
+            className="grid h-11 w-11 place-items-center rounded-full text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <ArrowLeft className="h-5 w-5" aria-hidden />
+          </button>
+          <h2 className="font-display text-[1.1rem] font-bold text-ink">Your account</h2>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+          {/* who you are */}
+          <section className="relative isolate overflow-hidden rounded-[22px] px-5 pb-6 pt-7 text-center">
+            <JaaliLattice fade="radial" className="-z-10" />
+            <Avatar
+              src={user.avatarUrl}
+              name={user.name}
+              className="mx-auto h-24 w-24 text-[2rem] ring-4 ring-brand/25 ring-offset-4 ring-offset-[rgb(var(--surface))]"
+            />
+            <p className="mt-4 font-display text-[1.5rem] font-bold leading-tight text-ink">{user.name}</p>
+            {user.email && <p className="mt-1 truncate text-[0.9rem] text-ink-muted">{user.email}</p>}
+            <p className="mt-3 flex flex-wrap items-center justify-center gap-2">
+              <span className="rounded-full bg-brand/10 px-3 py-1 text-[0.8rem] font-semibold text-brand">{ROLE_LABELS[user.role] ?? 'Member'}</span>
+              {region && <span className="rounded-full bg-surface-sunken px-3 py-1 text-[0.8rem] font-semibold text-ink-muted">{region}</span>}
+            </p>
+            <Link
+              href="/dashboard/profile"
+              onClick={close}
+              className="mt-5 inline-flex h-11 items-center gap-2 rounded-full border border-hairline-strong bg-surface-raised px-5 text-[0.9rem] font-semibold text-ink hover:border-brand/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+            >
+              <IdCard className="h-4 w-4 text-brand" aria-hidden />
+              Your member pass
+            </Link>
+          </section>
+
+          <div className="mt-2 space-y-3">
+            {/* Admins only: preview the portal as a lower role. */}
+            <ViewAsSection onDone={close} />
+
+            <Group>
+              <Row href="/dashboard/profile" icon={UserIcon} label="Profile and details" onClick={close} />
+              <Row href="/dashboard/communities" icon={Users} label="My communities" onClick={close} />
+              <Row href="/dashboard/notifications" icon={Bell} label="Notifications" badge={unreadCount} onClick={close} />
+            </Group>
+
+            <Group>
+              <div className="flex min-h-14 items-center gap-4 px-4">
+                <Moon className="h-5 w-5 shrink-0 text-ink-muted" aria-hidden />
+                <span className="flex-1 text-[0.95rem] font-semibold text-ink">Theme</span>
+                <ThemeToggle />
+              </div>
+              <Row href="/" icon={Globe} label="Go to the website" onClick={close} />
+            </Group>
+
+            <Group>
+              <button
+                type="button"
+                onClick={logout}
+                className="flex min-h-14 w-full items-center gap-4 px-4 text-left text-[0.95rem] font-semibold text-signal-danger hover:bg-signal-danger/10 focus-visible:bg-signal-danger/10 focus-visible:outline-none"
+              >
+                <LogOut className="h-5 w-5 shrink-0" aria-hidden />
+                Sign out
+              </button>
+            </Group>
+          </div>
+        </div>
+      </motion.div>
     </div>
   );
 }
 
+/** Opens the account page; closes it when you move to another page. */
+function useAccountPage() {
+  const [open, setOpen] = useState(false);
+  const [mounted, setMounted] = useState(false);
+  const pathname = usePathname();
+  useEffect(() => setMounted(true), []);
+  useEffect(() => setOpen(false), [pathname]);
+  const page = mounted
+    ? createPortal(<AnimatePresence>{open && <AccountPage onClose={() => setOpen(false)} />}</AnimatePresence>, document.body)
+    : null;
+  return { open, setOpen, page };
+}
+
 /**
- * Laptops and tablets: you, at the top right of the bar. Your photo in your
- * region's ring, your first name and role; it opens the account menu below.
+ * Laptops and tablets: you, at the top right of the bar. Your photo, your
+ * first name and role; it opens your account page.
  */
 export function TopAccountMenu() {
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  const box = useRef<HTMLDivElement>(null);
-  const pathname = usePathname();
-
-  useEffect(() => setOpen(false), [pathname]);
-  useEffect(() => {
-    if (!open) return;
-    const onDown = (e: PointerEvent) => !box.current?.contains(e.target as Node) && setOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('pointerdown', onDown);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown);
-      document.removeEventListener('keydown', onKey);
-    };
-  }, [open]);
-
+  const { open, setOpen, page } = useAccountPage();
   if (!user) return null;
   const firstName = user.name?.trim().split(/\s+/)[0] || 'You';
 
   return (
-    <div ref={box} className="relative">
+    <>
       <button
         type="button"
-        onClick={() => setOpen((o) => !o)}
-        aria-haspopup="menu"
+        onClick={() => setOpen(true)}
+        aria-haspopup="dialog"
         aria-expanded={open}
         aria-label={`Your account: ${user.name}`}
         className={cn(
@@ -108,33 +206,17 @@ export function TopAccountMenu() {
           <span className="block max-w-[9rem] truncate text-[0.875rem] font-semibold text-ink">{firstName}</span>
           <span className="block max-w-[9rem] truncate text-[0.75rem] text-ink-muted">{ROLE_LABELS[user.role] ?? 'Member'}</span>
         </span>
-        <ChevronDown className={cn('hidden h-4 w-4 shrink-0 text-ink-faint transition-transform duration-200 lg:block', open && 'rotate-180')} aria-hidden />
+        <ChevronDown className="hidden h-4 w-4 shrink-0 text-ink-faint lg:block" aria-hidden />
       </button>
-
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            role="menu"
-            initial={{ opacity: 0, y: -6, scale: 0.98 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -4, scale: 0.98 }}
-            transition={{ duration: 0.16 }}
-            className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100vh-6rem)] w-80 origin-top-right overflow-y-auto rounded-2xl border border-hairline bg-surface-overlay p-2 shadow-e-3"
-          >
-            <AccountContent onNavigate={() => setOpen(false)} />
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+      {page}
+    </>
   );
 }
 
-/** Phones: the avatar at the top right opens the same list as a sheet. */
+/** Phones: the avatar at the top right opens the same account page. */
 export function MobileAccountButton() {
   const { user } = useAuth();
-  const [open, setOpen] = useState(false);
-  const pathname = usePathname();
-  useEffect(() => setOpen(false), [pathname]);
+  const { setOpen, page } = useAccountPage();
   if (!user) return null;
 
   return (
@@ -148,9 +230,7 @@ export function MobileAccountButton() {
       >
         <Avatar src={user.avatarUrl} name={user.name} className="h-8 w-8 text-[0.8rem] ring-2 ring-brand/25 ring-offset-2 ring-offset-[rgb(var(--surface))]" />
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="You">
-        <AccountContent onNavigate={() => setOpen(false)} />
-      </Sheet>
+      {page}
     </>
   );
 }
