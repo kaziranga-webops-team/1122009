@@ -10,7 +10,8 @@
 import { useState, type ButtonHTMLAttributes, type ReactNode } from 'react';
 import { cn } from '@/lib/core/utils';
 import { haptic } from '../shared';
-import { PaperBurst, type FxButtonTone } from '../ornament';
+import { PaperBurst } from '@/components/portal/fx/ornament/PaperBurst';
+import type { FxButtonTone } from '@/components/portal/fx/ornament/constants';
 import { BASE, SIGNATURE_FILTER } from './constants';
 import { boardStyle } from './utils';
 import { Pinstripe } from './Pinstripe';

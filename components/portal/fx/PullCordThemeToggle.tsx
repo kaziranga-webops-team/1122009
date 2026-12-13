@@ -19,7 +19,8 @@ import { animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
 import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/core/theme';
 import { haptic, useReducedMotionFlag } from './shared';
-import { Diya, Tassel } from './ornament';
+import { Diya } from '@/components/portal/fx/ornament/Diya';
+import { Tassel } from '@/components/portal/fx/ornament/Tassel';
 
 const PULL_TO_TOGGLE = 26;
 const MAX_PULL = 44;

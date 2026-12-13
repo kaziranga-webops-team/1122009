@@ -14,7 +14,7 @@ import { LoaderCircle } from '@/components/icons/animated/loader-circle';
 import { RotateCcw } from '@/components/icons/animated/rotate-ccw';
 import { cn } from '@/lib/core/utils';
 import { RubberStamp, useReducedMotionFlag } from '../shared';
-import type { FxButtonTone } from '../ornament';
+import type { FxButtonTone } from '@/components/portal/fx/ornament/constants';
 import { BASE } from './constants';
 import { boardStyle } from './utils';
 import { Pinstripe } from './Pinstripe';

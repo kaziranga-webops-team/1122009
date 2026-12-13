@@ -59,23 +59,18 @@ export {
 } from './CommandPalettePieces';
 
 /* ornament + shared */
-export {
-  WeaveBand,
-  weaveStyle,
-  AlpanaCorner,
-  RangoliMedallion,
-  JaaliOverlay,
-  JharokhaFrame,
-  KolamRule,
-  Diya,
-  Tassel,
-  PaperBurst,
-  Rivets,
-  BUTTON_TONE,
-  svgUrl,
-  type WeaveKind,
-  type FxButtonTone,
-} from './ornament';
+export { WeaveBand, weaveStyle } from './ornament/WeaveBand';
+export { AlpanaCorner } from './ornament/AlpanaCorner';
+export { RangoliMedallion } from './ornament/RangoliMedallion';
+export { JaaliOverlay } from './ornament/JaaliOverlay';
+export { JharokhaFrame } from './ornament/JharokhaFrame';
+export { KolamRule } from './ornament/KolamRule';
+export { Diya } from './ornament/Diya';
+export { Tassel } from './ornament/Tassel';
+export { PaperBurst } from './ornament/PaperBurst';
+export { Rivets } from './ornament/Rivets';
+export { BUTTON_TONE, type WeaveKind, type FxButtonTone } from './ornament/constants';
+export { svgUrl } from './ornament/utils';
 export {
   KZ,
   TONE,

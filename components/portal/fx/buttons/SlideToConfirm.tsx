@@ -13,7 +13,7 @@ import { Check } from '@/components/icons/animated/check';
 import { ArrowRight } from '@/components/icons/animated/arrow-right';
 import { cn } from '@/lib/core/utils';
 import { SIGN, cutCorners, haptic, useReducedMotionFlag } from '../shared';
-import { BUTTON_TONE, type FxButtonTone } from '../ornament';
+import { BUTTON_TONE, type FxButtonTone } from '@/components/portal/fx/ornament/constants';
 
 export interface SlideToConfirmProps {
   label?: ReactNode;

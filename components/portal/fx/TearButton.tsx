@@ -27,7 +27,8 @@ import { Scissors } from 'lucide-react';
 import { Check } from '@/components/icons/animated/check';
 import { cn } from '@/lib/core/utils';
 import { BODY, SIGN, haptic, useReducedMotionFlag } from './shared';
-import { BUTTON_TONE, PaperBurst, type FxButtonTone } from './ornament';
+import { BUTTON_TONE, type FxButtonTone } from '@/components/portal/fx/ornament/constants';
+import { PaperBurst } from '@/components/portal/fx/ornament/PaperBurst';
 
 /* ─── useTear ────────────────────────────────────────────────────────── */
 

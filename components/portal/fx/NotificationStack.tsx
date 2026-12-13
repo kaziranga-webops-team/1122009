@@ -37,7 +37,7 @@ import type { NotificationItem } from '@/types/portal';
 import { SwipeStack } from './swipe-stack/SwipeStack';
 import type { SwipeStackRenderState } from './swipe-stack/types';
 import { BODY, DISPLAY, SIGN, SOFT_SHADOW, TONE, ToneStamp, type FxTone } from './shared';
-import { WeaveBand } from './ornament';
+import { WeaveBand } from '@/components/portal/fx/ornament/WeaveBand';
 import { BellOff } from 'lucide-react';
 import { Japi } from '@/components/portal/patterns/SpotMotifs';
 

@@ -26,7 +26,9 @@ import { Scissors } from 'lucide-react';
 import { PartyPopper } from '@/components/icons/animated/party-popper';
 import { cn } from '@/lib/core/utils';
 import { BODY, DISPLAY, KZ, MONO, PRINT_SHADOW, SIGN, haptic, useReducedMotionFlag } from './shared';
-import { KolamRule, Rivets, WeaveBand } from './ornament';
+import { KolamRule } from '@/components/portal/fx/ornament/KolamRule';
+import { Rivets } from '@/components/portal/fx/ornament/Rivets';
+import { WeaveBand } from '@/components/portal/fx/ornament/WeaveBand';
 import { useTear } from './TearButton';
 import { Dhol, Japi } from '@/components/portal/patterns/SpotMotifs';
 

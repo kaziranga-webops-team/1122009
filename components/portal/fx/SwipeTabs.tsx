@@ -16,7 +16,7 @@ import React, { useId, useRef, type ReactNode } from 'react';
 import { AnimatePresence, motion, type PanInfo } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
 import { SIGN, STAMP_MASK, useReducedMotionFlag } from './shared';
-import { svgUrl } from './ornament';
+import { svgUrl } from '@/components/portal/fx/ornament/utils';
 
 export interface SwipeTabItem {
   id: string;

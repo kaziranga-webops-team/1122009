@@ -33,7 +33,9 @@ import { REGION_THEMES, regionImage } from '@/components/portal/home/RegionArt';
 import CommunityPatch from '@/components/communities/CommunityPatch';
 import CommunityMotif from '@/components/communities/CommunityMotif';
 import { BODY, DISPLAY, KZ, MONO, PRINT_SHADOW, RubberStamp, SIGN, useReducedMotionFlag } from './shared';
-import { JaaliOverlay, RangoliMedallion, WeaveBand } from './ornament';
+import { JaaliOverlay } from '@/components/portal/fx/ornament/JaaliOverlay';
+import { RangoliMedallion } from '@/components/portal/fx/ornament/RangoliMedallion';
+import { WeaveBand } from '@/components/portal/fx/ornament/WeaveBand';
 
 export interface AccountCardUser {
   name: string;

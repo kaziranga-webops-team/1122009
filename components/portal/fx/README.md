@@ -127,7 +127,7 @@ These are presentational, for `components/portal/layout/command-palette/CommandP
 ```
 The kit also exports `Keycap`, `KeyCombo` and `useModKey()` ('⌘' or 'Ctrl'). The selected row is a solid gamosa-red ground with a marigold tick and no transition, so keyboard movement feels instant (Doherty threshold).
 
-## Ornament: `ornament.tsx` and shared helpers: `shared.tsx`
-`WeaveBand { kind: 'gamosa'|'mekhela'|'truck', thickness, vertical }`, `weaveStyle()`, `AlpanaCorner { corner, size }`, `RangoliMedallion { size, petals, mono, spin }`, `JaaliOverlay { opacity, size, dots }`, `JharokhaFrame { size, children }`, `KolamRule`, `Diya { lit }`, `Tassel`, `PaperBurst { burstKey, petals, count, spread }`, `Rivets`, `BUTTON_TONE`, `svgUrl()`.
+## Ornament: `ornament/` and shared helpers: `shared.tsx`
+One file per piece in `ornament/`: `WeaveBand { kind: 'gamosa'|'mekhela'|'truck', thickness, vertical }` and `weaveStyle()` (`WeaveBand.tsx`), `AlpanaCorner { corner, size }`, `RangoliMedallion { size, petals, mono, spin }`, `JaaliOverlay { opacity, size, dots }`, `JharokhaFrame { size, children }`, `KolamRule`, `Diya { lit }`, `Tassel`, `PaperBurst { burstKey, petals, count, spread }`, `Rivets`. `BUTTON_TONE` and the weave tiles are in `ornament/constants.ts`; `svgUrl()` is in `ornament/utils.ts`.
 `shared.tsx`: `KZ` palette vars, `TONE`, `ToneStamp`, `RubberStamp`, `SOFT_SHADOW`, `PRINT_SHADOW`, `SIGN/DISPLAY/BODY/MONO` type classes, `cutCorners()`, `STAMP_MASK`, `useReducedMotionFlag`, `useMediaQuery`, `haptic`.
 These are kept local so the kit does not depend on another agent's build order. They map one-for-one onto `components/portal/patterns` (`GamosaBorder` / `MekhelaBand` / `TruckArtBorder`, `AlpanaCorner`, `RangoliMedallion`, `JaaliLattice`, `JharokhaFrame`, `Diya`) if anyone wants to unify them later.
