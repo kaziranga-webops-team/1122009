@@ -14,8 +14,14 @@ import { NotificationRow } from './NotificationRow';
 /** A glance, not an archive: the rest is on the notifications page. */
 const SHOWN = 3;
 
-/** Left alone this long, the panel closes by itself. */
-const IDLE_CLOSE_MS = 2000;
+/**
+ * With a mouse the panel is open while the pointer is over the bell or the
+ * panel: leaving closes it (after a short grace, so crossing the gap between
+ * them doesn't). Touch has no hover, so there it closes on a tap outside or
+ * after a few seconds without a touch.
+ */
+const LEAVE_GRACE_MS = 250;
+const TOUCH_IDLE_MS = 4000;
 
 function usePhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -102,17 +108,17 @@ export const NotificationBell: React.FC = () => {
 
   useEffect(() => setOpen(false), [pathname]);
 
-  // A glance: left alone for a few seconds it closes. On a laptop it stays
-  // while the pointer is over the bell or the panel; anywhere, touching,
-  // scrolling or using the keyboard in it starts the count again.
+  // Mouse: open while hovered, closed once the pointer leaves. Touch (and
+  // keyboard): closes after a few seconds without being touched.
   const [hovering, setHovering] = useState(false);
+  const [viaMouse, setViaMouse] = useState(false);
   const [activity, setActivity] = useState(0);
   const touched = () => setActivity((a) => a + 1);
   useEffect(() => {
     if (!open || hovering) return;
-    const t = window.setTimeout(() => setOpen(false), IDLE_CLOSE_MS);
+    const t = window.setTimeout(() => setOpen(false), viaMouse ? LEAVE_GRACE_MS : TOUCH_IDLE_MS);
     return () => window.clearTimeout(t);
-  }, [open, hovering, activity]);
+  }, [open, hovering, viaMouse, activity]);
   useEffect(() => {
     if (!open) setHovering(false);
   }, [open]);
@@ -162,8 +168,12 @@ export const NotificationBell: React.FC = () => {
     <div
       ref={wrapRef}
       className="relative"
-      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovering(true)}
+      onPointerEnter={(e) => {
+        setViaMouse(e.pointerType === 'mouse');
+        if (e.pointerType === 'mouse') setHovering(true);
+      }}
       onPointerLeave={(e) => e.pointerType === 'mouse' && setHovering(false)}
+      onPointerDown={(e) => setViaMouse(e.pointerType === 'mouse')}
     >
       <BellButton count={unreadCount} active={open} onClick={() => setOpen((o) => !o)} />
 
@@ -181,7 +191,7 @@ export const NotificationBell: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="kz-island absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-[24rem] overflow-y-auto overscroll-contain rounded-[16px] p-2 pt-3"
+              className="kz-island absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-[24rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-[16px] p-2 pt-3"
             >
               {panel(true)}
             </motion.div>
