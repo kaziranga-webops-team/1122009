@@ -10,7 +10,7 @@ import { DemoRoleSwitcher } from './DemoRoleSwitcher';
 import { ViewAsBanner } from './ViewAs';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
-import { createActions } from './organiserShortcuts';
+import { createActions } from './createActions';
 import { cn } from '@/lib/core/utils';
 import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
 

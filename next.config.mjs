@@ -31,7 +31,6 @@ const nextConfig = {
       { source: "/my-registrations", destination: "/dashboard/my-registrations", permanent: false },
       { source: "/notifications", destination: "/dashboard/notifications", permanent: false },
       { source: "/profile", destination: "/dashboard/profile", permanent: false },
-      { source: "/admin", destination: "/admin/dashboard", permanent: false },
       { source: "/admin/content", destination: "/admin/content/council_members", permanent: false },
       { source: "/super-admin", destination: "/super-admin/dashboard", permanent: false },
       { source: "/super-admin/tenures", destination: "/super-admin/dashboard", permanent: false },

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Plus } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
-import type { CreateAction } from './organiserShortcuts';
+import type { CreateAction } from './createActions';
 
 /**
  * "+ New" at the top of the sidebar: the laptop's version of the + above the

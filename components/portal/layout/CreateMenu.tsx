@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
-import type { CreateAction } from './organiserShortcuts';
+import type { CreateAction } from './createActions';
 
 /**
  * The round + above the right end of the phone's tab bar (Material 3

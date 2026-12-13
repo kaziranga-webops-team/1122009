@@ -1,40 +1,7 @@
-import { BarChart3, FileText, CalendarPlus, ClipboardList, Globe, HeartHandshake, MapPin, Megaphone, PlusCircle, UserPlus, UsersRound, type LucideIcon } from 'lucide-react';
+import { FileText, CalendarPlus, Globe, HeartHandshake, MapPin, Megaphone, UserPlus, type LucideIcon } from 'lucide-react';
 import type { UserProfile } from '@/types/portal';
 import { canAnnounce } from '@/lib/portal/announcements';
 import { can, canManageRoles, canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
-import { communityBySlug } from '@/lib/communities/communities';
-
-export interface Shortcut {
-  id: string;
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  primary?: boolean;
-}
-
-/**
- * The jobs an organiser does most, in the order they do them, each one tap
- * from Home or the phone's Organise sheet. Same list in both places, so a
- * shortcut is learnt once.
- */
-export function organiserShortcuts(user: Pick<UserProfile, 'role' | 'communitySlugs'> | null | undefined): Shortcut[] {
-  if (!user || !canOrganiseEvents(user.role)) return [];
-  const list: Shortcut[] = [
-    { id: 'new', label: 'New event', href: '/admin/events/new', icon: PlusCircle, primary: true },
-    { id: 'regs', label: 'Sign-ups', href: '/admin/registrations', icon: ClipboardList },
-  ];
-  if (canAnnounce(user)) list.push({ id: 'announce', label: 'Post announcement', href: '/admin/announcements', icon: Megaphone });
-
-  // A community head goes straight to their own page; with two communities,
-  // the first, and the page lets them switch.
-  const own = user.role === 'COMMUNITY_HEAD' ? (user.communitySlugs ?? []).find((s) => communityBySlug(s)) : undefined;
-  if (own) {
-    const name = communityBySlug(own)?.name;
-    list.push({ id: 'community', label: (user.communitySlugs ?? []).length > 1 ? 'Community pages' : `${name} page`, href: `/admin/community?c=${own}`, icon: UsersRound });
-  }
-  if (canUsePortalAdmin(user.role)) list.push({ id: 'insights', label: 'Numbers', href: '/admin/dashboard', icon: BarChart3 });
-  return list;
-}
 
 export interface CreateAction {
   id: string;
