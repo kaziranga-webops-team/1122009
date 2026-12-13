@@ -7,13 +7,14 @@ import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
 import { CalendarX2 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
+import { cn } from '@/lib/utils';
 import { EventCard } from '@/components/portal/events/EventCard';
 import { ResultCard } from '@/components/portal/events/ResultCard';
 import { RegistrationModal } from '@/components/portal/events/RegistrationModal';
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';
-import { favouriteCategories, isForYou, rankForYou } from '@/lib/portal/forYou';
+import { favouriteCategories, rankForYou } from '@/lib/portal/forYou';
 import { useAnnouncements } from '@/components/portal/home/useAnnouncements';
 import { canAnnounce, isForMember } from '@/lib/portal/announcements';
 import {
@@ -21,8 +22,7 @@ import {
   BlockHeader,
   Meetups,
   NextUp,
-  OrganiserPanel,
-  organiserStats,
+  whenLabel,
   parseSheetDate,
   type MeetupCardData,
 } from '@/components/portal/home/HomeBlocks';
@@ -34,7 +34,9 @@ import {
   getMainEventsCollectionRef,
   DEFAULT_TENURE_ID,
 } from '@/lib/portal/firebase/paths';
-import { organiserEventsQuery } from '@/lib/portal/organiser';
+import { organiserCommunities, organiserEventsQuery } from '@/lib/portal/organiser';
+import { OrganiserDesk } from '@/components/portal/home/OrganiserDesk';
+import { organiserQueue } from '@/lib/portal/organiserQueue';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
 import { communityBySlug } from '@/lib/communities';
@@ -118,7 +120,9 @@ export default function HomePage() {
       if (isMockMode) {
         const all = mockStore.getEvents();
         setEvents(all);
-        setManaged(organiser ? all : []);
+        // A community head's desk shows only their communities' events, as live.
+        const scope = organiserCommunities(user);
+        setManaged(!organiser ? [] : scope === null ? all : all.filter((e) => e.communitySlug && scope.includes(e.communitySlug)));
         setMyRegistrations(mockStore.getRegistrationsForUser(user.uid));
         return;
       }
@@ -209,7 +213,7 @@ export default function HomePage() {
   // Pinned first (the hook sorts them), then the newest; region posts only
   // for members of that region.
   const announcements = useMemo(
-    () => allAnnouncements.filter((a) => isForMember(a, user?.region)).slice(0, 4),
+    () => allAnnouncements.filter((a) => isForMember(a, user?.region)).slice(0, 3),
     [allAnnouncements, user?.region]
   );
 
@@ -240,36 +244,60 @@ export default function HomePage() {
   if (!user) return null;
 
   const firstName = user.name?.trim().split(/\s+/)[0] || 'there';
+  // Said like a person would: the time of day, then where you stand in one
+  // sentence, so Home makes sense before anything is scanned.
+  const hour = new Date().getHours();
+  const greeting = hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
+  const todo = organiser ? organiserQueue(managed).length : 0;
+  const parts: string[] = [];
+  if (todo) parts.push(`${todo} thing${todo === 1 ? ' needs' : 's need'} you`);
+  if (nextUp) {
+    const when = whenLabel(nextUp.startDateTime);
+    parts.push(`your next event is ${/^(Today|Tomorrow|In )/.test(when) ? when.toLowerCase() : `on ${when}`}`);
+  } else if (openEvents.length) {
+    parts.push(`${openEvents.length} event${openEvents.length === 1 ? ' is' : 's are'} open for sign-ups`);
+  }
+  const summaryLine = parts.length ? `${parts.join(', and ').replace(/^./, (c) => c.toUpperCase())}.` : '';
+
+  // The desk's title says whose events these are.
+  const communityNames = (user.communitySlugs ?? []).map((s) => communityBySlug(s)?.name).filter(Boolean);
   const scopeLabel =
     user.role === 'COMMUNITY_HEAD'
-      ? `${(user.communitySlugs ?? []).map((s) => communityBySlug(s)?.name).filter(Boolean).join(', ') || 'Your community'} events`
+      ? communityNames.length
+        ? `${communityNames.join(' and ')} events`
+        : 'Your community events'
       : 'House events';
 
   return (
-    <div className="space-y-9 pb-12">
-      <h1 className="font-display font-extrabold text-title-lg text-ink">Welcome back, {firstName}</h1>
-
-      {/* ─── Who you are, and what's next ─── */}
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] items-stretch">
-        <MemberCard user={user} role={user.role} />
-        <NextUp next={nextUp} openCount={openEvents.length} loading={loading} />
+    // Most important first, one thing at a time: what needs you (organisers),
+    // your next event, what is open, the house's news; who you are, your RC,
+    // meetups and results come after, for when you have a moment.
+    <div className="space-y-10 pb-12">
+      <div>
+        <h1 className="font-display font-extrabold text-title-lg text-ink">
+          {greeting}, {firstName}
+        </h1>
+        {!loading && summaryLine && <p className="mt-1 text-[0.9375rem] text-ink-muted">{summaryLine}</p>}
       </div>
-      <YourRC region={user.region} />
+
+      {/* Phones stack these; a laptop puts them side by side, so a row's
+          action stays near its title instead of a screen-width away. Alone,
+          each keeps a readable width. Next up shows only when there is one:
+          with nothing booked, the open events below say the same. */}
+      {(organiser || nextUp) && (
+        <div className={cn('grid gap-5', organiser && nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start' : 'max-w-3xl')}>
+          {organiser && <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />}
+          {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
+        </div>
+      )}
 
       {/* ─── Open for registration ─── */}
-      <section aria-label="Open for registration">
+      <section aria-label="Events open now">
         <BlockHeader
-          title={favourites.length ? 'Picked for you' : 'Open for registration'}
+          title={favourites.length ? 'Events picked for you' : 'Events open now'}
           href="/dashboard/events"
           linkLabel={openEvents.length > 3 ? `All ${openEvents.length}` : 'All events'}
         />
-        {favourites.length > 0 && openEvents.length > 0 && (
-          <p className="-mt-2 mb-4 text-[0.875rem] text-ink-muted">
-            {forYou.some((e) => isForYou(e, favourites))
-              ? `${favourites.slice(0, 2).join(' and ')} events first, since that is what you sign up for.`
-              : `Nothing in ${favourites.slice(0, 2).join(' or ')} is open right now. Here is everything else.`}
-          </p>
-        )}
         {loading ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {Array.from({ length: 3 }).map((_, i) => (
@@ -277,7 +305,7 @@ export default function HomePage() {
             ))}
           </div>
         ) : openEvents.length === 0 ? (
-          <div className="flex items-center gap-3 rounded-[18px] border border-dashed border-hairline-strong p-5 text-[0.875rem] text-ink-muted">
+          <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-hairline-strong p-5 text-[0.875rem] text-ink-muted">
             <CalendarX2 className="w-5 h-5 shrink-0" aria-hidden />
             No events are open for registration right now.
           </div>
@@ -292,11 +320,21 @@ export default function HomePage() {
         )}
       </section>
 
-      {organiser && <OrganiserPanel stats={organiserStats(managed)} scopeLabel={scopeLabel} loading={loading} />}
-
       {announcements.length > 0 && (
         <Announcements items={announcements} manageHref={canAnnounce(user) ? '/admin/announcements' : undefined} />
       )}
+
+      {/* ─── Your house: who you are and who to ask ─── */}
+      <section aria-labelledby="your-house" className="space-y-3">
+        <h2 id="your-house" className="font-display font-bold text-[1.0625rem] text-ink">
+          Your house
+        </h2>
+        {/* Your card is the big one; your RC is a small row beneath it. */}
+        <div className="max-w-2xl space-y-3">
+          <MemberCard user={user} role={user.role} />
+          <YourRC region={user.region} />
+        </div>
+      </section>
 
       {meetups.items.length > 0 && <Meetups title={meetups.title} items={meetups.items} />}
 

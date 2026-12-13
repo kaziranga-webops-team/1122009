@@ -1396,3 +1396,22 @@ html:has(.ed-app) {
   flex-direction: column;
   min-height: 0;
 }
+
+/* ─── Phone navigation: the floating tab bar and its New event button ───
+   Floating layers are the one place a soft shadow belongs. The bar is nearly
+   solid paper with a light blur, so text behind it never fights its labels. */
+.kz-island {
+  background: rgb(var(--surface-raised) / 0.94);
+  border: 1px solid rgb(var(--hairline));
+  box-shadow: var(--elev-3);
+  -webkit-backdrop-filter: saturate(1.4) blur(14px);
+  backdrop-filter: saturate(1.4) blur(14px);
+}
+.kz-island-action {
+  box-shadow: var(--elev-3);
+  transition: transform 150ms ease;
+}
+.kz-island-action:active { transform: scale(0.94); }
+@media (prefers-reduced-motion: reduce) {
+  .kz-island-action, .kz-island-action:active { transition: none; transform: none; }
+}

@@ -386,7 +386,7 @@ export default function SubEventDetailPage() {
   const entryDue = afterRegRequirements[0]?.deadline || event.submissionDeadline;
 
   return (
-    <div className="mx-auto max-w-6xl pb-28 lg:pb-10">
+    <div className="mx-auto max-w-6xl pb-24 lg:pb-10">
       <button
         onClick={() => router.push(`/dashboard/events/${groupId}`)}
         className="inline-flex min-h-10 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors hover:text-ink"
@@ -633,8 +633,8 @@ export default function SubEventDetailPage() {
 
       {/* ─── Phones: the next action in reach of the thumb, above the tab bar ─── */}
       {(canRegister || needsEntry) && (
-        <div className="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-hairline bg-surface-raised px-4 py-3 md:bottom-0 lg:hidden">
-          <div className="mx-auto flex max-w-md items-center gap-3">
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+5.5rem)] z-30 px-3 md:bottom-4 lg:hidden">
+          <div className="kz-island pointer-events-auto mx-auto flex max-w-[26rem] items-center gap-3 rounded-[16px] py-2 pl-4 pr-2">
             <p className={cn('min-w-0 flex-1 truncate text-caption', closesSoon && !needsEntry ? 'font-semibold text-accent' : 'text-ink-muted')}>
               {needsEntry ? `Entry due ${entryDue ? formatDate(entryDue, false) : 'soon'}` : `Closes ${closesIn || formatDate(event.registrationDeadline, false)}`}
             </p>
@@ -668,7 +668,7 @@ export default function SubEventDetailPage() {
           registrationId={receipt.registrationId}
           onDone={() => {
             setReceipt(null);
-            toast.success("You're registered", `See it any time under My tickets.`);
+            toast.success("You're registered", `See it any time under My registrations.`);
           }}
         />
       )}

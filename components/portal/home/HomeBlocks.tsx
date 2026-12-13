@@ -61,7 +61,7 @@ export const NextUp: React.FC<{
 }> = ({ next, openCount, loading }) => (
   <section
     aria-label="Next up"
-    className="h-full rounded-[18px] bg-surface-raised border border-hairline shadow-e-1 p-5 flex flex-col"
+    className="h-full rounded-[16px] bg-surface-raised border border-hairline shadow-e-1 p-5 flex flex-col"
   >
     <p className="text-[0.8125rem] font-semibold text-ink-muted flex items-center gap-1.5">
       <CalendarClock className="w-4 h-4" aria-hidden /> Next up
@@ -112,135 +112,6 @@ export const NextUp: React.FC<{
   </section>
 );
 
-// ─── Shortcuts ──────────────────────────────────────────────────────────────
-
-interface Shortcut {
-  label: string;
-  href: string;
-  icon: LucideIcon;
-  tone: string;
-}
-
-const TONES = {
-  green: 'bg-[#0f5e48] text-[#f5e9cf]',
-  red: 'bg-[#c8102e] text-[#f5e9cf]',
-  blue: 'bg-[#2343b8] text-[#f5e9cf]',
-  gold: 'bg-[#f6b51e] text-[#1c130c]',
-  pink: 'bg-[#e2387a] text-[#f5e9cf]',
-  orange: 'bg-[#f08a24] text-[#1c130c]',
-  ink: 'bg-[#1c130c] text-[#f6b51e]',
-  brass: 'bg-[#9c5d14] text-[#f5e9cf]',
-};
-
-/**
- * Where this person is likely to go next, most specific to their role first.
- * Eight at most: two rows of four on a phone, one row on a wide screen.
- */
-export function shortcutsFor(role: UserRole | undefined): Shortcut[] {
-  const list: Shortcut[] = [];
-  if (canUsePortalAdmin(role)) list.push({ label: 'Insights', href: '/admin/dashboard', icon: LayoutDashboard, tone: TONES.ink });
-  if (canOrganiseEvents(role)) {
-    list.push(
-      { label: 'New event', href: '/admin/events/new', icon: CalendarPlus, tone: TONES.red },
-      { label: 'Manage events', href: '/admin/events', icon: ClipboardList, tone: TONES.blue },
-      { label: 'Sign-ups', href: '/admin/registrations', icon: Users, tone: TONES.brass },
-    );
-  }
-  if (canManageRoles(role)) list.push({ label: 'People', href: '/super-admin/dashboard', icon: Crown, tone: TONES.gold });
-
-  const member: Shortcut[] = [
-    { label: 'Events', href: '/dashboard/events', icon: Ticket, tone: TONES.green },
-    { label: 'My registrations', href: '/dashboard/my-registrations', icon: CalendarCheck, tone: TONES.pink },
-    { label: 'Meetups', href: '/meetups', icon: MapPin, tone: TONES.orange },
-    { label: 'Study', href: '/study', icon: BookOpen, tone: TONES.blue },
-    { label: 'Notes', href: '/study/notes', icon: FileText, tone: TONES.brass },
-    { label: 'Communities', href: '/communities', icon: Users, tone: TONES.red },
-    { label: 'Profile', href: '/dashboard/profile', icon: UserRound, tone: TONES.gold },
-  ];
-  for (const m of member) {
-    if (list.length >= 8) break;
-    list.push(m);
-  }
-  return list;
-}
-
-export const Shortcuts: React.FC<{ items: Shortcut[] }> = ({ items }) => (
-  <nav aria-label="Shortcuts">
-    <ul className="grid grid-cols-4 lg:grid-cols-8 gap-x-2 gap-y-4">
-      {items.map((s) => (
-        <li key={s.href}>
-          <Link href={s.href} className="group flex flex-col items-center gap-2 text-center">
-            <span
-              className={cn(
-                'grid place-items-center w-14 h-14 sm:w-16 sm:h-16 rounded-2xl transition-transform duration-200 group-hover:-translate-y-0.5',
-                s.tone
-              )}
-            >
-              <s.icon className="w-6 h-6" strokeWidth={1.9} aria-hidden />
-            </span>
-            <span className="text-[0.75rem] sm:text-[0.8125rem] font-semibold text-ink leading-tight">{s.label}</span>
-          </Link>
-        </li>
-      ))}
-    </ul>
-  </nav>
-);
-
-// ─── Organiser summary ──────────────────────────────────────────────────────
-
-export interface OrganiserStats {
-  drafts: number;
-  open: number;
-  closingSoon: number;
-  signUps: number;
-}
-
-export function organiserStats(events: EventItem[], now = Date.now()): OrganiserStats {
-  const soon = now + 3 * 86400000;
-  let drafts = 0;
-  let open = 0;
-  let closingSoon = 0;
-  let signUps = 0;
-  for (const e of events) {
-    if (e.status === 'DRAFT') drafts++;
-    const deadline = new Date(e.registrationDeadline || e.startDateTime).getTime();
-    if (e.status === 'PUBLISHED' && deadline > now) {
-      open++;
-      if (deadline <= soon) closingSoon++;
-      signUps += Number(e.currentRegistrationCount) || 0;
-    }
-  }
-  return { drafts, open, closingSoon, signUps };
-}
-
-export const OrganiserPanel: React.FC<{ stats: OrganiserStats; scopeLabel: string; loading: boolean }> = ({
-  stats,
-  scopeLabel,
-  loading,
-}) => {
-  const items = [
-    { label: 'Open now', value: stats.open },
-    { label: 'Closing in 3 days', value: stats.closingSoon, warn: stats.closingSoon > 0 },
-    { label: 'Drafts', value: stats.drafts },
-    { label: 'Sign-ups on open events', value: stats.signUps },
-  ];
-  return (
-    <section aria-label="Your events">
-      <BlockHeader title={scopeLabel} href="/admin/events" linkLabel="Manage" />
-      <dl className="grid grid-cols-2 lg:grid-cols-4 rounded-[18px] bg-surface-raised border border-hairline shadow-e-1 divide-x divide-y lg:divide-y-0 divide-hairline overflow-hidden">
-        {items.map((it) => (
-          <div key={it.label} className="p-4">
-            <dt className="text-[0.8125rem] text-ink-muted">{it.label}</dt>
-            <dd className={cn('mt-1 font-display font-extrabold text-[1.5rem] nums', it.warn ? 'text-signal-warn' : 'text-ink')}>
-              {loading ? '–' : it.value}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
-};
-
 // ─── Announcements ──────────────────────────────────────────────────────────
 
 const audienceOf = (a: Announcement) =>
@@ -253,7 +124,7 @@ const audienceOf = (a: Announcement) =>
 export const Announcements: React.FC<{ items: Announcement[]; manageHref?: string }> = ({ items, manageHref }) => (
   <section aria-label="Announcements" id="announcements">
     <BlockHeader title="Announcements" href={manageHref} linkLabel="Post" />
-    <ul className="rounded-[18px] bg-surface-raised border border-hairline shadow-e-1 divide-y divide-hairline">
+    <ul className="rounded-[16px] bg-surface-raised border border-hairline shadow-e-1 divide-y divide-hairline">
       {items.map((n) => {
         const body = (
           <div className="flex items-start gap-3 p-4">
@@ -391,7 +262,7 @@ export const WhereThingsAre: React.FC<{ role: UserRole | undefined }> = ({ role 
       ];
 
   return (
-    <section aria-label="Where things are" className="relative rounded-[18px] border border-brand/25 bg-brand/[0.06] p-5">
+    <section aria-label="Where things are" className="relative rounded-[16px] border border-brand/25 bg-brand/[0.06] p-5">
       <button
         type="button"
         onClick={close}

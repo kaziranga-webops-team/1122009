@@ -25,6 +25,7 @@ import { AnimatedNumber } from '@/components/portal/ui/AnimatedNumber';
 import { Reveal } from '@/components/portal/ui/Motion';
 import { CSVExportButton } from '@/components/portal/admin/CSVExportButton';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
+import { eventStatusLabel } from '@/lib/portal/eventStatus';
 import { Calendar, ClipboardCheck, PlusCircle, CalendarX2, ArrowUpRight, LayoutList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 
@@ -128,189 +129,111 @@ export default function AdminDashboardPage() {
     }))
     .filter((g) => g.items.length > 0);
 
+  // Sign-ups by event: the statistic organisers ask for most, ranked.
+  const byEvent = events
+    .map((e) => ({ e, n: confirmedRegistrations.filter((r) => r.eventId === e.id).length }))
+    .filter((x) => x.n > 0 || x.e.status === 'PUBLISHED')
+    .sort((a, b) => b.n - a.n)
+    .slice(0, 8);
+  const topCount = Math.max(1, ...byEvent.map((x) => x.n));
+  const waitlisted = registrations.filter((r) => r.status === 'WAITLISTED').length;
+
+  const tiles = [
+    { label: 'Events', value: events.length, line: `${publishedEvents.length} open · ${draftEvents.length} draft` },
+    { label: 'Open now', value: publishedEvents.length, line: 'Taking sign-ups' },
+    { label: 'Signed up', value: confirmedRegistrations.length, line: 'Confirmed, across all events' },
+    { label: 'Waitlist', value: waitlisted, line: waitlisted ? 'Waiting for a seat' : 'Nobody waiting' },
+  ];
+
   return (
     <div>
       <AdminNavTabs />
 
       <div className="space-y-8">
         <SectionHeading
-          title="Insights"
+          title="Numbers"
           size="lg"
           as="h1"
-          actions={
-            <>
-              <CSVExportButton
-                registrations={confirmedRegistrations}
-                filename="all_kaziranga_registrations.csv"
-                variant="secondary"
-              />
-              <Link href="/admin/events/new">
-                <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
-                  New event
-                </Button>
-              </Link>
-            </>
-          }
+          actions={<CSVExportButton registrations={confirmedRegistrations} filename="all_kaziranga_registrations.csv" variant="secondary" />}
         />
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Stat
-            icon={<LayoutList />}
-            label="Total events"
-            value={<AnimatedNumber value={events.length} />}
-            meta={`${draftEvents.length} draft · ${publishedEvents.length} published`}
-          />
-          <Stat
-            icon={<Calendar />}
-            tone="live"
-            label="Open for registration"
-            value={<AnimatedNumber value={publishedEvents.length} />}
-            meta="Currently accepting entries"
-          />
-          <Stat
-            icon={<ClipboardCheck />}
-            tone="brand"
-            label="Confirmed registrations"
-            value={<AnimatedNumber value={confirmedRegistrations.length} />}
-            meta="Across all events"
-          />
-        </div>
+        {/* Four flat tiles: the count, in words anyone would use. Radii 16px. */}
+        <dl className="grid grid-cols-2 overflow-hidden rounded-[16px] border border-hairline bg-surface-raised lg:grid-cols-4">
+          {tiles.map((t, i) => (
+            <div key={t.label} className={`p-4 sm:p-5 ${i % 2 === 1 ? 'border-l border-hairline' : ''} ${i >= 2 ? 'border-t border-hairline lg:border-t-0' : ''} ${i === 2 ? 'lg:border-l' : ''}`}>
+              <dt className="text-[0.875rem] font-semibold text-ink-muted">{t.label}</dt>
+              <dd className="mt-1 font-display text-[1.75rem] font-extrabold text-ink nums">{loading ? '–' : t.value}</dd>
+              <dd className="text-[0.8125rem] text-ink-faint">{t.line}</dd>
+            </div>
+          ))}
+        </dl>
 
-        <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 xl:gap-8 items-start">
-          {/* ─── Events ─── */}
-          <section className="xl:col-span-2 space-y-5 min-w-0">
-            <SectionHeading
-              title="Events"
-              size="md"
-              actions={
-                <Link
-                  href="/admin/events"
-                  className="inline-flex items-center gap-1 text-caption font-display font-bold text-ink-muted hover:text-brand transition-colors"
-                >
-                  Manage all
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
-                </Link>
-              }
-            />
+        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3 xl:gap-8">
+          {/* ─── Sign-ups by event ─── */}
+          <section className="min-w-0 space-y-4 xl:col-span-2" aria-labelledby="by-event">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="by-event" className="font-display text-[1.125rem] font-bold text-ink">Sign-ups by event</h2>
+              <Link href="/admin/events" className="inline-flex h-11 items-center gap-1 text-[0.8125rem] font-semibold text-brand hover:underline underline-offset-4">
+                All events <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
 
             {loading ? (
               <div className="space-y-3">
                 <RowSkeleton />
                 <RowSkeleton />
-                <RowSkeleton />
               </div>
-            ) : eventGroups.length === 0 ? (
-              <EmptyState
-                icon={<CalendarX2 />}
-                title="No events yet"
-                description="Create your first event to start taking registrations."
-                action={
-                  <Link href="/admin/events/new">
-                    <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
-                      Create event
-                    </Button>
-                  </Link>
-                }
-              />
+            ) : byEvent.length === 0 ? (
+              <EmptyState icon={<CalendarX2 />} title="No sign-ups yet" description="Once events open, who signs up for what shows here." />
             ) : (
-              <div className="space-y-6">
-                {eventGroups.map((group) => (
-                  <div key={group.id} className="space-y-2.5">
-                    <h3 className="ed-subhead">{group.name}</h3>
-
-                    <Card elevation={1} className="divide-y divide-hairline">
-                      {group.items.slice(0, 5).map((evt) => (
-                        <div
-                          key={evt.id}
-                          className="p-4 flex flex-wrap items-center gap-x-4 gap-y-2.5 transition-colors hover:bg-surface-sunken"
-                        >
-                          <div className="flex-1 min-w-[12rem] space-y-1">
-                            <p className="font-display font-bold text-caption text-ink clamp-1">
-                              {evt.name}
-                            </p>
-                            <p className="text-micro text-ink-faint">
-                              Deadline{' '}
-                              {new Date(
-                                evt.registrationDeadline ||
-                                  evt.registrationEndDateTime ||
-                                  evt.startDateTime,
-                              ).toLocaleDateString()}
-                            </p>
-                          </div>
-
-                          <Badge
-                            tone={
-                              evt.status === 'PUBLISHED'
-                                ? 'live'
-                                : evt.status === 'DRAFT'
-                                  ? 'warn'
-                                  : 'neutral'
-                            }
-                            size="sm"
-                          >
-                            {evt.status}
-                          </Badge>
-
-                          <Link href={`/admin/events/${evt.id}/edit`} className="shrink-0">
-                            <Button size="sm" variant="outline">
-                              Edit
-                            </Button>
-                          </Link>
-                        </div>
-                      ))}
-                    </Card>
-                  </div>
-                ))}
-              </div>
+              <ul className="rounded-[16px] border border-hairline bg-surface-raised p-2">
+                {byEvent.map(({ e, n }) => {
+                  const cap = e.maximumParticipants || 0;
+                  return (
+                    <li key={e.id}>
+                      <Link href={`/admin/events/${e.id}`} className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-1.5 rounded-[8px] px-3 py-3 transition-colors hover:bg-surface-sunken">
+                        <span className="truncate text-[0.9375rem] font-semibold text-ink">{e.name}</span>
+                        <span className="text-[0.8125rem] text-ink-muted nums">
+                          {n}
+                          {cap ? ` of ${cap}` : ''} · {eventStatusLabel(e.status)}
+                        </span>
+                        <span className="col-span-2 h-2 overflow-hidden rounded-full bg-surface-sunken">
+                          <span className="block h-full rounded-full bg-brand transition-colors group-hover:bg-brand/80" style={{ width: `${(cap ? Math.min(1, n / cap) : n / topCount) * 100}%` }} />
+                        </span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
             )}
           </section>
 
-          {/* ─── Recent registrations ─── */}
-          <Reveal delay={0.12} className="xl:col-span-1 space-y-5">
-            <SectionHeading
-              title="Recent activity"
-              size="md"
-              actions={
-                <Link
-                  href="/admin/registrations"
-                  className="inline-flex items-center gap-1 text-caption font-display font-bold text-ink-muted hover:text-brand transition-colors"
-                >
-                  All
-                  <ArrowUpRight className="w-3.5 h-3.5" aria-hidden />
-                </Link>
-              }
-            />
-
-            <Card elevation={1}>
+          {/* ─── Recent sign-ups ─── */}
+          <section className="space-y-4 xl:col-span-1" aria-labelledby="recent">
+            <div className="flex items-center justify-between gap-3">
+              <h2 id="recent" className="font-display text-[1.125rem] font-bold text-ink">Recent sign-ups</h2>
+              <Link href="/admin/registrations" className="inline-flex h-11 items-center gap-1 text-[0.8125rem] font-semibold text-brand hover:underline underline-offset-4">
+                All <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+              </Link>
+            </div>
+            <div className="rounded-[16px] border border-hairline bg-surface-raised">
               {confirmedRegistrations.length === 0 ? (
-                <p className="px-5 py-10 text-center text-caption text-ink-muted">
-                  No registrations yet.
-                </p>
+                <p className="px-5 py-10 text-center text-[0.875rem] text-ink-muted">No sign-ups yet.</p>
               ) : (
                 <ul className="divide-y divide-hairline">
-                  {confirmedRegistrations.slice(0, 6).map((reg) => {
-                    const mainEvent = mainEvents.find((m) => m.id === reg.mainEventId);
-                    return (
-                      <li key={reg.id} className="px-5 py-3.5 space-y-1">
-                        <div className="flex items-baseline justify-between gap-3">
-                          <span className="text-caption font-semibold text-ink truncate">
-                            {reg.nameSnapshot}
-                          </span>
-                          <time className="text-micro text-ink-faint shrink-0 nums">
-                            {new Date(reg.createdAt).toLocaleDateString()}
-                          </time>
-                        </div>
-                        <p className="text-micro text-ink-muted truncate">
-                          {mainEvent ? `${mainEvent.name} · ` : ''}
-                          {reg.eventTitle}
-                        </p>
-                      </li>
-                    );
-                  })}
+                  {confirmedRegistrations.slice(0, 6).map((reg) => (
+                    <li key={reg.id} className="space-y-0.5 px-4 py-3">
+                      <div className="flex items-baseline justify-between gap-3">
+                        <span className="truncate text-[0.875rem] font-semibold text-ink">{reg.nameSnapshot}</span>
+                        <time className="shrink-0 text-[0.75rem] text-ink-faint nums">{new Date(reg.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}</time>
+                      </div>
+                      <p className="truncate text-[0.8125rem] text-ink-muted">{reg.eventTitle}</p>
+                    </li>
+                  ))}
                 </ul>
               )}
-            </Card>
-          </Reveal>
+            </div>
+          </section>
         </div>
       </div>
     </div>

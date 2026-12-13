@@ -7,6 +7,8 @@ import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { getNavSections } from './navConfig';
 import { NavSectionBlock } from './NavList';
+import { SidebarCreate } from './SidebarCreate';
+import { createActions } from './organiserShortcuts';
 
 /** The house seal in a ringed disc, with "K" standing in if the file fails. */
 export const BrandSeal: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => {
@@ -82,21 +84,45 @@ export const Sidebar: React.FC = () => {
         transition-[width] duration-200 ease-out ${rail ? 'w-[72px]' : 'w-[240px]'}`}
     >
       <div className={`flex h-14 shrink-0 items-center ${rail ? 'justify-center px-2' : 'justify-between pl-4 pr-2'}`}>
-        <Link href="/dashboard" aria-label="Kaziranga House: home" className="min-w-0 rounded-lg">
-          {rail ? <BrandSeal /> : <BrandLockup />}
-        </Link>
+        {collapsed && !narrow ? (
+          // Collapsed by choice: the seal is the way back out, like ChatGPT's
+          // and Gemini's sidebars. Hovering or focusing it swaps the seal for
+          // the expand icon, so the click is never a surprise. (Home is in
+          // the list just below.)
+          <button
+            type="button"
+            onClick={toggle}
+            aria-label="Expand sidebar"
+            title="Expand sidebar"
+            className="group relative grid h-10 w-10 place-items-center rounded-[8px] hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          >
+            <span className="transition-opacity duration-150 group-hover:opacity-0 group-focus-visible:opacity-0">
+              <BrandSeal />
+            </span>
+            <PanelLeftOpen
+              className="absolute h-[18px] w-[18px] text-ink opacity-0 transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100"
+              aria-hidden
+            />
+          </button>
+        ) : (
+          <Link href="/dashboard" aria-label="Kaziranga House: home" className="min-w-0 rounded-lg">
+            {rail ? <BrandSeal /> : <BrandLockup />}
+          </Link>
+        )}
         {!narrow && !rail && (
           <button
             type="button"
             onClick={toggle}
             aria-label="Collapse sidebar"
             title="Collapse sidebar"
-            className="grid h-8 w-8 shrink-0 place-items-center rounded-md text-ink-faint hover:bg-surface-sunken hover:text-ink"
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] text-ink-faint hover:bg-surface-sunken hover:text-ink"
           >
             <PanelLeftClose className="h-4 w-4" aria-hidden />
           </button>
         )}
       </div>
+
+      <SidebarCreate actions={createActions(user)} rail={rail} />
 
       <nav aria-label="Main navigation" className={`min-h-0 flex-1 overflow-y-auto no-scrollbar py-3 ${rail ? 'px-2' : 'px-3'}`}>
         {sections.map((section, i) => (
@@ -104,19 +130,6 @@ export const Sidebar: React.FC = () => {
         ))}
       </nav>
 
-      {!narrow && collapsed && (
-      <div className="shrink-0 border-t border-hairline p-2">
-          <button
-            type="button"
-            onClick={toggle}
-            aria-label="Expand sidebar"
-            title="Expand sidebar"
-            className="mx-auto grid h-8 w-8 place-items-center rounded-md text-ink-faint hover:bg-surface-sunken hover:text-ink"
-          >
-            <PanelLeftOpen className="h-4 w-4" aria-hidden />
-          </button>
-      </div>
-      )}
     </aside>
   );
 };

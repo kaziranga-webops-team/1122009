@@ -31,7 +31,9 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     pathname.startsWith("/team-invitation") ||
     pathname === "/my-registrations" ||
     pathname === "/notifications" ||
-    pathname === "/profile";
+    pathname === "/profile" ||
+    // House forms: native scrolling, so keys and the question flow behave.
+    pathname.startsWith("/f/");
 
   // A page switched off in the portal (Website → Sections) shows a short note instead.
   const hidden = useHiddenSections();

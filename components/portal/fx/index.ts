@@ -13,7 +13,6 @@ export {
   NoticeChit,
   NotificationStack,
   NotificationStackCard,
-  NotificationStackPopover,
   CaughtUpChit,
   toneForNotificationType,
   noticeFromNotification,
@@ -22,7 +21,6 @@ export {
   type NoticeChitProps,
   type NotificationStackProps,
   type NotificationStackCardProps,
-  type NotificationStackPopoverProps,
 } from './NotificationStack';
 export { SwipeStack, type SwipeStackItem, type SwipeStackProps, type SwipeStackRenderState } from './SwipeStack';
 

@@ -2,8 +2,8 @@ import React from 'react';
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Admin Suite — Kaziranga Portal',
-  description: 'Event and registration administration suite for Kaziranga House council leads.',
+  title: 'Organise — Kaziranga Portal',
+  description: 'Run Kaziranga House events: sign-ups, results and announcements.',
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

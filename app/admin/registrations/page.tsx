@@ -2,11 +2,11 @@
 export const dynamic = 'force-dynamic';
 
 import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
 import { isMockMode } from '@/lib/firebase';
-import { organiserEventsQuery, organiserRegistrationsQuery } from '@/lib/portal/organiser';
+import { organiserCommunities, organiserEventsQuery, organiserRegistrationsQuery } from '@/lib/portal/organiser';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getDocs } from 'firebase/firestore';
@@ -22,6 +22,7 @@ import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 export default function ClassicAdminRegistrationsPage() {
   const { user } = useAuth();
   const router = useRouter();
+  const eventParam = useSearchParams().get('event');
 
   const [registrations, setRegistrations] = useState<Registration[]>([]);
   const [events, setEvents] = useState<EventItem[]>([]);
@@ -37,11 +38,19 @@ export default function ClassicAdminRegistrationsPage() {
     const fetchData = async () => {
       setLoading(true);
       if (isMockMode) {
-        const sortedMockRegs = [...mockStore.getRegistrations()].sort(
-          (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
-        );
+        // Same limits as the live queries: a community head sees only the
+        // events (and sign-ups) of the communities they lead.
+        const scope = organiserCommunities(user);
+        const mockEvents = mockStore
+          .getEvents()
+          .filter((e) => scope === null || (e.communitySlug && scope.includes(e.communitySlug)));
+        const ids = new Set(mockEvents.map((e) => e.id));
+        const sortedMockRegs = mockStore
+          .getRegistrations()
+          .filter((r) => ids.has(r.eventId))
+          .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
         setRegistrations(sortedMockRegs);
-        setEvents(mockStore.getEvents());
+        setEvents(mockEvents);
         setMainEvents([
           {
             id: 'communityDayAug26',
@@ -113,7 +122,7 @@ export default function ClassicAdminRegistrationsPage() {
 
       <div className="space-y-7">
         <SectionHeading
-          title="Registrations"
+          title="Sign-ups"
           size="lg"
           as="h1"
         />
@@ -130,6 +139,7 @@ export default function ClassicAdminRegistrationsPage() {
             registrations={registrations}
             events={events}
             mainEvents={mainEvents}
+            initialEventId={eventParam}
           />
         )}
       </div>

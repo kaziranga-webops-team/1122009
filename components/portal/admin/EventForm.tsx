@@ -1,5 +1,6 @@
 'use client';
 
+import { FormJumpBar } from './FormJumpBar';
 import { sanitizeHtml } from '@/lib/safeHtml';
 import React, { useState, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
@@ -1045,18 +1046,30 @@ export const EventForm: React.FC<EventFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <FormJumpBar
+        parts={[
+          { id: 'ef-festival', label: 'Festival' },
+          { id: 'ef-about', label: 'About' },
+          { id: 'ef-when', label: 'When' },
+          { id: 'ef-poster', label: 'Poster' },
+          { id: 'ef-entries', label: 'Entries' },
+          { id: 'ef-guests', label: 'Guests' },
+          { id: 'ef-questions', label: 'Questions' },
+        ]}
+      />
+
       {/* Parent Event Selection */}
-      <div className="space-y-4">
+      <div id="ef-festival" className="scroll-mt-32 space-y-4">
         <h3 className="ed-subhead text-ink flex items-center gap-2">
           <Layers className="w-4 h-4 text-brand" />
-          <span>Parent Event</span>
+          <span>Festival</span>
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="block text-caption font-bold text-ink">
-                Parent Event <span className="text-signal-danger">*</span>
+                Festival <span className="text-signal-danger">*</span>
               </label>
               {!canCreateParentEvent ? null : !showNewMegaEventInput ? (
                 <button
@@ -1064,7 +1077,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                   onClick={() => setShowNewMegaEventInput(true)}
                   className="text-micro font-bold text-accent hover:underline"
                 >
-                  + Create New
+                  + New festival
                 </button>
               ) : (
                 <button
@@ -1085,7 +1098,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                 className="ed-select"
               >
                 <option value="" disabled>
-                  Select a Parent Event...
+                  Pick a festival
                 </option>
                 {eventGroups.map((group) => (
                   <option key={group.id} value={group.id}>
@@ -1097,7 +1110,7 @@ export const EventForm: React.FC<EventFormProps> = ({
               <div className="space-y-4 pt-1">
                 <div>
                   <label className="block text-caption font-bold text-ink mb-1">
-                    Parent Event Name <span className="text-signal-danger">*</span>
+                    Festival name <span className="text-signal-danger">*</span>
                   </label>
                   <input
                     type="text"
@@ -1128,7 +1141,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                 </div>
                 <div>
                   <label className="block text-caption font-bold text-ink mb-1">
-                    Cover Image URL
+                    Poster image
                   </label>
                   <input
                     type="url"
@@ -1191,15 +1204,15 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Basic Event Information */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-about" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <h3 className="ed-subhead text-ink">
-          General Details
+          About the event
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Event Title <span className="text-signal-danger">*</span>
+              Event name <span className="text-signal-danger">*</span>
             </label>
             <input
               type="text"
@@ -1399,15 +1412,15 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Schedule & Deadlines */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-when" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <h3 className="ed-subhead text-ink">
-          Schedule & Limits
+          When and how many
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Registration Deadline <span className="text-signal-danger">*</span>
+              Sign-ups close <span className="text-signal-danger">*</span>
             </label>
             <input
               type="datetime-local"
@@ -1420,7 +1433,7 @@ export const EventForm: React.FC<EventFormProps> = ({
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Start Date & Time <span className="text-signal-danger">*</span>
+              Starts <span className="text-signal-danger">*</span>
             </label>
             <input
               type="datetime-local"
@@ -1433,7 +1446,7 @@ export const EventForm: React.FC<EventFormProps> = ({
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              End Date & Time <span className="text-signal-danger">*</span>
+              Ends <span className="text-signal-danger">*</span>
             </label>
             <input
               type="datetime-local"
@@ -1449,15 +1462,15 @@ export const EventForm: React.FC<EventFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label className="block text-caption font-bold text-ink mb-1">
-                Registration Type <span className="text-signal-danger">*</span>
+                Who signs up <span className="text-signal-danger">*</span>
               </label>
               <select
                 value={registrationType}
                 onChange={(e) => setRegistrationType(e.target.value as RegistrationType)}
                 className="ed-select"
               >
-                <option value="INDIVIDUAL">Individual Participation</option>
-                <option value="TEAM">Team Participation</option>
+                <option value="INDIVIDUAL">One person</option>
+                <option value="TEAM">A team</option>
               </select>
             </div>
 
@@ -1495,7 +1508,7 @@ export const EventForm: React.FC<EventFormProps> = ({
 
             <div>
               <label className="block text-caption font-bold text-ink mb-1">
-                Max Teams (Optional)
+                Most teams that can sign up (optional)
               </label>
               <input
                 type="number"
@@ -1511,21 +1524,21 @@ export const EventForm: React.FC<EventFormProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label className="block text-caption font-bold text-ink mb-1">
-                Registration Type <span className="text-signal-danger">*</span>
+                Who signs up <span className="text-signal-danger">*</span>
               </label>
               <select
                 value={registrationType}
                 onChange={(e) => setRegistrationType(e.target.value as RegistrationType)}
                 className="ed-select"
               >
-                <option value="INDIVIDUAL">Individual Participation</option>
-                <option value="TEAM">Team Participation</option>
+                <option value="INDIVIDUAL">One person</option>
+                <option value="TEAM">A team</option>
               </select>
             </div>
 
             <div>
               <label className="block text-caption font-bold text-ink mb-1">
-                Max Participants (Optional)
+                Most people who can sign up (optional)
               </label>
               <input
                 type="number"
@@ -1541,14 +1554,14 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Media & Links */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-poster" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <h3 className="ed-subhead text-ink">
-          Media & Rulebook
+          Poster and rulebook
         </h3>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-caption font-bold text-ink mb-1">Cover Image URL</label>
+            <label className="block text-caption font-bold text-ink mb-1">Poster image</label>
             <UrlInput
               value={coverImageUrl}
               onChange={setCoverImageUrl}
@@ -1572,11 +1585,11 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Submissions Configuration */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-entries" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="ed-subhead text-ink">
-              Submissions
+              Entries to collect
             </h3>
             <p className="text-micro text-ink-muted mt-0.5">
               Collect links, files, or written responses from participants.
@@ -2019,13 +2032,13 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Guests & Speakers Section */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-guests" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <div className="flex items-center justify-between">
           <div>
             <h3 className="ed-subhead text-ink flex items-center gap-2">
-              <span>Guest / Judge</span>
+              <span>Guests and judges</span>
             </h3>
-            <p className="text-micro text-ink-muted mt-0.5">Add Guest or Judge for the event.</p>
+            <p className="text-micro text-ink-muted mt-0.5">People who will judge or speak, shown on the event page.</p>
           </div>
           <label className="relative inline-flex items-center cursor-pointer">
             <input
@@ -2194,11 +2207,11 @@ export const EventForm: React.FC<EventFormProps> = ({
       </div>
 
       {/* Custom Questions Builder */}
-      <div className="space-y-4 pt-4 border-t border-hairline">
+      <div id="ef-questions" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
         <div className="flex items-start sm:items-center justify-between gap-4 flex-col sm:flex-row">
           <div>
             <h3 className="ed-subhead text-ink">
-              Additional Questions
+              Extra questions
             </h3>
             <p className="text-micro text-ink-muted mt-0.5">
               Add custom questions for participants during registration.
@@ -2438,31 +2451,31 @@ export const EventForm: React.FC<EventFormProps> = ({
         )}
       </div>
 
-      {/* Actions stay reachable — this form is far taller than a viewport. */}
+      {/* Actions stay reachable: this form is far taller than a screen. On
+          phones the bar floats just above the tab bar, one line: a quiet
+          Cancel and a wide primary button in thumb reach. */}
       <div
-        className="sticky bottom-0 z-20 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-4
-          bg-surface-raised/92 backdrop-blur-xl border-t border-hairline
-          rounded-b-2xl
-          flex flex-wrap items-center justify-between gap-3"
+        className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex items-center gap-2
+          rounded-[16px] border border-hairline bg-surface-raised/95 p-2 backdrop-blur-xl
+          md:bottom-0 md:-mx-6 md:-mb-6 md:rounded-none md:rounded-b-[16px] md:border-x-0 md:border-b-0 md:px-6 md:py-4"
       >
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="lg"
           onClick={() => router.back()}
           disabled={isLoading}
+          className="h-11 shrink-0 rounded-[8px] px-4 text-[0.875rem] font-semibold text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-50"
         >
           Cancel
-        </Button>
-
+        </button>
         <Button
           type="submit"
           variant="primary"
           size="lg"
+          className="flex-1 md:ml-auto md:flex-none"
           leftIcon={<CheckCircle2 className="w-4 h-4" />}
           isLoading={isLoading}
         >
-          Review &amp; save
+          Preview and save
         </Button>
       </div>
 
@@ -2828,7 +2841,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                       <div className="flex items-start gap-2.5">
                         <Clock className="w-4 h-4 text-signal-danger shrink-0 mt-0.5" />
                         <div>
-                          <div className="font-bold text-signal-danger">Registration Deadline</div>
+                          <div className="font-bold text-signal-danger">Sign-ups close</div>
                           <div>
                             {new Date(validatedPayload.registrationDeadline).toLocaleString()}
                           </div>
@@ -2846,7 +2859,7 @@ export const EventForm: React.FC<EventFormProps> = ({
                       <div className="flex items-start gap-2.5">
                         <Users className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
                         <div>
-                          <div className="font-bold text-ink">Registration Type</div>
+                          <div className="font-bold text-ink">Who signs up</div>
                           <div>
                             {validatedPayload.registrationType === 'TEAM'
                               ? `Team Event (${validatedPayload.minimumTeamSize || 2} – ${validatedPayload.maximumTeamSize || 4} members)`

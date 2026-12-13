@@ -1,14 +1,16 @@
 'use client';
 export const dynamic = 'force-dynamic';
 
-import { useState, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, MainEvent } from '@/types/portal';
 import { isMockMode } from '@/lib/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getDocs, updateDoc, deleteDoc } from 'firebase/firestore';
-import { organiserEventsQuery } from '@/lib/portal/organiser';
+import { organiserCommunities, organiserEventsQuery } from '@/lib/portal/organiser';
+import { EVENT_STATUSES, eventStatusLabel } from '@/lib/portal/eventStatus';
+import { INITIAL_EVENT_GROUPS } from '@/lib/portal/firebase/mockData';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { communityBySlug } from '@/lib/communities';
 import {
@@ -22,7 +24,6 @@ import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
-import { Stagger, StaggerItem } from '@/components/portal/ui/Motion';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 import { AdminEventRow } from '@/components/portal/admin/AdminEventRow';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
@@ -61,18 +62,13 @@ export default function AdminEventsPage() {
   const fetchEvents = async () => {
     setLoading(true);
     if (isMockMode) {
-      setEvents(mockStore.getEvents());
-      setMainEvents([
-        {
-          id: 'communityDayAug26',
-          name: 'Community Day',
-          tenureId: '2026-2027',
-          description: '',
-          status: 'PUBLISHED',
-          createdAt: '',
-          updatedAt: '',
-        },
-      ]);
+      // Demo mode keeps the live limits: a community head sees only their
+      // communities' events, grouped under the demo festivals.
+      const scope = organiserCommunities(user);
+      setEvents(mockStore.getEvents().filter((e) => scope === null || (e.communitySlug && scope.includes(e.communitySlug))));
+      setMainEvents(
+        INITIAL_EVENT_GROUPS.map((g) => ({ id: g.id, name: g.name, tenureId: DEFAULT_TENURE_ID, description: g.description || '', status: 'PUBLISHED', createdAt: g.createdAt, updatedAt: g.updatedAt }) as MainEvent)
+      );
       setLoading(false);
     } else {
       try {
@@ -113,12 +109,12 @@ export default function AdminEventsPage() {
     if (!user) return;
 
     const eventName = events.find((e) => e.id === eventId)?.name ?? 'Event';
-    const pretty = newStatus.charAt(0) + newStatus.slice(1).toLowerCase();
+    const pretty = eventStatusLabel(newStatus);
 
     if (isMockMode) {
       mockStore.updateEvent(eventId, { status: newStatus as any }, user);
       fetchEvents();
-      toast.success('Status updated', `${eventName} is now ${pretty}.`);
+      toast.success(pretty, eventName);
       return;
     }
 
@@ -148,7 +144,7 @@ export default function AdminEventsPage() {
       }
 
       fetchEvents();
-      toast.success('Status updated', `${eventName} is now ${pretty}.`);
+      toast.success(pretty, eventName);
     } catch (err) {
       console.error('Status update error:', err);
       toast.error('Could not update status', 'The change was not saved. Please try again.');
@@ -235,7 +231,7 @@ export default function AdminEventsPage() {
 
   const orphaned = filteredEvents.filter((e) => !mainEvents.some((m) => m.id === e.mainEventId));
   if (orphaned.length > 0 && selectedMainEventId === 'ALL') {
-    groups.push({ id: '__other', label: 'Other Events', items: orphaned });
+    groups.push({ id: '__other', label: 'Other events', items: orphaned });
   }
 
   const totalEventCount = events.length;
@@ -247,16 +243,9 @@ export default function AdminEventsPage() {
 
       <div className="space-y-7">
         <SectionHeading
-          title="Event management"
+          title="Events"
           size="lg"
           as="h1"
-          actions={
-            <Link href="/admin/events/new">
-              <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
-                New event
-              </Button>
-            </Link>
-          }
         />
 
         <FilterToolbar
@@ -306,9 +295,7 @@ export default function AdminEventsPage() {
                   onChange={setSelectedStatus}
                   options={[
                     { value: 'ALL', label: 'All statuses' },
-                    { value: 'PUBLISHED', label: 'Published' },
-                    { value: 'DRAFT', label: 'Draft' },
-                    { value: 'CLOSED', label: 'Closed' },
+                    ...EVENT_STATUSES.map((s) => ({ value: s, label: eventStatusLabel(s) })),
                   ]}
                   icon={<Filter />}
                   ariaLabel="Filter by status"
@@ -372,18 +359,18 @@ export default function AdminEventsPage() {
                   </button>
 
                   {isOpen && (
-                    <Stagger className="space-y-3">
+                    <div className="space-y-2">
                       {group.items.map((evt) => (
-                        <StaggerItem key={evt.id}>
+                        <React.Fragment key={evt.id}>
                           <AdminEventRow
                             event={evt}
                             onStatusChange={handleStatusChange}
                             onDelete={user?.role === 'SUPER_ADMIN' ? handleDeleteEvent : undefined}
                             communityName={evt.communitySlug ? communityBySlug(evt.communitySlug)?.name : undefined}
                           />
-                        </StaggerItem>
+                        </React.Fragment>
                       ))}
-                    </Stagger>
+                    </div>
                   )}
                 </section>
               );

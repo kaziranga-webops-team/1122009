@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Shield, User, Crown } from 'lucide-react';
+import { Shield, User, Crown, MapPin, UsersRound } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { isMockMode } from '@/lib/firebase';
 import { UserRole } from '@/types/portal';
@@ -9,6 +9,8 @@ import { cn } from '@/lib/utils';
 
 const ROLES: { role: UserRole; label: string; icon: React.ElementType }[] = [
   { role: 'USER', label: 'Student', icon: User },
+  { role: 'COMMUNITY_HEAD', label: 'Community head', icon: UsersRound },
+  { role: 'RC', label: 'RC', icon: MapPin },
   { role: 'ADMIN', label: 'Admin', icon: Shield },
   { role: 'SUPER_ADMIN', label: 'Super Admin', icon: Crown },
 ];
@@ -32,7 +34,7 @@ export const DemoRoleSwitcher: React.FC = () => {
         </p>
 
         <div
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          className="flex min-w-0 max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar"
           role="group"
           aria-label="Demo role"
         >

@@ -1,4 +1,4 @@
-import { LayoutDashboard, Calendar, CalendarCog, ClipboardList, Users, Shield, Crown, History, FolderArchive, PlusCircle, Globe, Megaphone, UsersRound, Ticket, Trophy, HeartHandshake, GraduationCap, RadioTower, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, FileText, LayoutDashboard, Calendar, CalendarCog, ClipboardList, Users, Shield, Crown, History, FolderArchive, Globe, Megaphone, UsersRound, Trophy, HeartHandshake, GraduationCap, RadioTower, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/types/portal';
 import { canManageRoles, canOrganiseEvents, canUsePortalAdmin, writableResources } from '@/lib/portal/permissions';
 
@@ -36,7 +36,7 @@ const youSection: NavSection = {
   items: [
     { label: 'Home', href: '/dashboard', icon: LayoutDashboard },
     { label: 'Events', href: '/dashboard/events', icon: Calendar, match: ['/dashboard/events'] },
-    { label: 'My tickets', href: '/dashboard/my-registrations', icon: Ticket },
+    { label: 'My registrations', href: '/dashboard/my-registrations', icon: CalendarCheck },
     { label: 'Leaderboard', href: '/dashboard/house-cup', icon: Trophy },
     { label: 'Communities', href: '/dashboard/communities', icon: Users },
   ],
@@ -58,14 +58,16 @@ export const MEMBER_TABS: NavItem[] = youSection.items;
 export function organiseItems(role?: UserRole): NavItem[] {
   if (!canOrganiseEvents(role)) return [];
   const items: NavItem[] = [
-    { label: 'Events', href: '/admin/events', icon: CalendarCog },
-    { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
-    { label: 'Announcements', href: '/admin/announcements', icon: Megaphone },
+    // `match` lights the item on its pages too (an event's own page, its edit and results).
+    { label: 'Your events', href: '/admin/events', icon: CalendarCog, match: ['/admin/events'] },
+    { label: 'Sign-ups', href: '/admin/registrations', icon: ClipboardList },
+    { label: 'Forms', href: '/admin/forms', icon: FileText, match: ['/admin/forms'] },
+    { label: 'Announcements', href: '/admin/announcements', icon: Megaphone, match: ['/admin/announcements'] },
     { label: 'Community pages', href: '/admin/community', icon: UsersRound },
   ];
   if (canUsePortalAdmin(role)) {
     items.push({ label: 'Contributors', href: '/admin/contributors', icon: HeartHandshake });
-    items.push({ label: 'Insights', href: '/admin/dashboard', icon: Shield });
+    items.push({ label: 'Numbers', href: '/admin/dashboard', icon: Shield });
   }
   return items;
 }
@@ -100,7 +102,7 @@ const WEBSITE_TABS: NavItem[] = [
   content('gallery_items', 'Gallery'),
   content('episodes', 'Kaziranga Tak'),
   content('site_images', 'Site images'),
-  content('site_sections', 'Sections'),
+  content('site_sections', 'Page sections'),
 ];
 
 const STUDY_TABS: NavItem[] = [
@@ -115,14 +117,16 @@ const STUDY_TABS: NavItem[] = [
 export const SUPER_ADMIN_HUBS: Hub[] = [
   {
     id: 'events',
-    label: 'Events',
+    // Not "Events": members' Events (what's on) sits just above in the sidebar.
+    label: 'All events',
     href: '/admin/events',
     icon: CalendarCog,
-    match: ['/admin/events', '/admin/registrations', '/admin/dashboard'],
+    match: ['/admin/events', '/admin/registrations', '/admin/dashboard', '/admin/forms'],
     tabs: [
-      { label: 'Events', href: '/admin/events', icon: CalendarCog },
-      { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
-      { label: 'Insights', href: '/admin/dashboard', icon: Shield },
+      { label: 'All events', href: '/admin/events', icon: CalendarCog },
+      { label: 'Sign-ups', href: '/admin/registrations', icon: ClipboardList },
+      { label: 'Forms', href: '/admin/forms', icon: FileText },
+      { label: 'Numbers', href: '/admin/dashboard', icon: Shield },
     ],
   },
   {
@@ -169,35 +173,30 @@ export function hubFor(role: UserRole | undefined, pathname: string): Hub | unde
  * the tab row at the top of its pages.
  */
 function workSection(role?: UserRole): NavSection | null {
+  // Adding things is the + New button at the top of the sidebar (and the +
+  // above the phone's tab bar), so no section carries its own "new" action.
   if (canManageRoles(role)) {
     return {
       id: 'work',
       label: 'Manage',
-      action: { label: 'New event', href: '/admin/events/new', icon: PlusCircle },
       items: SUPER_ADMIN_HUBS.map((h) => ({ label: h.label, href: h.href, icon: h.icon, match: h.match })),
     };
   }
-  const items: NavItem[] = [];
-  if (organiseItems(role).length) {
-    items.push({ label: 'Organise', href: '/admin/events', icon: CalendarCog, match: ['/admin'], except: ['/admin/content'] });
-  }
+  // Other organisers: their screens directly, one click each, the same list
+  // as the phone's Organise sheet (no hub page with a second row of tabs).
+  const items: NavItem[] = [...organiseItems(role)];
   if (writableResources(role).length) {
     // Admins run events, meetups and the Study zone; other organisers edit
     // the website's events and sessions.
     items.push({
-      label: role === 'ADMIN' ? 'Website' : 'Website events',
+      label: role === 'ADMIN' ? 'Website' : 'Events on the website',
       href: '/admin/content/events',
       icon: Globe,
       match: ['/admin/content'],
     });
   }
   if (!items.length) return null;
-  return {
-    id: 'work',
-    label: 'Organise',
-    action: organiseItems(role).length ? { label: 'New event', href: '/admin/events/new', icon: PlusCircle } : undefined,
-    items,
-  };
+  return { id: 'work', label: 'Organise', items };
 }
 
 /** The People screens (kept for older imports). */

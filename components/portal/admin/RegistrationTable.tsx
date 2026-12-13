@@ -30,17 +30,21 @@ interface RegistrationTableProps {
   registrations: Registration[];
   events: EventItem[];
   mainEvents: MainEvent[];
+  /** Open already filtered to this event (links from Home and the events list). */
+  initialEventId?: string | null;
 }
 
 export const RegistrationTable: React.FC<RegistrationTableProps> = ({
   registrations,
   events,
   mainEvents,
+  initialEventId,
 }) => {
+  const initialEvent = initialEventId ? events.find((e) => e.id === initialEventId) : undefined;
   const toast = useToast();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMainEventId, setSelectedMainEventId] = useState('ALL');
-  const [selectedEventId, setSelectedEventId] = useState('ALL');
+  const [selectedMainEventId, setSelectedMainEventId] = useState(initialEvent?.mainEventId || 'ALL');
+  const [selectedEventId, setSelectedEventId] = useState(initialEvent?.id || 'ALL');
   const [selectedRegion, setSelectedRegion] = useState('ALL');
   const [selectedLevel, setSelectedLevel] = useState('ALL');
   const [selectedProgramme, setSelectedProgramme] = useState('ALL');
