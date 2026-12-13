@@ -14,6 +14,7 @@ import type { EventItem, UserRole } from '@/types/portal';
 import type { Announcement } from '@/lib/portal/announcements';
 import { isSafeLink } from '@/lib/portal/announcements';
 import { communityBySlug } from '@/lib/communities';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 export const eventHref = (e: Pick<EventItem, 'id' | 'slug' | 'mainEventId'>) =>
   `/dashboard/events/${e.mainEventId || DEFAULT_MAIN_EVENT_ID}/subevents/${e.slug || e.id}`;
@@ -78,7 +79,7 @@ export const NextUp: React.FC<{
         <p className="mt-1.5 text-[0.875rem] text-ink-muted">
           <span className="font-semibold text-ink">{whenLabel(next.startDateTime)}</span>
           {' · '}
-          {timeFmt.format(new Date(next.startDateTime))}
+          {formatDateWith(timeFmt, next.startDateTime)}
         </p>
         {next.venue && (
           <p className="mt-1 text-[0.8125rem] text-ink-muted truncate flex items-center gap-1.5">
@@ -207,7 +208,7 @@ export const Meetups: React.FC<{ title: string; items: MeetupCardData[] }> = ({ 
             )}
             <div className="min-w-0">
               <p className="text-[0.9375rem] font-semibold text-ink truncate">{m.venue}</p>
-              <p className="text-[0.8125rem] text-ink-muted">{dayFmt.format(new Date(m.time))}</p>
+              <p className="text-[0.8125rem] text-ink-muted">{formatDateWith(dayFmt, m.time)}</p>
             </div>
           </a>
         </li>

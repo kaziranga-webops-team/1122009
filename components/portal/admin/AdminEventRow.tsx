@@ -6,6 +6,7 @@ import { ChevronRight, Trash2, Users } from 'lucide-react';
 import { EventItem } from '@/types/portal';
 import { EventStatusBadge } from '@/components/portal/events/EventStatusBadge';
 import { EVENT_STATUSES, eventStatusLabel } from '@/lib/portal/eventStatus';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 interface AdminEventRowProps {
   event: EventItem;
@@ -30,7 +31,8 @@ export const AdminEventRow: React.FC<AdminEventRowProps> = ({ event, onStatusCha
   const href = `/admin/events/${event.id}`;
   const signUps = Number(event.currentRegistrationCount) || 0;
   const meta = [
-    dateFmt.format(new Date(event.startDateTime)),
+    // An event with no readable date simply shows none (filtered out below).
+    formatDateWith(dateFmt, event.startDateTime),
     communityName,
     `${signUps} signed up${event.maximumParticipants ? ` of ${event.maximumParticipants}` : ''}`,
   ].filter(Boolean);

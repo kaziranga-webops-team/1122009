@@ -25,6 +25,7 @@ import {
 } from '@/lib/portal/announcements';
 import { postAnnouncement, removeAnnouncement, setAnnouncementPinned } from '@/lib/portal/portalApi';
 import { COMMUNITIES, communityBySlug } from '@/lib/communities';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 function audienceLabel(a: Pick<Announcement, 'audience' | 'region' | 'communitySlug'>) {
   if (a.audience === 'REGION') return a.region || 'Region';
@@ -241,7 +242,7 @@ export default function AnnouncementsPage() {
                       </div>
                       <p className="text-[0.875rem] text-ink-muted whitespace-pre-line">{a.body}</p>
                       <p className="text-[0.75rem] text-ink-faint">
-                        {a.authorName} · {dateFmt.format(new Date(a.createdAt))}
+                        {a.authorName} · {formatDateWith(dateFmt, a.createdAt)}
                       </p>
                     </div>
                     <div className="flex items-center gap-1 shrink-0">
