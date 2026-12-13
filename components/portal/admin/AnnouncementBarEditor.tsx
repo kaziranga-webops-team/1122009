@@ -8,7 +8,7 @@ import { useToast } from '@/components/portal/ui/Toast';
 import { loadAnnouncementBar, saveAnnouncementBar } from '@/lib/portal/portalApi';
 import { BAR_CHANGED, BAR_LIMITS, BAR_PLACES, BAR_THEMES, type BarConfig, type BarItem } from '@/lib/content/announcementBar';
 import { cn } from '@/lib/core/utils';
-import AnnouncementBar from '@/components/kz/AnnouncementBar';
+import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
 
 /**
  * A plain on/off switch, with its state in words beside it. The knob is

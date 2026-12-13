@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Search, X } from "lucide-react";
 import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
-import AnnouncementBar from "@/components/kz/AnnouncementBar";
+import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import { communityBySlug } from "@/lib/communities/communities";

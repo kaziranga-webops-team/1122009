@@ -9,7 +9,7 @@ import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer
 import { useLenis } from "lenis/react";
 import { LogIn, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
-import AnnouncementBar from "@/components/kz/AnnouncementBar";
+import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
 import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 import { warmPublicData } from "@/lib/core/feeds";
 import { hasHubSidebar } from "@/lib/study/hub";
