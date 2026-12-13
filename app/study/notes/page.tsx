@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ResourcesPage from "@/components/study/ResourcesPage";
+import ResourcesPage from "@/components/study/resources-page/ResourcesPage";
 
 export const metadata: Metadata = {
   title: "Notes and study material",
