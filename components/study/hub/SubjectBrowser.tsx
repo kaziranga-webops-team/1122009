@@ -10,6 +10,7 @@ import { useCourseChannels, type CourseChannel } from "@/lib/study/iitm";
 import { useFeed } from "@/lib/core/feeds";
 import type { ChannelPreview } from "@/lib/media/youtubePreview";
 import { LEVELS, SUBJECTS, formatSubjectTitle, getSubjectShortName, type Level } from "@/lib/study/subjects";
+import CdnImage from "@/components/shared/CdnImage";
 
 const plural = (n: number, noun: string) => `${n} ${noun}${n === 1 ? "" : "s"}`;
 
@@ -142,6 +143,15 @@ function ago(iso: string): string {
  * list shows it: the channel's logo, the subject, the channel's name, how
  * recently it posted. The whole row opens it on YouTube.
  */
+/** YouTube's mark on red, while a channel's logo loads, where it has none, or where it would not load. */
+function LogoMark({ loading }: { loading: boolean }) {
+  return (
+    <span aria-hidden="true" className={`grid h-14 w-14 place-items-center rounded-full bg-[#c8102e] text-white ${loading ? "animate-pulse" : ""}`}>
+      <Youtube size={24} />
+    </span>
+  );
+}
+
 function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; preview?: ChannelPreview; loading: boolean }) {
   const short = getSubjectShortName(channel.subject) || formatSubjectTitle(channel.subject);
   const hindi = /hin?i?di/i.test(channel.title);
@@ -162,12 +172,14 @@ function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; pr
       >
         <span className="relative shrink-0">
           {preview?.avatar ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img src={preview.avatar} alt="" loading="lazy" className="h-14 w-14 rounded-full object-cover ring-2 ring-[#c8102e]/80 ring-offset-2 ring-offset-[#fffaf0]" />
+            <CdnImage
+              src={preview.avatar}
+              width={112}
+              fallback={<LogoMark loading={false} />}
+              className="h-14 w-14 rounded-full object-cover ring-2 ring-[#c8102e]/80 ring-offset-2 ring-offset-[#fffaf0]"
+            />
           ) : (
-            <span aria-hidden="true" className={`grid h-14 w-14 place-items-center rounded-full bg-[#c8102e] text-white ${loading ? "animate-pulse" : ""}`}>
-              <Youtube size={24} />
-            </span>
+            <LogoMark loading={loading} />
           )}
           {/* the small red badge YouTube uses for "this plays" */}
           <span aria-hidden="true" className="absolute -bottom-1 -right-1 grid h-6 w-6 place-items-center rounded-full border-2 border-[#fffaf0] bg-[#c8102e] text-white">

@@ -2,6 +2,7 @@
 
 import { ArrowUpRight, Youtube } from "lucide-react";
 import { useFeed } from "@/lib/core/feeds";
+import CdnImage from "@/components/shared/CdnImage";
 import type { OfficialChannel } from "@/lib/study/officialChannels";
 import type { ChannelPreview } from "@/lib/media/youtubePreview";
 
@@ -39,6 +40,15 @@ export default function OfficialChannels() {
   );
 }
 
+/** YouTube's mark on red, where a channel has no logo or it would not load. */
+function LogoFallback() {
+  return (
+    <span aria-hidden="true" className="relative z-[1] -mt-8 grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full border-4 border-[#fffaf0] bg-[#c8102e] text-white">
+      <Youtube size={26} />
+    </span>
+  );
+}
+
 function ChannelHeader({ row }: { row: Row }) {
   const p = row.preview;
   const name = p?.name || row.url.split("/@")[1] || "YouTube channel";
@@ -55,25 +65,21 @@ function ChannelHeader({ row }: { row: Row }) {
       {/* The channel's banner, as on its YouTube page; the house's cobalt where it has none. */}
       <div aria-hidden="true" className="relative aspect-[4/1] overflow-hidden bg-[#2343b8]">
         {p?.banner && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={p.banner} alt="" loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
+          <CdnImage src={p.banner} width={1060} className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.02]" />
         )}
       </div>
 
       <div className="flex flex-1 gap-4 px-4 pb-4">
         {/* The logo, lifted over the banner's edge. */}
         {p?.avatar ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
+          <CdnImage
             src={p.avatar}
-            alt=""
-            loading="lazy"
+            width={160}
+            fallback={<LogoFallback />}
             className="relative z-[1] -mt-8 h-[4.5rem] w-[4.5rem] shrink-0 rounded-full border-4 border-[#fffaf0] bg-[#fffaf0] object-cover shadow-[0_4px_12px_-6px_rgba(28,19,12,0.5)]"
           />
         ) : (
-          <span aria-hidden="true" className="relative z-[1] -mt-8 grid h-[4.5rem] w-[4.5rem] shrink-0 place-items-center rounded-full border-4 border-[#fffaf0] bg-[#c8102e] text-white">
-            <Youtube size={26} />
-          </span>
+          <LogoFallback />
         )}
 
         <div className="min-w-0 flex-1 pt-2.5">
