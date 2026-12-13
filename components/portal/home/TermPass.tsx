@@ -7,17 +7,20 @@ import { useLeaderboard } from '@/components/leaderboard/useLeaderboard';
 import { toRegion } from '@/lib/portal/regions';
 import { toDate } from '@/lib/portal/utils/safeDate';
 import { REGION_THEMES } from '@/components/portal/home/RegionArt';
+import { cn } from '@/lib/core/utils';
 
 /**
- * "This term", worn like a lanyard pass beside the member card: what the
- * member card does not say. How many events you have joined, how many are
- * still ahead, and where your region stands on the leaderboard.
+ * "This term": what the member card does not say. How many events you have
+ * joined, how many are still ahead, and where your region stands. Three
+ * numbers side by side, split by hairlines, so it reads in one glance.
  *
  * Flat on purpose: the member card beside it carries the page's one offset
- * shadow. Laptops show it upright (a pass on a lanyard, the slot at the top);
- * phones show the same three numbers in a row under the member card.
+ * shadow. It stretches to fill its column (flex-1 from the parent), with the
+ * numbers kept at the bottom edge so the column ends where the member card
+ * does. With nothing joined yet it says what to do instead of showing zeros
+ * alone.
  *
- * Radii: card 16px; the slot full.
+ * Radii: card 16px.
  */
 export function TermPass({
   region,
@@ -26,6 +29,7 @@ export function TermPass({
   registrations,
   events,
   loading,
+  className,
 }: {
   region?: string;
   term?: string;
@@ -33,6 +37,7 @@ export function TermPass({
   registrations: Registration[];
   events: EventItem[];
   loading: boolean;
+  className?: string;
 }) {
   const { data: board } = useLeaderboard();
   const home = toRegion(region);
@@ -44,52 +49,61 @@ export function TermPass({
   const startOf = new Map(events.map((e) => [e.id, toDate(e.startDateTime)?.getTime() ?? null]));
   const now = Date.now();
   const ahead = joined.filter((r) => (startOf.get(r.eventId) ?? 0) > now).length;
+  const empty = !loading && joined.length === 0;
 
-  const stats: { value: string; label: string }[] = [
+  const stats: { value: string; label: string; color?: string }[] = [
     { value: loading ? '–' : String(joined.length), label: joined.length === 1 ? 'event joined' : 'events joined' },
     { value: loading ? '–' : String(ahead), label: 'still ahead' },
     {
       value: standing ? `#${standing.rank}` : '–',
       label: standing ? `${home}, of ${regions}` : 'region place',
+      color: standing ? accent : undefined,
     },
   ];
 
   return (
     <section
       aria-labelledby="term-pass"
-      className="relative flex flex-col rounded-[16px] border border-hairline bg-surface-raised p-4 lg:p-5 lg:pt-7"
+      className={cn('flex flex-col justify-between gap-4 rounded-[16px] border border-hairline bg-surface-raised p-4 sm:p-5', className)}
     >
-      {/* The lanyard slot: what makes it read as a pass, not another card. */}
-      <span aria-hidden className="absolute left-1/2 top-3 hidden h-1.5 w-12 -translate-x-1/2 rounded-full bg-surface-sunken ring-1 ring-hairline lg:block" />
-
-      <div className="flex items-baseline justify-between gap-3 lg:block">
-        <h3 id="term-pass" className="font-display text-[1.0625rem] font-bold text-ink lg:text-[1.25rem]">
-          This term
-        </h3>
-        <p className="text-[0.8125rem] text-ink-muted lg:mt-0.5">{[term, level].filter(Boolean).join(' · ') || 'Kaziranga House'}</p>
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 id="term-pass" className="font-display text-[1.0625rem] font-bold text-ink">
+            This term
+          </h3>
+          <p className="mt-0.5 truncate text-[0.8125rem] text-ink-muted">
+            {[term, level].filter(Boolean).join(' · ') || 'Kaziranga House'}
+          </p>
+        </div>
+        <Link
+          href="/dashboard/house-cup"
+          className="-mr-2 -mt-1 inline-flex h-10 shrink-0 items-center gap-1 rounded-[8px] px-2 text-[0.8125rem] font-semibold text-brand hover:bg-surface-sunken"
+        >
+          Leaderboard <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
       </div>
 
-      <dl className="mt-3 grid grid-cols-3 gap-3 lg:mt-5 lg:flex-1 lg:grid-cols-1 lg:content-start lg:gap-4">
-        {stats.map((s, i) => (
-          <div key={s.label} className="min-w-0 lg:border-t lg:border-hairline lg:pt-4">
-            <dt className="sr-only">{s.label}</dt>
-            <dd
-              className="font-display text-[1.5rem] font-bold leading-none text-ink nums lg:text-[2rem]"
-              style={i === 2 && accent ? { color: accent } : undefined}
-            >
-              {s.value}
-            </dd>
-            <dd className="mt-1 truncate text-[0.75rem] text-ink-muted lg:text-[0.8125rem]">{s.label}</dd>
-          </div>
-        ))}
-      </dl>
-
-      <Link
-        href="/dashboard/house-cup"
-        className="mt-4 hidden h-11 items-center justify-center gap-1 rounded-[8px] text-[0.8125rem] font-semibold text-brand hover:bg-surface-sunken lg:flex"
-      >
-        Leaderboard <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-      </Link>
+      <div>
+        <dl className="grid grid-cols-3 divide-x divide-hairline">
+          {stats.map((s) => (
+            <div key={s.label} className="min-w-0 px-3 first:pl-0 last:pr-0">
+              <dt className="sr-only">{s.label}</dt>
+              <dd className="font-display text-[1.625rem] font-bold leading-none text-ink nums" style={s.color ? { color: s.color } : undefined}>
+                {s.value}
+              </dd>
+              <dd className="mt-1.5 truncate text-[0.8125rem] text-ink-muted">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+        {empty && (
+          <p className="mt-3 border-t border-hairline pt-3 text-[0.8125rem] text-ink-muted">
+            Nothing joined yet this term.{' '}
+            <Link href="/dashboard/events" className="font-semibold text-brand hover:underline underline-offset-4">
+              Find an event
+            </Link>
+          </p>
+        )}
+      </div>
     </section>
   );
 }

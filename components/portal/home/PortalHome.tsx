@@ -265,7 +265,7 @@ export function PortalHome() {
           each keeps a readable width. Next up shows only when there is one:
           with nothing booked, the open events below say the same. */}
       {(organiser || nextUp) && (
-        <div className={cn('grid gap-5', organiser && nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-start' : 'max-w-3xl')}>
+        <div className={cn('grid gap-5', organiser && nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'max-w-3xl')}>
           {organiser && <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />}
           {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
         </div>
@@ -309,21 +309,24 @@ export function PortalHome() {
         <h2 id="your-house" className="font-display font-bold text-[1.0625rem] text-ink">
           Your house
         </h2>
-        {/* Your card is the big one, your RC a small row beneath it; on a
-            laptop your term pass stands beside them, so the row is full. */}
-        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
-          <div className="space-y-3">
-            <MemberCard user={user} role={user.role} />
+        {/* Laptops: two columns that end on one line. The member card keeps
+            its ticket proportions on the left; your RC and this term stack on
+            the right, the term card stretching to meet the card's bottom
+            edge. Smaller screens stack all three. */}
+        <div className="grid gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+          <MemberCard user={user} role={user.role} />
+          <div className="flex flex-col gap-3">
             <YourRC region={user.region} />
+            <TermPass
+              className="flex-1"
+              region={user.region}
+              term={user.term}
+              level={user.level}
+              registrations={myRegistrations}
+              events={events}
+              loading={loading}
+            />
           </div>
-          <TermPass
-            region={user.region}
-            term={user.term}
-            level={user.level}
-            registrations={myRegistrations}
-            events={events}
-            loading={loading}
-          />
         </div>
       </section>
 

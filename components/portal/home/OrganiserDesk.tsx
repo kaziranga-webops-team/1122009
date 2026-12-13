@@ -62,6 +62,10 @@ function upcoming(events: EventItem[], now = Date.now()): EventItem[] {
  * you run, with how full they are). Adding things lives on the + button and
  * the sidebar, so nothing here repeats them.
  *
+ * Rows are a grid of fixed columns (icon, title, how full, action), so on a
+ * wide screen they line up like a table and every action ends on one edge.
+ * The card fills its row next to Next up, with All events on its bottom edge.
+ *
  * Radii: card 16px; the switch 8px with 2px inner pills at 6px; rows sit
  * 8px in, so 8px; icon tiles 8px.
  */
@@ -84,7 +88,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
   ];
 
   return (
-    <section aria-labelledby="needs-you" className="rounded-[16px] border border-hairline bg-surface-raised">
+    <section aria-labelledby="needs-you" className="flex flex-col rounded-[16px] border border-hairline bg-surface-raised">
       <div className="flex flex-wrap items-start justify-between gap-x-3 gap-y-2 px-4 pt-4 sm:px-5">
         <div className="min-w-0">
           <h2 id="needs-you" className="font-display text-[1.0625rem] font-bold text-ink">
@@ -117,7 +121,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
         </div>
       </div>
 
-      <div id="desk-panel" role="tabpanel" className="p-2 pt-2">
+      <div id="desk-panel" role="tabpanel" className="flex flex-1 flex-col p-2 pt-2">
         {loading ? (
           <div className="space-y-2" aria-hidden>
             {[0, 1].map((i) => (
@@ -136,8 +140,11 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
                 const { icon: Icon, tone } = KIND[q.kind];
                 return (
                   <li key={`${q.kind}-${q.eventId}`}>
-                    <Link href={q.href} className="group flex min-h-14 items-center gap-3 rounded-[8px] px-2 py-2.5 transition-colors hover:bg-surface-sunken">
-                      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-[8px]', tone)}>
+                    <Link
+                      href={q.href}
+                      className="group grid min-h-14 grid-cols-[2.25rem_minmax(0,1fr)_auto] items-center gap-3 rounded-[8px] px-2 py-2.5 transition-colors hover:bg-surface-sunken md:grid-cols-[2.25rem_minmax(0,1fr)_10rem_9.5rem]"
+                    >
+                      <span className={cn('grid h-9 w-9 place-items-center rounded-[8px]', tone)}>
                         <Icon className="h-[18px] w-[18px]" aria-hidden />
                       </span>
                       <span className="min-w-0 flex-1">
@@ -145,9 +152,9 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
                         <span className="block truncate text-[0.8125rem] text-ink-muted nums">{q.meta}</span>
                       </span>
                       {/* Wider screens use the row's middle for how full the event is. */}
-                      <SignUpMeter event={byId.get(q.eventId)} compact className="hidden w-40 shrink-0 md:flex" />
+                      <SignUpMeter event={byId.get(q.eventId)} compact className="hidden md:flex" />
                       {/* The job, said on the row, so the tap is never a guess. */}
-                      <span className="shrink-0 rounded-[6px] border border-hairline px-2.5 py-1.5 text-[0.75rem] font-semibold text-brand transition-colors group-hover:border-brand/40 group-hover:bg-brand/10">
+                      <span className="justify-self-end whitespace-nowrap rounded-[6px] border border-hairline px-2.5 py-1.5 text-[0.75rem] font-semibold text-brand transition-colors group-hover:border-brand/40 group-hover:bg-brand/10">
                         {q.action}
                       </span>
                     </Link>
@@ -190,7 +197,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
 
         <Link
           href="/admin/events"
-          className="mt-1 flex h-11 items-center justify-center gap-1 rounded-[8px] text-[0.8125rem] font-semibold text-brand hover:bg-surface-sunken"
+          className="mt-auto flex h-11 items-center justify-center gap-1 rounded-[8px] text-[0.8125rem] font-semibold text-brand hover:bg-surface-sunken"
         >
           All events <ArrowRight className="h-3.5 w-3.5" aria-hidden />
         </Link>
