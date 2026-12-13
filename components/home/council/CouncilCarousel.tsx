@@ -1,36 +1,52 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { useInView, useReducedMotion } from "framer-motion";
 
 const ROLL_EVERY = 4500;
 
+/** From here up all three cards show whole, so a side card opens like the middle one. */
+const WHOLE_ROW = "(min-width: 768px)";
+const subscribeWide = (fn: () => void) => {
+  const mq = window.matchMedia(WHOLE_ROW);
+  mq.addEventListener("change", fn);
+  return () => mq.removeEventListener("change", fn);
+};
+const useWholeRow = () =>
+  useSyncExternalStore(subscribeWide, () => window.matchMedia(WHOLE_ROW).matches, () => false);
+
 /**
  * A looping carousel: one card in the middle, its neighbours either side,
- * smaller and dimmed. It always opens on the first card and rolls on by
+ * a little smaller and in full colour. It always opens on the first card and rolls on by
  * itself, round and round, while it is on screen. It holds still while a
  * pointer or keyboard focus is on it, starts its count again after someone
  * moves it, and never rolls on its own for people who turn motion off.
  *
  * Every card sits in the same grid cell, so the row is as tall as the
- * tallest poster and no poster is cropped. Tap the middle card to open it;
- * tap a side card to bring it to the middle; swipe or use the arrows.
+ * tallest poster and no poster is cropped. Tap the middle card to open it.
+ * Where all three show whole (768px up), a side card opens too; on phones,
+ * where they only peek in, a tap brings it to the middle. Swipe or use the arrows.
  */
 export function CouncilCarousel({
   label,
   count: n,
   render,
   name,
+  onOpen,
   after,
 }: {
   label: string;
   count: number;
   render: (i: number, centre: boolean) => React.ReactNode;
   name: (i: number) => string;
+  /** Opens a side card's profile, on screens where the whole row shows. */
+  onOpen?: (i: number) => void;
   after?: React.ReactNode;
 }) {
   const reduce = useReducedMotion();
+  const wide = useWholeRow();
+  const pick = (i: number) => (wide && onOpen ? onOpen(i) : go(i));
   const box = useRef<HTMLDivElement>(null);
   const onScreen = useInView(box, { amount: 0.5 });
   const [active, setActive] = useState(0);
@@ -58,7 +74,7 @@ export function CouncilCarousel({
     <div role="region" aria-roledescription="carousel" aria-label={label}>
       <div
         ref={box}
-        className="kz-loop grid touch-pan-y select-none place-items-center px-5 pb-4 pt-3"
+        className="kz-loop grid touch-pan-y select-none place-items-center px-5 pb-4 pt-6"
         onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
         onPointerLeave={(e) => e.pointerType === "mouse" && setHeld(false)}
         onFocus={() => setHeld(true)}
@@ -93,8 +109,8 @@ export function CouncilCarousel({
           return (
             <div
               key={i}
-              className="kz-loop__card w-[min(76vw,17rem)] sm:w-[19rem]"
-              style={{ ["--side" as string]: side, ["--far" as string]: side ? 1 : 0, zIndex: centre ? 3 : hidden ? 1 : 2, opacity: centre ? 1 : hidden ? 0 : 0.55 }}
+              className="kz-loop__card w-[min(68vw,17rem)] sm:w-[13rem] md:w-[15rem] lg:w-[19rem]"
+              style={{ ["--side" as string]: side, ["--far" as string]: side ? 1 : 0, zIndex: centre ? 3 : hidden ? 1 : 2, opacity: hidden ? 0 : 1 }}
               aria-hidden={hidden || undefined}
               aria-label={centre ? `${i + 1} of ${n}` : undefined}
               data-centre={centre || undefined}
@@ -102,14 +118,14 @@ export function CouncilCarousel({
               {centre ? (
                 render(i, true)
               ) : (
-                // a side card brings itself to the middle instead of opening
+                // a side card opens on wide screens; on phones it comes to the middle
                 <div
                   role="button"
                   tabIndex={hidden ? -1 : 0}
-                  aria-label={`Show ${name(i)}`}
-                  className="kz-focus block cursor-pointer"
-                  onClick={() => go(i)}
-                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), go(i))}
+                  aria-label={wide && onOpen ? `${name(i)}: see profile` : `Show ${name(i)}`}
+                  className="kz-focus block cursor-pointer transition-transform duration-300 hover:-translate-y-1"
+                  onClick={() => pick(i)}
+                  onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && (e.preventDefault(), pick(i))}
                 >
                   <div className="pointer-events-none" inert>
                     {render(i, false)}

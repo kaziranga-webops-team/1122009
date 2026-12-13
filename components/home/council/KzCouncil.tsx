@@ -55,6 +55,7 @@ export default function KzCouncil() {
           label="The house council"
           count={shown.length}
           name={(i) => `${shown[i].name}, ${shown[i].role || "Council"}`}
+          onOpen={(i) => open(shown[i])}
           render={(i, centre) => <FlipCard member={shown[i]} onOpen={centre ? open : undefined} />}
           after={whole}
         />
