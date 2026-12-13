@@ -12,7 +12,10 @@ import type { NotificationItem } from '@/types/portal';
 import { NotificationRow } from './NotificationRow';
 
 /** A glance, not an archive: the rest is on the notifications page. */
-const SHOWN = 6;
+const SHOWN = 3;
+
+/** Left alone this long, the panel closes by itself. */
+const IDLE_CLOSE_MS = 4000;
 
 function usePhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -99,6 +102,28 @@ export const NotificationBell: React.FC = () => {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // A glance: left alone for a few seconds it closes. On a laptop it stays
+  // while the pointer is over the bell or the panel; anywhere, touching,
+  // scrolling or using the keyboard in it starts the count again.
+  const [hovering, setHovering] = useState(false);
+  const [activity, setActivity] = useState(0);
+  const touched = () => setActivity((a) => a + 1);
+  useEffect(() => {
+    if (!open || hovering) return;
+    const t = window.setTimeout(() => setOpen(false), IDLE_CLOSE_MS);
+    return () => window.clearTimeout(t);
+  }, [open, hovering, activity]);
+  useEffect(() => {
+    if (!open) setHovering(false);
+  }, [open]);
+  const activityProps = {
+    onPointerDown: touched,
+    onScrollCapture: touched,
+    onKeyDown: touched,
+    onFocusCapture: touched,
+    onTouchStart: touched,
+  };
+
   // Desktop panel: close on a click outside or Escape.
   useEffect(() => {
     if (!open || phone) return;
@@ -121,6 +146,7 @@ export const NotificationBell: React.FC = () => {
   };
 
   const panel = (title: boolean) => (
+    <div {...activityProps}>
     <Panel
       items={notifications}
       unread={unreadCount}
@@ -129,10 +155,16 @@ export const NotificationBell: React.FC = () => {
       onClose={() => setOpen(false)}
       showTitle={title}
     />
+    </div>
   );
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div
+      ref={wrapRef}
+      className="relative"
+      onPointerEnter={(e) => e.pointerType === 'mouse' && setHovering(true)}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovering(false)}
+    >
       <BellButton count={unreadCount} active={open} onClick={() => setOpen((o) => !o)} />
 
       {phone ? (

@@ -49,8 +49,8 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const DURATION_MS = 5000;
 /** Errors stay a little longer: they usually need reading. */
 const ERROR_DURATION_MS = 7000;
-/** Older toasts beyond this are dropped from the stack. */
-const MAX_TOASTS = 5;
+/** At most three on screen at once; older ones are dropped from the stack. */
+const MAX_TOASTS = 3;
 
 interface Timer {
   handle: number | null;

@@ -59,7 +59,8 @@ async function upsert(table: string, rows: Obj[], onConflict = "id", read = rows
   report.push({ table, read, written: DRY ? 0 : rows.length, note });
   if (DRY || !rows.length) return;
   for (let i = 0; i < rows.length; i += 200) {
-    const { error } = await db.from(table).upsert(rows.slice(i, i + 200), { onConflict });
+    // Fields a row doesn't have take the column's default, not null.
+    const { error } = await db.from(table).upsert(rows.slice(i, i + 200), { onConflict, defaultToNull: false });
     if (error) throw new Error(`${table}: ${error.message}`);
   }
 }
@@ -382,6 +383,14 @@ async function main() {
         const page = (await res.json()) as Obj[];
         rows.push(...page);
         if (page.length < 1000) break;
+      }
+      // The old project is the content's source: the new table becomes an
+      // exact mirror (its migration seed rows, never edited, give way).
+      if (!DRY) {
+        const keep = rows.map((r) => String(r.id));
+        const q = db.from(table).delete();
+        const { error } = keep.length ? await q.not("id", "in", `(${keep.join(",")})`) : await q.neq("id", "00000000-0000-0000-0000-000000000000");
+        if (error) throw new Error(`${table} (clearing seed rows): ${error.message}`);
       }
       await upsert(table, rows);
     }

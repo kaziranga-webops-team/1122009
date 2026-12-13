@@ -267,5 +267,23 @@ do $$ begin
   assert (select response_count from public.forms where id = 'form-1') = 1, 'The form should count one response';
 end $$;
 
+-- ═══ Read receipts for house-wide notices (0017) ═══════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+insert into public.notification_reads (user_id, notification_id) values ('00000000-0000-0000-0000-0000000000a1', 'n-all');
+do $$ begin
+  assert (select count(*) from public.notification_reads) = 1, 'A member should see their own receipt';
+  begin
+    insert into public.notification_reads (user_id, notification_id) values ('00000000-0000-0000-0000-0000000000a2', 'n-all');
+    raise exception 'FAILED: a member wrote a receipt for someone else';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.notification_reads) = 0, 'A member should not see another member''s receipts';
+end $$;
+reset role;
+
 select 'ALL CHECKS PASSED' as result;
 rollback;

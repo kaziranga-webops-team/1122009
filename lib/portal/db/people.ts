@@ -87,15 +87,47 @@ export async function listNotifications(): Promise<NotificationItem[]> {
   return (data ?? []).map((r) => notificationFromRow<NotificationItem>(r));
 }
 
-/** Calls back with the bell's notifications now and whenever they change. */
+/** The house-wide notices this person has read (on any device). */
+export async function listReadReceipts(): Promise<Set<string>> {
+  const { data, error } = await supabase().from("notification_reads").select("notification_id");
+  if (error) fail("Could not load read notices", error);
+  return new Set((data ?? []).map((r) => r.notification_id as string));
+}
+
+/** Marks house-wide notices read for this person, everywhere they are signed in. */
+export async function addReadReceipts(uid: string, ids: string[]): Promise<void> {
+  if (!ids.length) return;
+  const { error } = await supabase()
+    .from("notification_reads")
+    .upsert(ids.map((notification_id) => ({ user_id: uid, notification_id })), { onConflict: "user_id,notification_id", ignoreDuplicates: true });
+  if (error) fail("Could not mark them read", error);
+}
+
+/**
+ * Calls back with the bell's notifications, house-wide ones carrying this
+ * person's own read state, now and whenever either changes (on any device).
+ */
 export function watchNotifications(onChange: (all: NotificationItem[]) => void, onError?: (e: Error) => void): () => void {
-  const reload = () => listNotifications().then(onChange).catch((e) => onError?.(e));
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const reload = () => {
+    // Several changes in a burst (mark all as read) load once.
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => {
+      Promise.all([listNotifications(), listReadReceipts()])
+        .then(([all, reads]) => onChange(all.map((n) => (n.userId === "GLOBAL" ? { ...n, read: reads.has(n.id) } : n))))
+        .catch((e) => onError?.(e));
+    }, 120);
+  };
   reload();
   const channel = supabase()
     .channel("notifications:mine")
     .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, reload)
+    .on("postgres_changes", { event: "*", schema: "public", table: "notification_reads" }, reload)
     .subscribe();
-  return () => void supabase().removeChannel(channel);
+  return () => {
+    if (timer) clearTimeout(timer);
+    void supabase().removeChannel(channel);
+  };
 }
 
 // ─── Audit log ───────────────────────────────────────────────────────────────
