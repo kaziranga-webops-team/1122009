@@ -44,7 +44,7 @@ export function PreviewSidebar({ form }: { form: EventFormState }) {
           <div className="flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-signal-danger shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-signal-danger">Registration Deadline</div>
+              <div className="font-bold text-signal-danger">Sign-ups close</div>
               <div>
                 {new Date(validatedPayload.registrationDeadline).toLocaleString()}
               </div>
@@ -62,7 +62,7 @@ export function PreviewSidebar({ form }: { form: EventFormState }) {
           <div className="flex items-start gap-2.5">
             <Users className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-ink">Registration Type</div>
+              <div className="font-bold text-ink">Who signs up</div>
               <div>
                 {validatedPayload.registrationType === 'TEAM'
                   ? `Team Event (${validatedPayload.minimumTeamSize || 2} – ${validatedPayload.maximumTeamSize || 4} members)`

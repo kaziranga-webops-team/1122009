@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { ExternalLink } from 'lucide-react';
+import { useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 import { SectionHeading } from '@/components/portal/ui/Section';
@@ -26,6 +27,7 @@ export function CommunityPages() {
     () => (user ? COMMUNITIES.filter((c) => canManageCommunity(user, c.slug)) : []),
     [user]
   );
+  const wanted = useSearchParams().get('c');
   const [slug, setSlug] = useState('');
   const [pages, setPages] = useState<Record<string, CommunityPage>>({});
   const [focus, setFocus] = useState('');
@@ -39,8 +41,9 @@ export function CommunityPages() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!slug && mine[0]) setSlug(mine[0].slug);
-  }, [mine, slug]);
+    // Shortcuts link here with ?c=<slug>, so a head lands on their own page.
+    if (!slug && mine[0]) setSlug(mine.find((c) => c.slug === wanted)?.slug ?? mine[0].slug);
+  }, [mine, slug, wanted]);
 
   useEffect(() => {
     fetch('/api/communities', { cache: 'no-store' })

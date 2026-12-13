@@ -22,11 +22,11 @@ export function SubmissionsSection({ form, submissions }: SubmissionsSectionProp
   } = submissions;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-entries" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="ed-subhead text-ink">
-            Submissions
+            Entries to collect
           </h3>
           <p className="text-micro text-ink-muted mt-0.5">
             Collect links, files, or written responses from participants.

@@ -1,20 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/portal/ui/Button';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
-import { PlusCircle } from 'lucide-react';
 import { useAdminEvents } from './useAdminEvents';
 import { useEventActions } from './useEventActions';
 import { filterEvents, groupEvents } from './utils';
 import { EventFilters } from './EventFilters';
 import { EventGroupList } from './EventGroupList';
 
-/** Event management: every event this organiser runs, grouped by festival, with search and filters. */
+/** Events: every event this organiser runs, grouped by festival, with search and filters. */
 export function EventsList() {
   const { user } = useAuth();
 
@@ -55,16 +52,9 @@ export function EventsList() {
 
       <div className="space-y-7">
         <SectionHeading
-          title="Event management"
+          title="Events"
           size="lg"
           as="h1"
-          actions={
-            <Link href="/admin/events/new">
-              <Button variant="primary" leftIcon={<PlusCircle className="w-4 h-4" />}>
-                New event
-              </Button>
-            </Link>
-          }
         />
 
         <EventFilters

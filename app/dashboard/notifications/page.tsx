@@ -1,8 +1,8 @@
 'use client';
 export const dynamic = 'force-dynamic';
 
-import { Notifications } from '@/components/portal/notifications/Notifications';
+import { NotificationsPage } from '@/components/portal/notifications/NotificationsPage';
 
-export default function NotificationsPage() {
-  return <Notifications />;
+export default function Page() {
+  return <NotificationsPage />;
 }

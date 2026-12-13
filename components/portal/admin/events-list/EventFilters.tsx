@@ -1,5 +1,6 @@
 'use client';
 
+import { EVENT_STATUSES, eventStatusLabel } from '@/lib/portal/eventStatus';
 import type { MainEvent } from '@/types/portal';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { FilterSelect } from '@/components/portal/ui/FilterSelect';
@@ -82,9 +83,7 @@ export function EventFilters({
               onChange={setSelectedStatus}
               options={[
                 { value: 'ALL', label: 'All statuses' },
-                { value: 'PUBLISHED', label: 'Published' },
-                { value: 'DRAFT', label: 'Draft' },
-                { value: 'CLOSED', label: 'Closed' },
+                ...EVENT_STATUSES.map((s) => ({ value: s, label: eventStatusLabel(s) })),
               ]}
               icon={<Filter />}
               ariaLabel="Filter by status"

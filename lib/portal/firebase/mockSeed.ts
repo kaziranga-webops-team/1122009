@@ -8,7 +8,7 @@
  *   individual and team · online and on-ground · with guests, rulebook,
  *   custom questions and submissions (during and after registration).
  * Plus registrations, a pending team invite and a run of notifications for
- * the demo accounts, so My tickets, Home and the bell have something to show.
+ * the demo accounts, so My registrations, Home and the bell have something to show.
  *
  * Dates are relative to now, so the data never goes stale. Covers are the
  * site's own pictures, so nothing depends on another site being up.
@@ -42,6 +42,57 @@ export const SEED_USERS: UserProfile[] = [
     createdAt: days(-60),
     updatedAt: days(-1),
     lastLoginAt: hours(-2),
+  } as UserProfile,
+  // One account per organiser role, so demo mode can show each role's own
+  // portal (the role switcher picks the first account with that role).
+  {
+    uid: 'user_demo_admin',
+    email: '23f1000610@ds.study.iitm.ac.in',
+    name: 'Kabir Malhotra',
+    phone: '+91 9000012346',
+    term: '26DS',
+    house: 'Kaziranga House',
+    region: 'Delhi',
+    allocatedRegion: 'Delhi Region',
+    level: 'Degree',
+    programme: 'BS Data Science & Applications',
+    role: 'ADMIN',
+    createdAt: days(-90),
+    updatedAt: days(-1),
+    lastLoginAt: hours(-5),
+  } as UserProfile,
+  {
+    uid: 'user_demo_rc',
+    email: '23f1000611@ds.study.iitm.ac.in',
+    name: 'Sneha Iyer',
+    phone: '+91 9000012347',
+    term: '26DS',
+    house: 'Kaziranga House',
+    region: 'Bengaluru',
+    allocatedRegion: 'Bengaluru Region',
+    level: 'Diploma',
+    programme: 'BS Data Science & Applications',
+    role: 'RC',
+    createdAt: days(-80),
+    updatedAt: days(-2),
+    lastLoginAt: hours(-1),
+  } as UserProfile,
+  {
+    uid: 'user_demo_head',
+    email: '23f1000612@ds.study.iitm.ac.in',
+    name: 'Rohan Barua',
+    phone: '+91 9000012348',
+    term: '26DS',
+    house: 'Kaziranga House',
+    region: 'Kolkata',
+    allocatedRegion: 'Kolkata Region',
+    level: 'Foundation',
+    programme: 'BS Data Science & Applications',
+    role: 'COMMUNITY_HEAD',
+    communitySlugs: ['grandmasters-guild', 'rangmanch'],
+    createdAt: days(-70),
+    updatedAt: days(-3),
+    lastLoginAt: hours(-3),
   } as UserProfile,
 ];
 
@@ -86,6 +137,7 @@ export const SEED_EVENTS: EventItem[] = [
     ...base,
     id: 'evt_chess_blitz',
     mainEventId: 'rhinoGames27',
+    communitySlug: 'grandmasters-guild',
     name: 'Rhino Blitz: Online Chess Arena',
     description:
       '<p>Five rounds of 5+3 blitz on Lichess, Swiss pairing. Bring your sharpest openings: the top three boards earn points for their region.</p><ul><li>Rated or casual accounts both welcome</li><li>Fair-play checks run after every round</li></ul>',
@@ -297,6 +349,7 @@ export const SEED_EVENTS: EventItem[] = [
     ...base,
     id: 'evt_music_antakshari',
     mainEventId: 'bihuUtsav27',
+    communitySlug: 'rangmanch',
     name: 'Antakshari Night',
     description: '<p>Region against region, song for song, until someone runs out. Last year’s champions defend their title.</p>',
     category: 'Cultural & Arts',
@@ -386,7 +439,7 @@ export const SEED_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif_seed_submit',
     userId: DEMO_STUDENT_ID,
     title: 'Your story is due in 18 days',
-    message: 'Ghar ki Kahani: add your Google Doc link from My tickets.',
+    message: 'Ghar ki Kahani: add your Google Doc link from My registrations.',
     type: 'WARNING',
     linkUrl: '/dashboard/my-registrations',
     read: false,

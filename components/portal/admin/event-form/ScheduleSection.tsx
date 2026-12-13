@@ -25,15 +25,15 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
   } = form;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-when" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <h3 className="ed-subhead text-ink">
-        Schedule & Limits
+        When and how many
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-caption font-bold text-ink mb-1">
-            Registration Deadline <span className="text-signal-danger">*</span>
+            Sign-ups close <span className="text-signal-danger">*</span>
           </label>
           <input
             type="datetime-local"
@@ -46,7 +46,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
 
         <div>
           <label className="block text-caption font-bold text-ink mb-1">
-            Start Date & Time <span className="text-signal-danger">*</span>
+            Starts <span className="text-signal-danger">*</span>
           </label>
           <input
             type="datetime-local"
@@ -59,7 +59,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
 
         <div>
           <label className="block text-caption font-bold text-ink mb-1">
-            End Date & Time <span className="text-signal-danger">*</span>
+            Ends <span className="text-signal-danger">*</span>
           </label>
           <input
             type="datetime-local"
@@ -75,15 +75,15 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Registration Type <span className="text-signal-danger">*</span>
+              Who signs up <span className="text-signal-danger">*</span>
             </label>
             <select
               value={registrationType}
               onChange={(e) => setRegistrationType(e.target.value as RegistrationType)}
               className="ed-select"
             >
-              <option value="INDIVIDUAL">Individual Participation</option>
-              <option value="TEAM">Team Participation</option>
+              <option value="INDIVIDUAL">One person</option>
+              <option value="TEAM">A team</option>
             </select>
           </div>
 
@@ -121,7 +121,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Max Teams (Optional)
+              Most teams that can sign up (optional)
             </label>
             <input
               type="number"
@@ -137,21 +137,21 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Registration Type <span className="text-signal-danger">*</span>
+              Who signs up <span className="text-signal-danger">*</span>
             </label>
             <select
               value={registrationType}
               onChange={(e) => setRegistrationType(e.target.value as RegistrationType)}
               className="ed-select"
             >
-              <option value="INDIVIDUAL">Individual Participation</option>
-              <option value="TEAM">Team Participation</option>
+              <option value="INDIVIDUAL">One person</option>
+              <option value="TEAM">A team</option>
             </select>
           </div>
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Max Participants (Optional)
+              Most people who can sign up (optional)
             </label>
             <input
               type="number"

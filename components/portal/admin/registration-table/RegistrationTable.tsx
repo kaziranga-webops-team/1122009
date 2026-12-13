@@ -17,15 +17,18 @@ interface RegistrationTableProps {
   registrations: Registration[];
   events: EventItem[];
   mainEvents: MainEvent[];
+  /** Open already filtered to this event (links from Home and the events list). */
+  initialEventId?: string | null;
 }
 
 export const RegistrationTable: React.FC<RegistrationTableProps> = ({
   registrations,
   events,
   mainEvents,
+  initialEventId,
 }) => {
   const toast = useToast();
-  const filters = useRegistrationFilters(registrations, events, mainEvents);
+  const filters = useRegistrationFilters(registrations, events, mainEvents, initialEventId);
   const { filteredData, hasActiveFilters, resetFilters } = filters;
   const [selectedRegistration, setSelectedRegistration] = useState<Registration | null>(null);
   const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());

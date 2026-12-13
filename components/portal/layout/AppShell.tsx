@@ -11,6 +11,8 @@ import { ViewAsBanner } from './ViewAsSwitcher';
 import { CommandPalette } from '@/components/portal/layout/command-palette/CommandPalette';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
+import { createActions } from './organiserShortcuts';
+import { cn } from '@/lib/core/utils';
 import AnnouncementBar from '@/components/kz/AnnouncementBar';
 
 const AUTH_PAGES = ['/login'];
@@ -66,7 +68,15 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
 
           {/* `--gutter` is 0: the panels already carry the page margin, so
               nothing inside main bleeds past the top bar's edges. */}
-          <main id="main" className="flex-1 min-w-0 w-full max-w-[1320px] mx-auto [--gutter:0px] pt-6 pb-28 md:pb-12">
+          {/* Phones: room for the floating tab bar, and for the + above it when
+              this person can add things, so neither covers a page's end. */}
+          <main
+            id="main"
+            className={cn(
+              'flex-1 min-w-0 w-full max-w-[1320px] mx-auto [--gutter:0px] pt-6 md:pb-12',
+              createActions(user).length ? 'pb-[calc(env(safe-area-inset-bottom)+11rem)]' : 'pb-[calc(env(safe-area-inset-bottom)+7.5rem)]'
+            )}
+          >
             {/* Keyed on pathname so each route entrance replays. */}
             <PageTransition key={pathname} className="w-full">
               {children}

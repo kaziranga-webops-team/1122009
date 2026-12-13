@@ -7,11 +7,13 @@ import type { Registration, EventItem, MainEvent } from '@/types/portal';
 export function useRegistrationFilters(
   registrations: Registration[],
   events: EventItem[],
-  mainEvents: MainEvent[]
+  mainEvents: MainEvent[],
+  initialEventId?: string | null
 ) {
+  const initialEvent = initialEventId ? events.find((e) => e.id === initialEventId) : undefined;
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedMainEventId, setSelectedMainEventId] = useState('ALL');
-  const [selectedEventId, setSelectedEventId] = useState('ALL');
+  const [selectedMainEventId, setSelectedMainEventId] = useState(initialEvent?.mainEventId || 'ALL');
+  const [selectedEventId, setSelectedEventId] = useState(initialEvent?.id || 'ALL');
   const [selectedRegion, setSelectedRegion] = useState('ALL');
   const [selectedLevel, setSelectedLevel] = useState('ALL');
   const [selectedProgramme, setSelectedProgramme] = useState('ALL');

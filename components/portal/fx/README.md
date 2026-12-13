@@ -10,7 +10,7 @@ Rules the whole kit follows:
 - Spot motifs (Japi, Dhol, Rhino) come from `@/components/portal/patterns/SpotMotifs`.
 
 ```ts
-import { NotificationStackPopover, BellButton, SwipeTabs } from '@/components/portal/fx';
+import { BellButton, SwipeTabs } from '@/components/portal/fx';
 import { LazyRegistrationReceipt, LazyPageFlip, LazyPullCordThemeToggle, LazyAccountCard } from '@/components/portal/fx/lazy';
 ```
 
@@ -26,7 +26,6 @@ Each notice is an inland-letter or telegram chit. It has a gamosa weave down the
 
 | Export | Props | Where |
 |---|---|---|
-| `NotificationStackPopover` | `notifications: NotificationItem[]`, `open`, `onClose`, `onDismiss(id)` (mark read), `onOpen(item)` (navigate + mark read; closes itself when the item has `linkUrl`), `onMarkAllRead?`, `onSeeAll?`, `anchorRef?` (the bell: clicks on it are not "outside", and focus returns to it), `show?: 'unread' \| 'all'` (default unread), `max?` (8), `renderActions?(item)` (e.g. accept/decline for TEAM_INVITE), `className?` (positioning) | **The bell.** It replaces the dropdown panel in `components/portal/notifications/NotificationBell.tsx`. It has no panel chrome: the chits float under the bell, with a "Mark all read" chip and a red "See all" chip beneath. With nothing unread it shows one "All caught up" chit (japi hat on a rangoli). Escape or an outside click closes it. Tab is trapped inside. It opens collapsed, and focus lands on the popover root, not on a card. |
 | `NotificationStackCard` | `items: StackNotice[]`, `onDismiss?`, `onOpen?`, `expanded?`, `emptyTitle?`, `emptyDescription?`, `emptyFooter?`, `label?`, `className?` | A dashboard "Latest letters" block, or any in-page stack |
 | `NotificationStack` | `notices`, `onDismiss`, `onActiveChange?`, `anchor?: 'top' \| 'bottom'` | Used by `ToastProvider`; you don't need it directly |
 | `NoticeChit`, `CaughtUpChit` | presentational | Custom layouts |
@@ -35,30 +34,11 @@ Each notice is an inland-letter or telegram chit. It has a gamosa weave down the
 
 `StackNotice = { id, title, description?, tone?: 'success'|'error'|'warning'|'info', label?, time?, unread?, actions? }`
 
-Bell wiring (shell agent), with Jakob's law in mind: the bell stays top-right and opens in place.
-```tsx
-const { notifications, unreadCount, markAsRead, markAllAsRead } = useNotifications();
-const bellRef = useRef<HTMLButtonElement>(null);
-const [open, setOpen] = useState(false);
-const router = useRouter();
-
-<div className="relative">
-  <BellButton ref={bellRef} count={unreadCount} active={open} onClick={() => setOpen(o => !o)} />
-  <NotificationStackPopover
-    anchorRef={bellRef}
-    open={open}
-    onClose={() => setOpen(false)}
-    notifications={notifications}
-    onDismiss={(id) => markAsRead(id)}
-    onOpen={(n) => { markAsRead(n.id); if (n.linkUrl) router.push(n.linkUrl); }}
-    onMarkAllRead={markAllAsRead}
-    onSeeAll={() => router.push('/dashboard/notifications')}
-  />
-</div>
-```
+Bell: Jakob's law, so it stays top-right.
+The bell itself is a plain list now (`components/portal/notifications/NotificationBell.tsx`: a bottom sheet on phones, a panel under the bell on wider screens); the swipe stack is kept for toasts.
 
 ### Toasts: `components/portal/ui/Toast.tsx`
-The API is unchanged: `useToast()` gives `{ toast, success, error, dismiss }`, and tones are success, error, warning and info. Toasts now render as the chit stack. They sit at the bottom on phones, above the bottom nav (`4.5rem + safe-area`), and top-right from `sm` up. Hovering, focusing or dragging the stack pauses every timer, and the remaining time resumes afterwards. Errors last 7s and others 5s. At most 5 toasts are kept.
+The API is unchanged: `useToast()` gives `{ toast, success, error, dismiss }`, and tones are success, error, warning and info. Toasts now render as the chit stack. They sit at the bottom on phones, just above the floating tab bar (`5.5rem + safe-area`), and top-right from `sm` up. Hovering, focusing or dragging the stack pauses every timer, and the remaining time resumes afterwards. Errors last 7s and others 5s. At most 5 toasts are kept.
 
 ## `RegistrationReceipt` (peak moment, lazy, `registration-receipt/`)
 

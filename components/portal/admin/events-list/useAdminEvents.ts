@@ -6,7 +6,8 @@ import type { EventItem, MainEvent, UserProfile } from '@/types/portal';
 import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getDocs } from 'firebase/firestore';
-import { organiserEventsQuery } from '@/lib/portal/organiser';
+import { organiserCommunities, organiserEventsQuery } from '@/lib/portal/organiser';
+import { INITIAL_EVENT_GROUPS } from '@/lib/portal/firebase/mockData';
 import { getMainEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 
 /**
@@ -22,18 +23,13 @@ export function useAdminEvents(user: UserProfile | null) {
   const fetchEvents = async () => {
     setLoading(true);
     if (isMockMode) {
-      setEvents(mockStore.getEvents());
-      setMainEvents([
-        {
-          id: 'communityDayAug26',
-          name: 'Community Day',
-          tenureId: '2026-2027',
-          description: '',
-          status: 'PUBLISHED',
-          createdAt: '',
-          updatedAt: '',
-        },
-      ]);
+      // Demo mode keeps the live limits: a community head sees only their
+      // communities' events, grouped under the demo festivals.
+      const scope = organiserCommunities(user);
+      setEvents(mockStore.getEvents().filter((e) => scope === null || (e.communitySlug && scope.includes(e.communitySlug))));
+      setMainEvents(
+        INITIAL_EVENT_GROUPS.map((g) => ({ id: g.id, name: g.name, tenureId: DEFAULT_TENURE_ID, description: g.description || '', status: 'PUBLISHED', createdAt: g.createdAt, updatedAt: g.updatedAt }) as MainEvent)
+      );
       setLoading(false);
     } else {
       try {

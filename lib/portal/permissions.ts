@@ -106,7 +106,7 @@ export function canOrganiseEvents(role: UserRole | undefined): boolean {
 }
 
 /** The organiser screens a community head shares with the admins. */
-const ORGANISER_PATHS = ['/admin/events', '/admin/registrations', '/admin/announcements', '/admin/community', '/admin/content'];
+const ORGANISER_PATHS = ['/admin/events', '/admin/registrations', '/admin/announcements', '/admin/community', '/admin/content', '/admin/forms'];
 
 /** May this role open the given /admin path at all? */
 export function canOpenAdminPath(role: UserRole | undefined, pathname: string): boolean {
@@ -127,6 +127,26 @@ export function canManageCommunity(
   if (!slug) return false;
   if (canUsePortalAdmin(scope.role)) return true;
   return scope.role === 'COMMUNITY_HEAD' && (scope.communitySlugs ?? []).includes(slug);
+}
+
+/** Everyone who organises may make forms (registrations, RSVPs, feedback). */
+export function canMakeForms(role: UserRole | undefined): boolean {
+  return canOrganiseEvents(role);
+}
+
+/**
+ * May this person edit a form, see its responses or delete it? The house's
+ * event managers may manage every form; a community head the forms they made
+ * and those of the communities they lead.
+ */
+export function canManageForm(
+  scope: { uid?: string; role: UserRole | undefined; communitySlugs?: string[] },
+  form: { ownerUid: string; communitySlug: string | null }
+): boolean {
+  if (canUsePortalAdmin(scope.role)) return true;
+  if (scope.role !== 'COMMUNITY_HEAD') return false;
+  if (scope.uid && form.ownerUid === scope.uid) return true;
+  return Boolean(form.communitySlug && (scope.communitySlugs ?? []).includes(form.communitySlug));
 }
 
 export const ROLE_LABELS: Record<UserRole, string> = {

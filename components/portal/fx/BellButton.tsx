@@ -6,13 +6,7 @@
  * first render, not when it goes down). The unread count sits on a red lac
  * seal, like the wax on a sealed letter, and pops when it changes.
  *
- * Pair it with <NotificationStackPopover>: pass the same ref as `anchorRef`.
- *
- *   const bellRef = useRef<HTMLButtonElement>(null);
- *   <div className="relative">
- *     <BellButton ref={bellRef} count={unread} active={open} onClick={() => setOpen(o => !o)} />
- *     <NotificationStackPopover anchorRef={bellRef} open={open} onClose={() => setOpen(false)} ... />
- *   </div>
+ * The portal pairs it with a plain list (components/portal/notifications/NotificationBell.tsx).
  */
 
 import React, { forwardRef, useEffect, useRef, useState } from 'react';

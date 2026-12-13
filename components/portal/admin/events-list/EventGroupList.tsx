@@ -1,12 +1,11 @@
 'use client';
 
-import { useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
 import { communityBySlug } from '@/lib/communities/communities';
 import { Button } from '@/components/portal/ui/Button';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
-import { Stagger, StaggerItem } from '@/components/portal/ui/Motion';
 import { AdminEventRow } from '@/components/portal/admin/AdminEventRow';
 import { cn } from '@/lib/core/utils';
 import { PlusCircle, CalendarX2, ChevronDown } from 'lucide-react';
@@ -88,18 +87,18 @@ export function EventGroupList({ loading, groups, noEvents, onStatusChange, onDe
             </button>
 
             {isOpen && (
-              <Stagger className="space-y-3">
+              <div className="space-y-2">
                 {group.items.map((evt) => (
-                  <StaggerItem key={evt.id}>
+                  <React.Fragment key={evt.id}>
                     <AdminEventRow
                       event={evt}
                       onStatusChange={onStatusChange}
                       onDelete={onDelete}
                       communityName={evt.communitySlug ? communityBySlug(evt.communitySlug)?.name : undefined}
                     />
-                  </StaggerItem>
+                  </React.Fragment>
                 ))}
-              </Stagger>
+              </div>
             )}
           </section>
         );

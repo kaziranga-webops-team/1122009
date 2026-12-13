@@ -1,5 +1,6 @@
 'use client';
 
+import { eventStatusLabel } from '@/lib/portal/eventStatus';
 import { useState } from 'react';
 import type { EventItem, UserProfile } from '@/types/portal';
 import { isMockMode } from '@/lib/core/firebase';
@@ -28,12 +29,12 @@ export function useEventActions({ user, events, fetchEvents }: UseEventActionsAr
     if (!user) return;
 
     const eventName = events.find((e) => e.id === eventId)?.name ?? 'Event';
-    const pretty = newStatus.charAt(0) + newStatus.slice(1).toLowerCase();
+    const pretty = eventStatusLabel(newStatus);
 
     if (isMockMode) {
       mockStore.updateEvent(eventId, { status: newStatus as any }, user);
       fetchEvents();
-      toast.success('Status updated', `${eventName} is now ${pretty}.`);
+      toast.success(pretty, eventName);
       return;
     }
 
@@ -63,7 +64,7 @@ export function useEventActions({ user, events, fetchEvents }: UseEventActionsAr
       }
 
       fetchEvents();
-      toast.success('Status updated', `${eventName} is now ${pretty}.`);
+      toast.success(pretty, eventName);
     } catch (err) {
       console.error('Status update error:', err);
       toast.error('Could not update status', 'The change was not saved. Please try again.');

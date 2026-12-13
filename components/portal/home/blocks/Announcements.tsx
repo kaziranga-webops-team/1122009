@@ -18,7 +18,7 @@ const audienceOf = (a: Announcement) =>
 export const Announcements: React.FC<{ items: Announcement[]; manageHref?: string }> = ({ items, manageHref }) => (
   <section aria-label="Announcements" id="announcements">
     <BlockHeader title="Announcements" href={manageHref} linkLabel="Post" />
-    <ul className="rounded-[18px] bg-surface-raised border border-hairline shadow-e-1 divide-y divide-hairline">
+    <ul className="rounded-[16px] bg-surface-raised border border-hairline shadow-e-1 divide-y divide-hairline">
       {items.map((n) => {
         const body = (
           <div className="flex items-start gap-3 p-4">

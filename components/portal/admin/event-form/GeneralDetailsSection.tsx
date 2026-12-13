@@ -32,15 +32,15 @@ export function GeneralDetailsSection({ form }: { form: EventFormState }) {
   } = form;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-about" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <h3 className="ed-subhead text-ink">
-        General Details
+        About the event
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <label className="block text-caption font-bold text-ink mb-1">
-            Event Title <span className="text-signal-danger">*</span>
+            Event name <span className="text-signal-danger">*</span>
           </label>
           <input
             type="text"

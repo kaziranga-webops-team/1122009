@@ -7,6 +7,7 @@ import { setDoc, doc } from 'firebase/firestore';
 import { isMockMode } from '@/lib/core/firebase';
 import { getMainEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { Button } from '@/components/portal/ui/Button';
+import { FormJumpBar } from '@/components/portal/admin/FormJumpBar';
 import { EventFormProps } from './types';
 import { slugify } from './utils';
 import { useEventFormState } from './useEventFormState';
@@ -111,6 +112,18 @@ export const EventForm: React.FC<EventFormProps> = ({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6">
+      <FormJumpBar
+        parts={[
+          { id: 'ef-festival', label: 'Festival' },
+          { id: 'ef-about', label: 'About' },
+          { id: 'ef-when', label: 'When' },
+          { id: 'ef-poster', label: 'Poster' },
+          { id: 'ef-entries', label: 'Entries' },
+          { id: 'ef-guests', label: 'Guests' },
+          { id: 'ef-questions', label: 'Questions' },
+        ]}
+      />
+
       {/* Parent Event Selection */}
       <ParentEventSection form={form} />
 
@@ -132,31 +145,31 @@ export const EventForm: React.FC<EventFormProps> = ({
       {/* Custom Questions Builder */}
       <QuestionsSection questions={questions} />
 
-      {/* Actions stay reachable — this form is far taller than a viewport. */}
+      {/* Actions stay reachable: this form is far taller than a screen. On
+          phones the bar floats just above the tab bar, one line: a quiet
+          Cancel and a wide primary button in thumb reach. */}
       <div
-        className="sticky bottom-0 z-20 -mx-5 sm:-mx-6 -mb-5 sm:-mb-6 px-5 sm:px-6 py-4
-          bg-surface-raised/92 backdrop-blur-xl border-t border-hairline
-          rounded-b-2xl
-          flex flex-wrap items-center justify-between gap-3"
+        className="sticky bottom-[calc(env(safe-area-inset-bottom)+5.25rem)] z-20 flex items-center gap-2
+          rounded-[16px] border border-hairline bg-surface-raised/95 p-2 backdrop-blur-xl
+          md:bottom-0 md:-mx-6 md:-mb-6 md:rounded-none md:rounded-b-[16px] md:border-x-0 md:border-b-0 md:px-6 md:py-4"
       >
-        <Button
+        <button
           type="button"
-          variant="ghost"
-          size="lg"
           onClick={() => router.back()}
           disabled={isLoading}
+          className="h-11 shrink-0 rounded-[8px] px-4 text-[0.875rem] font-semibold text-ink-muted hover:bg-surface-sunken hover:text-ink disabled:opacity-50"
         >
           Cancel
-        </Button>
-
+        </button>
         <Button
           type="submit"
           variant="primary"
           size="lg"
+          className="flex-1 md:ml-auto md:flex-none"
           leftIcon={<CheckCircle2 className="w-4 h-4" />}
           isLoading={isLoading}
         >
-          Review &amp; save
+          Preview and save
         </Button>
       </div>
 

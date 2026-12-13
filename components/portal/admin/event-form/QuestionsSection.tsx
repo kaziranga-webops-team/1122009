@@ -20,11 +20,11 @@ export function QuestionsSection({ questions }: { questions: CustomQuestionsStat
   } = questions;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-questions" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <div className="flex items-start sm:items-center justify-between gap-4 flex-col sm:flex-row">
         <div>
           <h3 className="ed-subhead text-ink">
-            Additional Questions
+            Extra questions
           </h3>
           <p className="text-micro text-ink-muted mt-0.5">
             Add custom questions for participants during registration.

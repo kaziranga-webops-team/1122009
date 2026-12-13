@@ -22,13 +22,13 @@ export function GuestsSection({ guestsState }: { guestsState: GuestsState }) {
   } = guestsState;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-guests" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <div className="flex items-center justify-between">
         <div>
           <h3 className="ed-subhead text-ink flex items-center gap-2">
-            <span>Guest / Judge</span>
+            <span>Guests and judges</span>
           </h3>
-          <p className="text-micro text-ink-muted mt-0.5">Add Guest or Judge for the event.</p>
+          <p className="text-micro text-ink-muted mt-0.5">People who will judge or speak, shown on the event page.</p>
         </div>
         <label className="relative inline-flex items-center cursor-pointer">
           <input

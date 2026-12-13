@@ -157,12 +157,13 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     <ToastContext.Provider value={value}>
       {children}
 
-      {/* Bottom on phones so it clears the tab bar; top-right from sm up. */}
+      {/* Phones: just above the floating tab bar (its top edge is 4.75rem up),
+          in thumb reach for a swipe; top-right from sm up. */}
       <div
         aria-live="polite"
         aria-atomic="false"
         className="pointer-events-none fixed z-[100]
-          inset-x-3 bottom-[calc(4.5rem+env(safe-area-inset-bottom))]
+          inset-x-3 bottom-[calc(5.5rem+env(safe-area-inset-bottom))]
           sm:inset-x-auto sm:bottom-auto sm:right-5 sm:top-[calc(var(--navbar-height)+1rem)]
           sm:w-[23rem]"
       >

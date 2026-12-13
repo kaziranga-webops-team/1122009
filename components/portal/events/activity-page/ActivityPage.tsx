@@ -93,7 +93,7 @@ export function ActivityPage() {
   const poster = !posterFailed ? getOptimizedImageUrl(event.coverImageUrl) : null;
 
   return (
-    <div className="mx-auto max-w-6xl pb-28 lg:pb-10">
+    <div className="mx-auto max-w-6xl pb-24 lg:pb-10">
       <button
         onClick={() => router.push(`/dashboard/events/${groupId}`)}
         className="inline-flex min-h-10 items-center gap-1.5 text-caption font-semibold text-ink-muted transition-colors hover:text-ink"
@@ -163,7 +163,7 @@ export function ActivityPage() {
           registrationId={receipt.registrationId}
           onDone={() => {
             setReceipt(null);
-            toast.success("You're registered", `See it any time under My tickets.`);
+            toast.success("You're registered", `See it any time under My registrations.`);
           }}
         />
       )}

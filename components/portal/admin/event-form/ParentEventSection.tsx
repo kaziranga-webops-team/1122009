@@ -27,17 +27,17 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
   } = form;
 
   return (
-    <div className="space-y-4">
+    <div id="ef-festival" className="scroll-mt-32 space-y-4">
       <h3 className="ed-subhead text-ink flex items-center gap-2">
         <Layers className="w-4 h-4 text-brand" />
-        <span>Parent Event</span>
+        <span>Festival</span>
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center justify-between mb-1">
             <label className="block text-caption font-bold text-ink">
-              Parent Event <span className="text-signal-danger">*</span>
+              Festival <span className="text-signal-danger">*</span>
             </label>
             {!canCreateParentEvent ? null : !showNewMegaEventInput ? (
               <button
@@ -45,7 +45,7 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
                 onClick={() => setShowNewMegaEventInput(true)}
                 className="text-micro font-bold text-accent hover:underline"
               >
-                + Create New
+                + New festival
               </button>
             ) : (
               <button
@@ -66,7 +66,7 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
               className="ed-select"
             >
               <option value="" disabled>
-                Select a Parent Event...
+                Pick a festival
               </option>
               {eventGroups.map((group) => (
                 <option key={group.id} value={group.id}>
@@ -78,7 +78,7 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
             <div className="space-y-4 pt-1">
               <div>
                 <label className="block text-caption font-bold text-ink mb-1">
-                  Parent Event Name <span className="text-signal-danger">*</span>
+                  Festival name <span className="text-signal-danger">*</span>
                 </label>
                 <input
                   type="text"
@@ -109,7 +109,7 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
               </div>
               <div>
                 <label className="block text-caption font-bold text-ink mb-1">
-                  Cover Image URL
+                  Poster image
                 </label>
                 <input
                   type="url"

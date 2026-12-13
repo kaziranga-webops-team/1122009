@@ -66,7 +66,7 @@ export const NavSectionBlock: React.FC<{
     <div className={cn('flex flex-col gap-0.5', !isFirst && (collapsed ? 'mt-3 pt-3 border-t border-hairline' : 'mt-5'))}>
       {!collapsed && (
       <div className="flex h-7 items-center justify-between gap-2 px-2.5">
-        <h4 className="font-sign text-[0.64rem] uppercase tracking-[0.16em] text-ink-faint">
+        <h4 className="text-[0.75rem] font-semibold text-ink-faint">
           {section.label}
         </h4>
         {section.action && (

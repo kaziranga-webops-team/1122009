@@ -12,10 +12,6 @@
 export { NoticeChit, type NoticeChitProps } from './notification-stack/NoticeChit';
 export { NotificationStack, type NotificationStackProps } from './notification-stack/NotificationStack';
 export { NotificationStackCard, type NotificationStackCardProps } from './notification-stack/NotificationStackCard';
-export {
-  NotificationStackPopover,
-  type NotificationStackPopoverProps,
-} from './notification-stack/NotificationStackPopover';
 export { CaughtUpChit } from './notification-stack/CaughtUpChit';
 export { toneForNotificationType, noticeFromNotification, relativeTime } from './notification-stack/utils';
 export type { StackNotice } from './notification-stack/types';

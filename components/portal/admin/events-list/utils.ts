@@ -38,7 +38,7 @@ export function groupEvents(
 
   const orphaned = filteredEvents.filter((e) => !mainEvents.some((m) => m.id === e.mainEventId));
   if (orphaned.length > 0 && selectedMainEventId === 'ALL') {
-    groups.push({ id: '__other', label: 'Other Events', items: orphaned });
+    groups.push({ id: '__other', label: 'Other events', items: orphaned });
   }
 
   return groups;

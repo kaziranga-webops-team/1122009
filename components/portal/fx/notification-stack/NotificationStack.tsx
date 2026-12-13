@@ -11,7 +11,6 @@
  *  - NoticeChit             one chit (presentational)
  *  - NotificationStack      the toast viewport used by <ToastProvider> (this file)
  *  - NotificationStackCard  an in-page stack (dashboard, any panel)
- *  - NotificationStackPopover  the bell's stack: floating chits, no panel chrome
  *  - toneForNotificationType   NotificationItem['type'] -> FxTone (utils.ts)
  *
  * Behaviour comes from SwipeStack (newest in front, two peeking, fan out on

@@ -10,26 +10,26 @@ import { isMockMode } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { getAllEventsGroupRef, getAllRegistrationsGroupRef } from '@/lib/portal/firebase/paths';
 import { canUsePortalAdmin } from '@/lib/portal/permissions';
-import { CATEGORIES, categoriesOf, favouriteCategories, isForYou, rankForYou, type Category } from '@/lib/portal/forYou';
+import { CATEGORIES, categoriesOf, favouriteCategories, rankForYou, type Category } from '@/lib/portal/forYou';
+import { EMPTY_FILTERS, EventFilters, isFiltered, type EventFilterState } from '@/components/portal/events/EventFilters';
 import { EventCard } from '@/components/portal/events/EventCard';
 import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
-import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 
 const time = (iso?: string | null) => (iso ? new Date(iso).getTime() : NaN);
 
 /**
- * Every event in one list, in three groups: open for sign-ups (what the
- * member usually joins first), coming up, and past. One tap opens an event.
+ * Every event, filtered with one panel (search, when, category, format,
+ * solo or team, not joined yet), in three groups: open for sign-ups, coming
+ * up, and past. One tap opens an event.
  */
 export function MemberEvents() {
   const { user } = useAuth();
   const [events, setEvents] = useState<EventItem[]>([]);
   const [regs, setRegs] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(true);
-  const [category, setCategory] = useState<Category | 'All'>('All');
-  const [search, setSearch] = useState('');
+  const [filters, setFilters] = useState<EventFilterState>(EMPTY_FILTERS);
   const [pastShown, setPastShown] = useState(6);
   const [toRegister, setToRegister] = useState<EventItem | null>(null);
 
@@ -79,31 +79,38 @@ export function MemberEvents() {
     [regs]
   );
 
-  const groups = useMemo(() => {
+  // Every filter except category, so each category chip can say how many it would show.
+  const { groups, categoryCounts } = useMemo(() => {
     const now = Date.now();
-    const q = search.trim().toLowerCase();
-    const shown = events.filter(
-      (e) =>
-        (category === 'All' || categoriesOf(e).includes(category)) &&
-        (!q || e.name.toLowerCase().includes(q) || (e.venue || '').toLowerCase().includes(q))
-    );
+    const q = filters.q.trim().toLowerCase();
+    const x = filters.extras;
     const ends = (e: EventItem) => time(e.endDateTime) || time(e.startDateTime);
-    const open = shown.filter((e) => e.status === 'PUBLISHED' && !(time(e.registrationDeadline) <= now));
-    const openIds = new Set(open.map((e) => e.id));
+    const isOpen = (e: EventItem) => e.status === 'PUBLISHED' && !(time(e.registrationDeadline) <= now);
     // Completed events count as past even when they carry no dates.
     const isPast = (e: EventItem) => e.status === 'COMPLETED' || ends(e) < now;
-    const upcoming = shown
-      .filter((e) => !openIds.has(e.id) && !isPast(e))
-      .sort((a, b) => time(a.startDateTime) - time(b.startDateTime));
-    const past = shown.filter((e) => !openIds.has(e.id) && isPast(e)).sort((a, b) => (ends(b) || 0) - (ends(a) || 0));
-    return { open: rankForYou(open, favourites), upcoming, past };
-  }, [events, category, search, favourites]);
+    const phase = (e: EventItem) => (isOpen(e) ? 'open' : isPast(e) ? 'past' : 'upcoming');
+    const base = events.filter(
+      (e) =>
+        (!q || e.name.toLowerCase().includes(q) || (e.venue || '').toLowerCase().includes(q)) &&
+        (filters.when === 'all' || phase(e) === filters.when) &&
+        (!x.has('online') || e.venueType === 'LINK') &&
+        (!x.has('onground') || e.venueType !== 'LINK') &&
+        (!x.has('solo') || e.registrationType !== 'TEAM') &&
+        (!x.has('team') || e.registrationType === 'TEAM') &&
+        (!x.has('notJoined') || !registered.has(e.id))
+    );
+    const counts = { All: base.length } as Record<Category | 'All', number>;
+    CATEGORIES.forEach((c) => (counts[c] = base.filter((e) => categoriesOf(e).includes(c)).length));
+    const shown = filters.category === 'All' ? base : base.filter((e) => categoriesOf(e).includes(filters.category as Category));
+    const open = shown.filter((e) => phase(e) === 'open');
+    const upcoming = shown.filter((e) => phase(e) === 'upcoming').sort((a, b) => time(a.startDateTime) - time(b.startDateTime));
+    const past = shown.filter((e) => phase(e) === 'past').sort((a, b) => (ends(b) || 0) - (ends(a) || 0));
+    // Events in the categories this member joins most still come first, quietly.
+    return { groups: { open: rankForYou(open, favourites), upcoming, past }, categoryCounts: counts };
+  }, [events, filters, favourites, registered]);
 
   const card = (e: EventItem) => (
     <li key={e.id} className="relative min-w-0">
-      {isForYou(e, favourites) && (
-        <span className="absolute left-3 top-3 z-10 rounded-full bg-ink px-2.5 py-1 text-[0.6875rem] font-semibold text-surface">For you</span>
-      )}
       <EventCard event={e} isRegistered={registered.has(e.id)} onRegisterClick={setToRegister} className="h-full" />
     </li>
   );
@@ -113,35 +120,16 @@ export function MemberEvents() {
 
   return (
     <div className="space-y-8 pb-12">
-      <header className="space-y-1">
+      <header>
         <h1 className="font-display text-title-lg font-extrabold text-ink">Events</h1>
-        <p className="text-[0.9375rem] text-ink-muted">
-          {favourites.length
-            ? `${favourites.slice(0, 2).join(' and ')} events come first, since that is what you sign up for.`
-            : 'Everything the house is running. Open events come first.'}
-        </p>
       </header>
 
-      {/* ─── Filters: one row of categories and a search ─── */}
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 no-scrollbar" role="group" aria-label="Category">
-          {(['All', ...CATEGORIES] as const).map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => setCategory(c)}
-              aria-pressed={category === c}
-              className={`h-9 shrink-0 rounded-full px-3.5 text-[0.8125rem] font-semibold transition-colors ${
-                category === c ? 'bg-ink text-surface' : 'bg-surface-sunken text-ink-muted hover:text-ink'
-              }`}
-            >
-              {c}
-              {c !== 'All' && favourites.includes(c) ? ' ★' : ''}
-            </button>
-          ))}
-        </div>
-        <SearchInput value={search} onChange={setSearch} placeholder="Search events…" containerClassName="w-full sm:ml-auto sm:w-64" aria-label="Search events" />
-      </div>
+      <EventFilters
+        value={filters}
+        onChange={setFilters}
+        categoryCounts={categoryCounts}
+        total={groups.open.length + groups.upcoming.length + groups.past.length}
+      />
 
       {loading ? (
         <ul className={grid}>
@@ -153,8 +141,8 @@ export function MemberEvents() {
         </ul>
       ) : nothing ? (
         <EmptyState
-          title={search || category !== 'All' ? 'No events match' : 'No events yet'}
-          description={search || category !== 'All' ? 'Try another category or word.' : 'New events appear here as soon as they are published.'}
+          title={isFiltered(filters) ? 'No events match' : 'No events yet'}
+          description={isFiltered(filters) ? 'Try fewer filters, or clear them.' : 'New events appear here as soon as they are published.'}
         />
       ) : (
         <>
@@ -186,7 +174,7 @@ export function MemberEvents() {
                 <button
                   type="button"
                   onClick={() => setPastShown((n) => n + 9)}
-                  className="h-10 rounded-xl border border-hairline px-4 text-[0.875rem] font-semibold text-ink-muted hover:text-ink"
+                  className="h-11 rounded-[8px] border border-hairline px-4 text-[0.875rem] font-semibold text-ink-muted hover:text-ink"
                 >
                   Show more past events
                 </button>

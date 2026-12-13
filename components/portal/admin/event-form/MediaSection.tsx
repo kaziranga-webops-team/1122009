@@ -8,14 +8,14 @@ export function MediaSection({ form }: { form: EventFormState }) {
   const { coverImageUrl, setCoverImageUrl, rulebookUrl, setRulebookUrl } = form;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
+    <div id="ef-poster" className="scroll-mt-32 space-y-4 pt-4 border-t border-hairline">
       <h3 className="ed-subhead text-ink">
-        Media & Rulebook
+        Poster and rulebook
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
-          <label className="block text-caption font-bold text-ink mb-1">Cover Image URL</label>
+          <label className="block text-caption font-bold text-ink mb-1">Poster image</label>
           <UrlInput
             value={coverImageUrl}
             onChange={setCoverImageUrl}

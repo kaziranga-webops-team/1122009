@@ -13,7 +13,7 @@ export const NextUp: React.FC<{
 }> = ({ next, openCount, loading }) => (
   <section
     aria-label="Next up"
-    className="h-full rounded-[18px] bg-surface-raised border border-hairline shadow-e-1 p-5 flex flex-col"
+    className="h-full rounded-[16px] bg-surface-raised border border-hairline shadow-e-1 p-5 flex flex-col"
   >
     <p className="text-[0.8125rem] font-semibold text-ink-muted flex items-center gap-1.5">
       <CalendarClock className="w-4 h-4" aria-hidden /> Next up
