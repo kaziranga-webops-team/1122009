@@ -13,7 +13,7 @@ import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
 import { createActions } from './organiserShortcuts';
 import { cn } from '@/lib/core/utils';
-import AnnouncementBar from '@/components/kz/AnnouncementBar';
+import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
 
 const AUTH_PAGES = ['/login'];
 
