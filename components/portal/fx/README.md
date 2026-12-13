@@ -16,7 +16,7 @@ import { LazyRegistrationReceipt, LazyPageFlip, LazyPullCordThemeToggle, LazyAcc
 
 ## Heavy pieces: load them lazily
 
-`RegistrationReceipt`, `PageFlip`, `PullCordThemeToggle` and `AccountCard` are **not** exported as values from `index.ts`, only their types. Use the `next/dynamic` wrappers in `lazy.tsx` (`ssr: false`, with placeholders that reserve the space), or call `dynamic(() => import('@/components/portal/fx/RegistrationReceipt'))` yourself.
+`RegistrationReceipt`, `PageFlip`, `PullCordThemeToggle` and `AccountCard` are **not** exported as values from `index.ts`, only their types. Use the `next/dynamic` wrappers in `lazy.tsx` (`ssr: false`, with placeholders that reserve the space), or call `dynamic(() => import('@/components/portal/fx/registration-receipt/RegistrationReceipt'))` yourself.
 
 ---
 
@@ -60,7 +60,7 @@ const router = useRouter();
 ### Toasts: `components/portal/ui/Toast.tsx`
 The API is unchanged: `useToast()` gives `{ toast, success, error, dismiss }`, and tones are success, error, warning and info. Toasts now render as the chit stack. They sit at the bottom on phones, above the bottom nav (`4.5rem + safe-area`), and top-right from `sm` up. Hovering, focusing or dragging the stack pauses every timer, and the remaining time resumes afterwards. Errors last 7s and others 5s. At most 5 toasts are kept.
 
-## `RegistrationReceipt` (peak moment, lazy)
+## `RegistrationReceipt` (peak moment, lazy, `registration-receipt/`)
 
 ```ts
 { open: boolean; event: { name; date; venue; category? }; member: { name; email; region? };

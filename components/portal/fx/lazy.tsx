@@ -12,7 +12,7 @@
 import dynamic from 'next/dynamic';
 import React from 'react';
 
-export const LazyRegistrationReceipt = dynamic(() => import('./RegistrationReceipt'), { ssr: false });
+export const LazyRegistrationReceipt = dynamic(() => import('./registration-receipt/RegistrationReceipt'), { ssr: false });
 
 export const LazyPageFlip = dynamic(() => import('./PageFlip'), {
   ssr: false,

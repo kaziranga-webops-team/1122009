@@ -84,7 +84,7 @@ export {
 } from './shared';
 
 /* heavy: types only (use ./lazy) */
-export type { RegistrationReceiptProps } from './RegistrationReceipt';
+export type { RegistrationReceiptProps } from './registration-receipt/types';
 export type { PageFlipProps } from './PageFlip';
 export type { PullCordThemeToggleProps } from './PullCordThemeToggle';
 export type { AccountCardProps, AccountCardUser, AccountLink } from './account-card/types';
