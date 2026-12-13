@@ -13,6 +13,7 @@ import { RegistrationModal } from '@/components/portal/events/registration-modal
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';
+import { TermPass } from '@/components/portal/home/TermPass';
 import { favouriteCategories, rankForYou } from '@/lib/portal/forYou';
 import { useAnnouncements } from '@/components/portal/home/useAnnouncements';
 import { canAnnounce, isForMember } from '@/lib/portal/announcements';
@@ -20,7 +21,6 @@ import { Announcements } from '@/components/portal/home/blocks/Announcements';
 import { BlockHeader } from '@/components/portal/home/blocks/BlockHeader';
 import { Meetups, parseSheetDate, type MeetupCardData } from '@/components/portal/home/blocks/Meetups';
 import { NextUp } from '@/components/portal/home/blocks/NextUp';
-import { whenLabel } from '@/components/portal/home/blocks/utils';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
 import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -31,7 +31,6 @@ import {
 } from '@/lib/portal/firebase/paths';
 import { organiserCommunities, organiserEventsQuery } from '@/lib/portal/organiser';
 import { OrganiserDesk } from '@/components/portal/home/OrganiserDesk';
-import { organiserQueue } from '@/lib/portal/organiserQueue';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
 import { communityBySlug } from '@/lib/communities/communities';
@@ -239,20 +238,9 @@ export function PortalHome() {
   if (!user) return null;
 
   const firstName = user.name?.trim().split(/\s+/)[0] || 'there';
-  // Said like a person would: the time of day, then where you stand in one
-  // sentence, so Home makes sense before anything is scanned.
+  // Said like a person would; what needs you is right below, so the greeting stays one line.
   const hour = new Date().getHours();
   const greeting = hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-  const todo = organiser ? organiserQueue(managed).length : 0;
-  const parts: string[] = [];
-  if (todo) parts.push(`${todo} thing${todo === 1 ? ' needs' : 's need'} you`);
-  if (nextUp) {
-    const when = whenLabel(nextUp.startDateTime);
-    parts.push(`your next event is ${/^(Today|Tomorrow|In )/.test(when) ? when.toLowerCase() : `on ${when}`}`);
-  } else if (openEvents.length) {
-    parts.push(`${openEvents.length} event${openEvents.length === 1 ? ' is' : 's are'} open for sign-ups`);
-  }
-  const summaryLine = parts.length ? `${parts.join(', and ').replace(/^./, (c) => c.toUpperCase())}.` : '';
 
   // The desk's title says whose events these are.
   const communityNames = (user.communitySlugs ?? []).map((s) => communityBySlug(s)?.name).filter(Boolean);
@@ -268,12 +256,9 @@ export function PortalHome() {
     // your next event, what is open, the house's news; who you are, your RC,
     // meetups and results come after, for when you have a moment.
     <div className="space-y-10 pb-12">
-      <div>
-        <h1 className="font-display font-extrabold text-title-lg text-ink">
-          {greeting}, {firstName}
-        </h1>
-        {!loading && summaryLine && <p className="mt-1 text-[0.9375rem] text-ink-muted">{summaryLine}</p>}
-      </div>
+      <h1 className="font-display font-extrabold text-title-lg text-ink">
+        {greeting}, {firstName}
+      </h1>
 
       {/* Phones stack these; a laptop puts them side by side, so a row's
           action stays near its title instead of a screen-width away. Alone,
@@ -324,10 +309,21 @@ export function PortalHome() {
         <h2 id="your-house" className="font-display font-bold text-[1.0625rem] text-ink">
           Your house
         </h2>
-        {/* Your card is the big one; your RC is a small row beneath it. */}
-        <div className="max-w-2xl space-y-3">
-          <MemberCard user={user} role={user.role} />
-          <YourRC region={user.region} />
+        {/* Your card is the big one, your RC a small row beneath it; on a
+            laptop your term pass stands beside them, so the row is full. */}
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_15rem]">
+          <div className="space-y-3">
+            <MemberCard user={user} role={user.role} />
+            <YourRC region={user.region} />
+          </div>
+          <TermPass
+            region={user.region}
+            term={user.term}
+            level={user.level}
+            registrations={myRegistrations}
+            events={events}
+            loading={loading}
+          />
         </div>
       </section>
 

@@ -21,6 +21,32 @@ type View = 'todo' | 'upcoming';
 
 const dayFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
+/** How full an event is: a thin bar and "41 of 64". Drafts say so instead. */
+function SignUpMeter({ event, compact = false, className }: { event?: EventItem; compact?: boolean; className?: string }) {
+  if (!event) return null;
+  if (event.status === 'DRAFT') {
+    return <span className={cn('text-[0.8125rem] text-ink-muted', className)}>Not published yet</span>;
+  }
+  const signed = Number(event.currentRegistrationCount) || 0;
+  const cap = event.maximumParticipants || 0;
+  const pct = cap ? Math.min(100, Math.round((signed / cap) * 100)) : 0;
+  return (
+    <span className={cn('flex items-center gap-2', className)}>
+      {cap > 0 && (
+        <span className="h-1.5 w-24 shrink-0 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
+          <span className={cn('block h-full rounded-full', pct >= 90 ? 'bg-signal-warn' : 'bg-brand')} style={{ width: `${pct}%` }} />
+        </span>
+      )}
+      <span className="truncate text-[0.8125rem] text-ink-muted nums">
+        {signed}
+        {cap ? ` of ${cap}` : ''}
+        {/* The row's own line already says "signed up" in the To do view. */}
+        {compact ? '' : ' signed up'}
+      </span>
+    </span>
+  );
+}
+
 /** The next events this organiser runs, soonest first. */
 function upcoming(events: EventItem[], now = Date.now()): EventItem[] {
   return events
@@ -43,6 +69,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
   const queue = useMemo(() => organiserQueue(events), [events]);
   const summary = useMemo(() => organiserSummary(events), [events]);
   const next = useMemo(() => upcoming(events), [events]);
+  const byId = useMemo(() => new Map(events.map((e) => [e.id, e])), [events]);
   const [view, setView] = useState<View>('todo');
 
   const counts = [
@@ -117,6 +144,8 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
                         <span className="block truncate text-[0.875rem] font-semibold text-ink">{q.title}</span>
                         <span className="block truncate text-[0.8125rem] text-ink-muted nums">{q.meta}</span>
                       </span>
+                      {/* Wider screens use the row's middle for how full the event is. */}
+                      <SignUpMeter event={byId.get(q.eventId)} compact className="hidden w-40 shrink-0 md:flex" />
                       {/* The job, said on the row, so the tap is never a guess. */}
                       <span className="shrink-0 rounded-[6px] border border-hairline px-2.5 py-1.5 text-[0.75rem] font-semibold text-brand transition-colors group-hover:border-brand/40 group-hover:bg-brand/10">
                         {q.action}
@@ -140,9 +169,6 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
         ) : (
           <ul>
             {next.map((e) => {
-              const signed = Number(e.currentRegistrationCount) || 0;
-              const cap = e.maximumParticipants || 0;
-              const pct = cap ? Math.min(100, Math.round((signed / cap) * 100)) : 0;
               return (
                 <li key={e.id}>
                   <Link href={`/admin/events/${e.id}`} className="group flex min-h-14 items-center gap-3 rounded-[8px] px-2 py-2.5 transition-colors hover:bg-surface-sunken">
@@ -152,17 +178,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[0.875rem] font-semibold text-ink">{e.name}</span>
-                      <span className="mt-1 flex items-center gap-2">
-                        {cap > 0 && (
-                          <span className="h-1.5 w-24 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
-                            <span className={cn('block h-full rounded-full', pct >= 90 ? 'bg-signal-warn' : 'bg-brand')} style={{ width: `${pct}%` }} />
-                          </span>
-                        )}
-                        <span className="truncate text-[0.8125rem] text-ink-muted nums">
-                          {signed}
-                          {cap ? ` of ${cap}` : ''} signed up
-                        </span>
-                      </span>
+                      <SignUpMeter event={e} className="mt-1" />
                     </span>
                     <ChevronRight className="h-4 w-4 shrink-0 text-ink-faint group-hover:text-ink" aria-hidden />
                   </Link>
