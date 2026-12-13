@@ -13,7 +13,7 @@ import { RegistrationModal } from '@/components/portal/events/registration-modal
 import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';
-import { TermPass } from '@/components/portal/home/TermPass';
+import { useTermStats } from '@/components/portal/home/useTermStats';
 import { favouriteCategories, rankForYou } from '@/lib/portal/forYou';
 import { useAnnouncements } from '@/components/portal/home/useAnnouncements';
 import { canAnnounce, isForMember } from '@/lib/portal/announcements';
@@ -184,6 +184,8 @@ export function PortalHome() {
 
   // What this member has signed up for before decides what comes first.
   const favourites = useMemo(() => favouriteCategories(myRegistrations, events), [myRegistrations, events]);
+  // This term in numbers, printed along the bottom of the member card.
+  const termStats = useTermStats(user?.region, myRegistrations, events, loading);
   const forYou = useMemo(() => rankForYou(openEvents, favourites), [openEvents, favourites]);
 
   const registeredIds = useMemo(
@@ -309,23 +311,14 @@ export function PortalHome() {
         <h2 id="your-house" className="font-display font-bold text-[1.0625rem] text-ink">
           Your house
         </h2>
-        {/* Laptops: two columns that end on one line. The member card keeps
-            its ticket proportions on the left; your RC and this term stack on
-            the right, the term card stretching to meet the card's bottom
-            edge. Smaller screens stack all three. */}
-        <div className="grid gap-3 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-          <MemberCard user={user} role={user.role} />
-          <div className="flex flex-col gap-3">
+        {/* Laptops: the member card (with this term's numbers on it) and your
+            RC as an upright card beside it, both the same height. Phones
+            stack them, the RC as a row. */}
+        <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_12.5rem]">
+          <MemberCard user={user} role={user.role} stats={termStats} />
+          <YourRC region={user.region} upright className="hidden lg:flex" />
+          <div className="lg:hidden">
             <YourRC region={user.region} />
-            <TermPass
-              className="flex-1"
-              region={user.region}
-              term={user.term}
-              level={user.level}
-              registrations={myRegistrations}
-              events={events}
-              loading={loading}
-            />
           </div>
         </div>
       </section>

@@ -53,7 +53,7 @@ function ContactButton({ href, label, icon: Icon, external = false }: { href: st
  * The member's regional coordinator, with a way to reach them straight away.
  * A member who has not set a region is asked to, since that is what decides it.
  */
-export const YourRC: React.FC<{ region?: string }> = ({ region: raw }) => {
+export const YourRC: React.FC<{ region?: string; upright?: boolean; className?: string }> = ({ region: raw, upright = false, className = '' }) => {
   const region = toRegion(raw);
   const [rows, setRows] = useState<CouncilRow[]>(() => getCachedCouncil() || []);
 
@@ -69,7 +69,7 @@ export const YourRC: React.FC<{ region?: string }> = ({ region: raw }) => {
 
   if (!region || region === 'Other') {
     return (
-      <p className="flex flex-wrap items-center gap-x-2 rounded-[12px] border border-dashed border-hairline-strong px-4 py-2.5 text-[0.8125rem] text-ink-muted">
+      <p className={`flex flex-wrap items-center gap-x-2 rounded-[12px] border border-dashed border-hairline-strong px-4 py-2.5 text-[0.8125rem] text-ink-muted ${className}`}>
         <span className="font-semibold text-ink">Your regional coordinator:</span>
         <span>
           add your region in your{' '}
@@ -84,6 +84,8 @@ export const YourRC: React.FC<{ region?: string }> = ({ region: raw }) => {
 
   const rcs = rcsFor(rows, region);
   if (!rcs.length) return null;
+
+  if (upright) return <UprightRC rcs={rcs} region={region} className={className} />;
 
   // A small profile row: who your RC is and how to reach them, no more.
   // Radii: card 16px with 8px padding, so the photo is 8px.
@@ -115,3 +117,79 @@ export const YourRC: React.FC<{ region?: string }> = ({ region: raw }) => {
     </section>
   );
 };
+
+
+/**
+ * Beside the member card on laptops: a portrait card, ID-card shaped (not
+ * styled as one). A small portrait photo (or the initial in a circle, never
+ * an empty box), who they are, and the ways to reach them on the bottom
+ * edge. It never sets the row's height: the member card does, and this card
+ * stretches to match, so its content is kept short. Two RCs share it as
+ * compact rows.
+ *
+ * Radii: card 16px with 16px padding; the photo 12px (a circle without one).
+ */
+function UprightRC({ rcs, region, className }: { rcs: RC[]; region: string; className: string }) {
+  const single = rcs.length === 1;
+  const Photo = ({ rc, big }: { rc: RC; big: boolean }) =>
+    rc.image ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img
+        src={rc.image}
+        alt=""
+        loading="lazy"
+        className={`shrink-0 object-cover object-[50%_30%] ${big ? 'h-24 w-20 rounded-[12px]' : 'h-12 w-12 rounded-[12px]'}`}
+      />
+    ) : (
+      <span
+        aria-hidden
+        className={`grid shrink-0 place-items-center rounded-full bg-brand/10 font-display font-bold text-brand ${
+          big ? 'h-16 w-16 text-[1.5rem]' : 'h-12 w-12 text-[1.125rem]'
+        }`}
+      >
+        {rc.name.charAt(0)}
+      </span>
+    );
+  const Reach = ({ rc }: { rc: RC }) => (
+    <span className="flex gap-1.5">
+      {rc.phone && <ContactButton href={whatsapp(rc.phone)} external label={`WhatsApp ${rc.name}`} icon={MessageCircle} />}
+      {rc.phone && <ContactButton href={`tel:${digits(rc.phone)}`} label={`Call ${rc.name}`} icon={Phone} />}
+      {rc.email && <ContactButton href={`mailto:${rc.email}`} label={`Email ${rc.name}`} icon={Mail} />}
+    </span>
+  );
+
+  return (
+    <section
+      aria-label={`Your regional coordinator in ${region}`}
+      className={`flex-col rounded-[16px] border border-hairline bg-surface-raised p-4 ${className}`}
+    >
+      {single ? (
+        <>
+          <Photo rc={rcs[0]} big />
+          <p className="mt-3 truncate text-[0.9375rem] font-semibold text-ink">{rcs[0].name}</p>
+          <p className="mt-0.5 text-[0.8125rem] leading-snug text-ink-muted">Your regional coordinator, {region}</p>
+          <div className="mt-auto pt-3">
+            <Reach rc={rcs[0]} />
+          </div>
+        </>
+      ) : (
+        <>
+          <p className="text-[0.8125rem] text-ink-muted">Your regional coordinators, {region}</p>
+          <ul className="mt-2 flex flex-1 flex-col justify-around divide-y divide-hairline">
+            {rcs.map((rc) => (
+              <li key={rc.name} className="py-2">
+                <div className="flex items-center gap-2.5">
+                  <Photo rc={rc} big={false} />
+                  <span className="min-w-0 truncate text-[0.875rem] font-semibold text-ink">{rc.name}</span>
+                </div>
+                <div className="mt-2">
+                  <Reach rc={rc} />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </section>
+  );
+}
