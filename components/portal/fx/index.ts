@@ -9,21 +9,16 @@
  */
 
 /* notifications */
+export { NoticeChit, type NoticeChitProps } from './notification-stack/NoticeChit';
+export { NotificationStack, type NotificationStackProps } from './notification-stack/NotificationStack';
+export { NotificationStackCard, type NotificationStackCardProps } from './notification-stack/NotificationStackCard';
 export {
-  NoticeChit,
-  NotificationStack,
-  NotificationStackCard,
   NotificationStackPopover,
-  CaughtUpChit,
-  toneForNotificationType,
-  noticeFromNotification,
-  relativeTime,
-  type StackNotice,
-  type NoticeChitProps,
-  type NotificationStackProps,
-  type NotificationStackCardProps,
   type NotificationStackPopoverProps,
-} from './NotificationStack';
+} from './notification-stack/NotificationStackPopover';
+export { CaughtUpChit } from './notification-stack/CaughtUpChit';
+export { toneForNotificationType, noticeFromNotification, relativeTime } from './notification-stack/utils';
+export type { StackNotice } from './notification-stack/types';
 export { SwipeStack } from './swipe-stack/SwipeStack';
 export type { SwipeStackItem, SwipeStackProps, SwipeStackRenderState } from './swipe-stack/types';
 

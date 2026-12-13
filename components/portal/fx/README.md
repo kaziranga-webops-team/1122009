@@ -20,7 +20,7 @@ import { LazyRegistrationReceipt, LazyPageFlip, LazyPullCordThemeToggle, LazyAcc
 
 ---
 
-## Notifications: `NotificationStack.tsx`
+## Notifications: `notification-stack/`
 
 Each notice is an inland-letter or telegram chit. It has a gamosa weave down the left edge, a perforated tone stamp with an animated icon and a postmark cancellation over it, an Akasha label line (`DONE · KAZIRANGA POST · 5m`), the message in Mukta, a faint jaali watermark, and a red lac dot when unread. The stack shows the newest card in front with two peeking behind. It fans out on hover or keyboard focus. You can swipe or flick a card sideways to dismiss it (an axis lock and a velocity threshold tell a swipe from a scroll), or press Delete when the card has focus. On touch, a first tap on a collapsed stack pins it open.
 

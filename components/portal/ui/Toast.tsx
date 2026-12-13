@@ -5,7 +5,7 @@
  *
  * The API is unchanged: `useToast()` returns { toast, success, error, dismiss }
  * and tones are success / error / warning / info. What changed is the look and
- * feel (see components/portal/fx/NotificationStack.tsx):
+ * feel (see components/portal/fx/notification-stack/):
  *  - each toast is an inland-letter chit: gamosa edge, postmarked tone stamp
  *    with an animated icon, Akasha label, Mukta message
  *  - toasts stack newest-in-front with two peeking behind; hover / focus fans
@@ -23,7 +23,8 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { NotificationStack, type StackNotice } from '@/components/portal/fx/NotificationStack';
+import { NotificationStack } from '@/components/portal/fx/notification-stack/NotificationStack';
+import type { StackNotice } from '@/components/portal/fx/notification-stack/types';
 import { useMediaQuery } from '@/components/portal/fx/shared';
 
 type ToastTone = 'success' | 'error' | 'warning' | 'info';
