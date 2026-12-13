@@ -138,10 +138,15 @@ function LoginContent() {
               </div>
 
               <p className="mt-5 text-[0.85rem] leading-relaxed text-[#5e4a35]">
-                Only Kaziranga House members can enter.{' '}
-                <Link href="/privacy" className="kz-focus underline underline-offset-2 hover:text-[#1c130c]">
-                  How we use your data
+                Only Kaziranga House members can enter. By continuing, you agree to our{' '}
+                <Link href="/terms" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
+                  Terms of use
+                </Link>{' '}
+                and{' '}
+                <Link href="/privacy" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
+                  Privacy policy
                 </Link>
+                .
               </p>
             </div>
           </motion.article>
