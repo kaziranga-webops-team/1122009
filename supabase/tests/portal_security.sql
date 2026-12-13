@@ -1,0 +1,252 @@
+-- ════════════════════════════════════════════════════════════════════
+--  Portal security check. Acts as each kind of person and checks what
+--  they can read and change. Everything runs in one transaction that is
+--  rolled back at the end, so it leaves no trace.
+--
+--  Run:  npx supabase db query --linked -f supabase/tests/portal_security.sql
+--        (or paste into the SQL editor). It ends with "ALL CHECKS PASSED",
+--        or stops at the first failed check with its message.
+-- ════════════════════════════════════════════════════════════════════
+begin;
+
+-- ─── Test people ────────────────────────────────────────────────────
+insert into auth.users (id, email) values
+  ('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000c1', 'rc@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000d1', 'super@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000e1', 'outsider@ds.study.iitm.ac.in'),
+  ('00000000-0000-0000-0000-0000000000f1', 'revoked@ds.study.iitm.ac.in');
+
+insert into public.profiles (id, email, name, role, community_slugs, is_access_revoked) values
+  ('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'Member One', 'USER', '{}', false),
+  ('00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'Member Two', 'USER', '{}', false),
+  ('00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in', 'Head', 'COMMUNITY_HEAD', '{codest}', false),
+  ('00000000-0000-0000-0000-0000000000c1', 'rc@ds.study.iitm.ac.in', 'RC', 'RC', '{}', false),
+  ('00000000-0000-0000-0000-0000000000d1', 'super@ds.study.iitm.ac.in', 'Super', 'SUPER_ADMIN', '{}', false),
+  ('00000000-0000-0000-0000-0000000000e1', 'outsider@ds.study.iitm.ac.in', 'Outsider', 'USER', '{}', false),
+  ('00000000-0000-0000-0000-0000000000f1', 'revoked@ds.study.iitm.ac.in', 'Revoked', 'ADMIN', '{}', true);
+
+-- Everyone except the outsider is on the allocation sheet.
+insert into public.allowed_members (email) values
+  ('member1@ds.study.iitm.ac.in'), ('member2@ds.study.iitm.ac.in'),
+  ('head@ds.study.iitm.ac.in'), ('rc@ds.study.iitm.ac.in'),
+  ('super@ds.study.iitm.ac.in'), ('revoked@ds.study.iitm.ac.in');
+
+-- ─── Test events ────────────────────────────────────────────────────
+insert into public.tenures (id, name, active) values ('test-tenure', 'Test', true);
+insert into public.house_events (id, tenure_id, name, status, community_slug) values
+  ('ev-published', 'test-tenure', 'Published', 'PUBLISHED', null),
+  ('ev-codest-draft', 'test-tenure', 'Codest draft', 'DRAFT', 'codest'),
+  ('ev-other-draft', 'test-tenure', 'Other draft', 'DRAFT', 'srijan');
+
+insert into public.registrations (id, event_id, user_id, email_snapshot, community_slug, status) values
+  ('reg-m2', 'ev-published', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', null, 'CONFIRMED');
+
+insert into public.notifications (id, audience, user_id, title) values
+  ('n-m1', 'PERSON', '00000000-0000-0000-0000-0000000000a1', 'For member one'),
+  ('n-m2', 'PERSON', '00000000-0000-0000-0000-0000000000a2', 'For member two'),
+  ('n-all', 'ALL', null, 'For everyone'),
+  ('n-super', 'SUPER_ADMIN', null, 'For super admins');
+
+-- Acting as a person: the same role and token claims a browser request has.
+create function pg_temp.act_as(p_id uuid, p_email text)
+returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims',
+    json_build_object('sub', p_id, 'email', p_email, 'role', 'authenticated')::text, true);
+  execute 'set local role authenticated';
+end;
+$$;
+
+-- ═══ Member one ═════════════════════════════════════════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+
+do $$ begin
+  assert (select count(*) from public.profiles) = 1, 'A member should see only their own profile';
+  assert (select count(*) from public.house_events) = 1, 'A member should see only the published event';
+  assert (select count(*) from public.registrations) = 0, 'A member should not see someone else''s registration';
+  assert (select count(*) from public.notifications) = 2, 'A member should see their own and the house-wide notification';
+  assert (select count(*) from public.audit_log) = 0, 'A member should not read the audit log';
+end $$;
+
+-- Registering for the published event works, and the seat count follows.
+insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+values ('reg-m1', 'ev-published', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED');
+
+do $$ begin
+  assert (select current_registration_count from public.house_events where id = 'ev-published') = 2,
+    'The seat count should be 2 after the second registration';
+end $$;
+
+-- Registering someone else must fail.
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('reg-fake', 'ev-published', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: a member registered someone else';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Changing their own phone works; changing their own role must fail.
+update public.profiles set phone = '9999999999' where id = '00000000-0000-0000-0000-0000000000a1';
+do $$ begin
+  begin
+    update public.profiles set role = 'SUPER_ADMIN' where id = '00000000-0000-0000-0000-0000000000a1';
+    raise exception 'FAILED: a member made themselves super admin';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Confirming their own registration back from cancelled, or moving it, must fail.
+update public.registrations set status = 'CANCELLED' where id = 'reg-m1';
+do $$ begin
+  assert (select current_registration_count from public.house_events where id = 'ev-published') = 1,
+    'Cancelling should free the seat';
+  begin
+    update public.registrations set status = 'CONFIRMED' where id = 'reg-m1';
+    raise exception 'FAILED: a member un-cancelled their own registration';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    update public.registrations set event_id = 'ev-other-draft' where id = 'reg-m1';
+    raise exception 'FAILED: a member moved their registration';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Members never write to events (not even the seat count).
+update public.house_events set current_registration_count = 500 where id = 'ev-published';
+do $$ begin
+  assert (select current_registration_count from public.house_events where id = 'ev-published') = 1,
+    'A member should not be able to change an event';
+end $$;
+
+-- Marking a notification read works; editing its text must fail.
+update public.notifications set read = true where id = 'n-m1';
+do $$ begin
+  begin
+    update public.notifications set title = 'changed' where id = 'n-m1';
+    raise exception 'FAILED: a member edited a notification''s text';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+-- Server-only tables are closed to the browser.
+do $$ begin
+  begin
+    perform 1 from public.forms;
+    raise exception 'FAILED: a member could read forms directly';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+
+reset role;
+
+-- ═══ Outsider (signed in, not on the allocation sheet) ══════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000e1', 'outsider@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.house_events) = 0, 'An outsider should see no events';
+  assert (select count(*) from public.notifications) = 0, 'An outsider should not see house-wide notifications';
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('reg-out', 'ev-published', '00000000-0000-0000-0000-0000000000e1', 'outsider@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: an outsider registered';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+-- ═══ Revoked admin ═════════════════════════════════════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000f1', 'revoked@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.house_events) = 0, 'A revoked account should see no events';
+  assert (select count(*) from public.profiles) = 1, 'A revoked admin should see only their own profile';
+end $$;
+reset role;
+
+-- ═══ Community head of codest ══════════════════════════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.house_events) = 2, 'A head should see the published event and their own draft';
+  assert exists (select 1 from public.house_events where id = 'ev-codest-draft'), 'A head should see their draft';
+  assert not exists (select 1 from public.house_events where id = 'ev-other-draft'), 'A head should not see another community''s draft';
+end $$;
+
+update public.house_events set name = 'Renamed' where id = 'ev-codest-draft';
+update public.house_events set name = 'Hijacked' where id = 'ev-other-draft';
+do $$ begin
+  begin
+    update public.house_events set community_slug = 'srijan' where id = 'ev-codest-draft';
+    raise exception 'FAILED: a head moved an event to a community they don''t lead';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+do $$ begin
+  assert (select name from public.house_events where id = 'ev-codest-draft') = 'Renamed', 'A head should edit their event';
+  assert (select name from public.house_events where id = 'ev-other-draft') = 'Other draft', 'A head should not edit another community''s event';
+end $$;
+
+-- ═══ RC ═══════════════════════════════════════════════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000c1', 'rc@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.house_events) = 3, 'An RC should see every event';
+  assert (select count(*) from public.registrations) = 2, 'An RC should see every registration';
+  assert (select count(*) from public.profiles) = 1, 'An RC is not an admin: only their own profile';
+  begin
+    delete from public.house_events where id = 'ev-other-draft';
+    if found then raise exception 'FAILED: an RC deleted an event'; end if;
+  end;
+end $$;
+reset role;
+
+-- ═══ Super admin ═══════════════════════════════════════════════════
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1', 'super@ds.study.iitm.ac.in');
+do $$ begin
+  assert (select count(*) from public.profiles) = 7, 'A super admin should see every profile';
+  assert (select count(*) from public.notifications) = 2, 'A super admin sees house-wide and super-admin notes';
+end $$;
+update public.profiles set role = 'RC' where id = '00000000-0000-0000-0000-0000000000a2';
+insert into public.audit_log (actor_id, actor_email, action, target)
+values ('00000000-0000-0000-0000-0000000000d1', 'super@ds.study.iitm.ac.in', 'ROLE_CHANGED', 'member2');
+do $$ begin
+  begin
+    insert into public.audit_log (actor_id, actor_email, action, target)
+    values ('00000000-0000-0000-0000-0000000000a1', 'someone', 'FAKE', 'x');
+    raise exception 'FAILED: an audit entry was written in someone else''s name';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+reset role;
+
+do $$ begin
+  assert (select role from public.profiles where id = '00000000-0000-0000-0000-0000000000a2') = 'RC',
+    'A super admin should change roles';
+end $$;
+
+-- ═══ Anyone (not signed in) ═══════════════════════════════════════
+set local role anon;
+do $$ begin
+  begin
+    perform 1 from public.profiles;
+    raise exception 'FAILED: anonymous visitors could read profiles';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+select public.like_meme('test-meme', 1);
+do $$ begin
+  assert (select count from public.tak_likes where image_id = 'test-meme') = 1, 'A like should count';
+  begin
+    perform public.like_meme('test-meme', 50);
+    raise exception 'FAILED: a like moved the count by 50';
+  exception when invalid_parameter_value then null;
+  end;
+end $$;
+reset role;
+
+select 'ALL CHECKS PASSED' as result;
+rollback;
