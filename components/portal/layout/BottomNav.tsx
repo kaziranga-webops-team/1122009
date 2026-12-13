@@ -86,11 +86,10 @@ export const BottomNav: React.FC = () => {
   // fifth is Manage, so Communities moves into that sheet for them.
   const kept = manages ? MEMBER_TABS.filter((t) => t.href !== '/dashboard/communities') : MEMBER_TABS;
   const moved = MEMBER_TABS.filter((t) => !kept.includes(t));
-  // Home sits in the middle of the bar, where the thumb rests (bottom centre
-  // is the easiest reach on a phone; Fitts): two places either side of it.
-  const home = kept.find((t) => t.href === '/dashboard');
-  const rest = kept.filter((t) => t !== home);
-  const tabs = home ? [...rest.slice(0, 2), home, ...rest.slice(2)] : kept;
+  // Home first, then the rest in the sidebar's order, so the bar reads the
+  // same way as the laptop's sidebar and the starting place is where the eye
+  // starts.
+  const tabs = kept;
   const board: TileGroup[] = moved.length ? [{ label: 'You', items: moved }, ...groups] : groups;
   const manageActive =
     groups.some((g) => g.items.some((i) => isNavItemActive(i, pathname))) || moved.some((i) => isNavItemActive(i, pathname));
