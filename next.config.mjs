@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A second dev server (the demo-mode preview in .claude/launch.json) builds
+  // into its own folder, so it can run beside the usual one.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
 
   // The app uses plain <img> tags (not next/image), but allow common remote
   // image hosts in case next/image is adopted later.

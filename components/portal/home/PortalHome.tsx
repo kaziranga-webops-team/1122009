@@ -240,9 +240,15 @@ export function PortalHome() {
     // your next event, what is open, the house's news; who you are, your RC,
     // meetups and results come after, for when you have a moment.
     <div className="space-y-10 pb-12">
-      <h1 className="font-display font-extrabold text-title-lg text-ink">
-        {greeting}, {firstName}
-      </h1>
+      <div>
+        <h1 className="font-display font-extrabold text-title-lg text-ink">
+          {greeting}, {firstName}
+        </h1>
+        {/* Today, on the house's own calendar, like a diary page. */}
+        <p className="mt-1 text-body text-ink-muted">
+          {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}
+        </p>
+      </div>
 
       {/* The top row, two cards side by side on a laptop (phones stack them):
           organisers get Needs you and Next up; members get Next up and what

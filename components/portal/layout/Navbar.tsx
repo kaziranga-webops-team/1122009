@@ -56,34 +56,29 @@ export const Navbar: React.FC = () => {
       </Link>
 
       {/* The brand lives in the sidebar, so the bar opens on the one thing
-          people reach for most. */}
-      <button
-        type="button"
-        onClick={openSearch}
-        title="Search"
-        aria-label="Search"
-        className="sm:hidden grid place-items-center w-10 h-10 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
-      >
-        <Search className="w-5 h-5" aria-hidden />
-      </button>
+          people reach for most: a search bar you can see, on phones too
+          (it used to be an icon there), like a payments app's. */}
       <button
         type="button"
         onClick={openSearch}
         title="Search or jump to (⌘K)"
         aria-label="Search or jump to"
-        className="hidden sm:flex flex-1 min-w-0 max-w-[340px] items-center gap-2 h-9 pl-3 pr-1.5
-          rounded-lg bg-surface-raised border border-hairline text-ink-muted
+        className="flex flex-1 min-w-0 sm:max-w-[420px] items-center gap-2.5 h-10 pl-3.5 pr-1.5
+          rounded-full bg-surface-raised border border-hairline text-ink-muted
           hover:border-hairline-strong transition-colors text-left"
       >
         <Search className="w-4 h-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate text-[0.85rem]">Search events, people, pages…</span>
-        <kbd className="hidden sm:inline-flex items-center px-[7px] py-[3px] rounded-[7px] text-[0.75rem] font-bold
-          font-[inherit] bg-surface-raised border border-hairline">
+        <span className="flex-1 truncate text-[0.875rem]">
+          <span className="sm:hidden">Search</span>
+          <span className="hidden sm:inline">Search events, people, pages…</span>
+        </span>
+        <kbd className="hidden sm:inline-flex items-center px-2 py-[3px] rounded-full text-[0.75rem] font-bold
+          font-[inherit] bg-surface border border-hairline">
           ⌘K
         </kbd>
       </button>
 
-      <div className="flex items-center gap-1 ml-auto">
+      <div className="flex shrink-0 items-center gap-1 ml-auto">
         <ViewAsSwitcher />
         <NotificationBell />
         {/* You, at the top right: a sheet on phones, a menu from tablets up. */}
