@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import IitmCorner from "@/components/pages/IitmCorner";
+import IitmCorner from "@/components/iitm/IitmCorner";
 
 export const metadata: Metadata = {
   title: "IITM corner",

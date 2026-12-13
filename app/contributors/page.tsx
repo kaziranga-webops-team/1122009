@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import ContributorsPage from "@/components/pages/ContributorsPage";
+import ContributorsPage from "@/components/contributors/ContributorsPage";
 
 export const metadata: Metadata = {
   title: "Contributors",

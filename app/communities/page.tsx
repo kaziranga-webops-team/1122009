@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CommunitiesPage from "@/components/pages/CommunitiesPage";
+import CommunitiesPage from "@/components/communities/CommunitiesPage";
 
 export const metadata: Metadata = {
   title: "Communities",

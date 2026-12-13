@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import KzHome from "@/components/pages/KzHome";
+import KzHome from "@/components/home/KzHome";
 
 export const metadata: Metadata = {
   title: { absolute: "Kaziranga House — IIT Madras BS Degree" },

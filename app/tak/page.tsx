@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import TakPage from "@/components/pages/TakPage";
+import TakPage from "@/components/tak/TakPage";
 
 export const metadata: Metadata = {
   title: "Kaziranga Tak — The House News Show & Meme Wall",

@@ -1,4 +1,4 @@
-import NotFound from "@/components/pages/not-found";
+import NotFound from "@/components/shared/NotFound";
 
 export default function NotFoundPage() {
   return <NotFound />;

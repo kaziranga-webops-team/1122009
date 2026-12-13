@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import CommunityDetailPage from "@/components/pages/CommunityDetailPage";
+import CommunityDetailPage from "@/components/communities/CommunityDetailPage";
 import { COMMUNITIES, communityBySlug } from "@/lib/communities/communities";
 
 export function generateStaticParams() {
