@@ -8,7 +8,7 @@ import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import CommunityPatch from "@/components/communities/CommunityPatch";
-import JoinCommunity from "@/components/communities/JoinCommunity";
+import JoinCommunity from "@/components/communities/join-community/JoinCommunity";
 import { EventCard, EventModal } from "@/components/pages/EventsPage";
 import { fetchCouncil, fetchEvents, getCachedEvents, toDirectImageUrl, type CouncilRow, type EventRow } from "@/lib/content/api";
 import { communityFromRole, currentCouncil, personSlug, tierOf } from "@/lib/council/council";

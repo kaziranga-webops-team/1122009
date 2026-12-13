@@ -10,7 +10,7 @@ import KzFooter from "@/components/kz/KzFooter";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import CommunityMotif from "@/components/communities/CommunityMotif";
-import JoinCommunity from "@/components/communities/JoinCommunity";
+import JoinCommunity from "@/components/communities/join-community/JoinCommunity";
 import { fetchEvents, getCachedEvents } from "@/lib/content/api";
 import { COMMUNITIES, GROUPS, type CommunityGroup } from "@/lib/communities/communities";
 import { toEvents } from "@/lib/events/events";
