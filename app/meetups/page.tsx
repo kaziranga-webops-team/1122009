@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import MeetupsPage from "@/components/pages/MeetupsPage";
+import MeetupsPage from "@/components/meetups/meetups-page/MeetupsPage";
 
 export const metadata: Metadata = {
   title: "Meetups — Kaziranga House across India",
