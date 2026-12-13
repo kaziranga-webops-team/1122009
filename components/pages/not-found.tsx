@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { ArrowRight } from "lucide-react";
 import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
-import RangoliLayer from "@/components/home/RangoliLayer";
+import RangoliLayer from "@/components/home/rangoli/RangoliLayer";
 
 /*
  * The 404: the hero's postcard, come back undelivered.

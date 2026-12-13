@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { X } from "lucide-react";
-import RangoliLayer from "@/components/home/RangoliLayer";
+import RangoliLayer from "@/components/home/rangoli/RangoliLayer";
 
 /*
  * The hero's picture: a postcard from the house, addressed to whoever is
