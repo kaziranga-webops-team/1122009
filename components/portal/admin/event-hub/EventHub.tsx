@@ -14,6 +14,7 @@ import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { cn } from '@/lib/core/utils';
 import { useEventHub } from './useEventHub';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 const dateFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
@@ -101,7 +102,7 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
         <ul className="flex flex-wrap gap-x-5 gap-y-1.5 text-[0.875rem] text-ink-muted">
           <li className="inline-flex items-center gap-1.5">
             <CalendarDays className="h-4 w-4 text-ink-faint" aria-hidden />
-            <span className="nums">{dateFmt.format(new Date(event.startDateTime))}</span>
+            <span className="nums">{formatDateWith(dateFmt, event.startDateTime, 'Date not set')}</span>
           </li>
           {event.venue && (
             <li className="inline-flex min-w-0 items-center gap-1.5">

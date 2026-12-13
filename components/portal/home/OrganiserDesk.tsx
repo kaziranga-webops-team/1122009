@@ -6,6 +6,7 @@ import { ArrowRight, CalendarClock, Check, ChevronRight, FilePen, Trophy, type L
 import type { EventItem } from '@/types/portal';
 import { cn } from '@/lib/core/utils';
 import { organiserQueue, organiserSummary, type QueueKind } from '@/lib/portal/organiserQueue';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 const KIND: Record<QueueKind, { icon: LucideIcon; tone: string }> = {
   results: { icon: Trophy, tone: 'bg-accent/15 text-accent' },
@@ -146,7 +147,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
                 <li key={e.id}>
                   <Link href={`/admin/events/${e.id}`} className="group flex min-h-14 items-center gap-3 rounded-[8px] px-2 py-2.5 transition-colors hover:bg-surface-sunken">
                     <span className="grid w-11 shrink-0 text-center leading-none">
-                      <span className="text-[0.6875rem] font-semibold text-ink-muted">{dayFmt.format(new Date(e.startDateTime)).split(' ')[0].replace(',', '')}</span>
+                      <span className="text-[0.6875rem] font-semibold text-ink-muted">{formatDateWith(dayFmt, e.startDateTime, '–').split(' ')[0].replace(',', '')}</span>
                       <span className="mt-1 font-display text-[1.25rem] font-bold text-ink nums">{new Date(e.startDateTime).getDate()}</span>
                     </span>
                     <span className="min-w-0 flex-1">

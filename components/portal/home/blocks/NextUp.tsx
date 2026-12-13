@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarClock, MapPin } from 'lucide-react';
 import type { EventItem } from '@/types/portal';
 import { eventHref, timeFmt, whenLabel } from './utils';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 export const NextUp: React.FC<{
   next: EventItem | null;
@@ -30,7 +31,7 @@ export const NextUp: React.FC<{
         <p className="mt-1.5 text-[0.875rem] text-ink-muted">
           <span className="font-semibold text-ink">{whenLabel(next.startDateTime)}</span>
           {' · '}
-          {timeFmt.format(new Date(next.startDateTime))}
+          {formatDateWith(timeFmt, next.startDateTime)}
         </p>
         {next.venue && (
           <p className="mt-1 text-[0.8125rem] text-ink-muted truncate flex items-center gap-1.5">

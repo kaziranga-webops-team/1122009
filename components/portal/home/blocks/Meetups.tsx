@@ -4,6 +4,7 @@ import React from 'react';
 import { MapPin } from 'lucide-react';
 import { BlockHeader } from './BlockHeader';
 import { dayFmt } from './utils';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
 export interface MeetupCardData {
   key: string;
@@ -43,7 +44,7 @@ export const Meetups: React.FC<{ title: string; items: MeetupCardData[] }> = ({ 
             )}
             <div className="min-w-0">
               <p className="text-[0.9375rem] font-semibold text-ink truncate">{m.venue}</p>
-              <p className="text-[0.8125rem] text-ink-muted">{dayFmt.format(new Date(m.time))}</p>
+              <p className="text-[0.8125rem] text-ink-muted">{formatDateWith(dayFmt, m.time)}</p>
             </div>
           </a>
         </li>
