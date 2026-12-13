@@ -8,7 +8,7 @@ import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { DemoRoleSwitcher } from './DemoRoleSwitcher';
 import { ViewAsBanner } from './ViewAsSwitcher';
-import { CommandPalette } from './CommandPalette';
+import { CommandPalette } from '@/components/portal/layout/command-palette/CommandPalette';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
 import AnnouncementBar from '@/components/kz/AnnouncementBar';

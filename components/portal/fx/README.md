@@ -112,7 +112,7 @@ On `lg+` it shows a kolam-dot thread on the right edge. The current section's be
 Where: long pages such as event detail, admin event editor, rules, and the IITM corner.
 
 ## Command palette pieces: `CommandPalettePieces.tsx`
-These are presentational, for `components/portal/layout/CommandPalette.tsx` (owned by the shell agent; this kit does not edit it). The palette keeps its own state and keys.
+These are presentational, for `components/portal/layout/command-palette/CommandPalette.tsx` (owned by the shell agent; this kit does not edit it). The palette keeps its own state and keys.
 ```tsx
 <PaletteFrame>                                   {/* gamosa head band, soft shadow, alpana corner */}
   <PaletteSearchRow icon={<Search size={20}/>}><input ref={inputRef} className="w-full bg-transparent text-ink placeholder:text-ink-faint focus:outline-none" .../></PaletteSearchRow>

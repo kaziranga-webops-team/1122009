@@ -1,7 +1,7 @@
 'use client';
 
 /**
- * Command-palette pieces for components/portal/layout/CommandPalette.tsx
+ * Command-palette pieces for components/portal/layout/command-palette/CommandPalette.tsx
  * (owned by the shell agent). Presentational only — the palette keeps its own
  * state, filtering and keyboard handling. Swap its markup for these:
  *
