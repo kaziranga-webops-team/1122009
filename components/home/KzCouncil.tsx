@@ -3,13 +3,14 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, User } from "lucide-react";
+import { AnimatePresence } from "framer-motion";
 import { fetchCouncil, getCachedCouncil, toDirectImageUrl, type CouncilRow } from "@/lib/api";
 import { currentCouncil, personSlug, tenureOf } from "@/lib/council";
-import { AnimatePresence } from "framer-motion";
 import CouncilProfileSheet, { type ProfileSeed } from "@/components/council/CouncilProfileSheet";
 import { SectionHead } from "@/components/home/sections";
+import { CouncilCarousel } from "@/components/home/CouncilCarousel";
 
-type Member = {
+export type Member = {
   id: string;
   name: string;
   role: string;
@@ -20,13 +21,11 @@ type Member = {
 };
 
 /**
- * The homepage shows the three house-wide roles only. Regional coordinators
- * are a long list that belongs on /council, not in the middle of the home page.
- * Seats: 0 House Secretary, 1 Deputy Secretary, 2 Web Admin.
+ * Where a house-wide role sits: 0 House Secretary, 1 Deputy Secretary,
+ * 2 Web Admin, -1 anyone else. The sheet spells it "Secratary" in places;
+ * both count.
  */
-
-/** The sheet spells it "Secratary" in places; both count. */
-const rankOf = (role: string) => {
+export const rankOf = (role: string) => {
   const r = role.toLowerCase().replace(/secratary/g, "secretary");
   // "Deputy secretary" also contains "secretary": check the more specific roles first
   if (r.includes("deputy")) return 1;
@@ -35,7 +34,7 @@ const rankOf = (role: string) => {
   return -1;
 };
 
-function toMember(row: CouncilRow, i: number): Member {
+export function toMember(row: CouncilRow, i: number): Member {
   return {
     id: `council-${i}`,
     name: (row.Name || "").trim(),
@@ -47,12 +46,32 @@ function toMember(row: CouncilRow, i: number): Member {
   };
 }
 
+/**
+ * The three house-wide seats for the home page, House Secretary first. A seat
+ * not filled in yet for this year is taken from the latest year that has it,
+ * unless that person is already shown. Anyone without a poster this year
+ * gets their latest one.
+ */
+export function homeCouncil(rows: CouncilRow[]): Member[] {
+  const now = currentCouncil(rows).map(toMember);
+  const all = [...rows].sort((a, b) => tenureOf(b).localeCompare(tenureOf(a))).map(toMember);
+  const picked: Member[] = [];
+  for (const seat of [0, 1, 2]) {
+    const m =
+      now.find((x) => x.name && rankOf(x.role) === seat) ??
+      all.find((x) => x.name && rankOf(x.role) === seat && !picked.some((p) => p.name === x.name) && !now.some((p) => p.name === x.name));
+    if (m && !picked.some((p) => p.name === m.name)) {
+      picked.push({ ...m, image: m.image || all.find((x) => x.name === m.name && x.image)?.image || "" });
+    }
+  }
+  return picked;
+}
 
 /**
  * A council member as a postage stamp: their poster, name and role. The
  * whole stamp opens their profile (contact details included) in a drawer.
  */
-function FlipCard({ member, onOpen }: { member: Member; onOpen?: (m: Member) => void }) {
+export function FlipCard({ member, onOpen }: { member: Member; onOpen?: (m: Member) => void }) {
   const [broken, setBroken] = useState(false);
   const hasPhoto = Boolean(member.image) && !broken;
   const body = (
@@ -74,45 +93,29 @@ function FlipCard({ member, onOpen }: { member: Member; onOpen?: (m: Member) => 
       </span>
     </>
   );
-  const cls = "kz-focus kz-stamp group flex w-full flex-col transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-1deg]";
+  const cls = "kz-focus kz-stamp group flex w-full flex-col transition-transform duration-300 hover:-translate-y-1";
   const style = { ["--stamp-bg" as string]: "#f5e9cf" } as React.CSSProperties;
+  const label = `${member.name}, ${member.role || "Council"}: see profile`;
   // On the home page the card opens the profile drawer in place; elsewhere it links to the council page.
   return onOpen ? (
-    <button type="button" onClick={() => onOpen(member)} aria-label={`${member.name}, ${member.role || "Council"}: see profile`} className={cls} style={style}>
+    <button type="button" onClick={() => onOpen(member)} aria-label={label} className={cls} style={style}>
       {body}
     </button>
   ) : (
-    <Link href={`/council?person=${personSlug(member.name)}`} aria-label={`${member.name}, ${member.role || "Council"}: see profile`} className={cls} style={style}>
+    <Link href={`/council?person=${personSlug(member.name)}`} aria-label={label} className={cls} style={style}>
       {body}
     </Link>
   );
 }
 
-export { FlipCard, toMember };
-export type { Member };
-
 /**
- * The three house-wide seats for the home page, from the current council. A
- * seat not filled in yet for this year is taken from the latest year that has
- * it, unless that person is already shown in another seat.
+ * The three people who lead the house, on a looping carousel that always
+ * opens on the House Secretary. One card at a time keeps the page short on
+ * phones, where three posters used to stack into a long column. Everyone
+ * else is on /council.
  */
-function leaders(rows: CouncilRow[]): Member[] {
-  const now = currentCouncil(rows).map(toMember);
-  const all = [...rows].sort((a, b) => tenureOf(b).localeCompare(tenureOf(a))).map(toMember);
-  const picked: Member[] = [];
-  for (const seat of [0, 1, 2]) {
-    const m = now.find((x) => x.name && rankOf(x.role) === seat) ?? all.find((x) => x.name && rankOf(x.role) === seat && !picked.some((p) => p.name === x.name) && !now.some((p) => p.name === x.name));
-    if (m && !picked.some((p) => p.name === m.name)) {
-      // no poster this year: use their latest one from an earlier year
-      const poster = m.image || all.find((x) => x.name === m.name && x.image)?.image || "";
-      picked.push({ ...m, image: poster });
-    }
-  }
-  return picked;
-}
-
 export default function KzCouncil() {
-  const [shown, setShown] = useState<Member[]>(() => leaders(getCachedCouncil() || []));
+  const [shown, setShown] = useState<Member[]>(() => homeCouncil(getCachedCouncil() || []));
   const [seed, setSeed] = useState<ProfileSeed | null>(null);
   const open = (m: Member) =>
     setSeed({ slug: personSlug(m.name), name: m.name, role: m.role, image: m.image, tagline: m.tagline, tier: "leadership", phone: m.phone, email: m.email });
@@ -121,7 +124,7 @@ export default function KzCouncil() {
     let alive = true;
     fetchCouncil()
       .then((rows) => {
-        if (alive) setShown(leaders(rows));
+        if (alive) setShown(homeCouncil(rows));
       })
       .catch(() => {});
     return () => {
@@ -129,36 +132,32 @@ export default function KzCouncil() {
     };
   }, []);
 
+  const whole = (
+    <Link href="/council" className="kz-btn kz-focus bg-[#f6b51e] text-[#1c130c]">
+      Meet the whole council <ArrowRight size={18} />
+    </Link>
+  );
+
   return (
-    <section id="council" className="kz-font kz-jaali relative isolate overflow-hidden bg-[#0a3b2f] text-[#f5e9cf]">
+    <section id="council" className="kz-font kz-jaali relative isolate overflow-hidden bg-[#0a3b2f] pb-20 text-[#f5e9cf] md:pb-28">
       <SectionHead
         dark
         title={["Meet the people", "behind the house"]}
         intro="The students who lead the house. Tap a card to see their profile and how to reach them."
       />
 
-      {shown.length > 0 && (
-        // podium order: the Secretary in the middle and raised, the other two either side
-        <ul className="mx-auto flex max-w-[64rem] flex-col items-center gap-10 px-5 sm:flex-row sm:items-start sm:justify-center sm:gap-6 sm:px-8 md:px-12">
-          {shown.map((m) => {
-            const seat = rankOf(m.role);
-            return (
-              <li
-                key={m.id}
-                className={`w-full max-w-[18rem] ${seat === 0 ? "sm:order-2 sm:max-w-[20rem]" : seat === 1 ? "sm:order-1 sm:mt-16" : "sm:order-3 sm:mt-16"}`}
-              >
-                <FlipCard member={m} onOpen={open} />
-              </li>
-            );
-          })}
-        </ul>
+      {shown.length > 0 ? (
+        <CouncilCarousel
+          label="The house council"
+          count={shown.length}
+          name={(i) => `${shown[i].name}, ${shown[i].role || "Council"}`}
+          render={(i, centre) => <FlipCard member={shown[i]} onOpen={centre ? open : undefined} />}
+          after={whole}
+        />
+      ) : (
+        <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">{whole}</div>
       )}
 
-      <div className="flex justify-center px-5 pb-20 pt-14 md:pb-28">
-        <Link href="/council" className="kz-btn kz-focus bg-[#f6b51e] text-[#1c130c]">
-          Meet the whole council <ArrowRight size={18} />
-        </Link>
-      </div>
       <AnimatePresence>{seed && <CouncilProfileSheet seed={seed} onClose={() => setSeed(null)} />}</AnimatePresence>
     </section>
   );

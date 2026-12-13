@@ -5,13 +5,14 @@ import KzFooter from "@/components/kz/KzFooter";
 import KzEvents from "@/components/home/KzEvents";
 import KzCouncil from "@/components/home/KzCouncil";
 import KzCommunities from "@/components/home/KzCommunities";
-import { ChapterRail, ComeHome, Gatherings, PosterHero, PosterWall, TheLand, ThreeSteps } from "@/components/home/Story";
+import { ChapterRail, ComeHome, Gatherings, PosterHero, PosterWall, TheLand } from "@/components/home/Story";
+import { ThreeSteps } from "@/components/home/three-steps/ThreeSteps";
 import { useHiddenSections } from "@/lib/siteSections";
 
 /**
  * The homepage, told as a story for someone arriving for the first time:
- * the poster that says where we are, the floodplain we're named for, the
- * three steps in, what the house does, its communities and events, the
+ * the poster that says where we are, the floodplain we're named for, what
+ * the house does, the three steps in, its communities and events, the
  * people who run it, and the way home.
  */
 export default function KzHome() {
@@ -25,8 +26,8 @@ export default function KzHome() {
       <main>
         <PosterHero />
         {on("Named for a floodplain") && <TheLand />}
-        {on("Three steps into the house") && <ThreeSteps />}
         {on("What the house does") && <Gatherings />}
+        {on("Three steps into the house") && <ThreeSteps />}
         {on("Poster wall") && <PosterWall />}
         {on("Communities") && <KzCommunities />}
         {on("Lately in the house") && <KzEvents />}
