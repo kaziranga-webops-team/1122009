@@ -62,19 +62,6 @@ export function cutCorners(n = 10): string {
 export const STAMP_MASK =
   'linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat, radial-gradient(circle, #0000 1.6px, #000 1.9px) -3px -3px / 6px 6px';
 
-/** Airmail-envelope stripe in a colour. */
-export function airmailStripe(color: string): string {
-  return `repeating-linear-gradient(-45deg, ${color} 0 6px, transparent 6px 9px, ${KZ.cobalt} 9px 15px, transparent 15px 18px)`;
-}
-
-/** Faint paper grain, layered under content (works on both themes). */
-export const PAPER_GRAIN: CSSProperties = {
-  backgroundImage:
-    'radial-gradient(rgb(var(--ink) / 0.035) 1px, transparent 1.2px), radial-gradient(rgb(var(--ink) / 0.025) 1px, transparent 1.2px)',
-  backgroundSize: '7px 7px, 11px 11px',
-  backgroundPosition: '0 0, 3px 5px',
-};
-
 /* ─── Tones ──────────────────────────────────────────────────────────── */
 
 export type FxTone = 'success' | 'error' | 'warning' | 'info';

@@ -23,7 +23,7 @@ export const BrandSeal: React.FC<{ className?: string }> = ({ className = 'w-9 h
         'K'
       ) : (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src="/kaziranga-logo.svg" alt="" className="w-full h-full object-cover" onError={() => setFailed(true)} />
+        <img src="/kaziranga-logo.webp" alt="" className="w-full h-full object-cover" onError={() => setFailed(true)} />
       )}
     </span>
   );

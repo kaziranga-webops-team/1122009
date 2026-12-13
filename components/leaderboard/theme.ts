@@ -70,7 +70,3 @@ export const MEDAL = {
   2: { face: '#c9ced6', cap: '#9aa1ab', text: '#1c130c', label: 'Silver' },
   3: { face: '#9c5d14', cap: '#7a470d', text: '#f5e9cf', label: 'Bronze' },
 } as const;
-
-/** A row of temple teeth under each step's cap, as a tiny data-URI tile. */
-export const TEMPLE_TEETH =
-  "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7'%3E%3Cpath d='M0 0h12L6 7z' fill='%231c130c' fill-opacity='.22'/%3E%3C/svg%3E\")";

@@ -113,18 +113,3 @@ export const Card: React.FC<CardProps> = ({
     {children}
   </Tag>
 );
-
-export const CardHeader: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
-  className,
-  ...props
-}) => <div className={cn('px-5 pt-5 pb-3', className)} {...props} />;
-
-export const CardFooter: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
-  className,
-  ...props
-}) => (
-  <div
-    className={cn('px-5 py-4 border-t border-hairline flex items-center gap-3', className)}
-    {...props}
-  />
-);

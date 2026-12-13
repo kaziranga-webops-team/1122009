@@ -2,8 +2,7 @@
  * Portal FX kit — KokonutUI interactions dressed in Kaziranga House ornament.
  * See README.md in this folder for props, usage and where each belongs.
  *
- * Heavy / rare pieces (RegistrationReceipt, PageFlip, PullCordThemeToggle,
- * AccountCard) are NOT re-exported as values here, so importing this barrel
+ * Heavy / rare pieces (RegistrationReceipt, AccountCard) are NOT re-exported as values here, so importing this barrel
  * never pulls them in. Use the lazy wrappers from './lazy' (or next/dynamic on
  * their own files). Their types are exported below.
  */
@@ -81,6 +80,4 @@ export {
 
 /* heavy: types only (use ./lazy) */
 export type { RegistrationReceiptProps } from './registration-receipt/types';
-export type { PageFlipProps } from './PageFlip';
-export type { PullCordThemeToggleProps } from './PullCordThemeToggle';
 export type { AccountCardProps, AccountCardUser, AccountLink } from './account-card/types';

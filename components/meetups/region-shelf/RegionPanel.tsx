@@ -4,14 +4,13 @@ import { useRef } from "react";
 import { ChevronDown } from "lucide-react";
 import type { MeetupRow } from "@/lib/content/api";
 import type { Region } from "@/lib/portal/regions";
-import { joinNames } from "@/lib/council/rcs";
 import { tenureLabel } from "@/lib/council/council";
 import { REGION_THEMES, regionImage } from "@/components/portal/home/RegionArt";
 import { regionPalette } from "@/components/meetups/regionColors";
 import RegionDeck from "@/components/meetups/region-deck/RegionDeck";
 import { HINDI } from "./constants";
 import type { RcEntry } from "./types";
-import { meetupKey, regionName, regionSlug } from "./utils";
+import { joinNames, meetupKey, regionName, regionSlug } from "./utils";
 
 /**
  * One region, kept simple: its illustration as a banner with the name plate

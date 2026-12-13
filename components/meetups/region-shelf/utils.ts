@@ -12,6 +12,12 @@ export const regionOf = (m: MeetupRow): Region => toRegion(m.Region) || "Other";
 export const regionName = (r: Region) => (r === "Other" ? "Elsewhere" : r);
 export const regionSlug = (r: Region) => `region-${r.toLowerCase()}`;
 
+/** "Ranjana & Yashik", "A, B & C". */
+export function joinNames(names: string[] = []): string {
+  if (names.length <= 1) return names[0] ?? "";
+  return `${names.slice(0, -1).join(", ")} & ${names[names.length - 1]}`;
+}
+
 /**
  * Each region's RCs from the newest council that has one for it. A new
  * council often names its RCs late; until then the last ones are shown with

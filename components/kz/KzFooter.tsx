@@ -7,7 +7,6 @@ import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa
 import { SiLinktree } from "react-icons/si";
 import { JOIN_URL } from "@/components/kz/header/constants";
 import { Postmark } from "@/components/kz/Motifs";
-import { HERITAGE_CREDIT } from "@/lib/content/heritage";
 
 const INSTAGRAM = "https://www.instagram.com/kaziranga_iitm/";
 
@@ -146,7 +145,6 @@ export default function KzFooter({ ask = false, under }: { ask?: boolean; under?
       <div className="border-t border-[#f5e9cf]/12">
         <div className="mx-auto flex max-w-[90rem] flex-col gap-2 px-5 py-6 text-[0.8rem] text-[#f5e9cf]/55 sm:px-8 md:flex-row md:items-center md:justify-between md:px-12">
           <p>© {new Date().getFullYear()} Kaziranga House · IIT Madras BS degree · Built by the house web team</p>
-          <p>Historical artworks: {HERITAGE_CREDIT}</p>
         </div>
       </div>
     </footer>

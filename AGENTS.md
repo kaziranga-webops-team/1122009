@@ -72,7 +72,7 @@ lib/                      data access and helpers, by topic (see section 5)
 types/portal.ts           portal data types (EventItem, Registration, UserProfile, NotificationItem...)
 docs/design/              portal strategy, system design, image prompts
 docs/superpowers/         design specs and implementation plans, one pair per piece of work
-public/                   images (regions/, heritage/, hero/), fonts (Akasha)
+public/                   images (regions/, hero/, heritage/ = the Contributors kantha), logos, fonts (Akasha), geo/ map data
 ```
 
 ## 4. Portal structure

@@ -3,47 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Crown, Shield, Search } from 'lucide-react';
+import { Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { ROLE_LABELS } from '@/lib/portal/permissions';
 import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
 import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
-import { Badge } from '@/components/portal/ui/Badge';
 import { cn } from '@/lib/core/utils';
 import { ViewAsSwitcher } from './ViewAsSwitcher';
-
-export const roleBadge = (role?: string) => {
-  switch (role) {
-    case 'SUPER_ADMIN':
-      return (
-        <Badge tone="accent" size="sm">
-          <Crown className="w-3 h-3" aria-hidden />
-          Super Admin
-        </Badge>
-      );
-    case 'ADMIN':
-      return (
-        <Badge tone="info" size="sm">
-          <Shield className="w-3 h-3" aria-hidden />
-          Admin
-        </Badge>
-      );
-    case 'RC':
-    case 'COMMUNITY_HEAD':
-      return (
-        <Badge tone="brand" size="sm">
-          {ROLE_LABELS[role]}
-        </Badge>
-      );
-    default:
-      return (
-        <Badge tone="neutral" size="sm" className="dark:bg-white/10 dark:text-white/70 dark:border-white/15">
-          Member
-        </Badge>
-      );
-  }
-};
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({
   src,

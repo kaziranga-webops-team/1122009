@@ -11,12 +11,12 @@ Rules the whole kit follows:
 
 ```ts
 import { BellButton, SwipeTabs } from '@/components/portal/fx';
-import { LazyRegistrationReceipt, LazyPageFlip, LazyPullCordThemeToggle, LazyAccountCard } from '@/components/portal/fx/lazy';
+import { LazyRegistrationReceipt, LazyAccountCard } from '@/components/portal/fx/lazy';
 ```
 
 ## Heavy pieces: load them lazily
 
-`RegistrationReceipt`, `PageFlip`, `PullCordThemeToggle` and `AccountCard` are **not** exported as values from `index.ts`, only their types. Use the `next/dynamic` wrappers in `lazy.tsx` (`ssr: false`, with placeholders that reserve the space), or call `dynamic(() => import('@/components/portal/fx/registration-receipt/RegistrationReceipt'))` yourself.
+`RegistrationReceipt` and `AccountCard` are **not** exported as values from `index.ts`, only their types. Use the `next/dynamic` wrappers in `lazy.tsx` (`ssr: false`, with placeholders that reserve the space), or call `dynamic(() => import('@/components/portal/fx/registration-receipt/RegistrationReceipt'))` yourself.
 
 ---
 
@@ -54,19 +54,10 @@ Where: the event registration success, which replaces the success toast or modal
 A ticket-shaped confirm control. You tear the stub off to the right, by dragging, clicking or pressing Enter. Use it for deliberate but non-destructive confirmations such as "Withdraw registration" or "Submit final entry".
 `useTear({ axis, distance, disabled, onTorn })` gives `{ progress (MotionValue), tearing, torn, tear(), reset(), bind }`. `raggedEdge(side)` returns a torn-edge `clip-path`.
 
-## `PullCordThemeToggle` (lazy)
-`{ cordLength?=34, className? }`. A brass bell-pull with a silk tassel and a clay diya, hanging from the top bar. Pull it down and release past 26px to toggle; a click, Enter or Space gives it a tug. The diya is lit in dark mode. It uses the same mechanism as `layout/ThemeToggle.tsx`: the `dark` class on `<html>`, `THEME_STORAGE_KEY`, a view transition, and a MutationObserver that keeps it in sync with the command palette. It has `aria-pressed` and a 44px target.
-Where: the top bar, in place of `ThemeToggle` on `sm+`. Position it so the cord starts at the bar's top edge, e.g. `absolute top-0 right-28`. On phones keep the plain `ThemeToggle`.
-
 ## `SwipeTabs`
 `{ items: { id, label, icon?, badge?, disabled? }[], value, onChange, panels?: Record<id, ReactNode>, renderPanel?(id), label?, fill?, className?, panelClassName? }`
 A hand-painted signboard: an ink border, a dashed brass pinstripe, and a red brush-stroke indicator that slides with `layoutId`. Badges are tiny postage stamps. The tabs are a proper `tablist` with roving tabindex: arrow keys, Home and End. Swiping sideways on the board or the panel moves to the next or previous tab. Panels slide in from the side you swiped towards.
 Where: My events (Upcoming / Past / Teams), the admin event editor sections, results tabs.
-
-## `PageFlip` (lazy)
-`{ pages: ReactNode[], page?, defaultPage?, onPageChange?, blessing?='॥ शुभ लाभ ॥' (null hides), label?, pageClassName?='min-h-[22rem]', className? }`
-A bahi-khata ledger: red cloth binding with a tied marigold cord, cream pages with red double margin rules, and the blessing at the head of page 1. Pages turn around the spine in 3D. You can turn them with the brass buttons, by swiping, or with ← → while it has focus.
-Where: event rules or handbook, a "house diary" or announcements archive, onboarding pages.
 
 ## `AccountCard` (lazy, `account-card/`)
 `{ user: { name, email?, role, region?, rcRegion?, level?, programme?, createdAt?, avatarUrl?, uid? }, flippable?=true, tilt?=true, links?: { label, href?, onClick?, icon?, danger? }[], footer?, signature?=true, className? }`

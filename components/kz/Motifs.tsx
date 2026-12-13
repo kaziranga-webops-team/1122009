@@ -1,7 +1,4 @@
-import Link from "next/link";
 import type { CSSProperties, ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
-import { HERITAGE_CREDIT, type Heritage } from "@/lib/content/heritage";
 
 /** Gamosa weave band — opens a chapter. */
 export function Gamosa({ thin = false, dark = false, className = "" }: { thin?: boolean; dark?: boolean; className?: string }) {
@@ -123,56 +120,3 @@ export function ChapterTitle({
   );
 }
 
-/** Painted arrow planks — each one a real link, like a hill-town signpost. */
-export function Signboards({
-  items,
-  className = "",
-}: {
-  items: { label: string; href: string; bg: string; ink: string; tilt?: number; external?: boolean }[];
-  className?: string;
-}) {
-  return (
-    <ul className={`flex flex-col items-start gap-2.5 ${className}`}>
-      {items.map((s, i) => {
-        const body = (
-          <span
-            className={`kz-signboard group flex items-center gap-3 py-2.5 pl-4 pr-9 font-[family-name:var(--kz-f-sign)] text-[0.82rem] uppercase tracking-[0.12em] shadow-[0_8px_16px_-10px_rgba(0,0,0,0.6)] transition-transform duration-300 hover:translate-x-1.5 ${
-              i % 2 ? "kz-signboard--left pl-9 pr-4" : ""
-            }`}
-            style={{ background: s.bg, color: s.ink, rotate: `${s.tilt ?? 0}deg` }}
-          >
-            {s.label}
-            <ArrowRight size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
-          </span>
-        );
-        return (
-          <li key={s.label}>
-            {s.external ? (
-              <a href={s.href} target="_blank" rel="noopener noreferrer" className="kz-focus block">
-                {body}
-              </a>
-            ) : (
-              <Link href={s.href} className="kz-focus block">
-                {body}
-              </Link>
-            )}
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
-
-/** A small museum label under a historical picture: what it is, and where it's from. */
-export function MuseumLabel({ art, dark = false, className = "" }: { art: Heritage; dark?: boolean; className?: string }) {
-  return (
-    <p className={`font-[family-name:var(--kz-f-sign)] text-[0.68rem] uppercase leading-snug tracking-[0.08em] ${dark ? "text-[#f5e9cf]/70" : "text-[#5e4a35]"} ${className}`}>
-      <a href={art.source} target="_blank" rel="noopener noreferrer" className="underline-offset-2 hover:underline">
-        {art.title}
-      </a>
-      <span aria-hidden="true"> · </span>
-      {art.where}, {art.made}
-      <span className="sr-only"> ({HERITAGE_CREDIT})</span>
-    </p>
-  );
-}

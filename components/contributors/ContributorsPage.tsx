@@ -8,7 +8,6 @@ import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import { loadFeed } from "@/lib/core/feeds";
 import { tenureLabel } from "@/lib/council/council";
-import { HERITAGE, HERITAGE_CREDIT } from "@/lib/content/heritage";
 import type { Contributor } from "@/lib/portal/contributors";
 
 /*
@@ -21,6 +20,17 @@ import type { Contributor } from "@/lib/portal/contributors";
  * stitched together by hand, often by many people, which is what this page
  * is about. No drawn ornament: the art is the real thing.
  */
+
+/** The quilt beside "Many hands, one quilt" (public domain, CC0). */
+const KANTHA = {
+  src: "/images/heritage/kantha-east-bengal.webp",
+  title: "Kantha (ceremonial quilt)",
+  made: "1800s",
+  where: "East Bengal",
+  alt: "An embroidered quilt crowded with lotus wheels, paisleys, birds and animals in red, indigo and gold thread",
+  source: "https://www.clevelandart.org/art/1960.274",
+  credit: "Cleveland Museum of Art, Open Access (CC0)",
+};
 
 /** Initials sit on these when there is no photo, in turn. */
 const GROUNDS = ["#c8102e", "#2343b8", "#9c5d14", "#e2387a", "#1c130c", "#f08a24"];
@@ -67,7 +77,6 @@ export default function ContributorsPage() {
   }, [list]);
 
   const empty = list !== null && list.length === 0;
-  const kantha = HERITAGE.kantha;
   let n = 0;
 
   return (
@@ -124,12 +133,12 @@ export default function ContributorsPage() {
             <figure>
               <div className="bg-[#fffaf0] p-3 shadow-[0_18px_40px_-24px_rgba(28,19,12,0.55)] sm:p-4">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={kantha.src} alt={kantha.alt} width={1000} height={646} loading="lazy" className="block h-auto w-full" />
+                <img src={KANTHA.src} alt={KANTHA.alt} width={1000} height={646} loading="lazy" className="block h-auto w-full" />
               </div>
               <figcaption className="mt-3 text-[0.88rem] leading-snug text-[#5e4a35]">
-                {kantha.title}, {kantha.where}, {kantha.made}.{" "}
-                <a href={kantha.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#1c130c]">
-                  {HERITAGE_CREDIT}
+                {KANTHA.title}, {KANTHA.where}, {KANTHA.made}.{" "}
+                <a href={KANTHA.source} target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[#1c130c]">
+                  {KANTHA.credit}
                 </a>
               </figcaption>
             </figure>

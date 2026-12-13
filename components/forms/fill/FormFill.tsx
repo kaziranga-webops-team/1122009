@@ -104,7 +104,7 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
       <header className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5 sm:px-8">
         <Link href="/" className="inline-flex items-center gap-2 text-[0.9375rem] text-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/kaziranga-logo.svg" alt="" className="h-8 w-8 rounded-full ring-1 ring-hairline-strong" />
+          <img src="/kaziranga-logo.webp" alt="" className="h-8 w-8 rounded-full ring-1 ring-hairline-strong" />
           <span className="kz-serif">Kaziranga House</span>
         </Link>
         {opened?.manager && form && (

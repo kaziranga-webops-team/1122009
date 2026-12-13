@@ -51,7 +51,3 @@ export function rankForYou(events: EventItem[], favourites: Category[]): EventIt
   const closes = (e: EventItem) => new Date(e.registrationDeadline || e.startDateTime).getTime() || Infinity;
   return [...events].sort((a, b) => score(a) - score(b) || closes(a) - closes(b));
 }
-
-/** Is this event in one of the member's favourite categories? */
-export const isForYou = (e: EventItem, favourites: Category[]) =>
-  favourites.length > 0 && categoriesOf(e).some((c) => favourites.includes(c));

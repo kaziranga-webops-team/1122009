@@ -14,16 +14,6 @@ import React from 'react';
 
 export const LazyRegistrationReceipt = dynamic(() => import('./registration-receipt/RegistrationReceipt'), { ssr: false });
 
-export const LazyPageFlip = dynamic(() => import('./PageFlip'), {
-  ssr: false,
-  loading: () => <div aria-hidden="true" className="min-h-[22rem] w-full rounded-[6px] bg-surface-sunken" />,
-});
-
-export const LazyPullCordThemeToggle = dynamic(() => import('./PullCordThemeToggle'), {
-  ssr: false,
-  loading: () => <span aria-hidden="true" className="inline-block h-11 w-11" />,
-});
-
 export const LazyAccountCard = dynamic(() => import('./account-card/AccountCard'), {
   ssr: false,
   loading: () => <div aria-hidden="true" className="aspect-[1.58] w-full max-w-[22rem] rounded-[10px] bg-surface-sunken" />,

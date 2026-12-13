@@ -30,7 +30,7 @@ export const KazirangaLogo: React.FC<KazirangaLogoProps> = ({
   variant = 'full',
   size = 'md',
   textVariant = 'auto',
-  logoSrc = '/kaziranga-logo.svg',
+  logoSrc = '/kaziranga-logo.webp',
   className,
 }) => {
   const [imgError, setImgError] = useState(false);

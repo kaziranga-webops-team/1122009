@@ -2,12 +2,9 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Instagram, Linkedin, Youtube } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
-import { SOCIAL_LINKS, isNavItemActive, type NavSection } from './navConfig';
+import { isNavItemActive, type NavSection } from './navConfig';
 import { useNotifications } from '@/context/NotificationContext';
-
-const SOCIAL_ICONS = { Instagram, LinkedIn: Linkedin, YouTube: Youtube } as const;
 
 export const NavLink: React.FC<{
   href: string;
@@ -98,26 +95,3 @@ export const NavSectionBlock: React.FC<{
     </div>
   );
 };
-
-export const SocialRow: React.FC<{ className?: string }> = ({ className }) => (
-  <div className={cn('flex items-center gap-1.5', className)}>
-    {SOCIAL_LINKS.map((social) => {
-      const Icon = SOCIAL_ICONS[social.label as keyof typeof SOCIAL_ICONS];
-      return (
-        <a
-          key={social.label}
-          href={social.href}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={`Kaziranga House on ${social.label}`}
-          className={cn(
-            'p-2 rounded-lg text-ink-faint hover:text-ink hover:bg-surface-sunken dark:text-white/40 dark:hover:text-white dark:hover:bg-white/10 transition-colors',
-            social.hover
-          )}
-        >
-          <Icon className="w-4 h-4" />
-        </a>
-      );
-    })}
-  </div>
-);

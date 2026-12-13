@@ -4,7 +4,6 @@ import Link from "next/link";
 import { ArrowRight, ArrowUpRight, CalendarDays, Landmark, Users } from "lucide-react";
 import PageHero from "@/components/kz/PageHero";
 import { useStudyLinks } from "@/components/study/hub/parts";
-import { HERITAGE, type Heritage } from "@/lib/content/heritage";
 import { GRADING_DOCUMENTS, PROGRAMMES, STUDENT_HANDBOOKS, STUDY_CIRCLE, getHubHref, getHubItem, withLiveLinks } from "@/lib/study/hub";
 import { useIitmLinks } from "@/lib/study/iitm";
 import { useSiteImageState } from "@/lib/content/siteImages";
@@ -14,11 +13,11 @@ import AcademicCalendar from "@/components/study/hub/AcademicCalendar";
 import ReportLink from "@/components/study/ReportLink";
 
 /** The four things students come to the Study zone for. */
-const DOORS: { slot: string; slug: string; title: string; line: string; art: Heritage; ground: string; ink: string; offset: string }[] = [
-  { slot: "Study zone · Notes", slug: "notes", title: "Notes", line: "Notes, cheat sheets and past papers by subject.", art: HERITAGE.hoopoe, ground: "#f6b51e", ink: "#1c130c", offset: "#e2387a" },
-  { slot: "Study zone · Revision sessions", slug: "revision-sessions", title: "Revision sessions", line: "Live revision before exams, and every recording.", art: HERITAGE.waqwaq, ground: "#0f5e48", ink: "#f6b51e", offset: "#1c130c" },
-  { slot: "Study zone · YouTube channels", slug: "youtube-channels", title: "YouTube channels", line: "The YouTube channel for each course.", art: HERITAGE.parrot, ground: "#2343b8", ink: "#f6b51e", offset: "#e2387a" },
-  { slot: "Study zone · GPA calculator", slug: "grade-calculator", title: "GPA calculator", line: "Your term GPA and updated CGPA.", art: HERITAGE.elephant, ground: "#c8102e", ink: "#f5e9cf", offset: "#1c130c" },
+const DOORS: { slot: string; slug: string; title: string; line: string; ground: string; ink: string; offset: string }[] = [
+  { slot: "Study zone · Notes", slug: "notes", title: "Notes", line: "Notes, cheat sheets and past papers by subject.", ground: "#f6b51e", ink: "#1c130c", offset: "#e2387a" },
+  { slot: "Study zone · Revision sessions", slug: "revision-sessions", title: "Revision sessions", line: "Live revision before exams, and every recording.", ground: "#0f5e48", ink: "#f6b51e", offset: "#1c130c" },
+  { slot: "Study zone · YouTube channels", slug: "youtube-channels", title: "YouTube channels", line: "The YouTube channel for each course.", ground: "#2343b8", ink: "#f6b51e", offset: "#e2387a" },
+  { slot: "Study zone · GPA calculator", slug: "grade-calculator", title: "GPA calculator", line: "Your term GPA and updated CGPA.", ground: "#c8102e", ink: "#f5e9cf", offset: "#1c130c" },
 ];
 
 function Door({ d }: { d: (typeof DOORS)[number] }) {

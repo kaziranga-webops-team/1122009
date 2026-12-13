@@ -199,10 +199,6 @@ function workSection(role?: UserRole): NavSection | null {
   return { id: 'work', label: 'Organise', items };
 }
 
-/** The People screens (kept for older imports). */
-export const HOUSE_ITEMS: NavItem[] = SUPER_ADMIN_HUBS[2].tabs;
-
-
 /**
  * The sections a role sees, grouped by what the person is there to do rather
  * than by which part of the codebase a screen lives in. Profile and
@@ -214,21 +210,3 @@ export function getNavSections(role?: UserRole): NavSection[] {
   if (work) sections.push(work);
   return sections;
 }
-
-export const SOCIAL_LINKS = [
-  {
-    label: 'Instagram',
-    href: 'https://www.instagram.com/kaziranga_iitm/',
-    hover: 'hover:text-pink-400',
-  },
-  {
-    label: 'LinkedIn',
-    href: 'https://www.linkedin.com/company/kaziranga-iitm/posts/?feedView=all',
-    hover: 'hover:text-sky-400',
-  },
-  {
-    label: 'YouTube',
-    href: 'https://www.youtube.com/@KazirangaHouse',
-    hover: 'hover:text-red-400',
-  },
-] as const;

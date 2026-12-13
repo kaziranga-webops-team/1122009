@@ -132,10 +132,6 @@ const TILES: Record<string, Tile> = {
   },
 };
 
-export function hasMotif(slug: string) {
-  return slug in TILES;
-}
-
 export default function CommunityMotif({ slug, className = "", style }: { slug: string; className?: string; style?: CSSProperties }) {
   const t = TILES[slug];
   if (!t) return null;

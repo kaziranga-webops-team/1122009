@@ -3,7 +3,6 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { HERITAGE, type Heritage } from "@/lib/content/heritage";
 import { useSiteImages } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { SOFT } from "@/components/home/story/constants";
@@ -18,11 +17,11 @@ function FillWord({ word, progress, range }: { word: string; progress: MotionVal
   return <motion.span style={{ opacity }}>{word} </motion.span>;
 }
 
-const VALUES: { slot: string; art: Heritage; title: string; text: string; tilt: number; offset: string; ground: string }[] = [
-  { slot: "Home · About · A vibrant community", art: HERITAGE.kantha, title: "A vibrant community", text: "Students from every corner of India, in one house, looking out for each other online and off.", tilt: -2, offset: "lg:mt-0", ground: "#c8102e" },
-  { slot: "Home · About · Social gatherings", art: HERITAGE.kamarupa, title: "Social gatherings", text: "Meetups in cities across India, so the people from your group chats become people you have met.", tilt: 1.5, offset: "lg:mt-24", ground: "#2343b8" },
-  { slot: "Home · About · Competitions", art: HERITAGE.elephant, title: "Competitions", text: "Aarohan's cultural, technical and e-sports events, where the house competes as one team.", tilt: -1, offset: "lg:mt-8", ground: "#f6b51e" },
-  { slot: "Home · About · Personal growth", art: HERITAGE.hoopoe, title: "Personal growth", text: "Guest sessions, revision sessions and the chance to lead a team or run an event.", tilt: 2, offset: "lg:mt-32", ground: "#0f5e48" },
+const VALUES: { slot: string; title: string; text: string; tilt: number; offset: string; ground: string }[] = [
+  { slot: "Home · About · A vibrant community", title: "A vibrant community", text: "Students from every corner of India, in one house, looking out for each other online and off.", tilt: -2, offset: "lg:mt-0", ground: "#c8102e" },
+  { slot: "Home · About · Social gatherings", title: "Social gatherings", text: "Meetups in cities across India, so the people from your group chats become people you have met.", tilt: 1.5, offset: "lg:mt-24", ground: "#2343b8" },
+  { slot: "Home · About · Competitions", title: "Competitions", text: "Aarohan's cultural, technical and e-sports events, where the house competes as one team.", tilt: -1, offset: "lg:mt-8", ground: "#f6b51e" },
+  { slot: "Home · About · Personal growth", title: "Personal growth", text: "Guest sessions, revision sessions and the chance to lead a team or run an event.", tilt: 2, offset: "lg:mt-32", ground: "#0f5e48" },
 ];
 
 export function TheLand() {
@@ -66,7 +65,7 @@ export function TheLand() {
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={images[v.slot] ? cdnImage(images[v.slot].url, 700) : "/images/hero/kaziranga-day-1200.webp"}
-                    alt={images[v.slot] ? images[v.slot].alt : v.art.alt}
+                    alt={images[v.slot]?.alt ?? ""}
                     loading="lazy"
                     className="aspect-[4/5] w-full object-cover object-top"
                   />
