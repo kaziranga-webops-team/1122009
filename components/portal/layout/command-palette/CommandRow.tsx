@@ -38,7 +38,8 @@ export function CommandRow({ cmd, isSelected, onHover }: CommandRowProps) {
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
+      {/* Phones: the name comes first; the hint and group show from tablets up. */}
+      <div className="hidden sm:flex items-center gap-2 shrink-0">
         {cmd.hint && (
           <span
             className={cn(

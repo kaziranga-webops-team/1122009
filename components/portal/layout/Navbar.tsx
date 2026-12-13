@@ -3,13 +3,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
 import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
 import { cn } from '@/lib/core/utils';
 import { ViewAsSwitcher } from './ViewAsSwitcher';
+import { InlineSearch } from './command-palette/InlineSearch';
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({
   src,
@@ -43,8 +43,6 @@ export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const { user } = useAuth();
 
-  const openSearch = () => window.dispatchEvent(new CustomEvent('open-command-palette'));
-
   if (pathname === '/login' || !user) return null;
 
   return (
@@ -56,27 +54,9 @@ export const Navbar: React.FC = () => {
       </Link>
 
       {/* The brand lives in the sidebar, so the bar opens on the one thing
-          people reach for most: a search bar you can see, on phones too
-          (it used to be an icon there), like a payments app's. */}
-      <button
-        type="button"
-        onClick={openSearch}
-        title="Search or jump to (⌘K)"
-        aria-label="Search or jump to"
-        className="flex flex-1 min-w-0 sm:max-w-[420px] items-center gap-2.5 h-10 pl-3.5 pr-1.5
-          rounded-full bg-surface-raised border border-hairline text-ink-muted
-          hover:border-hairline-strong transition-colors text-left"
-      >
-        <Search className="w-4 h-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate text-[0.875rem]">
-          <span className="sm:hidden">Search</span>
-          <span className="hidden sm:inline">Search events, people, pages…</span>
-        </span>
-        <kbd className="hidden sm:inline-flex items-center px-2 py-[3px] rounded-full text-[0.75rem] font-bold
-          font-[inherit] bg-surface border border-hairline">
-          ⌘K
-        </kbd>
-      </button>
+          people reach for most: search, typed right here, with the results
+          dropping down under it (no pop-up over the page). */}
+      <InlineSearch />
 
       <div className="flex shrink-0 items-center gap-1 ml-auto">
         <ViewAsSwitcher />

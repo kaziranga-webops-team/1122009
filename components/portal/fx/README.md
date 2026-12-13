@@ -64,7 +64,7 @@ Where: My events (Upcoming / Past / Teams), the admin event editor sections, res
 This is the Kaziranga House member pass. The front is forest green with a mekhela band and jaali. It shows the initials (or the photo) in a brass jharokha window, the name in Yatra One, a role rubber stamp (`ROLE_STAMP`), and the region, level and member-since date, plus a KH-number. The back is cream paper with a QR-style grid, email, programme, an "if found" line, and a faint rangoli. The card tilts towards the mouse and flips on click, Enter or Space. A "Flip pass" button sits under it. `links` renders an account menu under the pass, which gives the profile-dropdown pattern.
 Where: the profile page hero, and the avatar menu popover (`links`: Profile, Settings, Sign out). Because it carries the signature shadow, it should be the one featured item on that screen.
 
-## Buttons: `buttons/`, `BellButton.tsx`, `CommandButton.tsx`
+## Buttons: `buttons/`, `BellButton.tsx`
 These are painted signboards with cut corners, Akasha capitals and an inner pinstripe. Tones: `red | forest | ink | marigold`.
 
 | Export | Props | Where |
@@ -75,28 +75,11 @@ These are painted signboards with cut corners, Akasha capitals and an inner pins
 | `UndoButton` | `onUndo, onExpire?, duration?=5000, label?, message?` | After optimistic deletes. A kolam ring of 12 dots counts down; the countdown pauses on hover or focus. |
 | `ParticleButton` | button props + `tone?, icon?, petals?=true, signature?, size?: 'md'\|'lg'` | The **Register** CTA, with a marigold petal burst. Pass `signature` on the one primary CTA of the screen (Von Restorff). |
 | `BellButton` (forwardRef) | `count?, active?, label?, size?` + button props | The top bar bell. It rings when `count` rises, and the count sits on a red lac seal. |
-| `CommandButton` | `label?, compact?` | The top bar search. It dispatches `window` `'open-command-palette'` (AppShell already listens) and shows ⌘K or Ctrl K keycaps. `compact` gives a 44px icon button for phones. `openCommandPalette()` is exported too. |
 
 ## `ScrollIndex`
 `{ sections: { id, label }[], offset?=96, mobileThread?=true, label?, className? }`
 On `lg+` it shows a kolam-dot thread on the right edge. The current section's bead blooms into a marigold; hovering or focusing the rail shows every label, and clicking a bead jumps to that section. Below `lg` it shows a thin gamosa-red reading-progress thread under the top bar. It uses a passive scroll listener throttled with rAF.
 Where: long pages such as event detail, admin event editor, rules, and the IITM corner.
-
-## Command palette pieces: `CommandPalettePieces.tsx`
-These are presentational, for `components/portal/layout/command-palette/CommandPalette.tsx` (owned by the shell agent; this kit does not edit it). The palette keeps its own state and keys.
-```tsx
-<PaletteFrame>                                   {/* gamosa head band, soft shadow, alpana corner */}
-  <PaletteSearchRow icon={<Search size={20}/>}><input ref={inputRef} className="w-full bg-transparent text-ink placeholder:text-ink-faint focus:outline-none" .../></PaletteSearchRow>
-  <PaletteList ref={listRef}>
-    <PaletteSectionHeader>Navigation</PaletteSectionHeader>
-    <PaletteResultRow selected={i===sel} icon={<Icon className="h-4 w-4"/>} label={cmd.label} hint={cmd.hint} category={cmd.category}
-      onClick={cmd.onSelect} onMouseEnter={() => setSel(i)} />
-    <PaletteEmpty query={query} />                {/* rhino + "Nothing on this line" */}
-  </PaletteList>
-  <PaletteFooter />                              {/* ↑↓ navigate · ↵ select · esc close */}
-</PaletteFrame>
-```
-The kit also exports `Keycap`, `KeyCombo` and `useModKey()` ('⌘' or 'Ctrl'). The selected row is a solid gamosa-red ground with a marigold tick and no transition, so keyboard movement feels instant (Doherty threshold).
 
 ## Ornament: `ornament/` and shared helpers: `shared.tsx`
 One file per piece in `ornament/`: `WeaveBand { kind: 'gamosa'|'mekhela'|'truck', thickness, vertical }` and `weaveStyle()` (`WeaveBand.tsx`), `AlpanaCorner { corner, size }`, `RangoliMedallion { size, petals, mono, spin }`, `JaaliOverlay { opacity, size, dots }`, `JharokhaFrame { size, children }`, `KolamRule`, `Diya { lit }`, `Tassel`, `PaperBurst { burstKey, petals, count, spread }`, `Rivets`. `BUTTON_TONE` and the weave tiles are in `ornament/constants.ts`; `svgUrl()` is in `ornament/utils.ts`.
