@@ -5,7 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { JOIN_URL } from "@/components/kz/header/constants";
 import { ChapterTitle, Gamosa } from "@/components/kz/Motifs";
-import { useSiteImages } from "@/lib/content/siteImages";
+import { useSiteImageState } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { INSTAGRAM, YOUTUBE } from "@/components/home/story/constants";
 
@@ -18,20 +18,26 @@ const WAYS = [
 ];
 
 export function ComeHome() {
-  const pic = useSiteImages()["Home · Join the house"];
+  const { images, ready } = useSiteImageState();
+  const pic = images["Home · Join the house"];
   return (
     <section id="join" className="kz-font relative scroll-mt-[var(--kz-header-h)] overflow-hidden bg-[#1c130c] text-[#f5e9cf]">
       <Gamosa dark />
       <div className="mx-auto grid max-w-[90rem] items-center gap-14 px-5 py-20 sm:px-8 md:px-12 md:py-28 lg:grid-cols-[1fr_1.1fr]">
         <figure>
           <div className="kz-folio--dark kz-folio overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={pic ? cdnImage(pic.url, 1200) : "/images/regions/kolkata-1200.webp"}
-              alt={pic ? pic.alt : "An illustration of Howrah Bridge, Kolkata"}
-              loading="lazy"
-              className="aspect-[1.55] w-full object-cover"
-            />
+            {/* Howrah Bridge only once we know nothing was uploaded, so it never flashes first. */}
+            {ready ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={pic ? cdnImage(pic.url, 1200) : "/images/regions/kolkata-1200.webp"}
+                alt={pic ? pic.alt : "An illustration of Howrah Bridge, Kolkata"}
+                loading="lazy"
+                className="kz-fade-in aspect-[1.55] w-full object-cover"
+              />
+            ) : (
+              <span aria-hidden="true" className="block aspect-[1.55] w-full bg-white/5" />
+            )}
           </div>
         </figure>
 

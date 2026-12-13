@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { useSiteImages } from "@/lib/content/siteImages";
+import { useSiteImageState } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { SOFT } from "@/components/home/story/constants";
 
@@ -25,7 +25,7 @@ const VALUES: { slot: string; title: string; text: string; tilt: number; offset:
 ];
 
 export function TheLand() {
-  const images = useSiteImages();
+  const { images, ready } = useSiteImageState();
   const textRef = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress: fill } = useScroll({ target: textRef, offset: ["start 0.85", "end 0.5"] });
@@ -62,13 +62,18 @@ export function TheLand() {
             >
               <figure className="w-24 shrink-0 sm:w-auto" style={{ rotate: `${v.tilt}deg` }}>
                 <div className="kz-folio overflow-hidden bg-[#f5e9cf]">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={images[v.slot] ? cdnImage(images[v.slot].url, 700) : "/images/hero/kaziranga-day-1200.webp"}
-                    alt={images[v.slot]?.alt ?? ""}
-                    loading="lazy"
-                    className="aspect-[4/5] w-full object-cover object-top"
-                  />
+                  {/* The uploaded picture only; the frame stays plain until it arrives. */}
+                  {ready && images[v.slot] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cdnImage(images[v.slot].url, 700)}
+                      alt={images[v.slot].alt ?? ""}
+                      loading="lazy"
+                      className="kz-fade-in aspect-[4/5] w-full object-cover object-top"
+                    />
+                  ) : (
+                    <span aria-hidden="true" className="block aspect-[4/5] w-full bg-[#ebd9b2]" />
+                  )}
                 </div>
               </figure>
               <div className="min-w-0">
@@ -78,7 +83,6 @@ export function TheLand() {
                   </span>
                 </h3>
                 <p className="kz-body mt-1.5 text-[#4a3a29] sm:mt-2">{v.text}</p>
-                {/* The credit belongs to the original artwork, not to an uploaded picture. */}
               </div>
             </motion.li>
           ))}
