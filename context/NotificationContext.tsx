@@ -3,9 +3,9 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import { NotificationItem } from '@/types/portal';
 import { useAuth } from './AuthContext';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { markNotificationRead, watchNotifications } from '@/lib/portal/db/people';
 import { sendNotice } from '@/lib/portal/portalApi';
-import { collection, query, where, onSnapshot, updateDoc, doc } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 
 interface NotificationContextType {
@@ -65,7 +65,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const unsubscribe = mockStore.subscribe(loadMockNotifs);
       return () => unsubscribe();
     } else {
-      // Real-time Firestore Listener
+      // Live notifications
       let userNotifs: NotificationItem[] = [];
       let globalNotifs: NotificationItem[] = [];
       let adminNotifs: NotificationItem[] = [];
@@ -97,61 +97,30 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         setNotifications(sorted);
       };
 
-      // 1. Direct User Notifications (Role changes, registrations, etc.)
-      const unsubUser = onSnapshot(
-        query(collection(db, 'notifications'), where('userId', 'in', [user.uid, user.email])),
-        (snapshot) => {
-          userNotifs = [];
-          snapshot.forEach((docSnap) => {
-            userNotifs.push({ id: docSnap.id, ...docSnap.data() } as NotificationItem);
-          });
+      // One live feed of everything this person may see (row level
+      // security filters it), split into the three kinds the bell shows.
+      const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
+      const myEmail = (user.email || '').toLowerCase();
+      const stopWatching = watchNotifications(
+        (all) => {
+          userNotifs = all.filter((n) => n.userId === user.uid || n.userId === myEmail);
+          // House-wide notices are for what is happening now: skip old ones,
+          // and the "event removed" notices that used to go to everyone.
+          globalNotifs = all.filter(
+            (n) =>
+              n.userId === 'GLOBAL' &&
+              !/event removed/i.test(n.title || '') &&
+              new Date(n.createdAt).getTime() >= monthAgo
+          );
+          adminNotifs = user.role === 'SUPER_ADMIN' ? all.filter((n) => n.userId === 'SUPER_ADMIN') : [];
           publishNotifications();
         },
         (error) => {
-          console.debug('User notification snapshot notice:', error?.message || error);
+          console.debug('Notification feed notice:', error?.message || error);
         }
       );
 
-      // 2. Global Announcements
-      const unsubGlobal = onSnapshot(
-        query(collection(db, 'notifications'), where('userId', '==', 'GLOBAL')),
-        (snapshot) => {
-          globalNotifs = [];
-          const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
-          snapshot.forEach((docSnap) => {
-            const n = { id: docSnap.id, ...docSnap.data() } as NotificationItem;
-            // House-wide notices are for what is happening now: skip old ones,
-            // and the "event removed" notices that used to go to everyone.
-            if (/event removed/i.test(n.title || '')) return;
-            if (new Date(n.createdAt).getTime() < monthAgo) return;
-            globalNotifs.push(n);
-          });
-          publishNotifications();
-        },
-        (error) => {
-          console.debug('Global notification snapshot notice:', error?.message || error);
-        }
-      );
-
-      // 3. Super Admin Notifications
-      const unsubAdmin =
-        user.role === 'SUPER_ADMIN'
-          ? onSnapshot(
-              query(collection(db, 'notifications'), where('userId', '==', 'SUPER_ADMIN')),
-              (snapshot) => {
-                adminNotifs = [];
-                snapshot.forEach((docSnap) => {
-                  adminNotifs.push({ id: docSnap.id, ...docSnap.data() } as NotificationItem);
-                });
-                publishNotifications();
-              },
-              (error) => {
-                console.debug('Admin notification snapshot notice:', error?.message || error);
-              }
-            )
-          : undefined;
-
-      // 4. Active Deadline Alerts (Firestore mode)
+      // Deadline alerts
       // The server writes "closing soon" notices; it skips any already sent.
       try {
         if (!sessionStorage.getItem('kz-deadlines-checked')) {
@@ -162,11 +131,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         sendNotice({ kind: 'DEADLINES' });
       }
 
-      return () => {
-        unsubUser();
-        unsubGlobal();
-        unsubAdmin?.();
-      };
+      return () => stopWatching();
     }
   }, [user]);
 
@@ -191,8 +156,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       }
 
       // 2. User direct personal notification
-      const docRef = doc(db, 'notifications', id);
-      await updateDoc(docRef, { read: true });
+      await markNotificationRead(id);
       setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     } catch (err) {
       console.error('Error marking notification read:', err);
@@ -217,7 +181,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
           globalIdsToMark.push(n.id);
         } else {
           personalNotifUpdates.push(
-            updateDoc(doc(db, 'notifications', n.id), { read: true }).catch((err) => {
+            markNotificationRead(n.id).catch((err) => {
               console.warn('Could not mark personal notification read:', n.id, err);
             })
           );

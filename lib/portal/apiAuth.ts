@@ -1,13 +1,13 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Server-side identity for the admin API.
 //
-// The browser sends a Firebase ID token; this verifies it and reads the role
-// off the user's own Firestore document. The role never comes from the request
-// — a client could claim any role it liked — so the token proves who you are
-// and Firestore says what you may do.
+// The browser sends its Supabase access token; this verifies it with Supabase
+// Auth and reads the role off the member's own profile row. The role never
+// comes from the request (a client could claim any role it liked), so the
+// token proves who you are and the profile says what you may do.
 // ─────────────────────────────────────────────────────────────────────────────
 import { NextResponse } from 'next/server';
-import { adminAuth, adminDb, adminLoadError } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { effectiveScope, VIEW_AS_COMMUNITY_HEADER, VIEW_AS_HEADER } from '@/lib/portal/roles';
 import type { UserRole } from '@/types/portal';
 
@@ -42,40 +42,35 @@ export class ApiError extends Error {
 
 /**
  * Resolves the caller, or throws an ApiError the route can turn into a response.
- * Throws 503 when the Admin SDK has no credentials — that is a deployment
+ * Throws 503 when the server has no Supabase secret key: that is a deployment
  * problem, not an authorisation one, and saying so saves a lot of guessing.
  */
 export async function requireUser(req: Request): Promise<AuthedUser> {
-  if (!adminAuth || !adminDb) {
-    throw new ApiError(
-      503,
-      adminLoadError || 'Server is not configured for admin actions. Set FIREBASE_SERVICE_ACCOUNT_KEY.'
-    );
-  }
+  const configError = adminConfigError();
+  if (configError) throw new ApiError(503, `Server is not configured: ${configError}`);
+  const db = supabaseAdmin();
 
   const header = req.headers.get('Authorization') || '';
   if (!header.startsWith('Bearer ')) {
     throw new ApiError(401, 'Missing bearer token.');
   }
 
-  let uid: string;
-  let email: string;
-  try {
-    const decoded = await adminAuth.verifyIdToken(header.slice(7));
-    uid = decoded.uid;
-    email = decoded.email || '';
-  } catch {
-    throw new ApiError(401, 'Your session has expired. Sign in again.');
-  }
+  const { data: auth, error: authError } = await db.auth.getUser(header.slice(7));
+  if (authError || !auth.user) throw new ApiError(401, 'Your session has expired. Sign in again.');
+  const uid = auth.user.id;
+  const email = (auth.user.email || '').toLowerCase();
 
-  const snap = await adminDb.collection('users').doc(uid).get();
-  if (!snap.exists) throw new ApiError(403, 'No profile found for this account.');
-
-  const data = snap.data() as Record<string, unknown>;
-  if (data.isAccessRevoked === true) throw new ApiError(403, 'Your access has been revoked.');
+  const { data, error } = await db
+    .from('profiles')
+    .select('email, name, role, community_slugs, council_member_id, is_access_revoked')
+    .eq('id', uid)
+    .maybeSingle();
+  if (error) throw new ApiError(500, 'Could not read your profile.');
+  if (!data) throw new ApiError(403, 'No profile found for this account.');
+  if (data.is_access_revoked === true) throw new ApiError(403, 'Your access has been revoked.');
 
   const realRole = (data.role as UserRole) || 'USER';
-  const realCommunities = Array.isArray(data.communitySlugs) ? (data.communitySlugs as string[]) : [];
+  const realCommunities = Array.isArray(data.community_slugs) ? (data.community_slugs as string[]) : [];
 
   // "View as" can only lower what this request may do: effectiveScope ignores
   // any role the real one is not allowed to switch into.
@@ -92,7 +87,7 @@ export async function requireUser(req: Request): Promise<AuthedUser> {
     role: scope.role,
     realRole,
     communitySlugs: scope.communitySlugs,
-    councilMemberId: scope.role === realRole ? ((data.councilMemberId as string | null) ?? null) : null,
+    councilMemberId: scope.role === realRole ? ((data.council_member_id as string | null) ?? null) : null,
   };
 }
 
@@ -106,16 +101,13 @@ export async function writeAudit(entry: {
   target: string;
   metadata?: Record<string, unknown>;
 }): Promise<void> {
-  if (!adminDb) return;
+  if (adminConfigError()) return;
   try {
-    const ref = adminDb.collection('auditLogs').doc();
-    await ref.set({
-      id: ref.id,
-      actorUserId: entry.actor.uid,
-      actorEmail: entry.actor.email,
+    const { error } = await supabaseAdmin().from('audit_log').insert({
+      actor_id: entry.actor.uid,
+      actor_email: entry.actor.email,
       action: entry.action,
       target: entry.target,
-      timestamp: new Date().toISOString(),
       metadata: {
         ...(entry.metadata ?? {}),
         // Actions taken while viewing as another role say so in the record.
@@ -124,6 +116,7 @@ export async function writeAudit(entry: {
           : {}),
       },
     });
+    if (error) throw error;
   } catch (e) {
     // An audit write must never fail the action the user asked for.
     console.error('[audit] failed to record', entry.action, e);

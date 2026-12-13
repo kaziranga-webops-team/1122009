@@ -3,11 +3,11 @@
 import { eventStatusLabel } from '@/lib/portal/eventStatus';
 import { useState } from 'react';
 import type { EventItem, UserProfile } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { updateDoc, deleteDoc } from 'firebase/firestore';
 import { sendNotice } from '@/lib/portal/portalApi';
-import { getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
+import { deleteEvent, updateEvent } from '@/lib/portal/db/events';
 import { useToast } from '@/components/portal/ui/Toast';
 
 interface UseEventActionsArgs {
@@ -41,16 +41,11 @@ export function useEventActions({ user, events, fetchEvents }: UseEventActionsAr
     try {
       const evt = events.find((e) => e.id === eventId);
       if (!evt) throw new Error('Event not found');
-      const docRef = getEventRef(evt.tenureId, evt.mainEventId, eventId);
       const wasPublished = evt.status === 'PUBLISHED';
       const willBePublished = newStatus === 'PUBLISHED';
       const hasBeenPublished = Boolean(evt.hasBeenPublished || wasPublished || willBePublished);
 
-      await updateDoc(docRef, {
-        status: newStatus,
-        hasBeenPublished,
-        updatedAt: new Date().toISOString(),
-      });
+      await updateEvent(eventId, { status: newStatus as EventItem['status'], hasBeenPublished });
 
       const path = {
         tenureId: evt.tenureId || DEFAULT_TENURE_ID,
@@ -91,8 +86,7 @@ export function useEventActions({ user, events, fetchEvents }: UseEventActionsAr
       try {
         const evt = events.find((e) => e.id === deleteEventId);
         if (!evt) throw new Error('Event not found');
-        const docRef = getEventRef(evt.tenureId, evt.mainEventId, deleteEventId);
-        await deleteDoc(docRef);
+        await deleteEvent(deleteEventId);
 
         if (evt.status === 'PUBLISHED') {
           await sendNotice({ kind: 'EVENT_DELETED', name: deletedName });
@@ -101,12 +95,13 @@ export function useEventActions({ user, events, fetchEvents }: UseEventActionsAr
         setIsDeleting(false);
         setDeleteEventId(null);
         fetchEvents();
-        toast.success('Event deleted', `${deletedName} and its registrations were removed.`);
+        toast.success('Event deleted', `${deletedName} was removed.`);
       } catch (err) {
         console.error('Delete event error:', err);
         setIsDeleting(false);
         setDeleteEventId(null);
-        toast.error('Could not delete event', 'The event was not removed. Please try again.');
+        const why = err instanceof Error && err.message.includes("can't be deleted") ? err.message : 'The event was not removed. Please try again.';
+        toast.error('Could not delete event', why);
       }
     }
   };

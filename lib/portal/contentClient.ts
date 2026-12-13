@@ -3,11 +3,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 // Browser-side calls to the admin content API.
 //
-// Every request carries a fresh Firebase ID token. Tokens last an hour, so
-// getIdToken() is called per request rather than cached — the SDK returns the
-// current one and refreshes it only when it is close to expiring.
+// Every request carries the member's current Supabase access token, asked
+// for per request: the client refreshes it before it expires.
 // ─────────────────────────────────────────────────────────────────────────────
-import { auth } from '@/lib/core/firebase';
+import { accessToken } from '@/lib/supabase/browser';
 import type { ContentResource } from '@/lib/portal/permissions';
 import { viewAsHeaders } from '@/lib/portal/viewAs';
 
@@ -27,9 +26,8 @@ export class ContentApiError extends Error {
 }
 
 async function authHeaders(): Promise<HeadersInit> {
-  const user = auth?.currentUser;
-  if (!user) throw new ContentApiError(401, 'You are signed out. Sign in again to continue.');
-  const token = await user.getIdToken();
+  const token = await accessToken();
+  if (!token) throw new ContentApiError(401, 'You are signed out. Sign in again to continue.');
   return { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...viewAsHeaders() };
 }
 

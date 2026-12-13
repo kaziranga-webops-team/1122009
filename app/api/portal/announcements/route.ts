@@ -6,7 +6,8 @@
 // each change lands in the audit log.
 // ─────────────────────────────────────────────────────────────────────────────
 import { NextResponse } from 'next/server';
-import { adminDb } from '@/lib/portal/firebase/admin';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { ANNOUNCEMENT, fromRow, toRow } from '@/lib/portal/db/map';
 import { ApiError, requireUser, writeAudit } from '@/lib/portal/apiAuth';
 import {
   ANNOUNCEMENT_LIMITS,
@@ -67,9 +68,8 @@ export async function POST(req: Request) {
     const pinned = body.pinned === true;
     if (pinned && !canPin(user.role)) throw new ApiError(403, 'Only admins can pin announcements.');
 
-    const ref = adminDb!.collection('announcements').doc();
-    const doc: Announcement = {
-      id: ref.id,
+    const db = supabaseAdmin();
+    const doc: Omit<Announcement, 'id'> = {
       title,
       body: text,
       linkUrl: linkUrl || null,
@@ -82,22 +82,22 @@ export async function POST(req: Request) {
       authorRole: user.role,
       createdAt: new Date().toISOString(),
     };
-    await ref.set(doc);
+    const { data: savedRow, error: saveError } = await db.from('announcements').insert(toRow(ANNOUNCEMENT, doc as never)).select('id').single();
+    if (saveError) throw saveError;
+    const ref = { id: savedRow.id as string };
 
     // House-wide posts also light the bell for everyone.
     if (audience === 'HOUSE') {
-      const n = adminDb!.collection('notifications').doc();
-      await n.set({
-        id: n.id,
-        userId: 'GLOBAL',
-        isGlobal: true,
+      const { error: noticeError } = await db.from('notifications').insert({
+        audience: 'ALL',
         title,
         message: text.length > 180 ? `${text.slice(0, 177)}…` : text,
         type: 'INFO',
-        linkUrl: linkUrl || '/dashboard',
+        link_url: linkUrl || '/dashboard',
         read: false,
-        createdAt: doc.createdAt,
+        created_at: doc.createdAt,
       });
+      if (noticeError) throw noticeError;
     }
 
     await writeAudit({
@@ -119,12 +119,13 @@ export async function PATCH(req: Request) {
     if (!canPin(user.role)) throw new ApiError(403, 'Only admins can pin announcements.');
     const id = str(body.id);
     if (!id) throw new ApiError(400, 'Missing announcement id.');
-    const ref = adminDb!.collection('announcements').doc(id);
-    const snap = await ref.get();
-    if (!snap.exists) throw new ApiError(404, 'That announcement no longer exists.');
+    const db = supabaseAdmin();
+    const { data: found } = await db.from('announcements').select('title').eq('id', id).maybeSingle();
+    if (!found) throw new ApiError(404, 'That announcement no longer exists.');
     const pinned = body.pinned === true;
-    await ref.update({ pinned });
-    await writeAudit({ actor: user, action: pinned ? 'ANNOUNCEMENT_PINNED' : 'ANNOUNCEMENT_UNPINNED', target: String(snap.get('title') || id), metadata: { id } });
+    const { error } = await db.from('announcements').update({ pinned }).eq('id', id);
+    if (error) throw error;
+    await writeAudit({ actor: user, action: pinned ? 'ANNOUNCEMENT_PINNED' : 'ANNOUNCEMENT_UNPINNED', target: String(found.title || id), metadata: { id } });
     return NextResponse.json({ ok: true });
   } catch (e) {
     return fail(e, 'update the announcement');
@@ -136,12 +137,13 @@ export async function DELETE(req: Request) {
     const user = await requireUser(req);
     const id = new URL(req.url).searchParams.get('id') || '';
     if (!id) throw new ApiError(400, 'Missing announcement id.');
-    const ref = adminDb!.collection('announcements').doc(id);
-    const snap = await ref.get();
-    if (!snap.exists) throw new ApiError(404, 'That announcement no longer exists.');
-    const a = snap.data() as Announcement;
+    const db = supabaseAdmin();
+    const { data: row } = await db.from('announcements').select('*').eq('id', id).maybeSingle();
+    if (!row) throw new ApiError(404, 'That announcement no longer exists.');
+    const a = fromRow<Announcement>(ANNOUNCEMENT, row);
     if (!canRemoveAnnouncement(user, a)) throw new ApiError(403, 'You can only remove your own announcements.');
-    await ref.delete();
+    const { error } = await db.from('announcements').delete().eq('id', id);
+    if (error) throw error;
     await writeAudit({ actor: user, action: 'ANNOUNCEMENT_REMOVED', target: a.title, metadata: { id, audience: a.audience } });
     return NextResponse.json({ ok: true });
   } catch (e) {

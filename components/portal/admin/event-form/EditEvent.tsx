@@ -5,21 +5,17 @@ import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem } from '@/types/portal';
 import { EventForm } from '@/components/portal/admin/event-form/EventForm';
-import { isMockMode } from '@/lib/core/firebase';
-import { organiserEventsQuery } from '@/lib/portal/organiser';
+import { isMockMode } from '@/lib/core/mode';
+import { organiserCommunities } from '@/lib/portal/organiser';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { updateDoc, query, where, getDocs } from 'firebase/firestore';
-import {
-  getEventRef,
-  DEFAULT_TENURE_ID,
-  DEFAULT_MAIN_EVENT_ID,
-} from '@/lib/portal/firebase/paths';
 import { Card } from '@/components/portal/ui/Card';
 import { Calendar, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/components/portal/ui/Toast';
+import { getEvent, updateEvent } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 
 export function EditEvent() {
   const params = useParams();
@@ -45,13 +41,9 @@ export function EditEvent() {
         setLoading(false);
       } else {
         try {
-          const scoped = organiserEventsQuery(user);
-          if (scoped) {
-            const q = user?.role === 'COMMUNITY_HEAD' ? scoped : query(scoped, where('id', '==', eventId));
-            const snap = await getDocs(q);
-            const match = snap.docs.find((d) => d.id === eventId || d.data().id === eventId);
-            if (match) setEvent({ id: match.id, ...match.data() } as EventItem);
-          }
+          const found = await getEvent(eventId);
+          const scope = organiserCommunities(user);
+          if (found && (scope === null || (found.communitySlug && scope.includes(found.communitySlug)))) setEvent(found);
         } catch (err) {
           console.error('Error fetching event:', err);
         } finally {
@@ -79,16 +71,11 @@ export function EditEvent() {
       if (isMockMode) {
         mockStore.updateEvent(eventId, eventData, user);
       } else {
-        const docRef = getEventRef(
-          event?.tenureId || DEFAULT_TENURE_ID,
-          event?.mainEventId || DEFAULT_MAIN_EVENT_ID,
-          eventId,
-        );
         const wasPublished = event.status === 'PUBLISHED';
         const willBePublished = (eventData.status ?? event.status) === 'PUBLISHED';
         const hasBeenPublished = Boolean(event.hasBeenPublished || wasPublished || willBePublished);
 
-        await updateDoc(docRef, {
+        await updateEvent(eventId, {
           ...eventData,
           hasBeenPublished,
           customQuestions: eventData.customQuestions || [],
@@ -101,7 +88,6 @@ export function EditEvent() {
           submissionType: eventData.submissionType ?? 'LINK',
           submissionInstructions: eventData.submissionInstructions ?? null,
           submissionDeadline: eventData.submissionDeadline ?? null,
-          updatedAt: new Date().toISOString(),
         });
 
         const path = {

@@ -8,9 +8,8 @@
 // tabs can never sneak a second response or pass the limit.
 import { NextResponse } from 'next/server';
 import { ApiError } from '@/lib/portal/apiAuth';
-import { AdminFieldValue } from '@/lib/portal/firebase/admin';
 import { availability, isLayout, normalise, problemsIn, visibleFields } from '@/lib/forms/logic';
-import { db, managedForm, optionalUser } from '@/lib/forms/server';
+import { db, managedForm, optionalUser, readForm, responseFromRow } from '@/lib/forms/server';
 import type { Answers, FormDoc, FormResponse } from '@/lib/forms/types';
 
 export const runtime = 'nodejs';
@@ -51,44 +50,43 @@ export async function POST(req: Request, { params }: Ctx) {
     const body = (await req.json().catch(() => ({}))) as { answers?: Answers };
     const raw = body.answers && typeof body.answers === 'object' ? body.answers : {};
 
-    const formRef = db().collection('forms').doc(id);
-    const result = await db().runTransaction(async (tx) => {
-      const snap = await tx.get(formRef);
-      if (!snap.exists) throw new ApiError(404, 'This form does not exist.');
-      const form = { id: snap.id, ...snap.data() } as FormDoc;
-      const state = availability(form);
-      if (state !== 'open') throw new ApiError(409, CLOSED[state]);
-      if (form.settings.requireSignIn && !user) throw new ApiError(401, 'Sign in to the portal to fill this in.');
+    const form = await readForm(id);
+    if (!form) throw new ApiError(404, 'This form does not exist.');
+    const state = availability(form);
+    if (state !== 'open') throw new ApiError(409, CLOSED[state]);
+    if (form.settings.requireSignIn && !user) throw new ApiError(401, 'Sign in to the portal to fill this in.');
 
-      // Only the questions this person was actually asked are kept.
-      const answers: Answers = {};
-      for (const f of visibleFields(form, raw)) {
-        if (isLayout(f.type)) continue;
-        const v = normalise(f, raw[f.id]);
-        if (v !== null && v !== '') answers[f.id] = v;
-      }
-      const problems = problemsIn(form, answers);
-      if (Object.keys(problems).length) throw new ApiError(400, 'Some answers need another look.', { problems });
+    // Only the questions this person was actually asked are kept.
+    const answers: Answers = {};
+    for (const f of visibleFields(form, raw)) {
+      if (isLayout(f.type)) continue;
+      const v = normalise(f, raw[f.id]);
+      if (v !== null && v !== '') answers[f.id] = v;
+    }
+    const problems = problemsIn(form, answers);
+    if (Object.keys(problems).length) throw new ApiError(400, 'Some answers need another look.', { problems });
 
-      const responses = formRef.collection('responses');
-      const ref = form.settings.oneResponsePerPerson && user ? responses.doc(user.uid) : responses.doc();
-      if (form.settings.oneResponsePerPerson && user && (await tx.get(ref)).exists) {
-        throw new ApiError(409, 'You have already filled this in.');
-      }
-      const emailField = form.fields.find((f) => f.type === 'email' && answers[f.id]);
-      const nameField = form.fields.find((f) => f.prefill === 'name' && answers[f.id]);
-      const response: Omit<FormResponse, 'id'> = {
-        formId: id,
+    const emailField = form.fields.find((f) => f.type === 'email' && answers[f.id]);
+    const nameField = form.fields.find((f) => f.prefill === 'name' && answers[f.id]);
+    // One response per person: the id is fixed for them, so a second one is refused.
+    const onePerPerson = form.settings.oneResponsePerPerson && user;
+    const { data: saved, error } = await db()
+      .from('form_responses')
+      .insert({
+        ...(onePerPerson ? { id: `${id}:${user.uid}` } : {}),
+        form_id: id,
         answers,
-        userId: user?.uid ?? null,
+        user_id: user?.uid ?? null,
         name: String((nameField && answers[nameField.id]) || user?.name || ''),
         email: String((emailField && answers[emailField.id]) || user?.email || ''),
-        createdAt: new Date().toISOString(),
-      };
-      tx.set(ref, response);
-      tx.update(formRef, { responseCount: AdminFieldValue ? AdminFieldValue.increment(1) : (form.responseCount || 0) + 1 });
-      return { id: ref.id };
-    });
+      })
+      .select('id')
+      .single();
+    if (error) {
+      if (error.code === '23505') throw new ApiError(409, 'You have already filled this in.');
+      throw error;
+    }
+    const result = { id: saved.id as string };
     return NextResponse.json({ ok: true, id: result.id });
   } catch (e) {
     return fail(e, 'send your response');
@@ -99,8 +97,9 @@ export async function GET(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     await managedForm(req, id);
-    const snap = await db().collection('forms').doc(id).collection('responses').orderBy('createdAt', 'desc').limit(2000).get();
-    const responses = snap.docs.map((d) => ({ id: d.id, ...d.data() }) as FormResponse);
+    const { data, error } = await db().from('form_responses').select('*').eq('form_id', id).order('created_at', { ascending: false }).limit(2000);
+    if (error) throw error;
+    const responses: FormResponse[] = (data ?? []).map(responseFromRow);
     return NextResponse.json({ responses });
   } catch (e) {
     return fail(e, 'load the responses');

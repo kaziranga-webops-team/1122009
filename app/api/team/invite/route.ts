@@ -1,7 +1,7 @@
 'use server';
 
 import { NextRequest, NextResponse } from 'next/server';
-import { adminAuth, adminDb } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 import { lookupAllocation } from '@/lib/auth/allocations';
 
@@ -15,16 +15,16 @@ export async function POST(req: NextRequest) {
 
     const token = authHeader.replace('Bearer ', '');
 
-    if (!adminDb || !adminAuth) {
-      return NextResponse.json(
-        { error: 'Firebase Admin SDK is not configured on the server.' },
-        { status: 503 }
-      );
+    const configError = adminConfigError();
+    if (configError) {
+      return NextResponse.json({ error: `Server is not configured: ${configError}` }, { status: 503 });
     }
+    const db = supabaseAdmin();
 
-    const decodedToken = await adminAuth.verifyIdToken(token);
-    const initiatorUid = decodedToken.uid;
-    const initiatorEmail = decodedToken.email;
+    const { data: auth, error: authError } = await db.auth.getUser(token);
+    if (authError || !auth.user) return NextResponse.json({ error: 'Your session has expired. Sign in again.' }, { status: 401 });
+    const initiatorUid = auth.user.id;
+    const initiatorEmail = auth.user.email;
 
     if (!initiatorEmail) {
       return NextResponse.json({ error: 'Could not determine your email address.' }, { status: 400 });
@@ -61,12 +61,12 @@ export async function POST(req: NextRequest) {
     }
 
     // Only a member of the house may invite, and only to a team they lead.
-    const me = await adminDb.collection('users').doc(initiatorUid).get();
-    if (!me.exists || me.get('isAccessRevoked')) {
+    const { data: me } = await db.from('profiles').select('is_access_revoked').eq('id', initiatorUid).maybeSingle();
+    if (!me || me.is_access_revoked) {
       return NextResponse.json({ error: 'Only members of the house can invite teammates.' }, { status: 403 });
     }
-    const team = await adminDb.doc(`tenures/${tenure}/mainEvents/${main}/events/${eventId}/registrations/${teamRegistrationId}`).get();
-    if (!team.exists || team.get('userId') !== initiatorUid) {
+    const { data: team } = await db.from('registrations').select('user_id, event_id').eq('id', teamRegistrationId).maybeSingle();
+    if (!team || team.user_id !== initiatorUid || team.event_id !== eventId) {
       return NextResponse.json({ error: 'Only the team leader can invite teammates.' }, { status: 403 });
     }
 
@@ -102,75 +102,68 @@ export async function POST(req: NextRequest) {
       }
 
       // Validation: Check for duplicate invitation
-      const existingInvitesSnap = await adminDb.collection('teamInvitations')
-        .where('eventId', '==', eventId)
-        .where('inviteeEmail', '==', cleanEmail)
-        .where('teamRegistrationId', '==', teamRegistrationId)
-        .where('status', 'in', ['PENDING', 'ACCEPTED'])
-        .get();
+      const { data: existingInvites } = await db
+        .from('team_invitations')
+        .select('id')
+        .eq('event_id', eventId)
+        .eq('invitee_email', cleanEmail)
+        .eq('team_registration_id', teamRegistrationId)
+        .in('status', ['PENDING', 'ACCEPTED']);
 
-      if (!existingInvitesSnap.empty) {
+      if (existingInvites?.length) {
         errors.push(`${cleanEmail}: Already invited to this team.`);
         continue;
       }
 
       // Validation: Check if already registered for this event (individual or another team)
-      // Use collectionGroup query for registrations
-      const existingRegsSnap = await adminDb.collectionGroup('registrations')
-        .where('eventId', '==', eventId)
-        .where('emailSnapshot', '==', cleanEmail)
-        .where('status', '==', 'CONFIRMED')
-        .get();
+      const { data: existingRegs } = await db
+        .from('registrations')
+        .select('id')
+        .eq('event_id', eventId)
+        .ilike('email_snapshot', cleanEmail)
+        .eq('status', 'CONFIRMED');
 
-      if (!existingRegsSnap.empty) {
+      if (existingRegs?.length) {
         errors.push(`${cleanEmail}: Already registered for this event.`);
         continue;
       }
 
       // Look up invitee userId (might not exist if they haven't signed in yet)
-      let inviteeUserId: string | undefined;
-      const usersSnap = await adminDb.collection('users')
-        .where('email', '==', cleanEmail)
-        .limit(1)
-        .get();
-      if (!usersSnap.empty) {
-        inviteeUserId = usersSnap.docs[0].id;
-      }
+      const { data: invitee } = await db.from('profiles').select('id').eq('email', cleanEmail).maybeSingle();
+      const inviteeUserId = (invitee?.id as string | undefined) ?? null;
 
       // Create the team invitation
-      const invitationRef = adminDb.collection('teamInvitations').doc();
-      const invitation = {
-        id: invitationRef.id,
-        teamRegistrationId,
-        eventId,
-        mainEventId: main,
-        tenureId: tenure,
-        inviterUserId: initiatorUid,
-        inviterName: inviterName || 'Team Initiator',
-        inviterEmail: initiatorEmail,
-        inviteeEmail: cleanEmail,
-        ...(inviteeUserId && { inviteeUserId }),
-        status: 'PENDING',
-        eventName: eventName || 'Event',
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-      };
-
-      await invitationRef.set(invitation);
+      const { data: invitation, error: inviteError } = await db
+        .from('team_invitations')
+        .insert({
+          team_registration_id: teamRegistrationId,
+          event_id: eventId,
+          main_event_id: main,
+          tenure_id: tenure,
+          inviter_user_id: initiatorUid,
+          inviter_name: inviterName || 'Team Initiator',
+          inviter_email: initiatorEmail.toLowerCase(),
+          invitee_email: cleanEmail,
+          invitee_user_id: inviteeUserId,
+          status: 'PENDING',
+          event_name: eventName || 'Event',
+        })
+        .select('id')
+        .single();
+      if (inviteError) throw inviteError;
 
       // Create notification for the invitee
-      const notifRef = adminDb.collection('notifications').doc();
-      await notifRef.set({
-        id: notifRef.id,
-        userId: inviteeUserId || cleanEmail,
+      const { error: noticeError } = await db.from('notifications').insert({
+        audience: 'PERSON',
+        ...(inviteeUserId ? { user_id: inviteeUserId } : { email: cleanEmail }),
         title: `Team Invitation: ${eventName || 'Event'}`,
         message: `${inviterName || initiatorEmail} has invited you to join their team for "${eventName || 'an event'}". Open to accept or decline.`,
         type: 'TEAM_INVITE',
-        linkUrl: `/team-invitation/${invitationRef.id}`,
+        link_url: `/team-invitation/${invitation.id}`,
         read: false,
-        createdAt: new Date().toISOString(),
-        teamInvitationId: invitationRef.id,
+        team_invitation_id: invitation.id,
       });
+      if (noticeError) throw noticeError;
 
       created.push(cleanEmail);
     }

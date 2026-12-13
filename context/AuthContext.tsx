@@ -3,10 +3,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
-import { isMockMode, auth, googleProvider, db } from '@/lib/core/firebase';
+import type { Session } from '@supabase/supabase-js';
+import { isMockMode } from '@/lib/core/mode';
+import { accessToken, supabase } from '@/lib/supabase/browser';
+import { getProfile, updateOwnProfile, watchProfile } from '@/lib/portal/db/people';
 import { clearPageCache } from '@/lib/portal/pageCache';
-import { signInWithPopup, signOut as firebaseSignOut, onAuthStateChanged, User as FirebaseUser } from 'firebase/auth';
-import { doc, getDoc, updateDoc, onSnapshot, Unsubscribe } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { useToast } from '@/components/portal/ui/Toast';
 import { canViewAs, effectiveScope } from '@/lib/portal/roles';
@@ -38,7 +39,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 /**
- * Staying signed in. Firebase keeps the session in this browser, so moving
+ * Staying signed in. Supabase keeps the session in this browser, so moving
  * between the website and the portal never asks you to sign in again, and
  * closing the tab does not sign you out. A session left unused for a week
  * is closed the next time the site opens, so a shared or lost device does
@@ -97,8 +98,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const verifyFirebaseUserWithSheet = async (fbUser: FirebaseUser): Promise<boolean> => {
-    const email = (fbUser.email || '').trim().toLowerCase();
+  const signOutQuietly = () => supabase().auth.signOut().catch(() => {});
+
+  /** Checks a signed-in person against the house sheet; false if declined. */
+  const verifyWithSheet = async (session: Session): Promise<boolean> => {
+    const email = (session.user.email || '').trim().toLowerCase();
 
     // Block any non-IITM account immediately at sign-in.
     if (!isIITMEmail(email)) {
@@ -109,20 +113,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           ? `${email} is not an IIT Madras study account. Use your IITM email (@ds, @es, @mg, @ae… .study.iitm.ac.in).`
           : 'Use your IIT Madras study email (@ds, @es, @mg, @ae… .study.iitm.ac.in).'
       );
-      await firebaseSignOut(auth).catch(() => {});
+      await signOutQuietly();
       return false;
     }
 
-    const token = await fbUser.getIdToken();
+    const meta = session.user.user_metadata ?? {};
     const res = await fetch('/api/auth/verify-access', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
+        Authorization: `Bearer ${session.access_token}`,
       },
       body: JSON.stringify({
-        displayName: fbUser.displayName || '',
-        photoURL: fbUser.photoURL || '',
+        displayName: meta.full_name || meta.name || '',
+        photoURL: meta.avatar_url || meta.picture || '',
       }),
     });
 
@@ -136,7 +140,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       clearLastActive();
       setAccount(null);
       setLoginError(data?.message || 'Access declined. Your email is not approved for Kaziranga House.');
-      await firebaseSignOut(auth).catch(() => {});
+      await signOutQuietly();
       return false;
     }
 
@@ -147,14 +151,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     return true;
   };
 
-  const handleFirebaseUserLogin = (fbUser: FirebaseUser): Promise<boolean> => {
-    const existing = inFlightVerifyRef.current.get(fbUser.uid);
+  const handleSignedIn = (session: Session): Promise<boolean> => {
+    const uid = session.user.id;
+    const existing = inFlightVerifyRef.current.get(uid);
     if (existing) return existing;
 
-    const promise = verifyFirebaseUserWithSheet(fbUser).finally(() => {
-      inFlightVerifyRef.current.delete(fbUser.uid);
+    const promise = verifyWithSheet(session).finally(() => {
+      inFlightVerifyRef.current.delete(uid);
     });
-    inFlightVerifyRef.current.set(fbUser.uid, promise);
+    inFlightVerifyRef.current.set(uid, promise);
     return promise;
   };
 
@@ -188,75 +193,71 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // ignore localStorage access errors
         }
       }
-      let unsubscribeProfileDoc: Unsubscribe | null = null;
+      let stopWatching: (() => void) | null = null;
+      let verifiedUid: string | null = null;
 
-      // Real Firebase Auth Listener with Google Sheet verification & real-time profile subscription
-      const unsubscribeAuth = onAuthStateChanged(auth, async (fbUser) => {
-        setLoading(true);
-
-        if (unsubscribeProfileDoc) {
-          unsubscribeProfileDoc();
-          unsubscribeProfileDoc = null;
-        }
-
-        if (fbUser) {
-          // Unused for longer than the limit: close the old session quietly.
-          const last = readLastActive();
-          if (last && Date.now() - last > IDLE_LIMIT_MS) {
-            clearLastActive();
-            await firebaseSignOut(auth);
-            return; // the listener runs again with no user
-          }
-          try {
-            const isAllowed = await handleFirebaseUserLogin(fbUser);
-            if (!isAllowed) {
-              setLoading(false);
-              return;
-            }
-            markActive();
-
-            // Real-time Firestore Listener for logged-in user profile / role changes
-            const userDocRef = doc(db, 'users', fbUser.uid);
-            unsubscribeProfileDoc = onSnapshot(
-              userDocRef,
-              (snapshot) => {
-                if (snapshot.exists()) {
-                  const liveProfile = { uid: snapshot.id, ...snapshot.data() } as UserProfile;
-                  if (liveProfile.isAccessRevoked) {
-                    clearLastActive();
-                    setAccount(null);
-                    setLoginError('Access declined. Your email is no longer active on the Kaziranga House sheet.');
-                    void firebaseSignOut(auth).catch(() => {});
-                    setLoading(false);
-                    return;
-                  }
-                  setAccount(liveProfile);
-                  handleDemotionCheck(liveProfile.role);
-                }
-                setLoading(false);
-              },
-              (err) => {
-                console.error('[AuthContext] Profile snapshot listener error:', err);
-                setLoading(false);
-              }
-            );
-          } catch (err) {
-            console.error('Login error:', err);
-            clearLastActive();
-            setAccount(null);
-            setLoginError('Could not verify your access against the house sheet. Please try again.');
-            await firebaseSignOut(auth).catch(() => {});
-            setLoading(false);
-          }
-        } else {
+      const onSession = async (session: Session | null) => {
+        if (!session) {
+          stopWatching?.();
+          stopWatching = null;
+          verifiedUid = null;
           setAccount(null);
           setLoading(false);
+          return;
         }
+        // Token refreshes don't need the sheet check again.
+        if (verifiedUid === session.user.id) return;
+        setLoading(true);
+
+        // Unused for longer than the limit: close the old session quietly.
+        const last = readLastActive();
+        if (last && Date.now() - last > IDLE_LIMIT_MS) {
+          clearLastActive();
+          await signOutQuietly();
+          return; // the listener runs again with no session
+        }
+        try {
+          const isAllowed = await handleSignedIn(session);
+          if (!isAllowed) {
+            setLoading(false);
+            return;
+          }
+          verifiedUid = session.user.id;
+          markActive();
+
+          // Live updates to the member's own profile (role changes, revokes).
+          stopWatching?.();
+          stopWatching = watchProfile(session.user.id, (liveProfile) => {
+            if (liveProfile.isAccessRevoked) {
+              clearLastActive();
+              setAccount(null);
+              setLoginError('Access declined. Your email is no longer active on the Kaziranga House sheet.');
+              void signOutQuietly();
+              return;
+            }
+            setAccount(liveProfile);
+            handleDemotionCheck(liveProfile.role);
+          });
+          setLoading(false);
+        } catch (err) {
+          console.error('Login error:', err);
+          clearLastActive();
+          setAccount(null);
+          setLoginError('Could not verify your access against the house sheet. Please try again.');
+          await signOutQuietly();
+          setLoading(false);
+        }
+      };
+
+      // Supabase asks that the listener itself does no database work, so
+      // each event is handled on the next tick.
+      const { data: listener } = supabase().auth.onAuthStateChange((_event, session) => {
+        setTimeout(() => void onSession(session), 0);
       });
 
       return () => {
-        if (unsubscribeProfileDoc) unsubscribeProfileDoc();
-        unsubscribeAuth();
+        stopWatching?.();
+        listener.subscription.unsubscribe();
       };
     }
   }, []);
@@ -273,17 +274,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    try {
-      const result = await signInWithPopup(auth, googleProvider);
-      if (result.user) {
-        await handleFirebaseUserLogin(result.user);
-      }
-    } catch (error: any) {
+    // Off to Google and back to this page (which keeps ?redirect=), where
+    // the session is picked up and checked against the house sheet.
+    const { error } = await supabase().auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
+        // `hd: '*'` hides consumer @gmail.com accounts in Google's picker;
+        // the server still checks the address and the house sheet.
+        queryParams: { prompt: 'select_account', hd: '*' },
+      },
+    });
+    if (error) {
       console.error('Google Sign In Error:', error);
-      if (error?.code !== 'auth/popup-closed-by-user') {
-        toast.error('Sign-in failed', error.message || 'An unexpected error occurred.');
-      }
-    } finally {
+      toast.error('Sign-in failed', error.message || 'An unexpected error occurred.');
       setLoading(false);
     }
   };
@@ -301,7 +305,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     clearLastActive();
-    await firebaseSignOut(auth);
+    await signOutQuietly();
     setAccount(null);
     router.push('/login');
   };
@@ -348,8 +352,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    const docRef = doc(db, 'users', account.uid);
-    await updateDoc(docRef, updates);
+    await updateOwnProfile(account.uid, updates);
     setAccount((prev) => (prev ? { ...prev, ...updates } : null));
   };
 
@@ -368,16 +371,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    const fbUser = auth?.currentUser;
-    if (!fbUser) {
+    const { data } = await supabase().auth.getSession();
+    const uid = data.session?.user.id;
+    if (!uid) {
       setAccount(null);
       return;
     }
 
-    const userSnap = await getDoc(doc(db, 'users', fbUser.uid));
-    if (userSnap.exists()) {
-      setAccount({ uid: userSnap.id, ...userSnap.data() } as UserProfile);
-    }
+    const profile = await getProfile(uid);
+    if (profile) setAccount(profile);
   };
 
   // The chosen view survives a reload within this tab.
@@ -413,7 +415,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
       if (isMockMode) return;
       try {
-        const token = await auth?.currentUser?.getIdToken();
+        const token = await accessToken();
         if (!token) return;
         await fetch('/api/portal/view-as', {
           method: 'POST',

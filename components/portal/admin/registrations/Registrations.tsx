@@ -4,15 +4,12 @@ import { useState, useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
-import { organiserCommunities, organiserEventsQuery, organiserRegistrationsQuery } from '@/lib/portal/organiser';
+import { isMockMode } from '@/lib/core/mode';
+import { organiserCommunities, organiserEvents, organiserRegistrations } from '@/lib/portal/organiser';
+import { listMainEvents } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getDocs } from 'firebase/firestore';
-import {
-  getMainEventsCollectionRef,
-  DEFAULT_TENURE_ID,
-} from '@/lib/portal/firebase/paths';
 import { RegistrationTable } from '@/components/portal/admin/registration-table/RegistrationTable';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
@@ -64,39 +61,13 @@ export function Registrations() {
         setLoading(false);
       } else {
         try {
-          const regQuery = organiserRegistrationsQuery(user);
-          const regSnap = regQuery ? await getDocs(regQuery) : null;
-          const regList: Registration[] = [];
-          regSnap?.forEach((d) => {
-            if (d.ref.path.includes('tenures/')) {
-              const data = d.data();
-              regList.push({
-                id: d.id,
-                ...data,
-                nameSnapshot: data.nameSnapshot || data.name || '',
-                emailSnapshot: data.emailSnapshot || data.email || '',
-                phoneSnapshot: data.phoneSnapshot || data.phone || '',
-                regionSnapshot: data.regionSnapshot || data.region || '',
-                levelSnapshot: data.levelSnapshot || data.level || '',
-                programmeSnapshot: data.programmeSnapshot || data.programme || '',
-              } as Registration);
-            }
-          });
-
-          const evQuery = organiserEventsQuery(user);
-          const evSnap = evQuery ? await getDocs(evQuery) : null;
-          const evList: EventItem[] = [];
-          evSnap?.forEach((d) => {
-            if (d.ref.path.includes('tenures/')) {
-              evList.push({ id: d.id, ...d.data() } as EventItem);
-            }
-          });
-
-          const mainEvSnap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
-          const mainEvList: MainEvent[] = [];
-          mainEvSnap.forEach((d) => {
-            mainEvList.push({ id: d.id, ...d.data() } as MainEvent);
-          });
+          const [regs, evs, mainEvList] = await Promise.all([
+            organiserRegistrations(user),
+            organiserEvents(user),
+            listMainEvents(DEFAULT_TENURE_ID),
+          ]);
+          const regList: Registration[] = regs ?? [];
+          const evList: EventItem[] = evs ?? [];
 
           regList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
           setRegistrations(regList);

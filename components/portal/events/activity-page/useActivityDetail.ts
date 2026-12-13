@@ -1,11 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { getListableEventDocs } from '@/lib/portal/listableEvents';
+import { getListableEvents } from '@/lib/portal/listableEvents';
 import type { EventItem, Registration, UserProfile } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
-import { getDoc, getDocs, query, where } from 'firebase/firestore';
-import { getEventRef, getEventsCollectionRef, getRegistrationsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { isMockMode } from '@/lib/core/mode';
+import { findEvent } from '@/lib/portal/db/events';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 
 interface UseActivityDetailArgs {
@@ -42,57 +42,20 @@ export function useActivityDetail({ groupId, subEventId, user, authLoading }: Us
       setLoading(false);
     } else {
       try {
-        let evData: EventItem | null = null;
-
-        // 1. Try finding directly by Document ID
-        const docRef = getEventRef(DEFAULT_TENURE_ID, groupId, subEventId);
-        const snap = await getDoc(docRef);
-        if (snap.exists()) {
-          evData = { id: snap.id, ...(snap.data() as any) } as EventItem;
-        } else {
-          // 2. If not found by doc ID, search by URL slug
-          const slugQ = query(
-            getEventsCollectionRef(DEFAULT_TENURE_ID, groupId),
-            where('slug', '==', subEventId)
-          );
-          const slugSnap = await getDocs(slugQ);
-          if (!slugSnap.empty) {
-            evData = { id: slugSnap.docs[0].id, ...(slugSnap.docs[0].data() as any) } as EventItem;
-          }
-        }
-
-        // 3. Not under this festival (an old link, or the event was moved):
-        //    look through every event for the id or slug, and use where it lives.
-        let tenureId = DEFAULT_TENURE_ID;
-        let mainId = groupId;
+        // By id or by URL slug under this festival; failing that (an old
+        // link, or the event was moved), by id or slug anywhere.
+        let evData: EventItem | null = await findEvent(groupId, subEventId);
         if (!evData) {
-          const all = await getListableEventDocs(user?.role);
-          const hit = all.find(
-            (d) => d.ref.path.startsWith('tenures/') && (d.id === subEventId || d.get('slug') === subEventId)
-          );
-          if (hit) {
-            mainId = hit.ref.parent.parent?.id ?? groupId;
-            tenureId = hit.ref.parent.parent?.parent.parent?.id ?? DEFAULT_TENURE_ID;
-            evData = { id: hit.id, ...(hit.data() as any), mainEventId: mainId, tenureId } as EventItem;
-          }
+          const all = await getListableEvents(user?.role);
+          evData = all.find((e) => e.id === subEventId || e.slug === subEventId) ?? null;
         }
 
         setEvent(evData);
 
         if (user && evData) {
-          const regsQ = query(
-            getRegistrationsCollectionRef(tenureId, mainId, evData.id),
-            where('userId', '==', user.uid),
-            where('status', '==', 'CONFIRMED')
-          );
-          const regsSnap = await getDocs(regsQ);
-          if (!regsSnap.empty) {
-            setIsRegistered(true);
-            setMyRegistration({ id: regsSnap.docs[0].id, ...regsSnap.docs[0].data() } as Registration);
-          } else {
-            setIsRegistered(false);
-            setMyRegistration(null);
-          }
+          const mine = await listRegistrations({ userId: user.uid, eventId: evData.id, status: 'CONFIRMED' });
+          setIsRegistered(mine.length > 0);
+          setMyRegistration(mine[0] ?? null);
         }
       } catch (err) {
         console.error('Error fetching event details:', err);

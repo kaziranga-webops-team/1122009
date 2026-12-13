@@ -248,5 +248,24 @@ do $$ begin
 end $$;
 reset role;
 
+-- ═══ Teammates see each other's registrations (0016) ═══════════════
+insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role) values
+  ('reg-lead', 'ev-published', '00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'INITIATOR'),
+  ('reg-mate', 'ev-published', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'MEMBER');
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+do $$ begin
+  assert exists (select 1 from public.registrations where id = 'reg-lead'), 'A teammate should see the team leader''s registration';
+  assert not exists (select 1 from public.registrations where id = 'reg-m2'), 'A member should still not see a stranger''s registration';
+end $$;
+reset role;
+
+-- ═══ Form response counts (0016) ════════════════════════════════════
+insert into public.forms (id, title, status) values ('form-1', 'Test form', 'OPEN');
+insert into public.form_responses (id, form_id) values ('resp-1', 'form-1'), ('resp-2', 'form-1');
+delete from public.form_responses where id = 'resp-2';
+do $$ begin
+  assert (select response_count from public.forms where id = 'form-1') = 1, 'The form should count one response';
+end $$;
+
 select 'ALL CHECKS PASSED' as result;
 rollback;

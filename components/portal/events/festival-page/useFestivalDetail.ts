@@ -2,9 +2,9 @@
 
 import { useState, useEffect } from 'react';
 import type { EventGroup, EventItem, Registration, UserProfile } from '@/types/portal';
-import { isMockMode, db } from '@/lib/core/firebase';
-import { getDoc, getDocs, query, where } from 'firebase/firestore';
-import { getMainEventRef, getEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { isMockMode } from '@/lib/core/mode';
+import { getMainEvent, listEvents } from '@/lib/portal/db/events';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { INITIAL_EVENT_GROUPS } from '@/lib/portal/firebase/mockData';
 import { sortEventsByOrder } from './utils';
@@ -54,71 +54,26 @@ export function useFestivalDetail({ groupId, user, authLoading }: UseFestivalDet
       setLoading(false);
     } else {
       try {
-        const docRef = getMainEventRef(DEFAULT_TENURE_ID, groupId);
-        const snap = await getDoc(docRef);
-
-        let groupData: EventGroup | null = null;
-
-        if (snap.exists()) {
-          groupData = { id: snap.id, ...snap.data() } as any;
-        } else {
-          groupData = {
-            id: groupId,
-            name: groupId === 'communityDayAug26' ? 'Community Days' : 'Event Collection',
-            description: 'Browse activities in this collection.',
-            coverImageUrl: null,
-            status: 'PUBLISHED',
-            createdAt: '',
-            updatedAt: '',
-            createdBy: 'system'
-          };
-        }
-
+        const main = await getMainEvent(groupId);
+        const groupData: EventGroup = main
+          ? ({ ...main, coverImageUrl: (main as { coverImageUrl?: string | null }).coverImageUrl ?? null } as unknown as EventGroup)
+          : {
+              id: groupId,
+              name: groupId === 'communityDayAug26' ? 'Community Days' : 'Event Collection',
+              description: 'Browse activities in this collection.',
+              coverImageUrl: null,
+              status: 'PUBLISHED',
+              createdAt: '',
+              updatedAt: '',
+              createdBy: 'system',
+            };
         setGroup(groupData);
 
-        let subEventsSnap;
-        if (user && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN')) {
-          subEventsSnap = await getDocs(getEventsCollectionRef(DEFAULT_TENURE_ID, groupId));
-        } else {
-          const eventsQ = query(
-            getEventsCollectionRef(DEFAULT_TENURE_ID, groupId),
-            where('status', 'in', ['PUBLISHED', 'CLOSED', 'COMPLETED'])
-          );
-          subEventsSnap = await getDocs(eventsQ);
-        }
-
-        const subEvList: EventItem[] = [];
-        subEventsSnap.forEach((doc) => subEvList.push({ id: doc.id, ...doc.data() } as EventItem));
-
-        setSubEvents(sortEventsByOrder(subEvList));
-
-        // DEBUG TELEMETRY
-        try {
-          // const allEventsSnap = await getDocs(collection(db, 'events'));
-          await fetch('/api/debug', {
-            method: 'POST',
-            body: JSON.stringify({
-              groupId,
-              subEventsCount: subEventsSnap.size,
-              groupDataExists: snap.exists(),
-              allEventGroups: [], // Disabled for now
-            })
-          });
-        } catch (e) {
-          console.error("Debug telemetry failed:", e);
-        }
+        const seesDrafts = !!user && (user.role === 'ADMIN' || user.role === 'SUPER_ADMIN');
+        setSubEvents(sortEventsByOrder(await listEvents({ mainEventId: groupId, visibleOnly: !seesDrafts })));
 
         if (user) {
-          // Note: The previous logic loaded all registrations for a user globally.
-          // We will use a collection group query or just continue with a wide query if needed.
-          // Since we might need all registrations for the 'isRegistered' check across events,
-          // we should ideally use collectionGroup('registrations').
-          const { collectionGroup } = await import('firebase/firestore');
-          const regsQ = query(collectionGroup(db, 'registrations'), where('userId', '==', user.uid));
-          const regsSnap = await getDocs(regsQ);
-          const regList: Registration[] = [];
-          regsSnap.forEach((doc) => regList.push({ id: doc.id, ...doc.data() } as Registration));
-          setMyRegistrations(regList);
+          setMyRegistrations(await listRegistrations({ userId: user.uid }));
         }
       } catch (err: any) {
         console.error('Error fetching event group details:', err);

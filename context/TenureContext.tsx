@@ -2,10 +2,10 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 import { Tenure } from '@/types/portal';
-import { db, isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { listTenures, saveTenure, setActiveTenure } from '@/lib/portal/db/people';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { collection, doc, getDocs, setDoc, query, orderBy, serverTimestamp, writeBatch } from 'firebase/firestore';
-import { DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { useAuth } from './AuthContext';
 
 interface TenureContextType {
@@ -31,12 +31,8 @@ export const TenureProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const list = mockStore.getTenures();
         setTenures(list);
       } else {
-        const snap = await getDocs(query(collection(db, 'tenures'), orderBy('createdAt', 'desc')));
-        if (!snap.empty) {
-          const list: Tenure[] = snap.docs.map((d) => ({
-            id: d.id,
-            ...(d.data() as Omit<Tenure, 'id'>),
-          }));
+        const list = await listTenures();
+        if (list.length) {
           setTenures(list);
         } else {
           // Fallback to default
@@ -103,35 +99,7 @@ export const TenureProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
-    const tenureRef = doc(db, 'tenures', cleanId);
-
-    if (active) {
-      // Deactivate all others
-      const batch = writeBatch(db);
-      tenures.forEach((t) => {
-        if (t.active) {
-          batch.update(doc(db, 'tenures', t.id), { active: false, updatedAt: serverTimestamp() });
-        }
-      });
-      batch.set(tenureRef, {
-        id: cleanId,
-        name: cleanId,
-        displayName: cleanName,
-        active: true,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-      await batch.commit();
-    } else {
-      await setDoc(tenureRef, {
-        id: cleanId,
-        name: cleanId,
-        displayName: cleanName,
-        active: false,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      });
-    }
+    await saveTenure({ id: cleanId, name: cleanId, displayName: cleanName, active });
 
     await fetchTenures();
   };
@@ -145,14 +113,7 @@ export const TenureProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       return;
     }
 
-    const batch = writeBatch(db);
-    tenures.forEach((t) => {
-      batch.update(doc(db, 'tenures', t.id), {
-        active: t.id === tenureId,
-        updatedAt: serverTimestamp(),
-      });
-    });
-    await batch.commit();
+    await setActiveTenure(tenureId);
     await fetchTenures();
   };
 

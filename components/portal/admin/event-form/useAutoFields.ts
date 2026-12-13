@@ -1,13 +1,12 @@
 'use client';
 
 import { useEffect } from 'react';
-import { getDocs, query } from 'firebase/firestore';
 import { EventItem } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { slugify } from './utils';
 import type { EventFormState } from './useEventFormState';
+import { listEvents } from '@/lib/portal/db/events';
 
 // Fills the slug from the title and picks the first free display position.
 export function useAutoFields(form: EventFormState, initialData?: Partial<EventItem>) {
@@ -40,9 +39,8 @@ export function useAutoFields(form: EventFormState, initialData?: Partial<EventI
           .map((e) => Number(e.displayOrder) || 1);
       } else {
         try {
-          const q = query(getEventsCollectionRef(DEFAULT_TENURE_ID, currentGroupId));
-          const snap = await getDocs(q);
-          orders = snap.docs.map((d) => Number(d.data().displayOrder) || 1);
+          const inGroup = await listEvents({ mainEventId: currentGroupId });
+          orders = inGroup.map((e) => Number(e.displayOrder) || 1);
         } catch (err) {
           console.error(err);
         }

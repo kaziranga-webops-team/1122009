@@ -2,11 +2,12 @@
 // Server-only helpers for /api/forms: clean what the builder sends (nothing
 // from the browser is trusted as-is) and read a form with its access checks.
 // ─────────────────────────────────────────────────────────────────────────────
-import { adminDb } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
+import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, requireUser, type AuthedUser } from '@/lib/portal/apiAuth';
 import { canManageForm } from '@/lib/portal/permissions';
 import { DEFAULT_SETTINGS, FIELD_TYPES, FORM_LIMITS } from './logic';
-import type { FieldType, FormDoc, FormField, FormSettings, FormStatus, PrefillKey } from './types';
+import type { FieldType, FormDoc, FormField, FormResponse, FormSettings, FormStatus, PrefillKey } from './types';
 
 const TYPES = new Set<FieldType>(FIELD_TYPES.map((t) => t.type));
 const PREFILLS = new Set<PrefillKey>(['name', 'email', 'phone', 'region', 'roll']);
@@ -91,14 +92,49 @@ export function cleanFormInput(body: Record<string, unknown>) {
   };
 }
 
-export function db() {
-  if (!adminDb) throw new ApiError(503, 'Forms need the server connection to Firebase.');
-  return adminDb;
+/** The server's database connection for forms. */
+export function db(): SupabaseClient {
+  const why = adminConfigError();
+  if (why) throw new ApiError(503, `Forms need the server's database connection: ${why}`);
+  return supabaseAdmin();
+}
+
+type Row = Record<string, unknown>;
+
+export function formFromRow(r: Row): FormDoc {
+  return {
+    ...((r.extra as Row) ?? {}),
+    id: r.id as string,
+    title: r.title as string,
+    description: r.description as string,
+    status: r.status as FormDoc['status'],
+    fields: (r.fields as FormDoc['fields']) ?? [],
+    settings: r.settings as FormDoc['settings'],
+    ownerUid: (r.owner_id as string) ?? ((r.extra as Row)?.ownerUid as string) ?? '',
+    ownerName: r.owner_name as string,
+    communitySlug: (r.community_slug as string | null) ?? null,
+    responseCount: (r.response_count as number) ?? 0,
+    createdAt: new Date(r.created_at as string).toISOString(),
+    updatedAt: new Date(r.updated_at as string).toISOString(),
+  };
+}
+
+export function responseFromRow(r: Row): FormResponse {
+  return {
+    id: r.id as string,
+    formId: r.form_id as string,
+    answers: (r.answers as FormResponse['answers']) ?? {},
+    userId: (r.user_id as string | null) ?? null,
+    name: (r.name as string) ?? '',
+    email: (r.email as string) ?? '',
+    createdAt: new Date(r.created_at as string).toISOString(),
+  };
 }
 
 export async function readForm(id: string): Promise<FormDoc | null> {
-  const snap = await db().collection('forms').doc(id).get();
-  return snap.exists ? ({ id: snap.id, ...snap.data() } as FormDoc) : null;
+  const { data, error } = await db().from('forms').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  return data ? formFromRow(data) : null;
 }
 
 /** The signed-in caller when the request carries a token; null for visitors. */

@@ -2,8 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchGallery, getCachedGallery, type GalleryRow } from "@/lib/content/api";
-import { useAllLikes } from "@/lib/tak/useLikes";
-import { generateImageId } from "@/lib/core/firebase";
+import { generateImageId, useAllLikes } from "@/lib/tak/useLikes";
 import { WALL_KINDS, kindOf, type WallKind } from "@/components/tak/memes";
 import { PAGE, WEEK } from "@/components/tak/meme-wall/constants";
 import type { Filter, Meme, Sort } from "@/components/tak/meme-wall/types";

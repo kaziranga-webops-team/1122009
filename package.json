@@ -12,6 +12,7 @@
     "check:permissions": "tsx scripts/check-permissions.ts"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "clsx": "^2.1.1",
     "d3-geo": "^3.1.1",
     "firebase": "^11.10.0",

@@ -22,7 +22,7 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import type { CommandItem } from './types';

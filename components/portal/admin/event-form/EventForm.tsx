@@ -3,9 +3,7 @@
 import React from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
-import { setDoc, doc } from 'firebase/firestore';
-import { isMockMode } from '@/lib/core/firebase';
-import { getMainEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { isMockMode } from '@/lib/core/mode';
 import { Button } from '@/components/portal/ui/Button';
 import { FormJumpBar } from '@/components/portal/admin/FormJumpBar';
 import { EventFormProps } from './types';
@@ -28,6 +26,8 @@ import { SubmissionsSection } from './SubmissionsSection';
 import { GuestsSection } from './GuestsSection';
 import { QuestionsSection } from './QuestionsSection';
 import { EventPreview } from './EventPreview';
+import { insertMainEvent } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 export const EventForm: React.FC<EventFormProps> = ({
   initialData,
@@ -84,16 +84,13 @@ export const EventForm: React.FC<EventFormProps> = ({
     try {
       if (showNewMegaEventInput && newMegaEventName.trim() && !isMockMode) {
         const generatedId = slugify(newMegaEventName);
-        const mainEventRef = doc(getMainEventsCollectionRef(DEFAULT_TENURE_ID), generatedId);
-        await setDoc(mainEventRef, {
+        await insertMainEvent({
           id: generatedId,
           tenureId: DEFAULT_TENURE_ID,
           name: newMegaEventName,
           description: newMegaEventDescription,
           coverImageUrl: newMegaEventCoverImage || null,
           status: 'PUBLISHED',
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString(),
         });
       }
       await onSubmit({ ...validatedPayload, status } as any);

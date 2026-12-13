@@ -2,11 +2,12 @@
 
 import { useState } from 'react';
 import { Registration, UserProfile } from '@/types/portal';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { updateDoc, doc, collection, setDoc, increment } from 'firebase/firestore';
-import { getRegistrationRef, getEventRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { updateRegistration } from '@/lib/portal/db/registrations';
+import { addNotification } from '@/lib/portal/db/people';
+import { DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 /** Asks before cancelling a registration, then cancels it and tells whoever needs to know. */
 export function useCancelRegistration(
@@ -34,20 +35,11 @@ export function useCancelRegistration(
       try {
         const reg = registrations.find(r => r.id === cancelRegId);
         if (!reg) throw new Error("Registration not found in state");
-        const tenure = reg.tenureId || DEFAULT_TENURE_ID;
-        const mainEvent = reg.mainEventId || 'communityDayAug26';
-
-        const docRef = getRegistrationRef(tenure, mainEvent, reg.eventId, reg.subEventId, cancelRegId);
-        await updateDoc(docRef, { status: 'CANCELLED', updatedAt: new Date().toISOString() });
-        
-        // Decrement the event's registration count
-        const eventRef = getEventRef(tenure, mainEvent, reg.eventId);
-        await updateDoc(eventRef, { currentRegistrationCount: increment(-1) });
+        // The database frees the seat itself.
+        await updateRegistration(cancelRegId, { status: 'CANCELLED' });
 
         // 1. Notify user: Registration Cancelled
-        const notifDoc = doc(collection(db, 'notifications'));
-        await setDoc(notifDoc, {
-          id: notifDoc.id,
+        await addNotification({
           userId: user.uid,
           title: 'Registration Cancelled',
           message: `Your registration for "${reg.eventTitle}" has been cancelled.`,
@@ -60,7 +52,7 @@ export function useCancelRegistration(
         if (reg.teamId) {
           await sendNotice({
             kind: 'TEAM_WITHDRAWN',
-            event: { tenureId: tenure, mainEventId: mainEvent, eventId: reg.eventId, subEventId: reg.subEventId ?? null },
+            event: { tenureId: reg.tenureId || DEFAULT_TENURE_ID, mainEventId: reg.mainEventId || DEFAULT_MAIN_EVENT_ID, eventId: reg.eventId, subEventId: reg.subEventId ?? null },
             registrationId: cancelRegId,
           });
         }

@@ -1,11 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import { getDocs } from 'firebase/firestore';
 import { EventItem, MainEvent } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
-import { getMainEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { isMockMode } from '@/lib/core/mode';
 import type { EventFormState } from './useEventFormState';
+import { listMainEvents } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 // Loads the parent events for the picker; a new event starts on the newest one.
 export function useEventGroups(form: EventFormState, initialData?: Partial<EventItem>) {
@@ -55,9 +55,7 @@ export function useEventGroups(form: EventFormState, initialData?: Partial<Event
         }
       } else {
         try {
-          const snap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
-          const groups: MainEvent[] = [];
-          snap.forEach((d) => groups.push({ id: d.id, ...d.data() } as MainEvent));
+          const groups: MainEvent[] = await listMainEvents(DEFAULT_TENURE_ID);
 
           // Sort descending: latest one at top, oldest one at bottom
           const sorted = groups.sort((a, b) => {

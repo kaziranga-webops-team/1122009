@@ -112,7 +112,7 @@ export interface RegionStanding {
 export interface LeaderboardData {
   tenureId: string;
   generatedAt: string;
-  source: 'firestore' | 'mock' | 'empty';
+  source: 'database' | 'mock' | 'empty';
   standings: RegionStanding[];
   totals: { events: number; eventsWithResults: number; participants: number; points: number };
   /** The events the history arrays line up with (public names only). */

@@ -7,7 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { canAnnounce } from '@/lib/portal/announcements';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { communityBySlug } from '@/lib/communities/communities';
-import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { EventStatusBadge } from '@/components/portal/events/EventStatusBadge';
 import { RegistrationTable } from '@/components/portal/admin/registration-table/RegistrationTable';
 import { EmptyState } from '@/components/portal/ui/EmptyState';

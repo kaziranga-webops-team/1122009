@@ -4,7 +4,8 @@
 // browser (localStorage `kazi_forms_v5`, `kazi_form_responses_v5`), seeded with two
 // open forms (one per layout) and a few responses so every screen has something to show.
 // ─────────────────────────────────────────────────────────────────────────────
-import { auth, isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { accessToken } from '@/lib/supabase/browser';
 import { authedFetch } from '@/lib/portal/authedFetch';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { canManageForm } from '@/lib/portal/permissions';
@@ -141,7 +142,7 @@ const demoUser = () => (typeof window === 'undefined' ? null : mockStore.getActi
 
 /** A plain fetch that adds the member's token when someone is signed in. */
 async function maybeAuthedFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const token = await auth?.currentUser?.getIdToken().catch(() => undefined);
+  const token = await accessToken().catch(() => null);
   const res = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json', ...(init.headers || {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) } });
   const data = (await res.json().catch(() => ({}))) as T & { error?: string; detail?: { problems?: Record<string, string> } };
   if (!res.ok) {

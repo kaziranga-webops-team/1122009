@@ -3,9 +3,9 @@ import { Modal } from '@/components/portal/ui/Modal';
 import { Button } from '@/components/portal/ui/Button';
 import { UrlInput } from '@/components/portal/ui/UrlInput';
 import { Registration, EventItem } from '@/types/portal';
-import { updateDoc, doc, collection, setDoc } from 'firebase/firestore';
-import { getRegistrationRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { updateRegistration } from '@/lib/portal/db/registrations';
+import { addNotification } from '@/lib/portal/db/people';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { AlertTriangle } from 'lucide-react';
 import { formatDate } from '@/lib/portal/utils/formatDate';
@@ -78,25 +78,18 @@ export const SubmissionModal: React.FC<SubmissionModalProps> = ({ isOpen, onClos
           submittedAt,
         });
       } else {
-        const tenure = registration.tenureId || DEFAULT_TENURE_ID;
-        const mainEvent = registration.mainEventId || DEFAULT_MAIN_EVENT_ID;
-        const docRef = getRegistrationRef(tenure, mainEvent, registration.eventId, registration.subEventId, registration.id);
-        await updateDoc(docRef, {
+        await updateRegistration(registration.id, {
           submissionAnswers: finalSubmissionAnswers,
           submittedAt,
-          updatedAt: submittedAt,
         });
 
-        const notifDoc = doc(collection(db, 'notifications'));
-        await setDoc(notifDoc, {
-          id: notifDoc.id,
+        await addNotification({
           userId: user.uid,
           title: 'Deliverable Submitted',
           message: `Your submission for "${event.name}" has been received.`,
           type: 'SUCCESS',
           linkUrl: `/dashboard/events/${event.id}`,
           read: false,
-          createdAt: submittedAt,
         });
       }
 

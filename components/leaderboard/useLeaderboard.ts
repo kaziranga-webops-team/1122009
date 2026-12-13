@@ -1,9 +1,9 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { buildLeaderboard, emptyLeaderboard, type LeaderboardData } from '@/lib/events/leaderboard';
 
 /** Same as the server's cache: a board older than this is fetched again. */

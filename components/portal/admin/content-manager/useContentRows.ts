@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import type { ContentResource } from '@/lib/portal/permissions';
 import { listContent, type ContentRow } from '@/lib/portal/contentClient';
 

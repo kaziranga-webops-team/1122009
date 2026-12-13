@@ -1,6 +1,9 @@
 import { NextResponse } from 'next/server';
-import { adminDb } from '@/lib/portal/firebase/admin';
-import { DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
+import { EVENT, fromRow } from '@/lib/portal/db/map';
+import { isMockMode } from '@/lib/core/mode';
+import type { EventItem } from '@/types/portal';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import {
   buildLeaderboard,
   emptyLeaderboard,
@@ -40,64 +43,58 @@ interface Snapshot {
 let snapshot: Snapshot | null = null;
 let inflight: Promise<Snapshot> | null = null;
 
-const mockMode = () =>
-  process.env.NEXT_PUBLIC_USE_MOCK_FIREBASE === 'true' ||
-  (process.env.NEXT_PUBLIC_USE_MOCK_FIREBASE !== 'false' && !process.env.NEXT_PUBLIC_FIREBASE_API_KEY);
+const mockMode = () => isMockMode;
 
 const str = (v: unknown) => (typeof v === 'string' ? v : v == null ? null : String(v));
-const tenureOf = (path: string) => (path.startsWith('tenures/') ? path.split('/')[1] || null : null);
 
-async function readFirestore(): Promise<Snapshot> {
-  const db = adminDb!;
-  const [tenureSnap, eventSnap, subSnap, regSnap] = await Promise.all([
-    db.collection('tenures').where('active', '==', true).limit(1).get().catch(() => null),
-    db.collectionGroup('events').get(),
-    db.collectionGroup('subEvents').get().catch(() => null),
+async function readDatabase(): Promise<Snapshot> {
+  const db = supabaseAdmin();
+  const [tenures, events, regs] = await Promise.all([
+    db.from('tenures').select('id').eq('active', true).limit(1),
+    db.from('house_events').select('*'),
     db
-      .collectionGroup('registrations')
-      // Registrations migrated from the old portal use name / email / region.
-      .select('eventId', 'subEventId', 'userId', 'nameSnapshot', 'emailSnapshot', 'regionSnapshot', 'name', 'email', 'region', 'status', 'teamId', 'teamName')
-      .get(),
+      .from('registrations')
+      .select('id, tenure_id, counted_event_id, user_id, name_snapshot, email_snapshot, region_snapshot, status, team_id, team_name, extra'),
   ]);
-
-  const events = [...eventSnap.docs, ...(subSnap?.docs || [])]
-    .filter((d) => tenureOf(d.ref.path))
-    .map((d) => ({
-      id: d.id,
-      name: String(d.get('name') || ''),
-      tenureId: tenureOf(d.ref.path),
-      status: str(d.get('status')),
-      startDateTime: str(d.get('startDateTime')),
-      endDateTime: str(d.get('endDateTime')),
-      resultsPublishedAt: str(d.get('resultsPublishedAt')),
-      winner: str(d.get('winner')),
-      runnerUp1: str(d.get('runnerUp1')),
-      runnerUp2: str(d.get('runnerUp2')),
-      honourableMentions: str(d.get('honourableMentions')),
-    }));
-
-  const registrations = regSnap.docs
-    .filter((d) => tenureOf(d.ref.path))
-    .map((d) => ({
-      id: d.id,
-      tenureId: tenureOf(d.ref.path),
-      // The registration's parent document is the event (or sub-event) it is for.
-      eventId: d.ref.parent.parent?.id || str(d.get('subEventId')) || String(d.get('eventId') || ''),
-      userId: str(d.get('userId')),
-      nameSnapshot: str(d.get('nameSnapshot')) || str(d.get('name')),
-      emailSnapshot: str(d.get('emailSnapshot')) || str(d.get('email')),
-      regionSnapshot: str(d.get('regionSnapshot')) || str(d.get('region')),
-      status: str(d.get('status')),
-      teamId: str(d.get('teamId')),
-      teamName: str(d.get('teamName')),
-    }));
+  if (events.error) throw events.error;
+  if (regs.error) throw regs.error;
 
   return {
     at: Date.now(),
-    source: 'firestore',
-    activeTenure: tenureSnap?.docs[0]?.id || DEFAULT_TENURE_ID,
-    events,
-    registrations,
+    source: 'database',
+    activeTenure: (tenures.data?.[0]?.id as string) || DEFAULT_TENURE_ID,
+    events: (events.data ?? []).map((row) => {
+      const e = fromRow<EventItem>(EVENT, row);
+      return {
+        id: e.id,
+        name: String(e.name || ''),
+        tenureId: e.tenureId ?? null,
+        status: str(e.status),
+        startDateTime: str(e.startDateTime),
+        endDateTime: str(e.endDateTime),
+        resultsPublishedAt: str(e.resultsPublishedAt),
+        winner: str(e.winner),
+        runnerUp1: str(e.runnerUp1),
+        runnerUp2: str(e.runnerUp2),
+        honourableMentions: str(e.honourableMentions),
+      };
+    }),
+    // Registrations moved from the old portal kept name / email / region in `extra`.
+    registrations: (regs.data ?? []).map((r) => {
+      const extra = (r.extra ?? {}) as Record<string, unknown>;
+      return {
+        id: r.id,
+        tenureId: r.tenure_id ?? null,
+        eventId: r.counted_event_id,
+        userId: str(r.user_id),
+        nameSnapshot: str(r.name_snapshot) || str(extra.name),
+        emailSnapshot: str(r.email_snapshot) || str(extra.email),
+        regionSnapshot: str(r.region_snapshot) || str(extra.region),
+        status: str(r.status),
+        teamId: str(r.team_id),
+        teamName: str(r.team_name),
+      };
+    }),
   };
 }
 
@@ -114,9 +111,10 @@ async function readMock(): Promise<Snapshot> {
 
 async function load(): Promise<Snapshot | null> {
   if (snapshot && Date.now() - snapshot.at < TTL) return snapshot;
-  if (!adminDb && !mockMode()) return null;
+  const live = !adminConfigError() && !mockMode();
+  if (!live && !mockMode()) return null;
   // One read at a time, however many requests arrive together.
-  inflight ??= (adminDb ? readFirestore() : readMock()).finally(() => {
+  inflight ??= (live ? readDatabase() : readMock()).finally(() => {
     inflight = null;
   });
   snapshot = await inflight;

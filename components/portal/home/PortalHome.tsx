@@ -1,7 +1,6 @@
 'use client';
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
-import { collection, query, where, getDocs } from 'firebase/firestore';
 import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
 import { CalendarX2 } from 'lucide-react';
 
@@ -22,15 +21,12 @@ import { BlockHeader } from '@/components/portal/home/blocks/BlockHeader';
 import { Meetups, parseSheetDate, type MeetupCardData } from '@/components/portal/home/blocks/Meetups';
 import { NextUp } from '@/components/portal/home/blocks/NextUp';
 import { ClosingSoon, closingSoon } from '@/components/portal/home/blocks/ClosingSoon';
-import { EventItem, Registration, MainEvent } from '@/types/portal';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { EventItem, Registration } from '@/types/portal';
+import { isMockMode } from '@/lib/core/mode';
+import { listEvents } from '@/lib/portal/db/events';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import {
-  getAllRegistrationsGroupRef,
-  getMainEventsCollectionRef,
-  DEFAULT_TENURE_ID,
-} from '@/lib/portal/firebase/paths';
-import { organiserCommunities, organiserEventsQuery } from '@/lib/portal/organiser';
+import { organiserCommunities, organiserEvents } from '@/lib/portal/organiser';
 import { OrganiserDesk } from '@/components/portal/home/OrganiserDesk';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
 import { toRegion } from '@/lib/portal/regions';
@@ -123,41 +119,22 @@ export function PortalHome() {
       }
 
       // Your registrations are asked for alongside the events, not after them.
-      const regsPromise = getDocs(query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid)));
-      const mainSnap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
-      const mainList: MainEvent[] = [];
-      mainSnap.forEach((d) => mainList.push({ id: d.id, ...d.data() } as MainEvent));
+      const regsPromise = listRegistrations({ userId: user.uid });
 
       // Members see what is published; the house's event managers see drafts too.
       const seesDrafts = canUsePortalAdmin(user.role);
-      const evList: EventItem[] = [];
-      await Promise.all(
-        mainList.map(async (m) => {
-          const ref = collection(db, `tenures/${DEFAULT_TENURE_ID}/mainEvents/${m.id}/events`);
-          const q = seesDrafts ? query(ref) : query(ref, where('status', 'in', ['PUBLISHED', 'CLOSED', 'COMPLETED']));
-          const snap = await getDocs(q);
-          snap.forEach((d) => evList.push({ id: d.id, ...d.data() } as EventItem));
-        })
-      );
+      const evList = await listEvents({ visibleOnly: !seesDrafts });
       evList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
       setEvents(evList);
 
       // A community head's own events, drafts included, for their summary.
       let nextManaged: EventItem[] = organiser ? evList : [];
       if (organiser && !seesDrafts) {
-        const q = organiserEventsQuery(user);
-        const snap = q ? await getDocs(q) : null;
-        const mine: EventItem[] = [];
-        snap?.forEach((d) => mine.push({ id: d.id, ...d.data() } as EventItem));
-        nextManaged = mine;
+        nextManaged = (await organiserEvents(user)) ?? [];
       }
       setManaged(nextManaged);
 
-      const regsSnap = await regsPromise;
-      const regs: Registration[] = [];
-      regsSnap.forEach((d) => {
-        if (d.ref.path.includes('tenures/')) regs.push({ id: d.id, ...d.data() } as Registration);
-      });
+      const regs = await regsPromise;
       setMyRegistrations(regs);
       writePageCache(key, { events: evList, managed: nextManaged, regs });
     } catch (err) {

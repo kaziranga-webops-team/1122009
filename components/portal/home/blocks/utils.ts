@@ -2,7 +2,7 @@
 // answers a single question for the person looking at it: what's next for me,
 // where can I go, what needs my attention, what's happening in the house.
 
-import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import type { EventItem } from '@/types/portal';
 
 export const eventHref = (e: Pick<EventItem, 'id' | 'slug' | 'mainEventId'>) =>

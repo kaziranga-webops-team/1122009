@@ -3,7 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { auth, isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { accessToken } from '@/lib/supabase/browser';
 import { Button } from '@/components/portal/ui/Button';
 import { useToast } from '@/components/portal/ui/Toast';
 import { PROFILE_LIMITS, type PublicProfile } from '@/lib/portal/publicProfile';
@@ -15,7 +16,7 @@ async function call(method: 'GET' | 'PUT', body?: unknown): Promise<PublicProfil
     if (method === 'PUT') localStorage.setItem(MOCK_KEY, JSON.stringify(body));
     return JSON.parse(localStorage.getItem(MOCK_KEY) || '{}');
   }
-  const token = await auth?.currentUser?.getIdToken();
+  const token = await accessToken();
   if (!token) throw new Error('You are signed out. Sign in again to save.');
   const res = await fetch('/api/portal/profile/public', {
     method,

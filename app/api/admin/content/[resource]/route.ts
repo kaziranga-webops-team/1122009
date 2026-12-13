@@ -16,11 +16,12 @@ import { ApiError, requireUser, writeAudit, type AuthedUser } from '@/lib/portal
 import { can, CONTENT_RESOURCES, type ContentResource } from '@/lib/portal/permissions';
 import { restrictFields, schemaFor } from '@/lib/portal/contentSchema';
 import { placeMeetup, type LocationNote } from '@/lib/meetups/geocode';
+import { serverApiHeaders, supabaseSecretKey } from '@/lib/supabase/env';
 
 export const dynamic = 'force-dynamic';
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '');
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SERVICE_KEY = supabaseSecretKey();
 
 function purgeCacheTag(tag: string) {
   try {
@@ -61,7 +62,7 @@ function assertConfigured() {
   if (!SUPABASE_URL || !SERVICE_KEY) {
     throw new ApiError(
       503,
-      'Content database is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.'
+      'Content database is not configured. Set NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY.'
     );
   }
 }
@@ -71,8 +72,7 @@ async function supabase(path: string, init: RequestInit = {}) {
     ...init,
     cache: 'no-store',
     headers: {
-      apikey: SERVICE_KEY,
-      Authorization: `Bearer ${SERVICE_KEY}`,
+      ...serverApiHeaders(SERVICE_KEY),
       'Content-Type': 'application/json',
       ...(init.headers || {}),
     },

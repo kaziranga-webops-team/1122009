@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { adminDb } from "@/lib/portal/firebase/admin";
+import { adminConfigError, supabaseAdmin } from "@/lib/supabase/admin";
 
 /**
  * "This link is out of date": anyone can report one from the Study zone or
@@ -47,23 +47,29 @@ export async function POST(req: NextRequest) {
   if (!page || !linkTitle) return NextResponse.json({ error: "Say which link is out of date." }, { status: 400 });
   if (newUrl && !isUrl(newUrl)) return NextResponse.json({ error: "The new link should start with https://" }, { status: 400 });
 
-  if (!adminDb) {
+  if (adminConfigError()) {
     // Demo mode or no server credentials: accept quietly so the page still works.
     return NextResponse.json({ ok: true, stored: false });
   }
 
   const createdAt = new Date().toISOString();
   try {
-    await adminDb.collection("linkReports").add({ page: page.label, linkTitle, linkUrl, newUrl, note, contact, status: "OPEN", createdAt });
-    await adminDb.collection("notifications").add({
-      userId: "SUPER_ADMIN",
+    const db = supabaseAdmin();
+    const report = await db.from("link_reports").insert({
+      page: page.label, link_title: linkTitle, link_url: linkUrl, new_url: newUrl || null,
+      note: note || null, contact: contact || null, status: "OPEN", created_at: createdAt,
+    });
+    if (report.error) throw report.error;
+    const notice = await db.from("notifications").insert({
+      audience: "SUPER_ADMIN",
       title: "A link was reported as out of date",
       message: `"${linkTitle}" on the ${page.label}.${newUrl ? ` Suggested: ${newUrl}` : ""}${note ? ` Note: ${note}` : ""}`,
       type: "WARNING",
-      linkUrl: page.editor,
+      link_url: page.editor,
       read: false,
-      createdAt,
+      created_at: createdAt,
     });
+    if (notice.error) throw notice.error;
     return NextResponse.json({ ok: true, stored: true });
   } catch {
     return NextResponse.json({ error: "Could not send the report right now. Please try again later." }, { status: 503 });

@@ -4,7 +4,7 @@
 // heads manage their community. Public: it is what the pages show anyone.
 import { NextResponse } from 'next/server';
 import { getWorkspace } from '@/lib/communities/communitySheet';
-import { adminDb } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { PUBLIC_PAGE_FIELDS, type CommunityPage } from '@/lib/portal/communityPages';
 
 export const runtime = 'nodejs';
@@ -20,28 +20,32 @@ export async function GET() {
     }
     return NextResponse.json(pages);
   };
-  if (!adminDb) return merge();
+  if (adminConfigError()) return merge();
   try {
-    const snap = await adminDb.collection('communities').get();
-    snap.forEach((d) => {
-      const data = d.data() as CommunityPage;
+    const db = supabaseAdmin();
+    const { data: rows, error } = await db.from('community_pages').select('*');
+    if (error) throw error;
+    (rows ?? []).forEach((r) => {
+      const data = {
+        focus: r.focus, line: r.line, joinUrl: r.join_url, instagramUrl: r.instagram_url,
+        headName: r.head_name, headAbout: r.head_about, headPhoto: r.head_photo, headLink: r.head_link,
+      } as CommunityPage;
       // only the public fields; who edited it and when stay on the server
       const page: CommunityPage = {};
       for (const k of PUBLIC_PAGE_FIELDS) if (data[k]) page[k] = data[k];
-      pages[d.id] = page;
+      pages[r.slug] = page;
     });
     // Community heads, straight from the portal roles: assign someone and they appear.
     const [heads, profiles] = await Promise.all([
-      adminDb.collection('users').where('role', '==', 'COMMUNITY_HEAD').get(),
-      adminDb.collection('publicProfiles').get(),
+      db.from('profiles').select('id, name, avatar_url, community_slugs, is_access_revoked').eq('role', 'COMMUNITY_HEAD'),
+      db.from('public_profiles').select('user_id, headline'),
     ]);
-    const lineOf = new Map(profiles.docs.map((d) => [d.id, String((d.data() as { headline?: string }).headline || '')]));
-    heads.forEach((d) => {
-      const u = d.data() as { name?: string; avatarUrl?: string; communitySlugs?: string[]; isAccessRevoked?: boolean };
-      if (u.isAccessRevoked || !u.name) return;
-      for (const slug of u.communitySlugs ?? []) {
+    const lineOf = new Map((profiles.data ?? []).map((p) => [p.user_id as string, String(p.headline || '')]));
+    (heads.data ?? []).forEach((u) => {
+      if (u.is_access_revoked || !u.name) return;
+      for (const slug of (u.community_slugs as string[]) ?? []) {
         const p = (pages[slug] ??= {});
-        (p.heads ??= []).push({ name: u.name, photo: u.avatarUrl || undefined, line: lineOf.get(d.id) || undefined });
+        (p.heads ??= []).push({ name: u.name, photo: u.avatar_url || undefined, line: lineOf.get(u.id) || undefined });
       }
     });
     return merge();

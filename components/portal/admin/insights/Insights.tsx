@@ -4,15 +4,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getDocs } from 'firebase/firestore';
-import {
-  getAllEventsGroupRef,
-  getAllRegistrationsGroupRef,
-  getMainEventsCollectionRef,
-  DEFAULT_TENURE_ID,
-} from '@/lib/portal/firebase/paths';
 import { Card } from '@/components/portal/ui/Card';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
@@ -27,6 +20,9 @@ import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 import { eventStatusLabel } from '@/lib/portal/eventStatus';
 import { Calendar, ClipboardCheck, PlusCircle, CalendarX2, ArrowUpRight, LayoutList } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { listEvents, listMainEvents } from '@/lib/portal/db/events';
+import { listRegistrations } from '@/lib/portal/db/registrations';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 export function Insights() {
   const { user } = useAuth();
@@ -65,35 +61,11 @@ export function Insights() {
         setLoading(false);
       } else {
         try {
-          const evSnap = await getDocs(getAllEventsGroupRef());
-          const evs: EventItem[] = [];
-          evSnap.forEach((d) => {
-            if (d.ref.path.includes('tenures/')) {
-              evs.push({ id: d.id, ...d.data() } as EventItem);
-            }
-          });
-
-          const regSnap = await getDocs(getAllRegistrationsGroupRef());
-          const regs: Registration[] = [];
-          regSnap.forEach((d) => {
-            if (d.ref.path.includes('tenures/')) {
-              const data = d.data();
-              regs.push({
-                id: d.id,
-                ...data,
-                nameSnapshot: data.nameSnapshot || data.name || '',
-                emailSnapshot: data.emailSnapshot || data.email || '',
-                phoneSnapshot: data.phoneSnapshot || data.phone || '',
-                regionSnapshot: data.regionSnapshot || data.region || '',
-                levelSnapshot: data.levelSnapshot || data.level || '',
-                programmeSnapshot: data.programmeSnapshot || data.programme || '',
-              } as Registration);
-            }
-          });
-
-          const mainSnap = await getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID));
-          const mains: MainEvent[] = [];
-          mainSnap.forEach((d) => mains.push({ id: d.id, ...d.data() } as MainEvent));
+          const [evs, regs, mains] = await Promise.all([
+            listEvents(),
+            listRegistrations(),
+            listMainEvents(DEFAULT_TENURE_ID),
+          ]);
 
           evs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
           setEvents(evs);

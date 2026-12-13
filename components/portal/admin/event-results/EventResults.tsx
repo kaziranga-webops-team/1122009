@@ -3,13 +3,13 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
-import { getDocs, query, updateDoc, where } from 'firebase/firestore';
 import { ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
-import { organiserEventsQuery } from '@/lib/portal/organiser';
+import { DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
+import { organiserCommunities } from '@/lib/portal/organiser';
+import { getEvent, updateEvent } from '@/lib/portal/db/events';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { Card } from '@/components/portal/ui/Card';
@@ -48,13 +48,9 @@ export function EventResults() {
         if (isMockMode) {
           found = mockStore.getEventById(eventId) || null;
         } else {
-          const scoped = organiserEventsQuery(user);
-          if (scoped) {
-            const q = user.role === 'COMMUNITY_HEAD' ? scoped : query(scoped, where('id', '==', eventId));
-            const snap = await getDocs(q);
-            const match = snap.docs.find((d) => d.id === eventId || d.data().id === eventId);
-            if (match) found = { id: match.id, ...match.data() } as EventItem;
-          }
+          const hit = await getEvent(eventId);
+          const scope = organiserCommunities(user);
+          if (hit && (scope === null || (hit.communitySlug && scope.includes(hit.communitySlug)))) found = hit;
         }
         setEvent(found);
         if (found) {
@@ -103,7 +99,7 @@ export function EventResults() {
           mainEventId: event.mainEventId || DEFAULT_MAIN_EVENT_ID,
           eventId: event.id,
         };
-        await updateDoc(getEventRef(path.tenureId, path.mainEventId, path.eventId), update);
+        await updateEvent(event.id, update);
         if (firstPublish) await sendNotice({ kind: 'RESULTS_PUBLISHED', event: path });
       }
       toast.success(firstPublish ? 'Results published' : 'Results updated', event.name);
