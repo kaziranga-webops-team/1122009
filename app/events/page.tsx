@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import EventsPage from "@/components/pages/EventsPage";
+import EventsPage from "@/components/events/events-page/EventsPage";
 
 export const metadata: Metadata = {
   title: "Events — Guest Sessions, Aarohan & Curiosity Hour",

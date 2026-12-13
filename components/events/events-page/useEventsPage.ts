@@ -1,0 +1,65 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { fetchEvents, getCachedEvents } from "@/lib/content/api";
+import { communityBySlug } from "@/lib/communities/communities";
+import { byWebsiteOrder, isSoon, seriesLabel, toEvents, type EventItem } from "@/lib/events/events";
+import type { Tab } from "@/components/events/events-page/types";
+import { inTab, newestFirst, organiserKey } from "@/components/events/events-page/utils";
+
+/** The events feed, the open tab, community filter and search, and the sections they leave on show. */
+export function useEventsPage() {
+  const [events, setEvents] = useState<EventItem[]>(() => toEvents(getCachedEvents() || []));
+  const [loading, setLoading] = useState(() => !getCachedEvents());
+  const [error, setError] = useState<string | null>(null);
+  const [tab, setTab] = useState<Tab>("guest-sessions");
+  const [onlyCommunity, setOnlyCommunity] = useState<string | null>(null);
+  const [query, setQuery] = useState("");
+  const [selected, setSelected] = useState<EventItem | null>(null);
+  const close = useCallback(() => setSelected(null), []);
+
+  useEffect(() => {
+    let alive = true;
+    fetchEvents()
+      .then((rows) => alive && setEvents(toEvents(rows)))
+      .catch((err) => alive && setError(err instanceof Error ? err.message : "Couldn't load events. Refresh to try again."))
+      .finally(() => alive && setLoading(false));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // /events?community=binary-minds opens straight onto that community's events
+  useEffect(() => {
+    const slug = new URLSearchParams(window.location.search).get("community");
+    if (slug && communityBySlug(slug)) {
+      setTab("communities");
+      setOnlyCommunity(slug);
+    }
+  }, []);
+
+  const soon = useMemo(
+    () => events.filter(isSoon).sort((a, b) => (a.status === "live-now" ? -1 : 0) - (b.status === "live-now" ? -1 : 0) || byWebsiteOrder(a, b)),
+    [events],
+  );
+
+  const counts = useMemo(() => {
+    const n = (t: Tab) => events.filter((e) => inTab(e, t)).length;
+    return { guest: n("guest-sessions"), curiosity: n("curiosity-hour"), aarohan: n("aarohan"), communities: n("communities") };
+  }, [events]);
+
+  const sections = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q) {
+      // a search looks across every tab, and shows one list of matches
+      const hits = events.filter((e) => [e.title, e.speaker, e.description, seriesLabel(e)].some((s) => s?.toLowerCase().includes(q)));
+      return hits.length ? [{ key: "search", label: `${hits.length} ${hits.length === 1 ? "match" : "matches"}`, items: hits.sort(newestFirst) }] : [];
+    }
+    let list = events.filter((e) => inTab(e, tab));
+    if (tab === "communities" && onlyCommunity) list = list.filter((e) => organiserKey(e) === onlyCommunity);
+    const rank = (e: EventItem) => (e.status === "live-now" ? 0 : isSoon(e) ? 1 : 2);
+    return list.length ? [{ key: tab, label: "", items: list.sort((a, b) => rank(a) - rank(b) || byWebsiteOrder(a, b)) }] : [];
+  }, [events, tab, onlyCommunity, query]);
+
+  return { events, loading, error, tab, setTab, onlyCommunity, setOnlyCommunity, query, setQuery, selected, setSelected, close, soon, counts, sections };
+}
