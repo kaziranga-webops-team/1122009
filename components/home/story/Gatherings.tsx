@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { useSiteImages } from "@/lib/content/siteImages";
+import { useSiteImageState } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { SOFT } from "@/components/home/story/constants";
 
@@ -19,8 +19,16 @@ const DOORS: { slot: string; title: string; line: string; href: string; ground: 
 
 export function Gatherings() {
   const reduce = useReducedMotion();
-  const images = useSiteImages();
-  const art = (d: (typeof DOORS)[number]) => (images[d.slot] ? cdnImage(images[d.slot].url, 600) : "/images/hero/kaziranga-day-1200.webp");
+  const { images, ready } = useSiteImageState();
+  // The uploaded picture only (Website → Site images). Until it arrives the
+  // frame stays plain: no stand-in painting shows and is then swapped out.
+  const art = (d: (typeof DOORS)[number]) =>
+    ready && images[d.slot] ? (
+      // eslint-disable-next-line @next/next/no-img-element
+      <img src={cdnImage(images[d.slot].url, 600)} alt="" loading="lazy" className="kz-fade-in aspect-square w-full object-cover" />
+    ) : (
+      <span aria-hidden="true" className="block aspect-square w-full bg-black/10" />
+    );
   return (
     <section id="doors" className="kz-font relative scroll-mt-[var(--kz-header-h)] bg-[#ebd9b2] pb-24 pt-20 text-[#1c130c] md:pb-32 md:pt-28">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
@@ -41,10 +49,7 @@ export function Gatherings() {
                 className={`kz-focus relative flex items-center gap-4 overflow-hidden p-3 pr-4 shadow-[0_18px_30px_-24px_rgba(28,19,12,0.8)] sm:hidden ${d.texture}`}
                 style={{ background: d.ground, color: d.ink, ["--dot" as string]: "rgba(0,0,0,0.18)" }}
               >
-                <span className="kz-cutout w-[4.5rem] shrink-0 rotate-[3deg] p-1">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={art(d)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
-                </span>
+                <span className="kz-cutout w-[4.5rem] shrink-0 rotate-[3deg] p-1">{art(d)}</span>
                 <span className="min-w-0 flex-1">
                   <span className="kz-display kz-offset block text-[1.7rem] leading-none" style={{ ["--offset" as string]: d.offset }}>
                     {d.title}
@@ -59,8 +64,7 @@ export function Gatherings() {
                 style={{ background: d.ground, color: d.ink, ["--dot" as string]: "rgba(0,0,0,0.18)" }}
               >
                 <figure className="kz-cutout absolute left-1/2 top-[30%] w-[66%] -translate-x-1/2 -translate-y-1/2 rotate-[4deg] transition-transform duration-500 group-hover:rotate-[-2deg] group-hover:scale-105">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={art(d)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
+                  {art(d)}
                 </figure>
                 <span className="relative self-end">
                   <ArrowUpRight size={22} className="transition-transform duration-500 group-hover:rotate-45" />

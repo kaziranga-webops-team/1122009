@@ -16,8 +16,14 @@ function load(): Promise<Record<string, SiteImage>> {
     .then((rows: { slot: string; url: string; alt: string }[]) =>
       Object.fromEntries((Array.isArray(rows) ? rows : []).filter((r) => r.url).map((r) => [r.slot, { url: r.url, alt: r.alt }]))
     )
-    .catch(() => ({}))
-    .then((m) => (cache = m));
+    .catch(() => ({}) as Record<string, SiteImage>)
+    .then((m) => {
+      // A failed or empty answer is not kept: the next page asks again,
+      // rather than the whole visit going without pictures.
+      if (Object.keys(m).length) cache = m;
+      else loaded = null;
+      return m;
+    });
   return loaded;
 }
 
