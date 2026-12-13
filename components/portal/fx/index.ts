@@ -87,4 +87,4 @@ export {
 export type { RegistrationReceiptProps } from './RegistrationReceipt';
 export type { PageFlipProps } from './PageFlip';
 export type { PullCordThemeToggleProps } from './PullCordThemeToggle';
-export type { AccountCardProps, AccountCardUser, AccountLink } from './AccountCard';
+export type { AccountCardProps, AccountCardUser, AccountLink } from './account-card/types';

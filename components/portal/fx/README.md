@@ -88,7 +88,7 @@ Where: My events (Upcoming / Past / Teams), the admin event editor sections, res
 A bahi-khata ledger: red cloth binding with a tied marigold cord, cream pages with red double margin rules, and the blessing at the head of page 1. Pages turn around the spine in 3D. You can turn them with the brass buttons, by swiping, or with ← → while it has focus.
 Where: event rules or handbook, a "house diary" or announcements archive, onboarding pages.
 
-## `AccountCard` (lazy)
+## `AccountCard` (lazy, `account-card/`)
 `{ user: { name, email?, role, region?, rcRegion?, level?, programme?, createdAt?, avatarUrl?, uid? }, flippable?=true, tilt?=true, links?: { label, href?, onClick?, icon?, danger? }[], footer?, signature?=true, className? }`
 This is the Kaziranga House member pass. The front is forest green with a mekhela band and jaali. It shows the initials (or the photo) in a brass jharokha window, the name in Yatra One, a role rubber stamp (`ROLE_STAMP`), and the region, level and member-since date, plus a KH-number. The back is cream paper with a QR-style grid, email, programme, an "if found" line, and a faint rangoli. The card tilts towards the mouse and flips on click, Enter or Space. A "Flip pass" button sits under it. `links` renders an account menu under the pass, which gives the profile-dropdown pattern.
 Where: the profile page hero, and the avatar menu popover (`links`: Profile, Settings, Sign out). Because it carries the signature shadow, it should be the one featured item on that screen.
