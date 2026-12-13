@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import CouncilPage from "@/components/pages/CouncilPage";
+import CouncilPage from "@/components/council/council-page/CouncilPage";
 
 export const metadata: Metadata = {
   title: "House Council — Student Leadership Team",
