@@ -16,16 +16,11 @@ import { YourRC } from '@/components/portal/home/YourRC';
 import { favouriteCategories, isForYou, rankForYou } from '@/lib/portal/forYou';
 import { useAnnouncements } from '@/components/portal/home/useAnnouncements';
 import { canAnnounce, isForMember } from '@/lib/portal/announcements';
-import {
-  Announcements,
-  BlockHeader,
-  Meetups,
-  NextUp,
-  OrganiserPanel,
-  organiserStats,
-  parseSheetDate,
-  type MeetupCardData,
-} from '@/components/portal/home/HomeBlocks';
+import { Announcements } from '@/components/portal/home/blocks/Announcements';
+import { BlockHeader } from '@/components/portal/home/blocks/BlockHeader';
+import { Meetups, parseSheetDate, type MeetupCardData } from '@/components/portal/home/blocks/Meetups';
+import { NextUp } from '@/components/portal/home/blocks/NextUp';
+import { OrganiserPanel, organiserStats } from '@/components/portal/home/blocks/OrganiserPanel';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
 import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
