@@ -5,6 +5,7 @@ import { X, SlidersHorizontal, Check } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Button } from './Button';
 import { cn } from '@/lib/core/utils';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 export interface FilterModalProps {
   isOpen: boolean;
@@ -39,15 +40,10 @@ export const FilterModal: React.FC<FilterModalProps> = ({
       }
     };
 
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
-
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
+    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
+  useScrollLock(isOpen);
 
   return (
     <AnimatePresence>

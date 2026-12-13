@@ -8,6 +8,7 @@ import type { EventItem, Registration } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
 import { Avatar } from '@/components/portal/layout/Navbar';
 import { Gamosa } from '@/components/kz/Motifs';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 /** A steady number from a string: the same ID always gives the same barcode. */
 function hashOf(text: string): number {
@@ -71,16 +72,12 @@ export function TicketScreen({ reg, event, onClose }: { reg: Registration; event
     closeRef.current = onClose;
   }, [onClose]);
 
-  // The page behind stays put, and Escape goes back.
+  // The page behind stays put (one scrollbar: this screen's), and Escape goes back.
+  useScrollLock(true);
   useEffect(() => {
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   if (!mounted) return null;
@@ -97,6 +94,7 @@ export function TicketScreen({ reg, event, onClose }: { reg: Registration; event
       initial={reduce ? false : { y: '6%', opacity: 0 }}
       animate={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
+      data-lenis-prevent
       className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-[#1c130c]"
     >
       {/* the green half: title bar and the ticket, on the website's jaali lattice */}

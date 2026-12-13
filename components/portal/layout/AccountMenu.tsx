@@ -15,6 +15,7 @@ import { JaaliLattice } from '@/components/portal/patterns';
 import { Avatar } from './Navbar';
 import { ThemeToggle } from './ThemeToggle';
 import { ViewAsSection } from './ViewAs';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 /** One row of a settings group: icon, name, an optional count, and the way in. */
 function Row({ href, icon: Icon, label, badge, onClick }: { href: string; icon: LucideIcon; label: string; badge?: number; onClick?: () => void }) {
@@ -55,16 +56,12 @@ function AccountPage({ onClose }: { onClose: () => void }) {
     closeRef.current = onClose;
   }, [onClose]);
 
-  // The page behind stays put, and Escape closes.
+  // The page behind stays put (one scrollbar: this page's), and Escape closes.
+  useScrollLock(true);
   useEffect(() => {
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
     window.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = overflow;
-      window.removeEventListener('keydown', onKey);
-    };
+    return () => window.removeEventListener('keydown', onKey);
   }, []);
 
   if (!user) return null;
@@ -101,7 +98,7 @@ function AccountPage({ onClose }: { onClose: () => void }) {
           <h2 className="font-display text-[1.1rem] font-bold text-ink">Your account</h2>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
+        <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.5rem)]">
           {/* who you are */}
           <section className="relative isolate overflow-hidden rounded-[22px] px-5 pb-6 pt-7 text-center">
             <JaaliLattice fade="radial" className="-z-10" />

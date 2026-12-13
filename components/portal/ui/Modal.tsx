@@ -6,6 +6,7 @@ import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
 import { AlpanaCorner } from '@/components/portal/patterns/FloorArt';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 interface ModalProps {
   isOpen: boolean;
@@ -77,16 +78,15 @@ export const Modal: React.FC<ModalProps> = ({
     };
 
     const previouslyFocused = document.activeElement as HTMLElement | null;
-    const { overflow } = document.body.style;
-    document.body.style.overflow = 'hidden';
     window.addEventListener('keydown', handleKeyDown);
 
     return () => {
-      document.body.style.overflow = overflow;
       window.removeEventListener('keydown', handleKeyDown);
       previouslyFocused?.focus?.();
     };
   }, [isOpen]);
+
+  useScrollLock(isOpen);
 
   // Drawn at the end of the page, not where it is used: a card that moves on
   // hover would otherwise trap it, and the cards after it would cover it.
@@ -94,7 +94,7 @@ export const Modal: React.FC<ModalProps> = ({
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto">
+        <div className="fixed inset-0 z-50 overflow-y-auto" data-lenis-prevent>
           {/* No backdrop blur: blurring the whole page behind a sheet is the
               most expensive paint on a phone. A warm ink wash instead. */}
           <motion.div

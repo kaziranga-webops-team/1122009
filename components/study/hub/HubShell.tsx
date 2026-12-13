@@ -5,7 +5,7 @@ import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useLenis } from "lenis/react";
+import { useScrollLock } from "@/lib/core/scrollLock";
 import { ArrowLeft, ArrowUpRight, Compass, Landmark, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { PanelLink } from "@/components/study/hub/parts";
 import { HUB_GROUPS, HUB_ITEMS, HUB_PATH, getHubItem, hasHubSidebar, type HubItem } from "@/lib/study/hub";
@@ -108,7 +108,6 @@ function HubNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; co
 export default function HubShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const lenis = useLenis();
   const [drawer, setDrawer] = useState(false);
   const [mounted, setMounted] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
@@ -131,22 +130,18 @@ export default function HubShell({ children }: { children: ReactNode }) {
     });
   useEffect(() => setDrawer(false), [pathname]);
 
+  useScrollLock(drawer);
   useEffect(() => {
     if (!drawer) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
     closeBtn.current?.focus();
     const t = trigger.current;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDrawer(false);
     window.addEventListener("keydown", onKey);
     return () => {
-      document.body.style.overflow = prev;
-      lenis?.start();
       window.removeEventListener("keydown", onKey);
       t?.focus();
     };
-  }, [drawer, lenis]);
+  }, [drawer]);
 
   if (!hasHubSidebar(pathname)) return <>{children}</>;
 
