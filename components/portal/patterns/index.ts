@@ -25,4 +25,5 @@ export { OrnateDivider, OrnateHeader } from './Ornate';
 // The public site's own motifs, re-exported so the portal uses one set.
 export { Gamosa, Burst, Postmark, Stamp, ChapterTitle } from '@/components/kz/Motifs';
 export { TicketCard, DateStamp, TICKET_STOCK, type TicketStock } from '@/components/kz/TicketCard';
-export { getRegionArt, getFolkArt, REGION_FOLK, FOLK_KEYS, type RegionArt, type FolkKey, type MedallionProps, type BandPatternProps } from './regionArt';
+export { getRegionArt, getFolkArt, REGION_FOLK, FOLK_KEYS } from './region-art/regionArt';
+export type { RegionArt, FolkKey, MedallionProps, BandPatternProps } from './region-art/types';

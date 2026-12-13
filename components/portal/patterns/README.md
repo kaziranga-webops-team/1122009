@@ -75,7 +75,9 @@ Helpers: `.ed-fade-mask` (uses `--fade-to`, default `to left`) and `.ed-fade-rad
 
 `Japi`, `Xorai`, `Rhino` (wears a gamosa), `TeaLeaf` (two leaves and a bud), `Dhol`, `Hornbill`, `BrahmaputraWaves` (`boat?`), `Diya` (`lit?` flickers), `AhomRoof` (Rang Ghar). `SpotMotif name="rhino"` picks one by name. `SPOT_MOTIFS` and the `SpotMotifName` type are exported too. Flat paint with a `--motif-line` outline, so each reads on both themes. Use one per page header or empty state.
 
-## Every region, painted (`regionArt.tsx`)
+## Every region, painted (`region-art/`)
+
+`regionArt.tsx` holds `getRegionArt` and the region → tradition map; each tradition's medallion is its own file (`WarliMedallion.tsx`...), and `specs.ts` is the catalogue of names, palettes and CSS classes.
 
 ```tsx
 const art = getRegionArt(profile.region); // 'mumbai ', 'Mumbai', '' and null all work

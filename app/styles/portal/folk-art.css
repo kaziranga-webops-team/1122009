@@ -6,7 +6,7 @@
    .ed-folk-<tradition>       a painted header band on its own ground;
                               set a height, the width repeats to fit
    .ed-folk-tile-<tradition>  a faint mono repeat, re-inked at night
-   React side: getRegionArt() in components/portal/patterns/regionArt.tsx.
+   React side: getRegionArt() in components/portal/patterns/region-art/regionArt.tsx.
    Generated from small SVGs; keep them small.
    ═══════════════════════════════════════════════════════════════ */
 :root {
