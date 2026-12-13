@@ -6,7 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { AlertTriangle, ArrowRight, ArrowUpRight, CalendarDays, Mic, Play, Search, Trophy, X } from "lucide-react";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import BottomSheet from "@/components/kz/BottomSheet";
 import AnnouncementBar from "@/components/kz/AnnouncementBar";

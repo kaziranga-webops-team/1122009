@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from "react";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import HubPanelHost from "@/components/study/hub/HubPanel";
 import HubShell from "@/components/study/hub/HubShell";

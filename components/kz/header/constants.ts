@@ -1,0 +1,38 @@
+import { BookOpen, Crown, HeartHandshake, Landmark, MapPin, Tv, Users } from "lucide-react";
+import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
+import type { NavItem } from "./types";
+
+export const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/meetups": MapPin, "/communities": Users, "/tak": Tv };
+
+/** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
+export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
+
+// The pages members use most stay one click away; the rest of the house sits
+// in one short menu. Six items in the bar instead of eight, so the house's
+// name fits beside them at a laptop's normal zoom.
+export const NAV: NavItem[] = [
+  { label: "Study zone", href: "/study" },
+  { label: "IITM corner", href: "/iitm" },
+  { label: "Events", href: "/events" },
+  { label: "Council", href: "/council" },
+  { label: "Meetups", href: "/meetups" },
+  {
+    label: "The house",
+    id: "house",
+    links: [
+      { label: "Contributors", href: "/contributors", line: "Members who help from outside the council." },
+      { label: "Internal communities", href: "/communities", line: "Code, chess, music, debate and more." },
+      { label: "Kaziranga Tak", href: "/tak", line: "The house news show and meme wall." },
+    ],
+  },
+];
+
+export const SOCIALS = [
+  { Icon: FaInstagram, href: "https://www.instagram.com/kaziranga_iitm/", label: "Instagram" },
+  { Icon: FaWhatsapp, href: JOIN_URL, label: "WhatsApp" },
+  { Icon: FaYoutube, href: "http://www.youtube.com/@KazirangaHouse", label: "YouTube" },
+  { Icon: FaLinkedinIn, href: "https://www.linkedin.com/company/kaziranga-iitm", label: "LinkedIn" },
+];
+
+export const SOFT = [0.22, 1, 0.36, 1] as const;
+export const CURTAIN = [0.76, 0, 0.24, 1] as const;

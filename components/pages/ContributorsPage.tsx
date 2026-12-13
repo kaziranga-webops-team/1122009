@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import { loadFeed } from "@/lib/core/feeds";

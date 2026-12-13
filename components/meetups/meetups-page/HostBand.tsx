@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight } from "lucide-react";
-import { JOIN_URL } from "@/components/kz/KzHeader";
+import { JOIN_URL } from "@/components/kz/header/constants";
 
 export default function HostBand() {
   return (

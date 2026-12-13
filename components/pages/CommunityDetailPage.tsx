@@ -5,7 +5,7 @@ import Link from "next/link";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, CalendarDays, UserRound } from "lucide-react";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import JoinCommunity from "@/components/communities/JoinCommunity";

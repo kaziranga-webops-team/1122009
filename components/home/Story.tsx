@@ -6,7 +6,7 @@ import { preload } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { FaInstagram, FaWhatsapp, FaYoutube } from "react-icons/fa";
-import { JOIN_URL } from "@/components/kz/KzHeader";
+import { JOIN_URL } from "@/components/kz/header/constants";
 import HeroPostcard from "@/components/home/HeroPostcard";
 import { ChapterTitle, Gamosa, Stamp } from "@/components/kz/Motifs";
 import { HERITAGE, type Heritage } from "@/lib/content/heritage";

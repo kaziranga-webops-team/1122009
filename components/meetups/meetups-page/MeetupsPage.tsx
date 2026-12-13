@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import Ambient from "@/components/kz/Ambient";
 import IndiaMeetupMap from "@/components/meetups/india-map/IndiaMeetupMap";

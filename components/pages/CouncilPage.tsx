@@ -3,7 +3,7 @@
 import { createContext, useContext, useEffect, useMemo, useState, type CSSProperties } from "react";
 import { AnimatePresence } from "framer-motion";
 import CouncilProfileSheet, { type ProfileSeed } from "@/components/council/CouncilProfileSheet";
-import KzHeader from "@/components/kz/KzHeader";
+import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import { Burst, ChapterTitle, Gamosa } from "@/components/kz/Motifs";

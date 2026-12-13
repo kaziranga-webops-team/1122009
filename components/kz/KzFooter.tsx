@@ -5,7 +5,7 @@ import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 import { ArrowRight } from "lucide-react";
 import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { SiLinktree } from "react-icons/si";
-import { JOIN_URL } from "@/components/kz/KzHeader";
+import { JOIN_URL } from "@/components/kz/header/constants";
 import { Postmark } from "@/components/kz/Motifs";
 import { HERITAGE_CREDIT } from "@/lib/content/heritage";
 

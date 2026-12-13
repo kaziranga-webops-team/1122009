@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowRight, MapPin } from "lucide-react";
-import { JOIN_URL } from "@/components/kz/KzHeader";
+import { JOIN_URL } from "@/components/kz/header/constants";
 import { byCity, formatMeetupDate, newestFirst, type MeetupPin } from "@/lib/meetups/meetups";
 
 export default function CityList({
