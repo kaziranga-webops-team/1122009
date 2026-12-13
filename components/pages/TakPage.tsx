@@ -4,7 +4,7 @@ import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import TakTV from "@/components/tak/TakTV";
-import MemeWall from "@/components/tak/MemeWall";
+import MemeWall from "@/components/tak/meme-wall/MemeWall";
 
 export default function TakPage() {
   return (
