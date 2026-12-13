@@ -17,6 +17,7 @@ const PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Si
   { path: "/contributors", priority: 0.5, changeFrequency: "monthly" },
   { path: "/communities", priority: 0.7, changeFrequency: "monthly" },
   { path: "/tak", priority: 0.6, changeFrequency: "weekly" },
+  { path: "/privacy", priority: 0.3, changeFrequency: "yearly" },
   ...COMMUNITIES.map((c) => ({ path: `/communities/${c.slug}`, priority: 0.5, changeFrequency: "monthly" as const })),
 ];
 

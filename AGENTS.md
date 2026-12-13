@@ -46,7 +46,7 @@ app/                      routes (App Router)
 components/
   kz/                     public-site building blocks (header/, footer, hero, motifs, TicketCard)
   home/                   home page (KzHome) and its sections: story/, rangoli/, KzEvents + MomentumRail...
-  communities/ council/ events/ meetups/ study/ iitm/ tak/ contributors/   one folder per public page:
+  communities/ council/ events/ meetups/ study/ iitm/ tak/ contributors/ legal/   one folder per public page:
                           the page component (e.g. iitm/IitmCorner.tsx, council/council-page/) and its parts
   leaderboard/            region leaderboard (podium + standings)
   shared/                 used by both the site and the portal: NavProgress, CdnImage, NotFound
