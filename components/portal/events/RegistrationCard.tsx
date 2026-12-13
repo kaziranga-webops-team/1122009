@@ -12,8 +12,7 @@ import { Registration, EventItem } from '@/types/portal';
 import { Card } from '@/components/portal/ui/Card';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
-import { Modal } from '@/components/portal/ui/Modal';
-import { EventTicket } from '@/components/portal/tickets/EventTicket';
+import { TicketScreen } from '@/components/portal/tickets/EventTicket';
 import { EventCard } from './EventCard';
 import { TeamStatusPanel } from './TeamStatusPanel';
 import { formatDate } from '@/lib/portal/utils/formatDate';
@@ -169,9 +168,7 @@ export const RegistrationCard: React.FC<RegistrationCardProps> = ({
           </div>
         )}
       </div>
-      <Modal isOpen={ticketOpen} onClose={() => setTicketOpen(false)} title="Your ticket" maxWidth="sm">
-        <EventTicket reg={reg} event={event} />
-      </Modal>
+      {ticketOpen && <TicketScreen reg={reg} event={event} onClose={() => setTicketOpen(false)} />}
     </EventCard>
   );
 };
