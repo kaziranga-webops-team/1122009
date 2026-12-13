@@ -21,6 +21,7 @@ import { Announcements } from '@/components/portal/home/blocks/Announcements';
 import { BlockHeader } from '@/components/portal/home/blocks/BlockHeader';
 import { Meetups, parseSheetDate, type MeetupCardData } from '@/components/portal/home/blocks/Meetups';
 import { NextUp } from '@/components/portal/home/blocks/NextUp';
+import { ClosingSoon, closingSoon } from '@/components/portal/home/blocks/ClosingSoon';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
 import { isMockMode, db } from '@/lib/core/firebase';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
@@ -193,6 +194,10 @@ export function PortalHome() {
     [myRegistrations]
   );
 
+  // Members see what closes soon beside Next up; organisers see Needs you.
+  const closing = useMemo(() => (organiser ? [] : closingSoon(openEvents, registeredIds)), [organiser, openEvents, registeredIds]);
+  const closingIds = useMemo(() => new Set(closing.map((e) => e.id)), [closing]);
+
   const nextUp = useMemo(() => {
     const upcoming = events
       .filter((e) => registeredIds.has(e.id) && new Date(e.endDateTime || e.startDateTime).getTime() > Date.now())
@@ -262,16 +267,23 @@ export function PortalHome() {
         {greeting}, {firstName}
       </h1>
 
-      {/* Phones stack these; a laptop puts them side by side, so a row's
-          action stays near its title instead of a screen-width away. Alone,
-          each keeps a readable width. Next up shows only when there is one:
-          with nothing booked, the open events below say the same. */}
-      {(organiser || nextUp) && (
-        <div className={cn('grid gap-5', organiser && nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'max-w-3xl')}>
-          {organiser && <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />}
-          {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
-        </div>
-      )}
+      {/* The top row, two cards side by side on a laptop (phones stack them):
+          organisers get Needs you and Next up; members get Next up and what
+          closes soon, so the row is never one card with empty space beside
+          it. Alone, a card keeps a readable width. */}
+      {organiser
+        ? (
+          <div className={cn('grid gap-5', nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'max-w-3xl')}>
+            <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />
+            {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
+          </div>
+        )
+        : (nextUp || closing.length > 0) && (
+          <div className={cn('grid gap-5', nextUp && closing.length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]' : 'max-w-3xl')}>
+            {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
+            {closing.length > 0 && <ClosingSoon events={closing} onRegister={setEventToRegister} />}
+          </div>
+        )}
 
       {/* ─── Open for registration ─── */}
       <section aria-label="Events open now">
@@ -293,7 +305,7 @@ export function PortalHome() {
           </div>
         ) : (
           <ul className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
-            {forYou.slice(0, 6).map((evt) => (
+            {forYou.filter((evt) => !closingIds.has(evt.id)).slice(0, 6).map((evt) => (
               <li key={evt.id} className="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-auto">
                 <EventCard event={evt} isRegistered={registeredIds.has(evt.id)} onRegisterClick={setEventToRegister} />
               </li>
