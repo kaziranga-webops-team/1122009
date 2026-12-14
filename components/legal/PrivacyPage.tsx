@@ -5,10 +5,10 @@ import { ContactLink, LegalPage, LegalSection as Section } from "@/components/le
  * Privacy: what the house keeps about a member, who can see it, where it
  * lives and how to have it removed. Plain language, and only what the site
  * really does. Update UPDATED (and the "Where it is kept" section) whenever
- * that changes, e.g. when the portal finishes moving to Supabase.
+ * that changes, e.g. when the old Firebase copy is deleted.
  */
 
-const UPDATED = "13 December 2026";
+const UPDATED = "14 December 2026";
 
 const KEEP: { title: string; items: string[] }[] = [
   {
@@ -65,10 +65,13 @@ const WHO: { who: string; sees: string }[] = [
 
 const WHERE: { name: string; what: string }[] = [
   {
-    name: "Google Firebase",
-    what: "Member accounts and portal data. We are moving these to Supabase, with servers in Mumbai, India, and will update this page when the move is done.",
+    name: "Supabase (Mumbai, India)",
+    what: "Member accounts and sign-in, everything in the portal (profiles, registrations, teams, notifications), and the website's content, such as events, the council and study links.",
   },
-  { name: "Supabase (Mumbai, India)", what: "The website's public content, such as events, the council and study links." },
+  {
+    name: "Google Firebase",
+    what: "An older copy of member accounts and portal data, from before the portal moved to Supabase. It is kept only as a short-term backup of the move and will be deleted.",
+  },
   { name: "Google Sheets kept by the house", what: "The allocation sheet we check membership against, and community join requests." },
   { name: "Cloudinary", what: "Pictures, such as event posters and profile photos." },
   { name: "Vercel", what: "Runs the website itself." },
