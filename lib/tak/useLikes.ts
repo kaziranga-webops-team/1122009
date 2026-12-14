@@ -6,6 +6,7 @@
 // remembered in this browser.
 
 import { useEffect, useState } from "react";
+import type { RealtimeChannel } from "@supabase/supabase-js";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase/browser";
 
 /** A stable id for a meme from who posted it and when. */
@@ -25,6 +26,39 @@ function rememberLiked(imageId: string, liked: boolean) {
   }
 }
 
+/*
+ * One live channel for every like counter on the page. A channel per meme
+ * crashed the page: Supabase hands back a channel that already exists by
+ * name, and adding to one that is already subscribed throws (it happens as
+ * soon as a meme shows twice, or React mounts a counter twice). So every
+ * counter listens here instead; the channel opens with the first counter,
+ * under a name of its own, and closes with the last.
+ */
+type Listener = (imageId: string, count: number) => void;
+const listeners = new Set<Listener>();
+let channel: RealtimeChannel | null = null;
+let opened = 0;
+
+function listen(fn: Listener): () => void {
+  listeners.add(fn);
+  if (!channel) {
+    channel = supabase()
+      .channel(`tak_likes:${++opened}:${Date.now()}`)
+      .on("postgres_changes", { event: "*", schema: "public", table: "tak_likes" }, (payload) => {
+        const row = payload.new as { image_id?: string; count?: number } | null;
+        if (row?.image_id && typeof row.count === "number") listeners.forEach((l) => l(row.image_id!, row.count!));
+      })
+      .subscribe();
+  }
+  return () => {
+    listeners.delete(fn);
+    if (!listeners.size && channel) {
+      void supabase().removeChannel(channel);
+      channel = null;
+    }
+  };
+}
+
 export function useLikes(imageId: string) {
   const [likeCount, setLikeCount] = useState<number>(0);
   const [hasLiked, setHasLiked] = useState<boolean>(() => {
@@ -41,16 +75,10 @@ export function useLikes(imageId: string) {
       .eq("image_id", imageId)
       .maybeSingle()
       .then(({ data }) => alive && setLikeCount(data?.count ?? 0));
-    const channel = supabase()
-      .channel(`tak_likes:${imageId}`)
-      .on("postgres_changes", { event: "*", schema: "public", table: "tak_likes", filter: `image_id=eq.${imageId}` }, (payload) => {
-        const next = (payload.new as { count?: number } | null)?.count;
-        if (typeof next === "number") setLikeCount(next);
-      })
-      .subscribe();
+    const stop = listen((id, count) => id === imageId && setLikeCount(count));
     return () => {
       alive = false;
-      void supabase().removeChannel(channel);
+      stop();
     };
   }, [imageId]);
 
@@ -91,13 +119,10 @@ export function useAllLikes() {
           setLikesMap(Object.fromEntries(data.map((r) => [r.image_id as string, r.count as number])));
         });
     void load();
-    const channel = supabase()
-      .channel("tak_likes:all")
-      .on("postgres_changes", { event: "*", schema: "public", table: "tak_likes" }, () => void load())
-      .subscribe();
+    const stop = listen((id, count) => setLikesMap((m) => (m[id] === count ? m : { ...m, [id]: count })));
     return () => {
       alive = false;
-      void supabase().removeChannel(channel);
+      stop();
     };
   }, []);
 
