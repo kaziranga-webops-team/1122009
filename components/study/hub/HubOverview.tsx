@@ -213,7 +213,7 @@ export default function HubOverview() {
               <span className="mt-3 inline-block rounded-full bg-[#1c130c] px-3 py-1 text-[0.78rem] font-semibold text-[#f6b51e]">Open to all BS students</span>
               <span className="mt-2 block text-[0.95rem] opacity-95">{STUDY_CIRCLE.description}</span>
               <span className="mt-4 inline-flex items-center gap-2 font-semibold">
-                Sign up <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
+                Join <ArrowRight size={16} className="transition-transform group-hover:translate-x-1" aria-hidden="true" />
               </span>
             </a>
             <IitmCard />

@@ -111,7 +111,7 @@ export function Insights() {
 
   const tiles = [
     { label: 'Events', value: events.length, line: `${publishedEvents.length} open · ${draftEvents.length} draft` },
-    { label: 'Open now', value: publishedEvents.length, line: 'Taking sign-ups' },
+    { label: 'Open now', value: publishedEvents.length, line: 'Taking registrations' },
     { label: 'Signed up', value: confirmedRegistrations.length, line: 'Confirmed, across all events' },
     { label: 'Waitlist', value: waitlisted, line: waitlisted ? 'Waiting for a seat' : 'Nobody waiting' },
   ];
@@ -140,10 +140,10 @@ export function Insights() {
         </dl>
 
         <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-3 xl:gap-8">
-          {/* ─── Sign-ups by event ─── */}
+          {/* ─── Registrations by event ─── */}
           <section className="min-w-0 space-y-4 xl:col-span-2" aria-labelledby="by-event">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="by-event" className="font-display text-[1.125rem] font-bold text-ink">Sign-ups by event</h2>
+              <h2 id="by-event" className="font-display text-[1.125rem] font-bold text-ink">Registrations by event</h2>
               <Link href="/admin/events" className="inline-flex h-11 items-center gap-1 text-[0.8125rem] font-semibold text-brand hover:underline underline-offset-4">
                 All events <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
@@ -155,7 +155,7 @@ export function Insights() {
                 <RowSkeleton />
               </div>
             ) : byEvent.length === 0 ? (
-              <EmptyState icon={<CalendarX2 />} title="No sign-ups yet" description="Once events open, who signs up for what shows here." />
+              <EmptyState icon={<CalendarX2 />} title="No registrations yet" description="Once events open, who registers for what shows here." />
             ) : (
               <ul className="rounded-[16px] border border-hairline bg-surface-raised p-2">
                 {byEvent.map(({ e, n }) => {
@@ -179,17 +179,17 @@ export function Insights() {
             )}
           </section>
 
-          {/* ─── Recent sign-ups ─── */}
+          {/* ─── Recent registrations ─── */}
           <section className="space-y-4 xl:col-span-1" aria-labelledby="recent">
             <div className="flex items-center justify-between gap-3">
-              <h2 id="recent" className="font-display text-[1.125rem] font-bold text-ink">Recent sign-ups</h2>
+              <h2 id="recent" className="font-display text-[1.125rem] font-bold text-ink">Recent registrations</h2>
               <Link href="/admin/registrations" className="inline-flex h-11 items-center gap-1 text-[0.8125rem] font-semibold text-brand hover:underline underline-offset-4">
                 All <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
               </Link>
             </div>
             <div className="rounded-[16px] border border-hairline bg-surface-raised">
               {confirmedRegistrations.length === 0 ? (
-                <p className="px-5 py-10 text-center text-[0.875rem] text-ink-muted">No sign-ups yet.</p>
+                <p className="px-5 py-10 text-center text-[0.875rem] text-ink-muted">No registrations yet.</p>
               ) : (
                 <ul className="divide-y divide-hairline">
                   {confirmedRegistrations.slice(0, 6).map((reg) => (

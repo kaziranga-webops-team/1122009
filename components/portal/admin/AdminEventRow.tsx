@@ -21,7 +21,7 @@ const dateFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short
 
 /**
  * One event in the organiser's list: what it is, where it stands, how many
- * signed up, and one way in. Editing, results, the sign-up list and export
+ * signed up, and one way in. Editing, results, the registration list and export
  * all live on the event's own page, so the row carries a single job (open)
  * plus the status, which organisers change often.
  *
@@ -34,7 +34,7 @@ export const AdminEventRow: React.FC<AdminEventRowProps> = ({ event, onStatusCha
     // An event with no readable date simply shows none (filtered out below).
     formatDateWith(dateFmt, event.startDateTime),
     communityName,
-    `${signUps} signed up${event.maximumParticipants ? ` of ${event.maximumParticipants}` : ''}`,
+    `${signUps} registered${event.maximumParticipants ? ` of ${event.maximumParticipants}` : ''}`,
   ].filter(Boolean);
 
   return (

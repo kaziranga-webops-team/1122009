@@ -36,7 +36,7 @@ export default function ContentResourcePage() {
         {!hub && <ContentSectionPicker />}
         {resource === 'events' && (
           <Link href="/admin/events" className="text-caption font-medium text-ink-muted underline underline-offset-4 hover:text-ink">
-            {hub ? 'Sign-up events are in Events' : 'Sign-up events are in Organise → Events'}
+            {hub ? 'Events with registration are in Events' : 'Events with registration are in Organise → Events'}
           </Link>
         )}
       </div>

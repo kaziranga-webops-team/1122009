@@ -153,12 +153,12 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
         ))}
       </dl>
 
-      <section aria-labelledby="signups" className="space-y-4">
-        <h2 id="signups" className="font-display text-[1.25rem] font-bold text-ink">
-          Sign-ups
+      <section aria-labelledby="registrations" className="space-y-4">
+        <h2 id="registrations" className="font-display text-[1.25rem] font-bold text-ink">
+          Registrations
         </h2>
         {registrations.length === 0 ? (
-          <EmptyState title="No sign-ups yet" description={event.status === 'DRAFT' ? 'Publish the event to open registration.' : 'People who register show up here, ready to export.'} />
+          <EmptyState title="No registrations yet" description={event.status === 'DRAFT' ? 'Publish the event to open registration.' : 'People who register show up here, ready to export.'} />
         ) : (
           <RegistrationTable registrations={registrations} events={[event]} mainEvents={[]} />
         )}

@@ -162,7 +162,9 @@ export function validateEventForm({
       return null;
     }
 
-    if (coverImageUrl.trim() && !isValidUrl(coverImageUrl.trim())) {
+    // A picture on this site (/images/...) is a fine poster too.
+    const siteImage = (u: string) => /^\/[^\s/]/.test(u);
+    if (coverImageUrl.trim() && !siteImage(coverImageUrl.trim()) && !isValidUrl(coverImageUrl.trim())) {
       setError('Please enter a valid web link for Cover Image (e.g. https://images.unsplash.com/...).');
       return null;
     }
@@ -243,7 +245,13 @@ export function validateEventForm({
       minimumTeamSize: parsedMinTeam,
       maximumTeamSize: parsedMaxTeam,
       rulebookUrl: rulebookUrl.trim() && isValidUrl(rulebookUrl.trim()) ? normalizeUrl(rulebookUrl.trim()) : null,
-      coverImageUrl: coverImageUrl.trim() && isValidUrl(coverImageUrl.trim()) ? normalizeUrl(coverImageUrl.trim()) : null,
+      coverImageUrl: !coverImageUrl.trim()
+        ? null
+        : siteImage(coverImageUrl.trim())
+          ? coverImageUrl.trim()
+          : isValidUrl(coverImageUrl.trim())
+            ? normalizeUrl(coverImageUrl.trim())
+            : null,
       status: (status as EventStatus) || (initialData?.status as EventStatus) || 'DRAFT',
       customQuestions: sanitizedQuestions,
       requireSubmission,
@@ -260,11 +268,10 @@ export function validateEventForm({
 
     return { ...validated, communitySlug: communitySlug || null };
   } catch (err: any) {
-    if (err.errors && err.errors[0]?.message) {
-      setError(err.errors[0].message);
-    } else {
-      setError(err.message || 'Validation error');
-    }
+    // Zod lists its problems in `issues` (older versions: `errors`); say the
+    // first one in plain words, never the raw list.
+    const first = err?.issues?.[0] ?? err?.errors?.[0];
+    setError(first?.message || 'Something in the form needs another look.');
     return null;
   }
 }

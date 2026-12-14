@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 import { useScrollLock } from "@/lib/core/scrollLock";
@@ -12,6 +13,11 @@ const GLIDE = [0.32, 0.72, 0, 1] as const;
  * A panel that rises from the bottom of the screen and settles gently. Pull
  * it down by its handle, tap outside or press Escape to close. Put it inside
  * <AnimatePresence> so it glides away too.
+ *
+ * It is drawn at the end of the page, not inside the section that opens it:
+ * a section with a transform or filter (the homepage's council carousel)
+ * would otherwise make "fixed" count from that section, and the sheet would
+ * rise from the section's bottom instead of the screen's.
  */
 export default function BottomSheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
   const reduce = useReducedMotion();
@@ -23,7 +29,9 @@ export default function BottomSheet({ label, onClose, children }: { label: strin
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
-  return (
+  // Only ever drawn after a tap, so the page exists by then.
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div className="kz-font fixed inset-0 z-[70] flex items-end justify-center" data-lenis-prevent>
       <motion.div
         aria-hidden="true"
@@ -63,6 +71,7 @@ export default function BottomSheet({ label, onClose, children }: { label: strin
         {/* Laptops: picture beside the details, so everything is seen at once. */}
         <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-[calc(env(safe-area-inset-bottom)+1.25rem)] sm:px-6 md:grid md:grid-cols-[minmax(0,0.9fr)_minmax(0,1fr)] md:items-start md:gap-6 md:pr-16">{children}</div>
       </motion.div>
-    </div>
+    </div>,
+    document.body
   );
 }

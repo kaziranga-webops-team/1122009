@@ -112,7 +112,7 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
                   Poster image
                 </label>
                 <input
-                  type="url"
+                  type="text" inputMode="url" autoCapitalize="off" spellCheck={false}
                   value={newMegaEventCoverImage}
                   onChange={(e) => setNewMegaEventCoverImage(e.target.value)}
                   placeholder="https://images.unsplash.com/... or Google Drive link"

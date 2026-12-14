@@ -44,7 +44,7 @@ export function PreviewSidebar({ form }: { form: EventFormState }) {
           <div className="flex items-start gap-2.5">
             <Clock className="w-4 h-4 text-signal-danger shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-signal-danger">Sign-ups close</div>
+              <div className="font-bold text-signal-danger">Registration closes</div>
               <div>
                 {new Date(validatedPayload.registrationDeadline).toLocaleString()}
               </div>

@@ -49,7 +49,7 @@ export function Profile() {
     try {
       // Saving the level here counts as this term's confirmation.
       await updateProfile({ ...userProfileSchema.parse({ phone, level, programme }), levelConfirmedAt: new Date().toISOString() });
-      toast.success('Details saved', 'Event sign-ups will use them.');
+      toast.success('Details saved', 'Event registrations will use them.');
     } catch (err: any) {
       toast.error('Not saved', err?.errors?.[0]?.message || err?.message || 'Check the details and try again.');
     } finally {

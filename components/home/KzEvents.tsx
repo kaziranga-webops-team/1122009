@@ -56,7 +56,7 @@ interface Item {
 }
 
 const KIND: Record<Exclude<Kind, "results">, { label: string; stock: TicketStock }> = {
-  open: { label: "Sign-ups open", stock: "pink" },
+  open: { label: "Registration open", stock: "pink" },
   event: { label: "House event", stock: "cream" },
   session: { label: "Session", stock: "sky" },
   meetup: { label: "Meetup", stock: "mint" },
@@ -100,7 +100,7 @@ function fromPortal(rows: PortalEvent[], now: number): Item[] {
       image: e.coverImageUrl ? toDirectImageUrl(e.coverImageUrl, 800) : "",
       description: e.description || undefined,
       href: e.href,
-      cta: open ? "Sign up" : "Open in the portal",
+      cta: open ? "Register" : "Open in the portal",
       internal: true,
       podium,
     };

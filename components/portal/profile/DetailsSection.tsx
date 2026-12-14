@@ -24,7 +24,7 @@ interface DetailsSectionProps {
   onUndo: () => void;
 }
 
-/** Your details: the locked house allocation, and the three details that fill in event sign-ups. */
+/** Your details: the locked house allocation, and the three details that fill in event registrations. */
 export function DetailsSection({
   user,
   regionName,
@@ -58,7 +58,7 @@ export function DetailsSection({
           )}
         </span>
       </div>
-      <p className="mt-1 text-[0.875rem] text-ink-muted">Event sign-up forms fill these in for you, {firstName}.</p>
+      <p className="mt-1 text-[0.875rem] text-ink-muted">Event registration forms fill these in for you, {firstName}.</p>
       {filled < 3 && (
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
           <div className="h-full rounded-full bg-brand transition-[width] duration-500" style={{ width: `${(filled / 3) * 100}%` }} />

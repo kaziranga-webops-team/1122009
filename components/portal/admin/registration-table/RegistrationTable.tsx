@@ -117,7 +117,7 @@ export const RegistrationTable: React.FC<RegistrationTableProps> = ({
             description={
               hasActiveFilters
                 ? 'Try widening your search or resetting the filters.'
-                : 'Registrations will appear here as students sign up.'
+                : 'Registrations will appear here as students register.'
             }
             action={
               hasActiveFilters && (

@@ -160,13 +160,19 @@ export function GeneralDetailsSection({ form }: { form: EventFormState }) {
         </div>
 
         <div>
-          <label className="block text-caption font-bold text-ink mb-1">
+          <label htmlFor="ef-venue" className="block text-caption font-bold text-ink mb-1">
             Platform/Venue <span className="text-signal-danger">*</span>
           </label>
           <div className="space-y-1">
             <div className="relative flex items-center">
               <input
-                type={venueType === 'LINK' ? 'url' : 'text'}
+                id="ef-venue"
+                // Text with the link keyboard: links are checked (and given
+                // https://) on blur here and when saving, so a pasted
+                // "lichess.org/..." is accepted instead of blocked.
+                type="text"
+                inputMode={venueType === 'LINK' ? 'url' : 'text'}
+                autoCapitalize={venueType === 'LINK' ? 'off' : undefined}
                 required
                 value={venue}
                 onFocus={() => setVenueUrlError(false)}

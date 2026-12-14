@@ -279,7 +279,7 @@ function Empty({ skin }: { skin: LeaderboardSkin }) {
     <div className="relative mt-8 flex flex-col items-center py-8 text-center">
       <RangoliMedallion variant="line" size={140} className="opacity-30" />
       <p className={`font-display mt-4 text-[1.3rem] ${skin.ink}`}>No points yet — the first event decides it</p>
-      <p className={`mt-1 max-w-sm text-[0.92rem] ${skin.muted}`}>Sign up for a house event and put your region on the board.</p>
+      <p className={`mt-1 max-w-sm text-[0.92rem] ${skin.muted}`}>Register for a house event and put your region on the board.</p>
     </div>
   );
 }

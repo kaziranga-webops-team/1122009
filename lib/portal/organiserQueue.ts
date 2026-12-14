@@ -16,7 +16,7 @@ export interface QueueItem {
   kind: QueueKind;
   eventId: string;
   title: string;
-  /** One short line under the title: when, and how many signed up. */
+  /** One short line under the title: when, and how many registered. */
   meta: string;
   /** What the link does, as a verb. */
   action: string;
@@ -42,7 +42,7 @@ function span(ms: number): string {
   return d === 1 ? '1 day' : `${d} days`;
 }
 
-const people = (n: number) => (n === 1 ? '1 signed up' : `${n} signed up`);
+const people = (n: number) => `${n} registered`;
 
 /**
  * Most urgent first: results that are owed (members are waiting and the
@@ -86,7 +86,7 @@ export function organiserQueue(events: EventItem[], now = Date.now()): QueueItem
         eventId: e.id,
         title: e.name,
         meta: `Closes in ${span(deadline - now)} · ${people(signUps(e))}`,
-        action: 'See sign-ups',
+        action: 'See registrations',
         href: `/admin/events/${encodeURIComponent(e.id)}`,
       });
     }

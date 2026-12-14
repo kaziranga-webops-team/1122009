@@ -105,8 +105,8 @@ export async function POST(req: Request) {
         // screen, and members are not told about events they will no longer see.
         if (n.change === 'REMOVED') break;
         const copy = {
-          PUBLISHED: { title: 'New event', message: `${name} is open for sign-ups.`, type: 'EVENT' as const },
-          REPUBLISHED: { title: 'Event reopened', message: `${name} is open for sign-ups again.`, type: 'EVENT' as const },
+          PUBLISHED: { title: 'New event', message: `${name} is open for registration.`, type: 'EVENT' as const },
+          REPUBLISHED: { title: 'Event reopened', message: `${name} is open for registration again.`, type: 'EVENT' as const },
         }[n.change];
         if (!copy) throw new ApiError(400, 'Unknown status change.');
         await write(db, [{ userId: 'GLOBAL', ...copy, linkUrl: eventLink(n.event) }]);

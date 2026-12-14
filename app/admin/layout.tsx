@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Organise — Kaziranga Portal',
-  description: 'Run Kaziranga House events: sign-ups, results and announcements.',
+  description: 'Run Kaziranga House events: registrations, results and announcements.',
 };
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {

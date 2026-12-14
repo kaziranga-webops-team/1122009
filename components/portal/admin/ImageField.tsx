@@ -6,6 +6,12 @@ import { Field } from '@/components/portal/ui/Field';
 import { useToast } from '@/components/portal/ui/Toast';
 import { accessToken } from '@/lib/supabase/browser';
 
+/** A pasted link without https:// ("imgur.com/abc.png") gets it added, so the field accepts it. */
+const withScheme = (v: string) => {
+  const t = v.trim();
+  return t && !/^[a-z][a-z0-9+.-]*:/i.test(t) && /^[^\s/]+\.[^\s]+/.test(t) ? `https://${t}` : v;
+};
+
 /**
  * Uploading a picture to the house's Cloudinary account: a hidden file input,
  * a function that opens it, and whether an upload is under way.
@@ -92,9 +98,11 @@ export function ImageField({
           <input
             id={id}
             type="url"
+            inputMode="url"
             value={value}
             disabled={disabled || busy}
             onChange={(e) => onChange(e.target.value)}
+            onBlur={() => withScheme(value) !== value && onChange(withScheme(value))}
             placeholder="https://…"
             className="ed-field"
           />
@@ -142,9 +150,11 @@ export function CompactImageInput({
       <input
         id={id}
         type="url"
+        inputMode="url"
         value={value}
         disabled={disabled || busy}
         onChange={(e) => onChange(e.target.value)}
+        onBlur={() => withScheme(value) !== value && onChange(withScheme(value))}
         placeholder="https://…"
         aria-invalid={invalid || undefined}
         className="ed-cell min-w-0 flex-1"

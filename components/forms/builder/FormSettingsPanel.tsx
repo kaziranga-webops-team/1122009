@@ -68,7 +68,7 @@ export const FormSettingsPanel: React.FC<{ settings: FormSettings; onChange: (s:
             onChange={(v) => set({ oneResponsePerPerson: v })}
             disabled={!settings.requireSignIn}
             label="One response each"
-            description={settings.requireSignIn ? 'Nobody can sign up twice.' : 'Needs "Members only", so we know who is who.'}
+            description={settings.requireSignIn ? 'Nobody can send it twice.' : 'Needs "Members only", so we know who is who.'}
           />
         </div>
       </section>
