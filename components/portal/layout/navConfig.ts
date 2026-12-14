@@ -60,7 +60,7 @@ export function organiseItems(role?: UserRole): NavItem[] {
   const items: NavItem[] = [
     // `match` lights the item on its pages too (an event's own page, its edit and results).
     { label: 'Your events', href: '/admin/events', icon: CalendarCog, match: ['/admin/events'] },
-    { label: 'Sign-ups', href: '/admin/registrations', icon: ClipboardList },
+    { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
     { label: 'Forms', href: '/admin/forms', icon: FileText, match: ['/admin/forms'] },
     { label: 'Announcements', href: '/admin/announcements', icon: Megaphone, match: ['/admin/announcements'] },
     { label: 'Community pages', href: '/admin/community', icon: UsersRound },
@@ -76,7 +76,7 @@ export function organiseItems(role?: UserRole): NavItem[] {
  * The super admin's five places, one sidebar link each. A place's screens are
  * the tab row at the top of its pages, so the sidebar stays short (Hick's
  * law) and every screen is two clicks away at most:
- *   Events         running events: the list, sign-ups, the numbers
+ *   Events         running events: the list, registrations, the numbers
  *   Announcements  telling people: portal posts, the website bar, community pages
  *   People         who is in: members, roles, contributors, the log
  *   Website        what the public site shows
@@ -124,7 +124,7 @@ export const SUPER_ADMIN_HUBS: Hub[] = [
     match: ['/admin/events', '/admin/registrations', '/admin/dashboard', '/admin/forms'],
     tabs: [
       { label: 'All events', href: '/admin/events', icon: CalendarCog },
-      { label: 'Sign-ups', href: '/admin/registrations', icon: ClipboardList },
+      { label: 'Registrations', href: '/admin/registrations', icon: ClipboardList },
       { label: 'Forms', href: '/admin/forms', icon: FileText },
       { label: 'Numbers', href: '/admin/dashboard', icon: Shield },
     ],

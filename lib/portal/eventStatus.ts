@@ -6,8 +6,8 @@ import type { EventStatus } from '@/types/portal';
  */
 export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   DRAFT: 'Draft (hidden)',
-  PUBLISHED: 'Open for sign-ups',
-  CLOSED: 'Sign-ups closed',
+  PUBLISHED: 'Open for registration',
+  CLOSED: 'Registration closed',
   COMPLETED: 'Finished',
 };
 

@@ -92,7 +92,7 @@ export function Registrations() {
 
       <div className="space-y-7">
         <SectionHeading
-          title="Sign-ups"
+          title="Registrations"
           size="lg"
           as="h1"
         />

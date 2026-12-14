@@ -32,7 +32,7 @@ export const FORM_TEMPLATES: FormTemplate[] = [
   {
     id: 'registration',
     title: 'Event registration',
-    description: 'Sign up for the event. It takes a minute.',
+    description: 'Register for the event. It takes a minute.',
     blurb: 'Who is coming, how to reach them, any team',
     fields: () => [
       f({ type: 'section', label: 'About you', help: 'Filled in from your profile. Check it is right.' }),

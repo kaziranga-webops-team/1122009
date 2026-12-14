@@ -52,7 +52,7 @@ function seed(): FormDoc[] {
   const q = (start: string) => fields.find((f) => f.label.startsWith(start))!.id;
   const form: FormDoc = {
     id: 'form_demo_blitz',
-    title: 'Rhino Blitz: sign-up',
+    title: 'Rhino Blitz: registration',
     description: 'Five rounds of online blitz. Tell us who you are and we will send the Lichess link.',
     status: 'OPEN',
     fields,

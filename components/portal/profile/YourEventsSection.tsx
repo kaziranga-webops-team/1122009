@@ -14,7 +14,7 @@ interface YourEventsSectionProps {
   active: number;
 }
 
-/** Your events: the latest five sign-ups, each linking to its activity. */
+/** Your events: the latest five registrations, each linking to its activity. */
 export function YourEventsSection({ registrations, events, loadingRegs, active }: YourEventsSectionProps) {
   return (
     <section aria-labelledby="your-events" className="rounded-[22px] border border-hairline bg-surface-raised p-5 shadow-e-1 sm:p-6">
@@ -32,7 +32,7 @@ export function YourEventsSection({ registrations, events, loadingRegs, active }
         </div>
       ) : registrations.length === 0 ? (
         <div className="mt-3">
-          <p className="text-[0.9375rem] text-ink-muted">You haven't signed up for anything yet.</p>
+          <p className="text-[0.9375rem] text-ink-muted">You haven't registered for any event yet.</p>
           <Link href="/dashboard/events" className="mt-3 inline-flex items-center gap-1.5 text-[0.9375rem] font-semibold text-brand hover:underline">
             Browse events <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>

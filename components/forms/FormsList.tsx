@@ -67,7 +67,7 @@ export const FormsList: React.FC = () => {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-title-lg font-extrabold text-ink">Forms</h1>
-        <p className="mt-1 text-[0.9375rem] text-ink-muted">Sign-ups, RSVPs and feedback, made here instead of Google Forms. Answers stay in the portal.</p>
+        <p className="mt-1 text-[0.9375rem] text-ink-muted">Registrations, RSVPs and feedback, made here instead of Google Forms. Answers stay in the portal.</p>
       </div>
 
       <section aria-labelledby="start-new" className={cn('space-y-3 rounded-[16px] p-1 transition-colors', highlight && 'bg-brand/5')}>

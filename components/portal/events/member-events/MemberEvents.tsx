@@ -20,7 +20,7 @@ import { usePageSearch } from '@/lib/portal/pageSearch';
 const time = (iso?: string | null) => (iso ? new Date(iso).getTime() : NaN);
 
 /**
- * Every event, in three groups: open for sign-ups, coming up, and past. The
+ * Every event, in three groups: open for registration, coming up, and past. The
  * top bar's search filters this page while it is open (one search box for
  * the portal), and a row of dropdowns narrows it further: when, category,
  * format, solo or team, not joined yet. One tap opens an event.
@@ -153,7 +153,7 @@ export function MemberEvents() {
           {groups.open.length > 0 && (
             <section aria-labelledby="ev-open" className="space-y-4">
               <h2 id="ev-open" className="font-display text-title font-bold text-ink">
-                Open for sign-ups <span className="text-ink-faint">· {groups.open.length}</span>
+                Open for registration <span className="text-ink-faint">· {groups.open.length}</span>
               </h2>
               <ul className={grid}>{groups.open.map(card)}</ul>
             </section>

@@ -40,8 +40,8 @@ function SignUpMeter({ event, compact = false, className }: { event?: EventItem;
       <span className="truncate text-[0.8125rem] text-ink-muted nums">
         {signed}
         {cap ? ` of ${cap}` : ''}
-        {/* The row's own line already says "signed up" in the To do view. */}
-        {compact ? '' : ' signed up'}
+        {/* The row's own line already says "registered" in the To do view. */}
+        {compact ? '' : ' registered'}
       </span>
     </span>
   );
@@ -79,7 +79,7 @@ export const OrganiserDesk: React.FC<{ events: EventItem[]; title: string; loadi
   const counts = [
     `${summary.open} open`,
     summary.drafts ? `${summary.drafts} draft${summary.drafts === 1 ? '' : 's'}` : null,
-    `${summary.signUps} sign-up${summary.signUps === 1 ? '' : 's'}`,
+    `${summary.signUps} registration${summary.signUps === 1 ? '' : 's'}`,
   ].filter(Boolean);
 
   const tabs: { id: View; label: string; count?: number }[] = [
