@@ -45,9 +45,13 @@ export function ComeHome() {
           <ChapterTitle className="text-[#f6b51e]" offset="#c8102e">
             Come home
           </ChapterTitle>
+          {/* Students don't choose a house: each is placed in one, and the
+              houses compete all year. This is for the ones placed here. */}
           <p className="kz-lead mt-6 max-w-lg text-[#f5e9cf]/85">
-            Every IIT Madras BS student in Kaziranga is welcome. Say hello in the groups, come to a meetup near you, or help run the next event.
+            Every IIT Madras BS student is placed in a house, and the houses compete all year. If yours is Kaziranga, this is home: a family from
+            every corner of India that argues now and then, and still shows up for each other every time.
           </p>
+          <p className="kz-lead mt-4 max-w-lg text-[#f5e9cf]/85">Say hello in the groups, come to a meetup near you, or help run the next event.</p>
           <div className="mt-8 flex flex-wrap gap-3">
             <a href={JOIN_URL} target="_blank" rel="noopener noreferrer" className="kz-btn kz-btn--red kz-focus group">
               Join the house <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />
