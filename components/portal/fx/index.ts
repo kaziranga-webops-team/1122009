@@ -31,22 +31,7 @@ export { SaveButton, type SaveButtonProps, type SaveStatus } from './buttons/Sav
 export { UndoButton, type UndoButtonProps } from './buttons/UndoButton';
 export { ParticleButton, type ParticleButtonProps } from './buttons/ParticleButton';
 export { BellButton, type BellButtonProps } from './BellButton';
-export { CommandButton, openCommandPalette, type CommandButtonProps } from './CommandButton';
 
-/* command palette pieces */
-export {
-  Keycap,
-  KeyCombo,
-  useModKey,
-  PaletteFrame,
-  PaletteSearchRow,
-  PaletteList,
-  PaletteSectionHeader,
-  PaletteResultRow,
-  PaletteEmpty,
-  PaletteFooter,
-  type PaletteResultRowProps,
-} from './CommandPalettePieces';
 
 /* ornament + shared */
 export { WeaveBand, weaveStyle } from './ornament/WeaveBand';

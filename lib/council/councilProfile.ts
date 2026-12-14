@@ -6,7 +6,7 @@
 import { getCouncil } from "@/lib/content/server";
 import { toDirectImageUrl } from "@/lib/content/api";
 import { communityFromRole, personSlug, regionFromRole, tenureOf, tenures, tierOf, type Tier } from "@/lib/council/council";
-import { adminDb } from "@/lib/portal/firebase/admin";
+import { adminConfigError, supabaseAdmin } from "@/lib/supabase/admin";
 import type { PublicProfile } from "@/lib/portal/publicProfile";
 
 export interface CouncilPerson {
@@ -37,19 +37,27 @@ export async function getCouncilPerson(slug: string): Promise<CouncilPerson | nu
   // entry that has none.
   let profile: PublicProfile = {};
   let avatar = "";
-  if (adminDb) {
+  if (!adminConfigError()) {
+    const db = supabaseAdmin();
     const name = String(latest.Name || "").trim();
     try {
       const [byEmail, byName] = await Promise.all([
-        email ? adminDb.collection("publicProfiles").where("email", "==", email.toLowerCase()).limit(1).get() : null,
-        adminDb.collection("publicProfiles").where("nameKey", "==", name.toLowerCase()).limit(1).get(),
+        email ? db.from("public_profiles").select("*").eq("email", email.toLowerCase()).limit(1) : null,
+        db.from("public_profiles").select("*").eq("name_key", name.toLowerCase()).limit(1),
       ]);
-      const doc = (byEmail && !byEmail.empty ? byEmail : byName).docs[0];
-      if (doc) profile = doc.data() as PublicProfile;
+      const row = byEmail?.data?.[0] ?? byName.data?.[0];
+      if (row) {
+        profile = {
+          headline: row.headline, about: row.about, skills: row.skills,
+          linkedin: row.linkedin ?? undefined, github: row.github ?? undefined,
+          instagram: row.instagram ?? undefined, website: row.website ?? undefined,
+          showEmail: row.show_email, showPhone: row.show_phone,
+        } as PublicProfile;
+      }
       const account = email
-        ? await adminDb.collection("users").where("email", "==", email).limit(1).get()
-        : await adminDb.collection("users").where("name", "==", name).limit(1).get();
-      avatar = String((account.docs[0]?.data() as { avatarUrl?: string } | undefined)?.avatarUrl || "");
+        ? await db.from("profiles").select("avatar_url").eq("email", email.toLowerCase()).limit(1)
+        : await db.from("profiles").select("avatar_url").eq("name", name).limit(1);
+      avatar = String(account.data?.[0]?.avatar_url || "");
     } catch (e) {
       console.error("[councilProfile]", e);
     }

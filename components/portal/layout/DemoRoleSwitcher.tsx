@@ -3,7 +3,7 @@
 import React from 'react';
 import { Shield, User, Crown, MapPin, UsersRound } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { UserRole } from '@/types/portal';
 import { cn } from '@/lib/core/utils';
 

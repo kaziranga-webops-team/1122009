@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { ArrowUpRight, ImagePlus, Loader2 } from 'lucide-react';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { authedFetch } from '@/lib/portal/authedFetch';
 import { useToast } from '@/components/portal/ui/Toast';
 import type { Contributor } from '@/lib/portal/contributors';

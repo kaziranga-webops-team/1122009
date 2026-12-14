@@ -4,16 +4,17 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { EventForm } from '@/components/portal/admin/event-form/EventForm';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { setDoc } from 'firebase/firestore';
-import { getEventRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import { Card } from '@/components/portal/ui/Card';
 import { Calendar, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import { useToast } from '@/components/portal/ui/Toast';
+import type { EventItem } from '@/types/portal';
+import { insertEvent } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 export function CreateEvent() {
   const { user } = useAuth();
@@ -39,7 +40,6 @@ export function CreateEvent() {
       } else {
         const eventId = 'evt_' + Date.now();
         const mainEvtId = eventData.mainEventId || 'communityDayAug26';
-        const docRef = getEventRef(DEFAULT_TENURE_ID, mainEvtId, eventId);
         const isPublished = eventData.status === 'PUBLISHED';
         const newEvent = {
           ...eventData,
@@ -62,7 +62,7 @@ export function CreateEvent() {
           submissionInstructions: eventData.submissionInstructions ?? null,
           submissionDeadline: eventData.submissionDeadline ?? null,
         };
-        await setDoc(docRef, newEvent);
+        await insertEvent(newEvent as EventItem);
 
         if (isPublished) {
           await sendNotice({

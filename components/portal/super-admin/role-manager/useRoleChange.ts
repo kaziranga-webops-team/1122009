@@ -3,8 +3,9 @@
 import { useState } from 'react';
 import type { UserProfile, UserRole } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
-import { auth, db, isMockMode } from '@/lib/core/firebase';
-import { doc, updateDoc, setDoc } from 'firebase/firestore';
+import { isMockMode } from '@/lib/core/mode';
+import { accessToken } from '@/lib/supabase/browser';
+import { addAudit, addNotification, updateProfileAsAdmin } from '@/lib/portal/db/people';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { formatRoleName } from '@/lib/portal/utils/roleFormatter';
 import { toRegion } from '@/lib/portal/regions';
@@ -69,7 +70,7 @@ export function useRoleChange(onRoleUpdated?: () => void) {
       if (isMockMode) {
         mockStore.updateUserRole(targetUser.uid, selectedRole, currentUser);
       } else {
-        const token = await auth?.currentUser?.getIdToken();
+        const token = await accessToken();
         let serverSuccess = false;
 
         if (token) {
@@ -104,38 +105,25 @@ export function useRoleChange(onRoleUpdated?: () => void) {
 
         // Client SDK Fallback
         if (!serverSuccess) {
-          const timestamp = new Date().toISOString();
-          const userDocRef = doc(db, 'users', targetUser.uid);
-          await updateDoc(userDocRef, {
+          await updateProfileAsAdmin(targetUser.uid, {
             role: selectedRole,
             communitySlugs,
-            rcRegion: rcRegion || null,
-            updatedAt: timestamp,
+            rcRegion: (rcRegion || null) as string | undefined,
           });
 
-          // Create notification doc directly
-          const notifId = 'notif_' + Date.now();
-          const notifDocRef = doc(db, 'notifications', notifId);
-          await setDoc(notifDocRef, {
-            id: notifId,
+          await addNotification({
             userId: targetUser.uid,
             title: 'Role Updated',
             message: `Your account role has been updated from ${formatRoleName(oldRole)} to ${formatRoleName(selectedRole)} by Kaziranga House Management.`,
             type: 'ROLE_CHANGE',
             read: false,
-            createdAt: timestamp,
           });
 
-          // Record audit log
-          const auditId = 'log_' + Date.now();
-          const auditRef = doc(db, 'auditLogs', auditId);
-          await setDoc(auditRef, {
-            id: auditId,
+          await addAudit({
             actorUserId: currentUser.uid,
             actorEmail: currentUser.email,
             action: 'USER_ROLE_CHANGED',
             target: `${targetUser.email} (${oldRole} -> ${selectedRole})`,
-            timestamp,
             metadata: {
               targetUid: targetUser.uid,
               targetEmail: targetUser.email,

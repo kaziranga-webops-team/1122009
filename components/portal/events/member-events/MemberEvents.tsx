@@ -1,14 +1,13 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { getDocs, query, where } from 'firebase/firestore';
 import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
-import { getListableEventDocs } from '@/lib/portal/listableEvents';
+import { getListableEvents } from '@/lib/portal/listableEvents';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 import { useAuth } from '@/context/AuthContext';
 import type { EventItem, Registration } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getAllEventsGroupRef, getAllRegistrationsGroupRef } from '@/lib/portal/firebase/paths';
 import { canUsePortalAdmin } from '@/lib/portal/permissions';
 import { CATEGORIES, categoriesOf, favouriteCategories, rankForYou, type Category } from '@/lib/portal/forYou';
 import { EMPTY_FILTERS, EventFilters, isFiltered, type EventFilterState } from '@/components/portal/events/EventFilters';
@@ -49,16 +48,12 @@ export function MemberEvents() {
         setRegs(mockStore.getRegistrationsForUser(user.uid));
         return;
       }
-      const [evSnap, regSnap] = await Promise.all([
-        getListableEventDocs(user.role),
-        getDocs(query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid))),
+      const [allEvents, nextRegs] = await Promise.all([
+        getListableEvents(user.role),
+        listRegistrations({ userId: user.uid }),
       ]);
       const seesDrafts = canUsePortalAdmin(user.role);
-      const nextEvents = evSnap
-        .filter((d) => d.ref.path.startsWith('tenures/'))
-        .map((d) => ({ id: d.id, ...d.data() }) as EventItem)
-        .filter((e) => seesDrafts || ['PUBLISHED', 'CLOSED', 'COMPLETED'].includes(e.status));
-      const nextRegs = regSnap.docs.filter((d) => d.ref.path.includes('tenures/')).map((d) => ({ id: d.id, ...d.data() }) as Registration);
+      const nextEvents = allEvents.filter((e) => seesDrafts || ['PUBLISHED', 'CLOSED', 'COMPLETED'].includes(e.status));
       setEvents(nextEvents);
       setRegs(nextRegs);
       writePageCache(key, { events: nextEvents, regs: nextRegs });

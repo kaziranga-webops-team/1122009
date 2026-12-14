@@ -1,6 +1,9 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // A second dev server (the demo-mode preview in .claude/launch.json) builds
+  // into its own folder, so it can run beside the usual one.
+  distDir: process.env.NEXT_DIST_DIR || ".next",
 
   // The app uses plain <img> tags (not next/image), but allow common remote
   // image hosts in case next/image is adopted later.
@@ -28,7 +31,6 @@ const nextConfig = {
       { source: "/my-registrations", destination: "/dashboard/my-registrations", permanent: false },
       { source: "/notifications", destination: "/dashboard/notifications", permanent: false },
       { source: "/profile", destination: "/dashboard/profile", permanent: false },
-      { source: "/admin", destination: "/admin/dashboard", permanent: false },
       { source: "/admin/content", destination: "/admin/content/council_members", permanent: false },
       { source: "/super-admin", destination: "/super-admin/dashboard", permanent: false },
       { source: "/super-admin/tenures", destination: "/super-admin/dashboard", permanent: false },

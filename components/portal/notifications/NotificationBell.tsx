@@ -12,7 +12,16 @@ import type { NotificationItem } from '@/types/portal';
 import { NotificationRow } from './NotificationRow';
 
 /** A glance, not an archive: the rest is on the notifications page. */
-const SHOWN = 6;
+const SHOWN = 3;
+
+/**
+ * With a mouse the panel is open while the pointer is over the bell or the
+ * panel: leaving closes it (after a short grace, so crossing the gap between
+ * them doesn't). Touch has no hover, so there it closes on a tap outside or
+ * after a few seconds without a touch.
+ */
+const LEAVE_GRACE_MS = 250;
+const TOUCH_IDLE_MS = 4000;
 
 function usePhone(): boolean {
   const [phone, setPhone] = useState(false);
@@ -99,6 +108,28 @@ export const NotificationBell: React.FC = () => {
 
   useEffect(() => setOpen(false), [pathname]);
 
+  // Mouse: open while hovered, closed once the pointer leaves. Touch (and
+  // keyboard): closes after a few seconds without being touched.
+  const [hovering, setHovering] = useState(false);
+  const [viaMouse, setViaMouse] = useState(false);
+  const [activity, setActivity] = useState(0);
+  const touched = () => setActivity((a) => a + 1);
+  useEffect(() => {
+    if (!open || hovering) return;
+    const t = window.setTimeout(() => setOpen(false), viaMouse ? LEAVE_GRACE_MS : TOUCH_IDLE_MS);
+    return () => window.clearTimeout(t);
+  }, [open, hovering, viaMouse, activity]);
+  useEffect(() => {
+    if (!open) setHovering(false);
+  }, [open]);
+  const activityProps = {
+    onPointerDown: touched,
+    onScrollCapture: touched,
+    onKeyDown: touched,
+    onFocusCapture: touched,
+    onTouchStart: touched,
+  };
+
   // Desktop panel: close on a click outside or Escape.
   useEffect(() => {
     if (!open || phone) return;
@@ -121,6 +152,7 @@ export const NotificationBell: React.FC = () => {
   };
 
   const panel = (title: boolean) => (
+    <div {...activityProps}>
     <Panel
       items={notifications}
       unread={unreadCount}
@@ -129,10 +161,20 @@ export const NotificationBell: React.FC = () => {
       onClose={() => setOpen(false)}
       showTitle={title}
     />
+    </div>
   );
 
   return (
-    <div ref={wrapRef} className="relative">
+    <div
+      ref={wrapRef}
+      className="relative"
+      onPointerEnter={(e) => {
+        setViaMouse(e.pointerType === 'mouse');
+        if (e.pointerType === 'mouse') setHovering(true);
+      }}
+      onPointerLeave={(e) => e.pointerType === 'mouse' && setHovering(false)}
+      onPointerDown={(e) => setViaMouse(e.pointerType === 'mouse')}
+    >
       <BellButton count={unreadCount} active={open} onClick={() => setOpen((o) => !o)} />
 
       {phone ? (
@@ -149,7 +191,7 @@ export const NotificationBell: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               exit={reduce ? { opacity: 0 } : { opacity: 0, y: -6 }}
               transition={{ duration: 0.15, ease: 'easeOut' }}
-              className="kz-island absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-[24rem] overflow-y-auto overscroll-contain rounded-[16px] p-2 pt-3"
+              className="kz-island absolute right-0 top-full z-50 mt-2 max-h-[70vh] w-[24rem] max-w-[calc(100vw-2rem)] overflow-y-auto overscroll-contain rounded-[16px] p-2 pt-3"
             >
               {panel(true)}
             </motion.div>

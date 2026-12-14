@@ -9,7 +9,7 @@ interface CommandRowProps {
   onHover: () => void;
 }
 
-/** One command in the list: icon and label on the left, hint and category on the right. */
+/** One result: its icon and name, and a quiet hint on the right from tablets up. */
 export function CommandRow({ cmd, isSelected, onHover }: CommandRowProps) {
   const Icon = cmd.icon;
 
@@ -22,7 +22,7 @@ export function CommandRow({ cmd, isSelected, onHover }: CommandRowProps) {
       className={cn(
         'w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-left transition-colors',
         isSelected
-          ? 'bg-brand text-brand-contrast dark:bg-brand/20 dark:text-brand'
+          ? 'bg-brand/10 text-ink'
           : 'text-ink hover:bg-surface-sunken'
       )}
     >
@@ -30,7 +30,7 @@ export function CommandRow({ cmd, isSelected, onHover }: CommandRowProps) {
         <Icon
           className={cn(
             'w-4 h-4 shrink-0',
-            isSelected ? 'text-brand-contrast dark:text-brand' : 'text-ink-faint'
+            isSelected ? 'text-brand' : 'text-ink-faint'
           )}
         />
         <span className="text-caption font-semibold truncate">
@@ -38,28 +38,17 @@ export function CommandRow({ cmd, isSelected, onHover }: CommandRowProps) {
         </span>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0">
-        {cmd.hint && (
-          <span
-            className={cn(
-              'text-micro truncate max-w-[140px]',
-              isSelected ? 'text-brand-contrast/80 dark:text-brand/80' : 'text-ink-faint'
-            )}
-          >
-            {cmd.hint}
-          </span>
-        )}
+      {/* Kept quiet: the icon and the name lead; a short hint shows from tablets up. */}
+      {cmd.hint && (
         <span
           className={cn(
-            'px-2 py-0.5 rounded text-[0.625rem] font-display font-bold uppercase tracking-wider',
-            isSelected
-              ? 'bg-black/20 text-brand-contrast dark:bg-brand/30 dark:text-brand'
-              : 'bg-surface-sunken text-ink-faint'
+            'hidden sm:block shrink-0 text-micro truncate max-w-[160px]',
+            'text-ink-faint'
           )}
         >
-          {cmd.category}
+          {cmd.hint}
         </span>
-      </div>
+      )}
     </button>
   );
 }

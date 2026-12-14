@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { AdminFieldValue, adminAuth, adminDb, adminLoadError } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
+import { PROFILE, fromRow, toRow } from '@/lib/portal/db/map';
 import { lookupAllocation } from '@/lib/auth/allocations';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
 import { normalizeDisplayName } from '@/lib/portal/utils/nameNormalization';
@@ -9,25 +10,25 @@ export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 /**
- * Verifies a Firebase-authenticated user directly against the house Google Sheet
- * (Student_Email, Term, Allocated_House, Allocated_Region).
+ * Checks a signed-in member (Supabase Auth, Google) against the house Google
+ * Sheet (Student_Email, Term, Allocated_House, Allocated_Region).
  *
- * - Approved (email present + Kaziranga House): auto-approves, syncs `allowedUsers/{email}`
- *   for Firestore rules, and writes/locks `term`, `house`, `region`, `allocatedRegion` onto `users/{uid}`.
- * - Declined (missing or allocated to another house): revokes `allowedUsers/{email}` and marks
- *   any existing profile as revoked so access is denied automatically without any manual request flow.
+ * - Approved (email present + Kaziranga House): adds the email to
+ *   `allowed_members` (which row level security reads) and writes the locked
+ *   `term`, `house`, `region` and `allocated_region` onto their profile.
+ * - Declined (missing or allocated to another house): removes the email from
+ *   `allowed_members` and marks any existing profile as revoked, so access is
+ *   denied automatically without any manual request flow.
  */
 export async function POST(req: NextRequest) {
-  if (!adminAuth || !adminDb) {
+  const configError = adminConfigError();
+  if (configError) {
     return NextResponse.json(
-      {
-        approved: false,
-        reason: 'SERVER_NOT_CONFIGURED',
-        message: adminLoadError || 'Server is not configured for authentication. Set FIREBASE_SERVICE_ACCOUNT_KEY.',
-      },
+      { approved: false, reason: 'SERVER_NOT_CONFIGURED', message: `Server is not configured for sign-in: ${configError}` },
       { status: 503 }
     );
   }
+  const db = supabaseAdmin();
 
   const authHeader = req.headers.get('authorization') || '';
   const token = authHeader.startsWith('Bearer ') ? authHeader.slice('Bearer '.length).trim() : '';
@@ -38,24 +39,19 @@ export async function POST(req: NextRequest) {
     );
   }
 
-  let uid = '';
-  let email = '';
-  let emailVerified = false;
-  let tokenName = '';
-  let tokenPicture = '';
-  try {
-    const decoded = await adminAuth.verifyIdToken(token);
-    uid = decoded.uid;
-    email = (decoded.email || '').trim().toLowerCase();
-    emailVerified = decoded.email_verified === true;
-    tokenName = typeof decoded.name === 'string' ? decoded.name : '';
-    tokenPicture = typeof decoded.picture === 'string' ? decoded.picture : '';
-  } catch {
+  const { data: auth, error: authError } = await db.auth.getUser(token);
+  if (authError || !auth.user) {
     return NextResponse.json(
       { approved: false, reason: 'SESSION_EXPIRED', message: 'Your session has expired. Sign in again.' },
       { status: 401 }
     );
   }
+  const uid = auth.user.id;
+  const email = (auth.user.email || '').trim().toLowerCase();
+  const emailVerified = Boolean(auth.user.email_confirmed_at);
+  const meta = (auth.user.user_metadata ?? {}) as Record<string, unknown>;
+  const tokenName = typeof meta.full_name === 'string' ? meta.full_name : typeof meta.name === 'string' ? meta.name : '';
+  const tokenPicture = typeof meta.avatar_url === 'string' ? meta.avatar_url : typeof meta.picture === 'string' ? meta.picture : '';
 
   if (!email || !emailVerified || !isIITMEmail(email)) {
     return NextResponse.json(
@@ -74,54 +70,34 @@ export async function POST(req: NextRequest) {
   const result = await lookupAllocation(email);
 
   if (result.status === 'UNCONFIGURED' || result.status === 'ERROR') {
-    return NextResponse.json(
-      {
-        approved: false,
-        reason: result.status,
-        message: result.message,
-      },
-      { status: 503 }
-    );
+    return NextResponse.json({ approved: false, reason: result.status, message: result.message }, { status: 503 });
   }
 
   const now = new Date().toISOString();
-  const allowedRef = adminDb.collection('allowedUsers').doc(email);
-  const userRef = adminDb.collection('users').doc(uid);
+  const { data: existingRow, error: readError } = await db.from('profiles').select('*').eq('id', uid).maybeSingle();
+  if (readError) {
+    return NextResponse.json(
+      { approved: false, reason: 'ERROR', message: 'Could not read your profile. Please try again.' },
+      { status: 500 }
+    );
+  }
 
   if (result.status === 'DECLINED_NOT_FOUND' || result.status === 'DECLINED_WRONG_HOUSE') {
-    const existingSnap = await userRef.get().catch(() => null);
-    const updates: Record<string, unknown> = {
-      isAccessRevoked: true,
-      revokedAt: now,
-      revokedBy: 'allocation-sheet',
-      updatedAt: now,
-    };
+    const updates: Record<string, unknown> = { is_access_revoked: true, revoked_at: now, revoked_by: 'allocation-sheet' };
     if (result.status === 'DECLINED_WRONG_HOUSE') {
       updates.term = result.record.term;
       updates.house = result.record.allocatedHouse;
       updates.region = result.record.region;
-      updates.allocatedRegion = result.record.allocatedRegion;
+      updates.allocated_region = result.record.allocatedRegion;
     }
-
     await Promise.all([
-      allowedRef.delete().catch(() => {}),
-      existingSnap?.exists ? userRef.set(updates, { merge: true }).catch(() => {}) : Promise.resolve(),
+      db.from('allowed_members').delete().eq('email', email),
+      existingRow ? db.from('profiles').update(updates).eq('id', uid) : Promise.resolve(),
     ]);
-
-    return NextResponse.json(
-      {
-        approved: false,
-        reason: result.status,
-        message: result.message,
-      },
-      { status: 403 }
-    );
+    return NextResponse.json({ approved: false, reason: result.status, message: result.message }, { status: 403 });
   }
 
-  // Approved: sync allowedUsers for Firestore rules + lock sheet fields on user profile.
   const { record } = result;
-  const existingSnap = await userRef.get();
-
   const lockedFields = {
     term: record.term,
     house: record.allocatedHouse,
@@ -129,68 +105,66 @@ export async function POST(req: NextRequest) {
     allocatedRegion: record.allocatedRegion,
   };
 
-  await allowedRef.set({
+  const { error: allowError } = await db.from('allowed_members').upsert({
     email,
-    ...lockedFields,
-    importBatchId: 'google-sheet',
-    importedAt: now,
+    approved_at: now,
+    source: 'allocation-sheet',
+    extra: { ...lockedFields, importBatchId: 'google-sheet' },
   });
+  if (allowError) {
+    return NextResponse.json(
+      { approved: false, reason: 'ERROR', message: 'Could not record your access. Please try again.' },
+      { status: 500 }
+    );
+  }
 
-  let profile: UserProfile;
-  if (existingSnap.exists) {
-    const existing = existingSnap.data() as UserProfile;
-    const updatePayload: Record<string, unknown> = {
-      ...lockedFields,
-      email,
-      isAccessRevoked: false,
-      lastLoginAt: now,
-      updatedAt: now,
-      ...(AdminFieldValue
-        ? { revokedAt: AdminFieldValue.delete(), revokedBy: AdminFieldValue.delete() }
-        : {}),
+  const picture = body.photoURL || tokenPicture;
+  let saved;
+  if (existingRow) {
+    const update: Record<string, unknown> = {
+      ...toRow(PROFILE, { ...lockedFields, email, isAccessRevoked: false, lastLoginAt: now }),
+      revoked_at: null,
+      revoked_by: null,
     };
-    if (!existing.avatarUrl && (body.photoURL || tokenPicture)) {
-      updatePayload.avatarUrl = body.photoURL || tokenPicture;
-    }
-
-    await userRef.update(updatePayload);
-    const { revokedAt: _ra, revokedBy: _rb, ...rest } = existing;
-    profile = {
-      ...rest,
-      uid,
-      email,
-      ...lockedFields,
-      isAccessRevoked: false,
-      lastLoginAt: now,
-      updatedAt: now,
-      ...(updatePayload.avatarUrl ? { avatarUrl: String(updatePayload.avatarUrl) } : {}),
-    };
+    if (!existingRow.avatar_url && picture) update.avatar_url = picture;
+    saved = await db.from('profiles').update(update).eq('id', uid).select('*').single();
   } else {
+    // An account the move from Firebase should already have linked: say so
+    // plainly rather than creating a second profile for the same email.
+    const { data: sameEmail } = await db.from('profiles').select('id').eq('email', email).maybeSingle();
+    if (sameEmail) {
+      return NextResponse.json(
+        {
+          approved: false,
+          reason: 'ACCOUNT_MISMATCH',
+          message: 'Your house profile is linked to a different sign-in. Write to kaziranga.webops@gmail.com and we will fix it.',
+        },
+        { status: 409 }
+      );
+    }
     const rawName = (typeof body.displayName === 'string' && body.displayName.trim()) || tokenName || 'Kaziranga Student';
-    const newProfile: UserProfile = {
+    const newProfile: Partial<UserProfile> = {
       uid,
       email,
       name: normalizeDisplayName(rawName),
       phone: '',
-      region: record.region,
-      allocatedRegion: record.allocatedRegion,
-      term: record.term,
-      house: record.allocatedHouse,
       level: '',
       programme: '',
       role: 'USER' as UserRole,
       isAccessRevoked: false,
-      createdAt: now,
-      updatedAt: now,
       lastLoginAt: now,
-      ...((body.photoURL || tokenPicture) ? { avatarUrl: body.photoURL || tokenPicture } : {}),
+      ...lockedFields,
+      ...(picture ? { avatarUrl: picture } : {}),
     };
-    await userRef.set(newProfile);
-    profile = newProfile;
+    saved = await db.from('profiles').insert(toRow(PROFILE, newProfile as never)).select('*').single();
+  }
+  if (saved.error || !saved.data) {
+    console.error('[verify-access] profile write failed', saved.error);
+    return NextResponse.json(
+      { approved: false, reason: 'ERROR', message: 'Could not save your profile. Please try again.' },
+      { status: 500 }
+    );
   }
 
-  return NextResponse.json({
-    approved: true,
-    profile,
-  });
+  return NextResponse.json({ approved: true, profile: fromRow<UserProfile>(PROFILE, saved.data) });
 }

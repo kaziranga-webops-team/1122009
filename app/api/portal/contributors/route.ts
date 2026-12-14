@@ -3,7 +3,7 @@
 //   GET → every contributor (with emails)   POST → add   PATCH → edit   DELETE ?id= → remove
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
-import { adminDb } from "@/lib/portal/firebase/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ApiError, requireUser, writeAudit } from "@/lib/portal/apiAuth";
 import { canUsePortalAdmin } from "@/lib/portal/permissions";
 import { cleanContributor, type Contributor } from "@/lib/portal/contributors";
@@ -25,8 +25,12 @@ const done = () => {
 export async function GET(req: Request) {
   try {
     await manager(req);
-    const snap = await adminDb!.collection("contributors").get();
-    const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Contributor, "id">) }));
+    const { data, error } = await supabaseAdmin().from("contributors").select("id, name, contribution, tenure, photo, email, created_at");
+    if (error) throw error;
+    const list: Contributor[] = (data ?? []).map((c) => ({
+      id: c.id, name: c.name, contribution: c.contribution, tenure: c.tenure,
+      photo: c.photo || undefined, email: c.email || undefined, createdAt: c.created_at,
+    }));
     list.sort((a, b) => String(b.createdAt || "").localeCompare(String(a.createdAt || "")));
     return NextResponse.json({ contributors: list });
   } catch (e) {
@@ -41,7 +45,12 @@ export async function POST(req: Request) {
     const c = cleanContributor((await req.json().catch(() => ({}))) as Record<string, unknown>);
     if (!c.name) throw new ApiError(400, "Add their name.");
     if (!c.contribution) throw new ApiError(400, "Say in a line how they help: events, sessions, guiding people.");
-    const ref = await adminDb!.collection("contributors").add({ ...c, createdAt: new Date().toISOString(), addedBy: user.uid });
+    const { data: ref, error } = await supabaseAdmin()
+      .from("contributors")
+      .insert({ name: c.name, contribution: c.contribution, tenure: c.tenure, email: c.email || null, added_by: user.uid })
+      .select("id")
+      .single();
+    if (error) throw error;
     await writeAudit({ actor: user, action: "CONTRIBUTOR_ADDED", target: c.name, metadata: { id: ref.id } });
     return done();
   } catch (e) {
@@ -57,9 +66,11 @@ export async function PATCH(req: Request) {
     const id = typeof body.id === "string" ? body.id : "";
     if (!id) throw new ApiError(400, "Which contributor?");
     const c = cleanContributor(body);
-    const patch: Record<string, string> = { ...c, updatedAt: new Date().toISOString() };
+    const patch: Record<string, string | null> = { name: c.name, contribution: c.contribution, tenure: c.tenure };
+    patch.email = c.email || null;
     if (body.photo === "") patch.photo = "";
-    await adminDb!.collection("contributors").doc(id).set(patch, { merge: true });
+    const { error } = await supabaseAdmin().from("contributors").update(patch).eq("id", id);
+    if (error) throw error;
     await writeAudit({ actor: user, action: "CONTRIBUTOR_UPDATED", target: c.name, metadata: { id } });
     return done();
   } catch (e) {
@@ -73,7 +84,8 @@ export async function DELETE(req: Request) {
     const user = await manager(req);
     const id = new URL(req.url).searchParams.get("id") || "";
     if (!id) throw new ApiError(400, "Which contributor?");
-    await adminDb!.collection("contributors").doc(id).delete();
+    const { error } = await supabaseAdmin().from("contributors").delete().eq("id", id);
+    if (error) throw error;
     await writeAudit({ actor: user, action: "CONTRIBUTOR_REMOVED", target: id, metadata: { id } });
     return done();
   } catch (e) {

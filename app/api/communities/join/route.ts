@@ -9,7 +9,7 @@
 // copy is kept in Firestore at communityJoins/{slug}_{uid} per community, so
 // asking twice updates the same request there.
 import { NextResponse } from "next/server";
-import { adminDb } from "@/lib/portal/firebase/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ApiError, requireUser } from "@/lib/portal/apiAuth";
 import { communityBySlug } from "@/lib/communities/communities";
 import {
@@ -33,18 +33,24 @@ export async function GET(req: Request) {
     const params = new URL(req.url).searchParams;
     // ?mine=1 → every community this member has asked to join, with their answers
     if (params.get("mine") === "1") {
-      const snap = await adminDb!.collection("communityJoins").where("uid", "==", user.uid).get();
-      const joins = snap.docs.map((d) => {
-        const j = d.data() as { slug: string; createdAt?: string; updatedAt?: string; form?: unknown };
-        return { slug: j.slug, createdAt: j.createdAt ?? "", updatedAt: j.updatedAt ?? "", form: j.form ?? null };
-      });
+      const { data } = await supabaseAdmin().from("community_joins").select("slug, created_at, updated_at, form").eq("user_id", user.uid);
+      const joins = (data ?? []).map((j) => ({
+        slug: j.slug as string,
+        createdAt: j.created_at ? new Date(j.created_at).toISOString() : "",
+        updatedAt: j.updated_at ? new Date(j.updated_at).toISOString() : "",
+        form: j.form ?? null,
+      }));
       joins.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
       return NextResponse.json({ joins });
     }
     const slug = params.get("slug") || "";
     if (!communityBySlug(slug)) throw new ApiError(400, "Unknown community.");
-    const doc = await adminDb!.collection("communityJoins").doc(`${slug}_${user.uid}`).get();
-    return NextResponse.json({ joined: doc.exists });
+    const { count } = await supabaseAdmin()
+      .from("community_joins")
+      .select("slug", { count: "exact", head: true })
+      .eq("slug", slug)
+      .eq("user_id", user.uid);
+    return NextResponse.json({ joined: (count ?? 0) > 0 });
   } catch (e) {
     if (e instanceof ApiError) return e.response;
     return NextResponse.json({ joined: false });
@@ -94,7 +100,9 @@ export async function POST(req: Request) {
 
     const now = new Date();
     // Has this member sent this form before? Heads see updates marked as such in the sheet.
-    const before0 = (await Promise.all(slugs.map((s) => adminDb!.collection("communityJoins").doc(`${s}_${user.uid}`).get()))).some((d) => d.exists);
+    const db = supabaseAdmin();
+    const { data: earlier } = await db.from("community_joins").select("slug").eq("user_id", user.uid).in("slug", slugs);
+    const before0 = (earlier ?? []).length > 0;
     const row: Record<string, string> = {
       Timestamp: now.toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }),
       Email: user.email,
@@ -110,17 +118,22 @@ export async function POST(req: Request) {
       row[f.column] = Array.isArray(v) ? v.join(", ") : v;
     }
 
-    const refs = slugs.map((s) => adminDb!.collection("communityJoins").doc(`${s}_${user.uid}`));
-    const before = await Promise.all(refs.map((r) => r.get()));
-    const mark = (sheet: string) => Promise.all(refs.map((r) => r.set({ sheet }, { merge: true })));
-    await Promise.all(
-      refs.map((ref, i) =>
-        ref.set(
-          { slug: slugs[i], uid: user.uid, email: user.email, answers: row, form: { communities: slugs, name: answers.name, region: answers.region, phone: answers.phone, extra }, sheet: "PENDING", updatedAt: now.toISOString(), ...(before[i].exists ? {} : { createdAt: now.toISOString() }) },
-          { merge: true }
-        )
-      )
+    const mark = async (sheet: string) => {
+      await db.from("community_joins").update({ sheet }).eq("user_id", user.uid).in("slug", slugs);
+    };
+    // One row per community; a repeat request updates it (created_at stays).
+    const { error: saveError } = await db.from("community_joins").upsert(
+      slugs.map((slug) => ({
+        slug,
+        user_id: user.uid,
+        email: user.email,
+        answers: row,
+        form: { communities: slugs, name: answers.name, region: answers.region, phone: answers.phone, extra },
+        sheet: "PENDING",
+      })),
+      { onConflict: "slug,user_id" }
     );
+    if (saveError) throw saveError;
 
     // The request is already saved; a sheet hiccup is logged and marked, not shown as a failure.
     try {
@@ -131,7 +144,7 @@ export async function POST(req: Request) {
       await mark("FAILED");
     }
 
-    return NextResponse.json({ ok: true, again: before.some((b) => b.exists) });
+    return NextResponse.json({ ok: true, again: before0 });
   } catch (e) {
     if (e instanceof ApiError) return e.response;
     console.error("[communities/join]", e);

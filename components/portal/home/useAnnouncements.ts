@@ -1,8 +1,8 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
-import { db, isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { listAnnouncements } from '@/lib/portal/db/people';
 import type { Announcement } from '@/lib/portal/announcements';
 
 /** The latest announcements, pinned ones first. `reload` re-reads after a change. */
@@ -17,8 +17,7 @@ export function useAnnouncements(max = 40) {
       return;
     }
     try {
-      const snap = await getDocs(query(collection(db, 'announcements'), orderBy('createdAt', 'desc'), limit(max)));
-      const list = snap.docs.map((d) => ({ ...(d.data() as Announcement), id: d.id }));
+      const list = await listAnnouncements(max);
       list.sort((a, b) => Number(b.pinned) - Number(a.pinned));
       setItems(list);
     } catch (err) {

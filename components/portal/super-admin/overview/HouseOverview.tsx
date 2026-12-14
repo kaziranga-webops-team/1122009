@@ -3,9 +3,8 @@
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { collection, getDocs, limit, orderBy, query } from 'firebase/firestore';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import type { AuditLog, UserProfile } from '@/types/portal';
 import { Card } from '@/components/portal/ui/Card';
@@ -13,6 +12,7 @@ import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { TenureManager } from '@/components/portal/super-admin/TenureManager';
+import { listAudit, listProfiles } from '@/lib/portal/db/people';
 
 const ago = (iso?: string) => {
   const t = iso ? new Date(iso).getTime() : NaN;
@@ -56,12 +56,12 @@ export function HouseOverview() {
           setLogs(mockStore.getAuditLogs().slice(0, 6));
           return;
         }
-        const [userSnap, logSnap] = await Promise.all([
-          getDocs(collection(db, 'users')),
-          getDocs(query(collection(db, 'auditLogs'), orderBy('timestamp', 'desc'), limit(6))),
+        const [people, recent] = await Promise.all([
+          listProfiles(),
+          listAudit(6),
         ]);
-        setMembers(userSnap.docs.map((d) => ({ uid: d.id, ...d.data() }) as UserProfile));
-        setLogs(logSnap.docs.map((d) => ({ id: d.id, ...d.data() }) as AuditLog));
+        setMembers(people);
+        setLogs(recent);
       } catch (err) {
         console.error('House overview: could not load', err);
       } finally {

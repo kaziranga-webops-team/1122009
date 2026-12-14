@@ -6,7 +6,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useMotionValueEvent, useReducedMotion, useScroll } from "framer-motion";
-import { useLenis } from "lenis/react";
 import { LogIn, LayoutDashboard } from "lucide-react";
 import { useAuth } from "@/context/AuthContext";
 import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
@@ -18,6 +17,7 @@ import { NAV, SOFT } from "./constants";
 import DesktopNav from "./DesktopNav";
 import PhoneMenu from "./PhoneMenu";
 import type { NavItem, PortalLink } from "./types";
+import { useScrollLock } from "@/lib/core/scrollLock";
 
 /** How far the page scrolls before the announcement bar folds away: the bar's
     own height (2.5rem, see :root.kz-announce in app/styles/site/kz.css). Folding
@@ -38,7 +38,6 @@ const BAR_FOLD_AT = 40;
 export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "color" | "ink" }) {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const lenis = useLenis();
   const { user } = useAuth();
   const [sheet, setSheet] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
@@ -113,14 +112,7 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
   }, []);
 
   // The menu covers the page, so the page behind it must not scroll.
-  useEffect(() => {
-    if (sheet) lenis?.stop();
-    else lenis?.start();
-    document.body.style.overflow = sheet ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [sheet, lenis]);
+  useScrollLock(sheet);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {

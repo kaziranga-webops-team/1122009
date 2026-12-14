@@ -6,11 +6,10 @@ import { useAuth } from '@/context/AuthContext';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
 import { Card } from '@/components/portal/ui/Card';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { updateDoc } from 'firebase/firestore';
-import { getTeamInvitationRef } from '@/lib/portal/firebase/paths';
+import { updateInvitation } from '@/lib/portal/db/registrations';
 import { Users, CheckCircle2, XCircle, Calendar, User, Mail, AlertCircle } from 'lucide-react';
 
 interface TeamInvitationCardProps {
@@ -40,11 +39,7 @@ export const TeamInvitationCard: React.FC<TeamInvitationCardProps> = ({
       if (isMockMode) {
         mockStore.acceptTeamInvitation(invitation.id, user.uid);
       } else {
-        await updateDoc(getTeamInvitationRef(invitation.id), {
-          status: 'ACCEPTED',
-          inviteeUserId: user.uid,
-          updatedAt: new Date().toISOString(),
-        });
+        await updateInvitation(invitation.id, { status: 'ACCEPTED', inviteeUserId: user.uid });
 
         await sendNotice({ kind: 'TEAM_INVITE_RESPONSE', invitationId: invitation.id });
       }
@@ -66,11 +61,7 @@ export const TeamInvitationCard: React.FC<TeamInvitationCardProps> = ({
       if (isMockMode) {
         mockStore.rejectTeamInvitation(invitation.id, user.uid);
       } else {
-        await updateDoc(getTeamInvitationRef(invitation.id), {
-          status: 'REJECTED',
-          inviteeUserId: user.uid,
-          updatedAt: new Date().toISOString(),
-        });
+        await updateInvitation(invitation.id, { status: 'REJECTED', inviteeUserId: user.uid });
 
         await sendNotice({ kind: 'TEAM_INVITE_RESPONSE', invitationId: invitation.id });
       }

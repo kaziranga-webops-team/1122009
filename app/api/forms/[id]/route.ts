@@ -28,7 +28,8 @@ export async function GET(req: Request, { params }: Ctx) {
     if (form.status === 'DRAFT' && !manager) throw new ApiError(404, 'This form is not open yet.');
     let alreadyAnswered = false;
     if (viewer && form.settings.oneResponsePerPerson) {
-      alreadyAnswered = (await db().collection('forms').doc(id).collection('responses').doc(viewer.uid).get()).exists;
+      const { count } = await db().from('form_responses').select('id', { count: 'exact', head: true }).eq('form_id', id).eq('user_id', viewer.uid);
+      alreadyAnswered = (count ?? 0) > 0;
     }
     return NextResponse.json({ form, availability: availability(form), manager, alreadyAnswered });
   } catch (e) {
@@ -42,8 +43,14 @@ export async function PUT(req: Request, { params }: Ctx) {
     const { user, form } = await managedForm(req, id);
     const body = (await req.json().catch(() => ({}))) as Record<string, unknown>;
     const clean = cleanFormInput(body);
-    const updatedAt = new Date().toISOString();
-    await db().collection('forms').doc(id).update({ ...clean, updatedAt });
+    const { data: saved, error } = await db()
+      .from('forms')
+      .update({ title: clean.title, description: clean.description, status: clean.status, fields: clean.fields, settings: clean.settings })
+      .eq('id', id)
+      .select('updated_at')
+      .single();
+    if (error) throw error;
+    const updatedAt = new Date(saved.updated_at as string).toISOString();
     if (clean.status !== form.status) await writeAudit({ actor: user, action: `form.${clean.status.toLowerCase()}`, target: id });
     return NextResponse.json({ form: { ...form, ...clean, updatedAt } });
   } catch (e) {
@@ -55,16 +62,9 @@ export async function DELETE(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     const { user } = await managedForm(req, id);
-    // Responses first (in pages), then the form itself.
-    const responses = db().collection('forms').doc(id).collection('responses');
-    for (;;) {
-      const page = await responses.limit(300).get();
-      if (page.empty) break;
-      const batch = db().batch();
-      page.docs.forEach((d) => batch.delete(d.ref));
-      await batch.commit();
-    }
-    await db().collection('forms').doc(id).delete();
+    // Its responses go with it (on delete cascade).
+    const { error } = await db().from('forms').delete().eq('id', id);
+    if (error) throw error;
     await writeAudit({ actor: user, action: 'form.delete', target: id });
     return NextResponse.json({ ok: true });
   } catch (e) {

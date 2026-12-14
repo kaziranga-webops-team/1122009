@@ -8,6 +8,7 @@ import { ChevronRight, X, type LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
 import { EASE_EDITORIAL } from '@/components/portal/ui/Motion';
 import { GamosaBorder } from '@/components/portal/patterns';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 /** A panel that rises from the bottom of the screen (phones and tablets). Drag it down to close. */
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: React.ReactNode }) {
@@ -15,13 +16,9 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = overflow;
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open, onClose]);
+  useScrollLock(open);
 
   // Rendered at the end of <body>, so a sheet opened from inside the top bar
   // (the bell) still covers the floating tab bar instead of sliding under it.

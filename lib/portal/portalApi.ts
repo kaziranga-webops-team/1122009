@@ -4,7 +4,7 @@
 // Browser-side calls to the portal's own API (/api/portal/*). Each request
 // carries a fresh ID token and any "view as" headers, like the content API.
 // ─────────────────────────────────────────────────────────────────────────────
-import { auth } from '@/lib/core/firebase';
+import { accessToken } from '@/lib/supabase/browser';
 import { viewAsHeaders } from '@/lib/portal/viewAs';
 import type { Notice } from '@/lib/portal/notices';
 import type { AnnouncementAudience } from '@/lib/portal/announcements';
@@ -16,9 +16,8 @@ export class PortalApiError extends Error {
 }
 
 async function request<T>(path: string, method: string, body?: unknown): Promise<T> {
-  const user = auth?.currentUser;
-  if (!user) throw new PortalApiError(401, 'You are signed out. Sign in again to continue.');
-  const token = await user.getIdToken();
+  const token = await accessToken();
+  if (!token) throw new PortalApiError(401, 'You are signed out. Sign in again to continue.');
   const res = await fetch(path, {
     method,
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...viewAsHeaders() },

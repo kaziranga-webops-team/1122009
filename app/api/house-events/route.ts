@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
-import { adminDb } from '@/lib/portal/firebase/admin';
+import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
+import { EVENT, fromRow } from '@/lib/portal/db/map';
+import type { EventItem } from '@/types/portal';
 
 export const revalidate = 300;
 
@@ -9,27 +11,27 @@ export const revalidate = 300;
  * Cached for five minutes, so visitors never cost a database read each.
  */
 export async function GET() {
-  if (!adminDb) return NextResponse.json([]);
+  if (adminConfigError()) return NextResponse.json([]);
   try {
-    const snap = await adminDb.collectionGroup('events').get();
-    const rows = snap.docs
-      .filter(
-        (d) =>
-          d.ref.path.startsWith('tenures/') &&
-          ['PUBLISHED', 'COMPLETED'].includes(String(d.get('status'))) &&
-          // Internal events are for the portal only.
-          d.get('showOnWebsite') !== false
-      )
+    // Internal events (show_on_website false) are for the portal only.
+    const { data, error } = await supabaseAdmin()
+      .from('house_events')
+      .select('*')
+      .in('status', ['PUBLISHED', 'COMPLETED'])
+      .eq('show_on_website', true);
+    if (error) throw error;
+    const rows = (data ?? [])
+      .map((row) => fromRow<EventItem>(EVENT, row))
       .map((d) => ({
         id: d.id,
-        name: String(d.get('name') || ''),
-        status: String(d.get('status')),
-        category: d.get('category') ?? null,
-        startDateTime: d.get('startDateTime') ?? null,
-        registrationDeadline: d.get('registrationDeadline') ?? null,
-        coverImageUrl: d.get('coverImageUrl') ?? null,
+        name: String(d.name || ''),
+        status: String(d.status),
+        category: d.category ?? null,
+        startDateTime: d.startDateTime ?? null,
+        registrationDeadline: d.registrationDeadline ?? null,
+        coverImageUrl: d.coverImageUrl ?? null,
         // Plain text, trimmed: the card shows a few lines, the pop-up the rest.
-        description: String(d.get('description') || '')
+        description: String(d.description || '')
           .replace(/<\/(p|li|h\d)>/gi, '\n')
           .replace(/<br\s*\/?>/gi, '\n')
           .replace(/<[^>]*>/g, '')
@@ -38,10 +40,10 @@ export async function GET() {
           .replace(/\n{3,}/g, '\n\n')
           .trim()
           .slice(0, 1200),
-        winner: d.get('winner') ?? null,
-        runnerUp1: d.get('runnerUp1') ?? null,
-        runnerUp2: d.get('runnerUp2') ?? null,
-        href: `/dashboard/events/${d.ref.parent.parent?.id}/subevents/${d.get('slug') || d.id}`,
+        winner: d.winner ?? null,
+        runnerUp1: d.runnerUp1 ?? null,
+        runnerUp2: d.runnerUp2 ?? null,
+        href: `/dashboard/events/${d.mainEventId}/subevents/${d.slug || d.id}`,
       }))
       .filter((r) => r.name);
     return NextResponse.json(rows);

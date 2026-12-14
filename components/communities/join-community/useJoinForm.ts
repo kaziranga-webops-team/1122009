@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
-import { auth, isMockMode } from "@/lib/core/firebase";
+import { isMockMode } from "@/lib/core/mode";
+import { accessToken } from "@/lib/supabase/browser";
 import { ALL_QUESTIONS, checkAnswers, DECLARATIONS, INTEREST_GROUPS, JOIN_REGIONS, type JoinAnswers } from "@/lib/communities/communityJoin";
 import type { CommunityPage, ShownCommunity } from "@/lib/portal/communityPages";
 import { loadFeed } from "@/lib/core/feeds";
@@ -62,11 +63,10 @@ export function useJoinForm(c: ShownCommunity) {
   // Their earlier answers, if they have sent this form before: the form opens
   // filled with them (this page's community still ticked), so an edit is quick.
   useEffect(() => {
-    if (isMockMode || !auth?.currentUser) return;
+    if (isMockMode) return;
     let alive = true;
-    auth.currentUser
-      .getIdToken()
-      .then((t) => fetch("/api/communities/join?mine=1", { headers: { Authorization: `Bearer ${t}` } }))
+    accessToken()
+      .then((t) => (t ? fetch("/api/communities/join?mine=1", { headers: { Authorization: `Bearer ${t}` } }) : Promise.reject()))
       .then((r) => r.json())
       .then((d: { joins?: SavedJoin[] }) => {
         if (!alive || !d.joins?.length) return;
@@ -119,7 +119,7 @@ export function useJoinForm(c: ShownCommunity) {
         // Demo mode has no server sign-in: pretend, so the flow can be tried.
         await new Promise((r) => setTimeout(r, 600));
       } else {
-        const token = await auth?.currentUser?.getIdToken();
+        const token = await accessToken();
         if (!token) throw new Error("You are signed out. Sign in again to join.");
         const res = await fetch("/api/communities/join", {
           method: "POST",

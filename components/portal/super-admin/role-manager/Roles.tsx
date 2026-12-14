@@ -4,12 +4,12 @@ import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { UserProfile } from '@/types/portal';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { collection, onSnapshot } from 'firebase/firestore';
 import { RoleManager } from '@/components/portal/super-admin/role-manager/RoleManager';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { SectionHeading } from '@/components/portal/ui/Section';
+import { watchProfiles } from '@/lib/portal/db/people';
 
 export function Roles() {
   const { user } = useAuth();
@@ -41,21 +41,13 @@ export function Roles() {
       });
       return () => unsubscribeMock();
     } else {
-      const unsubscribeUsers = onSnapshot(
-        collection(db, 'users'),
-        (userSnap) => {
-          const list: UserProfile[] = [];
-          userSnap.forEach((d) => {
-            const u = { uid: d.id, ...d.data() } as UserProfile;
-            if (!u.isAccessRevoked) {
-              list.push(u);
-            }
-          });
-          setActiveUsers(list);
+      const unsubscribeUsers = watchProfiles(
+        (all) => {
+          setActiveUsers(all.filter((u) => !u.isAccessRevoked));
           setLoading(false);
         },
         (err) => {
-          console.error('[SuperAdminRolesPage] Firestore users snapshot error:', err);
+          console.error('[SuperAdminRolesPage] could not load members:', err);
           setLoading(false);
         },
       );

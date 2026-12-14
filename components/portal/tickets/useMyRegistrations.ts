@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { Registration, MainEvent, EventItem, UserProfile } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { query, where, getDocs } from 'firebase/firestore';
 import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
-import { getListableEventDocs } from '@/lib/portal/listableEvents';
-import { getAllRegistrationsGroupRef, getMainEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { getListableEvents } from '@/lib/portal/listableEvents';
+import { listRegistrations } from '@/lib/portal/db/registrations';
+import { listMainEvents } from '@/lib/portal/db/events';
+import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 
 /** The member's registrations, with the events and festivals they belong to. */
 export function useMyRegistrations(user: UserProfile | null) {
@@ -40,38 +41,18 @@ export function useMyRegistrations(user: UserProfile | null) {
     } else {
       try {
         // All three asked for at once, not one after another.
-        const q = query(getAllRegistrationsGroupRef(), where('userId', '==', user.uid));
-        const [snap, eventsSnap, mainSnap] = await Promise.all([
-          getDocs(q),
-          getListableEventDocs(user.role),
-          getDocs(getMainEventsCollectionRef(DEFAULT_TENURE_ID)),
+        const [items, events, mainList] = await Promise.all([
+          listRegistrations({ userId: user.uid }),
+          getListableEvents(user.role),
+          listMainEvents(DEFAULT_TENURE_ID),
         ]);
-        const items: Registration[] = [];
-        snap.forEach((doc) => {
-          if (doc.ref.path.includes('tenures/')) {
-            const data = doc.data();
-            items.push({ 
-              id: doc.id, 
-              ...data,
-              nameSnapshot: data.nameSnapshot || data.name || '',
-              emailSnapshot: data.emailSnapshot || data.email || '',
-              phoneSnapshot: data.phoneSnapshot || data.phone || '',
-              regionSnapshot: data.regionSnapshot || data.region || '',
-              levelSnapshot: data.levelSnapshot || data.level || '',
-              programmeSnapshot: data.programmeSnapshot || data.programme || ''
-            } as Registration);
-          }
-        });
 
         // Events, for submission details
         const eMap: Record<string, EventItem> = {};
-        eventsSnap.forEach((doc) => {
-          eMap[doc.id] = { id: doc.id, ...doc.data() } as EventItem;
+        events.forEach((e) => {
+          eMap[e.id] = e;
         });
         setEventsMap(eMap);
-
-        const mainList: MainEvent[] = [];
-        mainSnap.forEach((d) => mainList.push({ id: d.id, ...d.data() } as MainEvent));
 
         setRegistrations(items);
         setMainEvents(mainList);

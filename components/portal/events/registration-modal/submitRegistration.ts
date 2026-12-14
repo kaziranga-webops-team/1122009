@@ -3,11 +3,13 @@
 import type React from 'react';
 import type { EventItem, Registration, UserProfile } from '@/types/portal';
 import { registrationSchema } from '@/lib/portal/utils/schemas';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { sendNotice } from '@/lib/portal/portalApi';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { setDoc, updateDoc, increment, doc, collection } from 'firebase/firestore';
-import { getRegistrationRef, getEventRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { insertRegistration, updateRegistration } from '@/lib/portal/db/registrations';
+import { addNotification } from '@/lib/portal/db/people';
+import { accessToken } from '@/lib/supabase/browser';
+import { DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 import type { RegistrationFormState, RegistrationResult } from './types';
 
@@ -175,14 +177,7 @@ export function createFinalSubmit({
         }
       } else {
         if (existingRegistration) {
-          const regDocRef = getRegistrationRef(
-            existingRegistration.tenureId || DEFAULT_TENURE_ID,
-            existingRegistration.mainEventId || DEFAULT_MAIN_EVENT_ID,
-            existingRegistration.eventId,
-            existingRegistration.subEventId,
-            existingRegistration.id
-          );
-          await updateDoc(regDocRef, {
+          await updateRegistration(existingRegistration.id, {
             phoneSnapshot: validated.phone,
             regionSnapshot: validated.region,
             levelSnapshot: validated.level,
@@ -190,13 +185,10 @@ export function createFinalSubmit({
             customAnswers,
             submissionAnswers: finalSubmissionAnswers,
             submittedAt,
-            updatedAt: new Date().toISOString()
           });
         } else {
-          // Real Firestore Registration
           const regId = 'reg_' + Date.now();
           createdId = regId;
-          const regDocRef = getRegistrationRef(event.tenureId || DEFAULT_TENURE_ID, event.mainEventId || DEFAULT_MAIN_EVENT_ID, event.id, undefined, regId);
 
           const newRegistration: Record<string, any> = {
             id: regId,
@@ -207,7 +199,7 @@ export function createFinalSubmit({
             communitySlug: event.communitySlug ?? null,
             userId: user.uid,
             nameSnapshot: user.name,
-            emailSnapshot: user.email,
+            emailSnapshot: user.email.toLowerCase(),
             phoneSnapshot: validated.phone,
             regionSnapshot: validated.region,
             levelSnapshot: validated.level,
@@ -235,12 +227,10 @@ export function createFinalSubmit({
             newRegistration.teamInvitationId = joinInvitationId;
           }
 
-          await setDoc(regDocRef, newRegistration);
+          await insertRegistration(newRegistration as Registration);
 
           // 1. Add Registration Successful notification
-          const notifRef = doc(collection(db, 'notifications'));
-          await setDoc(notifRef, {
-            id: notifRef.id,
+          await addNotification({
             userId: user.uid,
             title: 'Registration Successful',
             message: `You have successfully registered for "${event.name}".`,
@@ -263,18 +253,12 @@ export function createFinalSubmit({
             });
           }
 
-          // Update the event's current registration count
-          const eventRef = getEventRef(event.tenureId || DEFAULT_TENURE_ID, event.mainEventId || DEFAULT_MAIN_EVENT_ID, event.id);
-          await updateDoc(eventRef, {
-            currentRegistrationCount: increment(1)
-          });
+          // The database counts the seat itself.
 
           // Send team invitations via API
           if (isInitiator && teammateEmails.length > 0) {
             try {
-              const { getAuth } = await import('firebase/auth');
-              const authInstance = getAuth();
-              const idToken = await authInstance.currentUser?.getIdToken();
+              const idToken = await accessToken();
               
               const res = await fetch('/api/team/invite', {
                 method: 'POST',

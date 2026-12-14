@@ -8,7 +8,7 @@ import { useAuth } from '@/context/AuthContext';
 import { getNavSections } from './navConfig';
 import { NavSectionBlock } from './NavList';
 import { SidebarCreate } from './SidebarCreate';
-import { createActions } from './organiserShortcuts';
+import { createActions } from './createActions';
 
 /** The house seal in a ringed disc, with "K" standing in if the file fails. */
 export const BrandSeal: React.FC<{ className?: string }> = ({ className = 'w-9 h-9' }) => {

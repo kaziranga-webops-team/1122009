@@ -3,10 +3,11 @@
 import React, { useState, useEffect } from 'react';
 import { Registration, EventItem, TeamInvitation } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { query, where, getDocs } from 'firebase/firestore';
-import { getTeamInvitationsCollectionRef, getAllRegistrationsGroupRef, DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
+import { listInvitations, listRegistrations } from '@/lib/portal/db/registrations';
+import { accessToken } from '@/lib/supabase/browser';
+import { DEFAULT_MAIN_EVENT_ID, DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
 import { Users, Mail, Plus, AlertCircle, CheckCircle2, User, Loader2 } from 'lucide-react';
@@ -42,16 +43,11 @@ export const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ registration, 
       setLoading(false);
     } else {
       try {
-        const invQ = query(getTeamInvitationsCollectionRef(), where('teamRegistrationId', '==', teamId));
-        const invSnap = await getDocs(invQ);
-        const invs: TeamInvitation[] = [];
-        invSnap.forEach(d => invs.push({ id: d.id, ...d.data() } as TeamInvitation));
-        setInvitations(invs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()));
-
-        const memQ = query(getAllRegistrationsGroupRef(), where('teamId', '==', teamId), where('status', '==', 'CONFIRMED'));
-        const memSnap = await getDocs(memQ);
-        const mems: Registration[] = [];
-        memSnap.forEach(d => mems.push({ id: d.id, ...d.data() } as Registration));
+        const [invs, mems] = await Promise.all([
+          listInvitations({ teamRegistrationId: teamId }),
+          listRegistrations({ teamId, status: 'CONFIRMED' }),
+        ]);
+        setInvitations(invs);
         setMembers(mems);
       } catch (err) {
         console.error('Error fetching team data:', err);
@@ -86,8 +82,7 @@ export const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ registration, 
       if (isMockMode) {
         isAllowed = mockStore.isEmailAllowed(email);
       } else {
-        const { getAuth } = await import('firebase/auth');
-        const idToken = await getAuth().currentUser?.getIdToken();
+        const idToken = await accessToken();
         const checkRes = await fetch(`/api/auth/check-member?email=${encodeURIComponent(email)}`, {
           headers: idToken ? { Authorization: `Bearer ${idToken}` } : {},
         });
@@ -119,9 +114,7 @@ export const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ registration, 
       setInviting(false);
     } else {
       try {
-        const { getAuth } = await import('firebase/auth');
-        const authInstance = getAuth();
-        const idToken = await authInstance.currentUser?.getIdToken();
+        const idToken = await accessToken();
         
         const res = await fetch('/api/team/invite', {
           method: 'POST',

@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Plus } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
-import type { CreateAction } from './organiserShortcuts';
+import type { CreateAction } from './createActions';
 
 /**
  * "+ New" at the top of the sidebar: the laptop's version of the + above the
@@ -72,7 +72,7 @@ export const SidebarCreate: React.FC<{ actions: CreateAction[]; rail: boolean }>
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
             className={cn(
-              'kz-island absolute z-50 mt-2 w-72 rounded-[12px] p-1.5',
+              'kz-island absolute z-50 mt-2 w-56 rounded-[12px] p-1.5',
               rail ? 'left-full top-0 ml-2 mt-0' : 'left-3'
             )}
           >
@@ -87,10 +87,7 @@ export const SidebarCreate: React.FC<{ actions: CreateAction[]; rail: boolean }>
                   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] bg-brand/12 text-brand">
                     <a.icon className="h-[18px] w-[18px]" aria-hidden />
                   </span>
-                  <span className="min-w-0">
-                    <span className="block text-[0.875rem] font-semibold text-ink">{a.label}</span>
-                    <span className="block truncate text-[0.75rem] text-ink-muted">{a.hint}</span>
-                  </span>
+                  <span className="min-w-0 truncate text-[0.875rem] font-semibold text-ink">{a.label}</span>
                 </Link>
               </li>
             ))}

@@ -4,7 +4,7 @@ import { useRef, useState } from 'react';
 import { ImageUp, Loader2 } from 'lucide-react';
 import { Field } from '@/components/portal/ui/Field';
 import { useToast } from '@/components/portal/ui/Toast';
-import { auth } from '@/lib/core/firebase';
+import { accessToken } from '@/lib/supabase/browser';
 
 /**
  * Uploading a picture to the house's Cloudinary account: a hidden file input,
@@ -18,7 +18,7 @@ export function useImageUpload(onChange: (url: string) => void) {
   async function upload(file: File) {
     setBusy(true);
     try {
-      const token = await auth?.currentUser?.getIdToken();
+      const token = await accessToken();
       if (!token) throw new Error('You are signed out. Sign in again to upload.');
       const body = new FormData();
       body.append('file', file);

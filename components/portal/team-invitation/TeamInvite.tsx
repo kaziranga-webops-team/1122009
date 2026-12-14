@@ -3,12 +3,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { getListableEventDocs } from '@/lib/portal/listableEvents';
 import { TeamInvitation, EventItem } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getDoc, getDocs } from 'firebase/firestore';
-import { getTeamInvitationRef, getAllEventsGroupRef } from '@/lib/portal/firebase/paths';
+import { getEvent } from '@/lib/portal/db/events';
+import { getInvitation } from '@/lib/portal/db/registrations';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { Skeleton } from '@/components/portal/ui/Skeleton';
 import { MailQuestion, LogIn } from 'lucide-react';
@@ -45,22 +44,16 @@ export function TeamInvite() {
           const evt = events.find(e => e.id === inv.eventId);
           setEvent(evt || null);
         } else {
-          const invSnap = await getDoc(getTeamInvitationRef(invitationId));
-          if (!invSnap.exists()) {
+          const inv = await getInvitation(invitationId);
+          if (!inv) {
             setError('Invitation not found.');
             setLoading(false);
             return;
           }
-          const inv = { id: invSnap.id, ...invSnap.data() } as TeamInvitation;
           setInvitation(inv);
 
           // Fetch the event
-          const eventsSnap = await getListableEventDocs(user?.role);
-          eventsSnap.forEach(d => {
-            if (d.id === inv.eventId) {
-              setEvent({ id: d.id, ...d.data() } as EventItem);
-            }
-          });
+          setEvent(await getEvent(inv.eventId));
         }
       } catch (err: any) {
         console.error('Error fetching invitation:', err);

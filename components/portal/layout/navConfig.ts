@@ -1,4 +1,4 @@
-import { CalendarCheck, FileText, LayoutDashboard, Calendar, CalendarCog, ClipboardList, Users, Shield, Crown, History, FolderArchive, Globe, Megaphone, UsersRound, Trophy, HeartHandshake, GraduationCap, RadioTower, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, FileText, LayoutDashboard, Calendar, CalendarCog, CalendarDays, ClipboardList, Users, Shield, Crown, History, FolderArchive, Globe, Megaphone, UsersRound, Trophy, HeartHandshake, GraduationCap, RadioTower, LayoutGrid, MapPin, Images, Tv, ImagePlus, PanelsTopLeft, BookOpenCheck, NotebookText, Youtube, Link2, Landmark, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/types/portal';
 import { canManageRoles, canOrganiseEvents, canUsePortalAdmin, writableResources } from '@/lib/portal/permissions';
 
@@ -93,25 +93,25 @@ export interface Hub {
   tabs: NavItem[];
 }
 
-const content = (resource: string, label: string): NavItem => ({ label, href: `/admin/content/${resource}`, icon: Globe });
+const content = (resource: string, label: string, icon: LucideIcon = Globe): NavItem => ({ label, href: `/admin/content/${resource}`, icon });
 
 const WEBSITE_TABS: NavItem[] = [
-  content('council_members', 'Council'),
-  content('events', 'Sessions & results'),
-  content('meetups', 'Meetups'),
-  content('gallery_items', 'Gallery'),
-  content('episodes', 'Kaziranga Tak'),
-  content('site_images', 'Site images'),
-  content('site_sections', 'Page sections'),
+  content('council_members', 'Council', Users),
+  content('events', 'Sessions & results', Calendar),
+  content('meetups', 'Meetups', MapPin),
+  content('gallery_items', 'Gallery', Images),
+  content('episodes', 'Kaziranga Tak', Tv),
+  content('site_images', 'Site images', ImagePlus),
+  content('site_sections', 'Page sections', PanelsTopLeft),
 ];
 
 const STUDY_TABS: NavItem[] = [
-  content('academic_dates', 'Academic calendar'),
-  content('revision_sessions', 'Revision sessions'),
-  content('study_resources', 'Study resources'),
-  content('course_channels', 'YouTube channels'),
-  content('study_links', 'Study links'),
-  content('iitm_links', 'IITM corner'),
+  content('academic_dates', 'Academic calendar', CalendarDays),
+  content('revision_sessions', 'Revision sessions', BookOpenCheck),
+  content('study_resources', 'Study resources', NotebookText),
+  content('course_channels', 'YouTube channels', Youtube),
+  content('study_links', 'Study links', Link2),
+  content('iitm_links', 'IITM corner', Landmark),
 ];
 
 export const SUPER_ADMIN_HUBS: Hub[] = [
@@ -180,6 +180,7 @@ function workSection(role?: UserRole): NavSection | null {
       id: 'work',
       label: 'Manage',
       items: SUPER_ADMIN_HUBS.map((h) => ({ label: h.label, href: h.href, icon: h.icon, match: h.match })),
+      action: { label: 'Every screen, as tiles', href: MANAGE_BOARD_HREF, icon: LayoutGrid },
     };
   }
   // Other organisers: their screens directly, one click each, the same list
@@ -196,7 +197,7 @@ function workSection(role?: UserRole): NavSection | null {
     });
   }
   if (!items.length) return null;
-  return { id: 'work', label: 'Organise', items };
+  return { id: 'work', label: 'Organise', items, action: { label: 'Every screen, as tiles', href: MANAGE_BOARD_HREF, icon: LayoutGrid } };
 }
 
 /**
@@ -209,4 +210,41 @@ export function getNavSections(role?: UserRole): NavSection[] {
   const work = workSection(role);
   if (work) sections.push(work);
   return sections;
+}
+
+/** The Manage board: every screen a role runs, as tiles (the page at /admin and the phone's sheet). */
+export const MANAGE_BOARD_HREF = '/admin';
+
+export interface TileGroup {
+  label: string;
+  items: NavItem[];
+}
+
+/** Names that read well on a tile, where the hub's own tab row is out of sight. */
+const TILE_NAMES: Record<string, string> = {
+  '/admin/dashboard': 'Event numbers',
+  '/super-admin/dashboard': 'People overview',
+};
+
+/**
+ * Everything a role manages, grouped by what it is for, one tile per screen.
+ * The super admin gets each hub with all its tabs (so any screen is one tap
+ * away); other organisers get their organise screens and, if they edit part
+ * of the public site, the website. Plain members get nothing.
+ */
+export function manageBoard(role?: UserRole): TileGroup[] {
+  const named = (i: NavItem): NavItem => ({ ...i, label: TILE_NAMES[i.href] ?? i.label, match: [i.href] });
+  if (canManageRoles(role)) {
+    return SUPER_ADMIN_HUBS.map((h) => ({ label: h.id === 'events' ? 'Events' : h.label, items: h.tabs.map(named) }));
+  }
+  const groups: TileGroup[] = [];
+  const organise = organiseItems(role).map(named);
+  if (organise.length) groups.push({ label: 'Events', items: organise });
+  if (writableResources(role).length) {
+    groups.push({
+      label: 'Website',
+      items: [{ label: role === 'ADMIN' ? 'Edit the website' : 'Events on the website', href: '/admin/content/events', icon: Globe, match: ['/admin/content'] }],
+    });
+  }
+  return groups;
 }

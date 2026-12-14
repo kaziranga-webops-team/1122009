@@ -3,38 +3,52 @@
 //
 // The browser says what happened (see lib/portal/notices.ts). This route reads
 // the records itself, checks the caller's part in it — the event's organiser,
-// the invitee, the team member — and writes the notifications with the Admin
-// SDK. Titles, messages and recipients never come from the request.
+// the invitee, the team member — and writes the notifications with the
+// server's key. Titles, messages and recipients never come from the request.
 //
 // Notices that could be sent twice (a retried request, two tabs) use fixed
-// document ids, so the second write lands on the first.
+// ids, so the second write is ignored.
 // ─────────────────────────────────────────────────────────────────────────────
 import { NextResponse } from 'next/server';
-import type { DocumentReference, Firestore } from 'firebase-admin/firestore';
-import { adminDb } from '@/lib/portal/firebase/admin';
+import type { SupabaseClient } from '@supabase/supabase-js';
+import { supabaseAdmin } from '@/lib/supabase/admin';
+import { EVENT, fromRow, notificationToRow } from '@/lib/portal/db/map';
 import { ApiError, requireUser, writeAudit, type AuthedUser } from '@/lib/portal/apiAuth';
 import { canManageCommunity, canUsePortalAdmin } from '@/lib/portal/permissions';
 import type { EventPath, Notice } from '@/lib/portal/notices';
+import type { EventItem } from '@/types/portal';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
 const SEGMENT = /^[A-Za-z0-9_-]{1,128}$/;
 
-function eventRef(db: Firestore, p: EventPath | undefined): DocumentReference {
+/** The id of the event (or sub-event) a notice is about. */
+function eventIdOf(p: EventPath | undefined): string {
   if (!p || ![p.tenureId, p.mainEventId, p.eventId].every((s) => typeof s === 'string' && SEGMENT.test(s))) {
     throw new ApiError(400, 'Invalid event reference.');
   }
   if (p.subEventId && !SEGMENT.test(p.subEventId)) throw new ApiError(400, 'Invalid event reference.');
-  const ev = db.doc(`tenures/${p.tenureId}/mainEvents/${p.mainEventId}/events/${p.eventId}`);
-  return p.subEventId ? ev.collection('subEvents').doc(p.subEventId) : ev;
+  return p.subEventId || p.eventId;
 }
 
-async function loadEvent(db: Firestore, p: EventPath | undefined) {
-  const ref = eventRef(db, p);
-  const snap = await ref.get();
-  if (!snap.exists) throw new ApiError(404, 'That event no longer exists.');
-  return { ref, data: snap.data() as Record<string, unknown> };
+async function loadEvent(db: SupabaseClient, p: EventPath | undefined) {
+  const id = eventIdOf(p);
+  const { data, error } = await db.from('house_events').select('*').eq('id', id).maybeSingle();
+  if (error) throw error;
+  if (!data) throw new ApiError(404, 'That event no longer exists.');
+  return { id, data: fromRow<EventItem>(EVENT, data) as unknown as Record<string, unknown> };
+}
+
+type Reg = { id: string; user_id: string; status: string; team_id: string | null; team_role: string | null; team_name: string | null; name_snapshot: string; event_title: string | null };
+
+async function registrationsFor(db: SupabaseClient, eventId: string, filter: { status?: string; teamId?: string } = {}): Promise<Reg[]> {
+  let q = db.from('registrations').select('id, user_id, status, team_id, team_role, team_name, name_snapshot, event_title').eq('counted_event_id', eventId);
+  if (filter.status) q = q.eq('status', filter.status);
+  if (filter.teamId) q = q.eq('team_id', filter.teamId);
+  const { data, error } = await q;
+  if (error) throw error;
+  return (data ?? []) as Reg[];
 }
 
 /** Admins and RCs organise every event; a head only their communities'. */
@@ -55,30 +69,31 @@ interface NoticeDoc {
   isGlobal?: boolean;
 }
 
-async function write(db: Firestore, all: (NoticeDoc & { id?: string })[]) {
+async function write(db: SupabaseClient, all: (NoticeDoc & { id?: string })[]) {
+  if (!all.length) return;
   const now = new Date().toISOString();
-  // A notice with a fixed id is sent once: if it already exists, leave it (and
-  // its read state and time) alone rather than sending it again.
-  const fixed = all.filter((n) => n.id).map((n) => db.collection('notifications').doc(n.id!));
-  const existing = new Set(
-    fixed.length ? (await db.getAll(...fixed)).filter((s) => s.exists).map((s) => s.id) : []
-  );
-  const notices = all.filter((n) => !n.id || !existing.has(n.id));
-  // Firestore batches hold 500 writes.
-  for (let i = 0; i < notices.length; i += 450) {
-    const batch = db.batch();
-    for (const n of notices.slice(i, i + 450)) {
-      const ref = n.id ? db.collection('notifications').doc(n.id) : db.collection('notifications').doc();
-      batch.set(ref, { ...n, id: ref.id, isGlobal: n.isGlobal ?? n.userId === 'GLOBAL', read: false, createdAt: now });
-    }
-    await batch.commit();
+  // A notice with a fixed id is sent once: if it already exists, it (and its
+  // read state and time) is left alone rather than sent again.
+  const rows = all.map((n) => ({
+    ...notificationToRow({ ...n, isGlobal: n.isGlobal ?? n.userId === 'GLOBAL', read: false, createdAt: now }),
+    ...(n.id ? { id: n.id } : {}),
+  }));
+  const fixed = rows.filter((r) => 'id' in r);
+  const fresh = rows.filter((r) => !('id' in r));
+  if (fixed.length) {
+    const { error } = await db.from('notifications').upsert(fixed, { onConflict: 'id', ignoreDuplicates: true });
+    if (error) throw error;
+  }
+  if (fresh.length) {
+    const { error } = await db.from('notifications').insert(fresh);
+    if (error) throw error;
   }
 }
 
 export async function POST(req: Request) {
   try {
     const user = await requireUser(req);
-    const db = adminDb!;
+    const db = supabaseAdmin();
     const n = (await req.json().catch(() => ({}))) as Notice;
 
     switch (n.kind) {
@@ -106,10 +121,10 @@ export async function POST(req: Request) {
       }
 
       case 'EVENT_UPDATED': {
-        const { ref, data } = await loadEvent(db, n.event);
+        const { id, data } = await loadEvent(db, n.event);
         assertOrganiser(user, data);
-        const regs = await ref.collection('registrations').where('status', '==', 'CONFIRMED').get();
-        const uids = Array.from(new Set(regs.docs.map((d) => String(d.get('userId') || '')).filter(Boolean)));
+        const regs = await registrationsFor(db, id, { status: 'CONFIRMED' });
+        const uids = Array.from(new Set(regs.map((r) => r.user_id).filter(Boolean)));
         await write(
           db,
           uids.map((uid) => ({
@@ -145,59 +160,56 @@ export async function POST(req: Request) {
 
       case 'TEAM_INVITE_RESPONSE': {
         if (typeof n.invitationId !== 'string' || !SEGMENT.test(n.invitationId)) throw new ApiError(400, 'Invalid invitation.');
-        const snap = await db.collection('teamInvitations').doc(n.invitationId).get();
-        if (!snap.exists) throw new ApiError(404, 'That invitation no longer exists.');
-        const inv = snap.data() as Record<string, string>;
-        const isInvitee =
-          inv.inviteeUserId === user.uid || (inv.inviteeEmail || '').toLowerCase() === user.email.toLowerCase();
+        const { data: inv } = await db.from('team_invitations').select('*').eq('id', n.invitationId).maybeSingle();
+        if (!inv) throw new ApiError(404, 'That invitation no longer exists.');
+        const isInvitee = inv.invitee_user_id === user.uid || (inv.invitee_email || '').toLowerCase() === user.email.toLowerCase();
         if (!isInvitee) throw new ApiError(403, 'Only the invitee can answer this invitation.');
         if (inv.status !== 'ACCEPTED' && inv.status !== 'REJECTED') throw new ApiError(400, 'The invitation has not been answered.');
-        const who = user.name || inv.inviteeEmail;
+        const who = user.name || inv.invitee_email;
         await write(db, [
           {
             id: `invite_${n.invitationId}_${inv.status}`,
-            userId: inv.inviterUserId,
+            userId: inv.inviter_user_id,
             ...(inv.status === 'ACCEPTED'
-              ? { title: 'Invite accepted', message: `${who} joined your team for ${inv.eventName}.`, type: 'SUCCESS' as const }
-              : { title: 'Invite declined', message: `${who} won't join your team for ${inv.eventName}.`, type: 'WARNING' as const }),
-            linkUrl: `/dashboard/events/${inv.mainEventId}/subevents/${inv.eventId}`,
+              ? { title: 'Invite accepted', message: `${who} joined your team for ${inv.event_name}.`, type: 'SUCCESS' as const }
+              : { title: 'Invite declined', message: `${who} won't join your team for ${inv.event_name}.`, type: 'WARNING' as const }),
+            linkUrl: `/dashboard/events/${inv.main_event_id}/subevents/${inv.event_id}`,
           },
         ]);
         break;
       }
 
       case 'TEAM_WITHDRAWN': {
-        const ref = eventRef(db, n.event);
+        const eventId = eventIdOf(n.event);
         if (typeof n.registrationId !== 'string' || !SEGMENT.test(n.registrationId)) throw new ApiError(400, 'Invalid registration.');
-        const regSnap = await ref.collection('registrations').doc(n.registrationId).get();
-        if (!regSnap.exists) throw new ApiError(404, 'That registration no longer exists.');
-        const reg = regSnap.data() as Record<string, string>;
-        if (reg.userId !== user.uid) throw new ApiError(403, 'That is not your registration.');
-        if (reg.status !== 'CANCELLED' || !reg.teamId) break;
+        const { data: reg } = await db.from('registrations').select('*').eq('id', n.registrationId).maybeSingle();
+        if (!reg) throw new ApiError(404, 'That registration no longer exists.');
+        if (reg.user_id !== user.uid) throw new ApiError(403, 'That is not your registration.');
+        if (reg.status !== 'CANCELLED' || !reg.team_id) break;
 
-        const event = (await ref.get()).data() || {};
-        const eventName = String(event.name || reg.eventTitle || 'your event');
-        const team = await ref.collection('registrations').where('teamId', '==', reg.teamId).get();
-        const active = team.docs.filter((d) => d.id !== regSnap.id && d.get('status') === 'CONFIRMED');
+        const { data: ev } = await db.from('house_events').select('name').eq('id', eventId).maybeSingle();
+        const eventName = String(ev?.name || reg.event_title || 'your event');
+        const team = await registrationsFor(db, eventId, { teamId: reg.team_id });
+        const active = team.filter((d) => d.id !== reg.id && d.status === 'CONFIRMED');
         const link = eventLink(n.event);
 
         const notices: (NoticeDoc & { id: string })[] =
-          reg.teamRole === 'INITIATOR'
+          reg.team_role === 'INITIATOR'
             ? active.map((d) => ({
-                id: `teamcancel_${regSnap.id}_${d.get('userId')}`,
-                userId: String(d.get('userId')),
+                id: `teamcancel_${reg.id}_${d.user_id}`,
+                userId: d.user_id,
                 title: 'Team cancelled',
                 message: `Your team for ${eventName} was cancelled.`,
                 type: 'WARNING' as const,
                 linkUrl: link,
               }))
             : active
-                .filter((d) => d.get('teamRole') === 'INITIATOR')
+                .filter((d) => d.team_role === 'INITIATOR')
                 .map((d) => ({
-                  id: `teamcancel_${regSnap.id}_${d.get('userId')}`,
-                  userId: String(d.get('userId')),
+                  id: `teamcancel_${reg.id}_${d.user_id}`,
+                  userId: d.user_id,
                   title: 'Teammate left',
-                  message: `${reg.nameSnapshot || user.name || 'A teammate'} left your team for ${eventName}.`,
+                  message: `${reg.name_snapshot || user.name || 'A teammate'} left your team for ${eventName}.`,
                   type: 'WARNING' as const,
                   linkUrl: link,
                 }));
@@ -206,21 +218,21 @@ export async function POST(req: Request) {
       }
 
       case 'TEAM_READY': {
-        const ref = eventRef(db, n.event);
+        const eventId = eventIdOf(n.event);
         if (typeof n.teamId !== 'string' || !SEGMENT.test(n.teamId)) throw new ApiError(400, 'Invalid team.');
-        const team = await ref.collection('registrations').where('teamId', '==', n.teamId).get();
-        if (!team.docs.some((d) => d.get('userId') === user.uid)) throw new ApiError(403, 'You are not on this team.');
-        const confirmed = team.docs.filter((d) => d.get('status') === 'CONFIRMED');
-        const leader = confirmed.find((d) => d.get('teamRole') === 'INITIATOR');
-        const event = (await ref.get()).data() || {};
-        const needed = Number(event.minimumTeamSize) || 2;
+        const team = await registrationsFor(db, eventId, { teamId: n.teamId });
+        if (!team.some((d) => d.user_id === user.uid)) throw new ApiError(403, 'You are not on this team.');
+        const confirmed = team.filter((d) => d.status === 'CONFIRMED');
+        const leader = confirmed.find((d) => d.team_role === 'INITIATOR');
+        const { data: ev } = await db.from('house_events').select('name, minimum_team_size').eq('id', eventId).maybeSingle();
+        const needed = Number(ev?.minimum_team_size) || 2;
         if (!leader || confirmed.length < needed) break;
         await write(db, [
           {
             id: `teamready_${n.teamId}`,
-            userId: String(leader.get('userId')),
+            userId: leader.user_id,
             title: 'Team complete',
-            message: `${String(leader.get('teamName') || 'Your team')} is ready for ${String(event.name || 'the event')}.`,
+            message: `${leader.team_name || 'Your team'} is ready for ${String(ev?.name || 'the event')}.`,
             type: 'SUCCESS',
             linkUrl: eventLink(n.event),
           },
@@ -230,19 +242,24 @@ export async function POST(req: Request) {
 
       case 'DEADLINES': {
         // Any member's visit may ask, but the house checks at most every 30
-        // minutes: one scan serves everyone, instead of one per visit.
-        const meta = db.collection('meta').doc('notices');
-        const due = await db.runTransaction(async (tx) => {
-          const last = (await tx.get(meta)).get('lastScan') as string | undefined;
-          if (last && Date.now() - new Date(last).getTime() < 30 * 60 * 1000) return false;
-          tx.set(meta, { lastScan: new Date().toISOString() }, { merge: true });
-          return true;
-        });
-        if (!due) break;
+        // minutes: one scan serves everyone, instead of one per visit. The
+        // conditional update claims the scan, so two visits can't both run it.
+        const nowIso = new Date().toISOString();
+        const cutoff = new Date(Date.now() - 30 * 60 * 1000).toISOString();
+        await db.from('site_settings').upsert({ key: 'notices', value: {} }, { onConflict: 'key', ignoreDuplicates: true });
+        const { data: claimed } = await db
+          .from('site_settings')
+          .update({ value: { lastScan: nowIso } })
+          .eq('key', 'notices')
+          .or(`value->>lastScan.is.null,value->>lastScan.lt.${cutoff}`)
+          .select('key');
+        if (!claimed?.length) break;
 
         const now = Date.now();
         const day = 24 * 3600 * 1000;
-        const published = await db.collectionGroup('events').where('status', '==', 'PUBLISHED').get();
+        const { data: rows, error } = await db.from('house_events').select('*').eq('status', 'PUBLISHED');
+        if (error) throw error;
+        const published = (rows ?? []).map((r) => fromRow<EventItem>(EVENT, r));
         const inNextDay = (iso: unknown) => {
           const t = new Date(String(iso || '')).getTime();
           return Number.isFinite(t) && t > now && t - now <= day;
@@ -250,27 +267,27 @@ export async function POST(req: Request) {
         const hoursUntil = (iso: unknown) => Math.max(1, Math.round((new Date(String(iso)).getTime() - now) / 3600000));
         const out: (NoticeDoc & { id: string })[] = [];
 
-        for (const d of published.docs) {
-          const name = String(d.get('name') || 'An event');
-          const link = `/dashboard/events/${String(d.get('mainEventId') || '')}/subevents/${d.id}`;
+        for (const d of published) {
+          const name = String(d.name || 'An event');
+          const link = `/dashboard/events/${String(d.mainEventId || '')}/subevents/${d.id}`;
 
           // Registration closing: everyone.
-          if (inNextDay(d.get('registrationDeadline'))) {
+          if (inNextDay(d.registrationDeadline)) {
             out.push({
               id: `deadline_${d.id}`,
               userId: 'GLOBAL',
               title: 'Closing soon',
-              message: `${name} closes in ${hoursUntil(d.get('registrationDeadline'))}h.`,
+              message: `${name} closes in ${hoursUntil(d.registrationDeadline)}h.`,
               type: 'EVENT',
               linkUrl: link,
             });
           }
 
           // Starting soon: the people registered for it.
-          if (inNextDay(d.get('startDateTime'))) {
-            const regs = await d.ref.collection('registrations').where('status', '==', 'CONFIRMED').get();
-            const hours = hoursUntil(d.get('startDateTime'));
-            for (const uid of new Set(regs.docs.map((r) => String(r.get('userId') || '')).filter(Boolean))) {
+          if (inNextDay(d.startDateTime)) {
+            const regs = await registrationsFor(db, d.id, { status: 'CONFIRMED' });
+            const hours = hoursUntil(d.startDateTime);
+            for (const uid of new Set(regs.map((r) => r.user_id).filter(Boolean))) {
               out.push({
                 id: `starts_${d.id}_${uid}`,
                 userId: uid,

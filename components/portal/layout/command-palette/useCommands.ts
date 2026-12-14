@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { THEME_STORAGE_KEY } from '@/lib/core/theme';
 import { useRouter } from 'next/navigation';
 import {
@@ -22,15 +22,34 @@ import {
   GraduationCap,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { canOrganiseEvents, canUsePortalAdmin } from '@/lib/portal/permissions';
+import { getListableEvents } from '@/lib/portal/listableEvents';
+import { eventHref } from '@/components/portal/home/blocks/utils';
+import type { EventItem } from '@/types/portal';
 import type { CommandItem } from './types';
 
-/** Every command this person can run: places to go by role, quick actions, and events to jump to. */
-export function useCommands(onClose: () => void): CommandItem[] {
+/**
+ * Every command this person can run: places to go by role, quick actions,
+ * and every event they can see. Events load once, when search first opens
+ * (`active`), so the top bar costs nothing until someone searches.
+ */
+export function useCommands(onClose: () => void, active = true): CommandItem[] {
   const router = useRouter();
   const { user, logout } = useAuth();
+  const [events, setEvents] = useState<EventItem[] | null>(null);
+
+  useEffect(() => {
+    if (!active || events || !user) return;
+    let alive = true;
+    (isMockMode ? Promise.resolve(mockStore.getEvents()) : getListableEvents(user.role))
+      .then((list) => alive && setEvents(list))
+      .catch(() => alive && setEvents([]));
+    return () => {
+      alive = false;
+    };
+  }, [active, events, user]);
 
   const toggleTheme = () => {
     const isDark = document.documentElement.classList.contains('dark');
@@ -267,10 +286,8 @@ export function useCommands(onClose: () => void): CommandItem[] {
       }
     );
 
-    // Dynamic Mock/Live Events for quick jump
-    if (isMockMode) {
-      const mockEvents = mockStore.getEvents();
-      mockEvents.slice(0, 8).forEach((ev) => {
+    // Every event this person can see, to jump straight to it.
+    (events ?? []).forEach((ev) => {
         items.push({
           id: `event-${ev.id}`,
           label: ev.name,
@@ -278,16 +295,15 @@ export function useCommands(onClose: () => void): CommandItem[] {
           icon: Sparkles,
           hint: Array.isArray(ev.category) ? ev.category.join(' · ') : ev.category,
           onSelect: () => {
-            router.push(`/dashboard/events/${ev.mainEventId || 'communityDayAug26'}/subevents/${ev.slug || ev.id}`);
+            router.push(eventHref(ev));
             onClose();
           },
           keywords: [ev.name, ...(Array.isArray(ev.category) ? ev.category : [ev.category || ''])],
         });
       });
-    }
 
     return items;
-  }, [user, router]);
+  }, [user, router, events]);
 
   return commands;
 }

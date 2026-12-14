@@ -3,10 +3,8 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { collection, getDocs } from 'firebase/firestore';
-import { getAllRegistrationsGroupRef } from '@/lib/portal/firebase/paths';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { Badge } from '@/components/portal/ui/Badge';
@@ -21,6 +19,8 @@ import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { SearchInput } from '@/components/portal/ui/SearchInput';
 import { FilterSelect } from '@/components/portal/ui/FilterSelect';
 import { FilterToolbar } from '@/components/portal/ui/FilterToolbar';
+import { listProfiles } from '@/lib/portal/db/people';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 
 
 export function PastMembers() {
@@ -60,18 +60,11 @@ export function PastMembers() {
       setLoading(false);
     } else {
       try {
-        const [usersSnap, regsSnap] = await Promise.all([
-          getDocs(collection(db, 'users')),
-          getDocs(getAllRegistrationsGroupRef()),
-        ]);
-
-        const allRegs: Registration[] = [];
-        regsSnap.forEach((d) => allRegs.push({ id: d.id, ...d.data() } as Registration));
+        const [people, allRegs] = await Promise.all([listProfiles(), listRegistrations()]);
 
         const entries: ArchivedUserEntry[] = [];
 
-        usersSnap.forEach((doc) => {
-          const u = { uid: doc.id, ...doc.data() } as UserProfile;
+        people.forEach((u) => {
           if (u.isAccessRevoked === true) {
             const userRegs = allRegs.filter(
               (r) => r.userId === u.uid || r.emailSnapshot?.toLowerCase() === u.email.toLowerCase(),

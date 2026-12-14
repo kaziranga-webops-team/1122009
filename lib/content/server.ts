@@ -19,9 +19,10 @@ import type {
   CouncilRow,
 } from "@/lib/content/api";
 import { youtubeId, youtubeThumb } from "@/lib/media/youtube";
+import { serverApiHeaders, supabaseSecretKey } from "@/lib/supabase/env";
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
-const SERVICE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || "";
+const SERVICE_KEY = supabaseSecretKey();
 
 /** Mirrors the route handlers' own `export const revalidate = 300`. */
 const REVALIDATE_SECONDS = 300;
@@ -31,7 +32,7 @@ const usingSupabase = Boolean(SUPABASE_URL && SERVICE_KEY);
 
 async function pg<T>(table: string, query = ""): Promise<T[]> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
-    headers: { apikey: SERVICE_KEY, Authorization: `Bearer ${SERVICE_KEY}` },
+    headers: serverApiHeaders(SERVICE_KEY),
     // Tagged per table so an admin edit can drop just that table's cache
     // (see revalidateTag in the content API) instead of waiting out the
     // five minutes or clearing everything.

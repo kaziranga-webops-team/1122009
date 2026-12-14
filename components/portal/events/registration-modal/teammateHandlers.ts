@@ -1,9 +1,10 @@
 'use client';
 
 import type { UserProfile } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import type { RegistrationFormState } from './types';
+import { accessToken } from '@/lib/supabase/browser';
 
 /**
  * Adding and removing teammates by email. Each email is checked against the
@@ -55,8 +56,7 @@ export function createTeammateHandlers(form: RegistrationFormState, user: UserPr
       if (isMockMode) {
         isAllowed = mockStore.isEmailAllowed(email);
       } else {
-        const { getAuth } = await import('firebase/auth');
-        const idToken = await getAuth().currentUser?.getIdToken();
+        const idToken = await accessToken();
         if (!idToken) {
           setTeammateError('Please sign in again to verify teammate emails.');
           setIsVerifyingEmail(false);

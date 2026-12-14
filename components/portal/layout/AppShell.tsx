@@ -1,17 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { Navbar } from './Navbar';
 import { Sidebar } from './Sidebar';
 import { BottomNav } from './BottomNav';
 import { DemoRoleSwitcher } from './DemoRoleSwitcher';
-import { ViewAsBanner } from './ViewAsSwitcher';
-import { CommandPalette } from '@/components/portal/layout/command-palette/CommandPalette';
+import { ViewAsBanner } from './ViewAs';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { WelcomeDetails } from './WelcomeDetails';
-import { createActions } from './organiserShortcuts';
+import { createActions } from './createActions';
 import { cn } from '@/lib/core/utils';
 import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
 
@@ -25,25 +24,6 @@ const AUTH_PAGES = ['/login'];
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const { user } = useAuth();
-  const [isCommandPaletteOpen, setIsCommandPaletteOpen] = useState(false);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setIsCommandPaletteOpen((prev) => !prev);
-      }
-    };
-
-    const handleOpenEvent = () => setIsCommandPaletteOpen(true);
-
-    window.addEventListener('keydown', handleKeyDown);
-    window.addEventListener('open-command-palette', handleOpenEvent);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-      window.removeEventListener('open-command-palette', handleOpenEvent);
-    };
-  }, []);
 
   if (AUTH_PAGES.includes(pathname) || !user) {
     return <div className="ed-app relative z-[1] min-h-screen flex flex-col bg-surface">{children}</div>;
@@ -55,10 +35,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <DemoRoleSwitcher />
       <ViewAsBanner />
       <WelcomeDetails />
-      <CommandPalette
-        isOpen={isCommandPaletteOpen}
-        onClose={() => setIsCommandPaletteOpen(false)}
-      />
 
       <div data-portal-row className="flex-1 w-full flex items-start">
         <Sidebar />

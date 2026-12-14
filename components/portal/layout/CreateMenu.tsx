@@ -6,7 +6,7 @@ import { usePathname } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Plus } from 'lucide-react';
 import { cn } from '@/lib/core/utils';
-import type { CreateAction } from './organiserShortcuts';
+import type { CreateAction } from './createActions';
 
 /**
  * The round + above the right end of the phone's tab bar (Material 3
@@ -60,7 +60,8 @@ export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) =
             <motion.ul
               id="create-menu"
               aria-label="Add new"
-              className="pointer-events-auto flex flex-col items-end gap-2"
+              // One even column: every item the same width, the name and its icon.
+              className="pointer-events-auto flex w-[12.5rem] flex-col gap-2"
               initial="closed"
               animate="open"
               exit="closed"
@@ -80,12 +81,9 @@ export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) =
                   <Link
                     href={a.href}
                     onClick={() => setOpen(false)}
-                    className="kz-island flex min-h-12 items-center gap-3 rounded-[12px] py-1.5 pl-4 pr-1.5 text-left"
+                    className="kz-island flex min-h-12 w-full items-center justify-between gap-3 rounded-[12px] py-1.5 pl-4 pr-1.5 text-left"
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="text-[0.9375rem] font-semibold leading-tight text-ink">{a.label}</span>
-                      <span className="text-[0.75rem] leading-tight text-ink-muted">{a.hint}</span>
-                    </span>
+                    <span className="truncate text-[0.9375rem] font-semibold text-ink">{a.label}</span>
                     <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[6px] bg-brand/12 text-brand">
                       <a.icon className="h-5 w-5" aria-hidden />
                     </span>

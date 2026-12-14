@@ -10,7 +10,8 @@ import CommunityPatch from '@/components/communities/CommunityPatch';
 import { JoinForm } from '@/components/communities/join-community/JoinForm';
 import type { SavedJoin } from '@/components/communities/join-community/types';
 import { useAuth } from '@/context/AuthContext';
-import { auth, isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { accessToken } from '@/lib/supabase/browser';
 import { communityBySlug } from '@/lib/communities/communities';
 import { ALL_QUESTIONS } from '@/lib/communities/communityJoin';
 import { loadFeed } from '@/lib/core/feeds';
@@ -32,9 +33,10 @@ export function MyCommunities() {
   const [editing, setEditing] = useState<string | null>(null);
 
   const load = useCallback(async () => {
-    if (isMockMode || !auth?.currentUser) return setJoins([]);
+    if (isMockMode) return setJoins([]);
     try {
-      const t = await auth.currentUser.getIdToken();
+      const t = await accessToken();
+      if (!t) return setJoins([]);
       const r = await fetch('/api/communities/join?mine=1', { headers: { Authorization: `Bearer ${t}` } });
       const d = (await r.json()) as { joins?: SavedJoin[] };
       setJoins(d.joins ?? []);

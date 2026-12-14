@@ -1,16 +1,18 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import {
   UploadCloud,
   ExternalLink,
   XCircle,
   Edit3,
+  Ticket,
 } from 'lucide-react';
 import { Registration, EventItem } from '@/types/portal';
 import { Card } from '@/components/portal/ui/Card';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
+import { TicketScreen } from '@/components/portal/tickets/EventTicket';
 import { EventCard } from './EventCard';
 import { TeamStatusPanel } from './TeamStatusPanel';
 import { formatDate } from '@/lib/portal/utils/formatDate';
@@ -35,6 +37,7 @@ export const RegistrationCard: React.FC<RegistrationCardProps> = ({
   onOpenSubmission,
 }) => {
   const isConfirmed = reg.status === 'CONFIRMED';
+  const [ticketOpen, setTicketOpen] = useState(false);
 
   // The event document can be missing if it was deleted after registering.
   if (!event) {
@@ -146,22 +149,26 @@ export const RegistrationCard: React.FC<RegistrationCardProps> = ({
 
         {/* The everyday action first; cancelling is quieter (it still asks first). */}
         {isConfirmed && (
-          <div className="pt-3 border-t border-hairline flex items-center justify-between gap-2">
+          <div className="pt-3 border-t border-hairline flex flex-wrap items-center gap-2">
+            <Button variant="secondary" size="sm" onClick={() => setTicketOpen(true)} leftIcon={<Ticket className="w-3.5 h-3.5" />}>
+              Your ticket
+            </Button>
             <Button variant="outline" size="sm" onClick={() => onEdit(reg)} leftIcon={<Edit3 className="w-3.5 h-3.5" />}>
-              Edit details
+              Edit
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={() => onCancel(reg.id)}
               leftIcon={<XCircle className="w-3.5 h-3.5" />}
-              className="text-ink-muted hover:bg-signal-danger/10 hover:text-signal-danger"
+              className="ml-auto text-ink-muted hover:bg-signal-danger/10 hover:text-signal-danger"
             >
               Cancel
             </Button>
           </div>
         )}
       </div>
+      {ticketOpen && <TicketScreen reg={reg} event={event} onClose={() => setTicketOpen(false)} />}
     </EventCard>
   );
 };

@@ -1,11 +1,11 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { NotificationItem } from '@/types/portal';
 import { useAuth } from './AuthContext';
-import { isMockMode, db } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
+import { addReadReceipts, markNotificationRead, watchNotifications } from '@/lib/portal/db/people';
 import { sendNotice } from '@/lib/portal/portalApi';
-import { collection, query, where, onSnapshot, updateDoc, doc } from 'firebase/firestore';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 
 interface NotificationContextType {
@@ -18,37 +18,42 @@ interface NotificationContextType {
 
 const NotificationContext = createContext<NotificationContextType | undefined>(undefined);
 
-const getReadGlobalIds = (uid: string): Set<string> => {
-  if (typeof window === 'undefined') return new Set();
+/**
+ * Read state for house-wide notices used to live in each browser. Anything a
+ * browser still remembers is sent to the database once, then forgotten here.
+ */
+const LEGACY_READ_KEY = (uid: string) => `kazi_read_global_${uid}`;
+function takeLegacyReads(uid: string): string[] {
   try {
-    const raw = localStorage.getItem(`kazi_read_global_${uid}`);
-    return raw ? new Set(JSON.parse(raw)) : new Set();
+    const raw = localStorage.getItem(LEGACY_READ_KEY(uid));
+    return raw ? (JSON.parse(raw) as string[]) : [];
   } catch {
-    return new Set();
+    return [];
   }
-};
+}
 
-const saveReadGlobalId = (uid: string, notifId: string) => {
-  if (typeof window === 'undefined') return;
-  try {
-    const set = getReadGlobalIds(uid);
-    set.add(notifId);
-    localStorage.setItem(`kazi_read_global_${uid}`, JSON.stringify(Array.from(set)));
-  } catch {}
-};
+/** Identical notices (same kind, title and message) show once: the newest. */
+const sameNotice = (n: NotificationItem) =>
+  `${n.userId === 'GLOBAL' ? 'all' : n.userId === 'SUPER_ADMIN' ? 'admin' : 'me'}|${n.title}|${n.message}`;
 
-const saveAllReadGlobalIds = (uid: string, notifIds: string[]) => {
-  if (typeof window === 'undefined') return;
-  try {
-    const set = getReadGlobalIds(uid);
-    notifIds.forEach(id => set.add(id));
-    localStorage.setItem(`kazi_read_global_${uid}`, JSON.stringify(Array.from(set)));
-  } catch {}
-};
+function foldRepeats(list: NotificationItem[]): { shown: NotificationItem[]; idsOf: Map<string, string[]> } {
+  const byKey = new Map<string, NotificationItem[]>();
+  for (const n of list) byKey.set(sameNotice(n), [...(byKey.get(sameNotice(n)) ?? []), n]);
+  const idsOf = new Map<string, string[]>();
+  const shown: NotificationItem[] = [];
+  for (const group of byKey.values()) {
+    const newest = group[0]; // the list is newest first
+    shown.push({ ...newest, read: group.every((n) => n.read) });
+    idsOf.set(newest.id, group.map((n) => n.id));
+  }
+  return { shown, idsOf };
+}
 
 export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  // Shown notice id → every identical notice it stands for.
+  const groupIds = useRef<Map<string, string[]>>(new Map());
 
   useEffect(() => {
     if (!user) {
@@ -65,93 +70,41 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const unsubscribe = mockStore.subscribe(loadMockNotifs);
       return () => unsubscribe();
     } else {
-      // Real-time Firestore Listener
-      let userNotifs: NotificationItem[] = [];
-      let globalNotifs: NotificationItem[] = [];
-      let adminNotifs: NotificationItem[] = [];
-
-      const publishNotifications = () => {
-        const readGlobalSet = getReadGlobalIds(user.uid);
-        const notifMap = new Map<string, NotificationItem>();
-
-        // 1. Process super admin notifications
-        adminNotifs.forEach((item) => {
-          notifMap.set(item.id, item);
-        });
-
-        // 2. Process direct user notifications
-        userNotifs.forEach((item) => {
-          notifMap.set(item.id, item);
-        });
-
-        // 3. Process global announcements with user-scoped read status
-        globalNotifs.forEach((item) => {
-          const isRead = Boolean(item.read || readGlobalSet.has(item.id));
-          notifMap.set(item.id, { ...item, read: isRead });
-        });
-
-        const sorted = Array.from(notifMap.values()).sort((a, b) => {
-          return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-        });
-
-        setNotifications(sorted);
-      };
-
-      // 1. Direct User Notifications (Role changes, registrations, etc.)
-      const unsubUser = onSnapshot(
-        query(collection(db, 'notifications'), where('userId', 'in', [user.uid, user.email])),
-        (snapshot) => {
-          userNotifs = [];
-          snapshot.forEach((docSnap) => {
-            userNotifs.push({ id: docSnap.id, ...docSnap.data() } as NotificationItem);
-          });
-          publishNotifications();
-        },
-        (error) => {
-          console.debug('User notification snapshot notice:', error?.message || error);
-        }
-      );
-
-      // 2. Global Announcements
-      const unsubGlobal = onSnapshot(
-        query(collection(db, 'notifications'), where('userId', '==', 'GLOBAL')),
-        (snapshot) => {
-          globalNotifs = [];
-          const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
-          snapshot.forEach((docSnap) => {
-            const n = { id: docSnap.id, ...docSnap.data() } as NotificationItem;
+      // One live feed of everything this person may see (row level
+      // security filters it): their own, house-wide (with their own read
+      // receipts, the same on every device) and, for super admins, theirs.
+      const monthAgo = Date.now() - 30 * 24 * 3600 * 1000;
+      const myEmail = (user.email || '').toLowerCase();
+      const stopWatching = watchNotifications(
+        (all) => {
+          const mine = all.filter((n) => {
+            if (n.userId === user.uid || n.userId === myEmail) return true;
+            if (n.userId === 'SUPER_ADMIN') return user.role === 'SUPER_ADMIN';
             // House-wide notices are for what is happening now: skip old ones,
             // and the "event removed" notices that used to go to everyone.
-            if (/event removed/i.test(n.title || '')) return;
-            if (new Date(n.createdAt).getTime() < monthAgo) return;
-            globalNotifs.push(n);
+            return n.userId === 'GLOBAL' && !/event removed/i.test(n.title || '') && new Date(n.createdAt).getTime() >= monthAgo;
           });
-          publishNotifications();
+          mine.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+          const { shown, idsOf } = foldRepeats(mine);
+          groupIds.current = idsOf;
+          setNotifications(shown);
         },
         (error) => {
-          console.debug('Global notification snapshot notice:', error?.message || error);
+          console.debug('Notification feed notice:', error?.message || error);
         }
       );
 
-      // 3. Super Admin Notifications
-      const unsubAdmin =
-        user.role === 'SUPER_ADMIN'
-          ? onSnapshot(
-              query(collection(db, 'notifications'), where('userId', '==', 'SUPER_ADMIN')),
-              (snapshot) => {
-                adminNotifs = [];
-                snapshot.forEach((docSnap) => {
-                  adminNotifs.push({ id: docSnap.id, ...docSnap.data() } as NotificationItem);
-                });
-                publishNotifications();
-              },
-              (error) => {
-                console.debug('Admin notification snapshot notice:', error?.message || error);
-              }
-            )
-          : undefined;
+      // Reads this browser remembered from before: sent once, then dropped.
+      const legacy = takeLegacyReads(user.uid);
+      if (legacy.length) {
+        addReadReceipts(user.uid, legacy)
+          .then(() => localStorage.removeItem(LEGACY_READ_KEY(user.uid)))
+          .catch(() => {
+            // Kept for the next visit.
+          });
+      }
 
-      // 4. Active Deadline Alerts (Firestore mode)
+      // Deadline alerts
       // The server writes "closing soon" notices; it skips any already sent.
       try {
         if (!sessionStorage.getItem('kz-deadlines-checked')) {
@@ -162,11 +115,7 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
         sendNotice({ kind: 'DEADLINES' });
       }
 
-      return () => {
-        unsubUser();
-        unsubGlobal();
-        unsubAdmin?.();
-      };
+      return () => stopWatching();
     }
   }, [user]);
 
@@ -180,20 +129,12 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
+    const item = notifications.find((n) => n.id === id);
+    const ids = groupIds.current.get(id) ?? [id];
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
     try {
-      const item = notifications.find((n) => n.id === id);
-
-      // 1. Global announcement: user-scoped read tracking (prevents permission denied and cross-user pollution)
-      if (item?.userId === 'GLOBAL' || item?.isGlobal) {
-        saveReadGlobalId(user.uid, id);
-        setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
-        return;
-      }
-
-      // 2. User direct personal notification
-      const docRef = doc(db, 'notifications', id);
-      await updateDoc(docRef, { read: true });
-      setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, read: true } : n)));
+      if (item?.userId === 'GLOBAL' || item?.isGlobal) await addReadReceipts(user.uid, ids);
+      else await Promise.all(ids.map((x) => markNotificationRead(x)));
     } catch (err) {
       console.error('Error marking notification read:', err);
     }
@@ -207,30 +148,18 @@ export const NotificationProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return;
     }
 
+    const unread = notifications.filter((n) => !n.read);
+    const all = (n: NotificationItem) => groupIds.current.get(n.id) ?? [n.id];
+    const globalIds = unread.filter((n) => n.userId === 'GLOBAL' || n.isGlobal).flatMap(all);
+    const personalIds = unread.filter((n) => !(n.userId === 'GLOBAL' || n.isGlobal)).flatMap(all);
+    setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
     try {
-      const unread = notifications.filter((n) => !n.read);
-      const globalIdsToMark: string[] = [];
-      const personalNotifUpdates: Promise<any>[] = [];
-
-      unread.forEach((n) => {
-        if (n.userId === 'GLOBAL' || n.isGlobal) {
-          globalIdsToMark.push(n.id);
-        } else {
-          personalNotifUpdates.push(
-            updateDoc(doc(db, 'notifications', n.id), { read: true }).catch((err) => {
-              console.warn('Could not mark personal notification read:', n.id, err);
-            })
-          );
-        }
-      });
-
-      if (globalIdsToMark.length > 0) {
-        saveAllReadGlobalIds(user.uid, globalIdsToMark);
-      }
-
-      setNotifications((prev) => prev.map((n) => ({ ...n, read: true })));
-
-      await Promise.all(personalNotifUpdates);
+      await Promise.all([
+        addReadReceipts(user.uid, globalIds),
+        ...personalIds.map((x) =>
+          markNotificationRead(x).catch((err) => console.warn('Could not mark personal notification read:', x, err))
+        ),
+      ]);
     } catch (err) {
       console.error('Error marking all notifications read:', err);
     }

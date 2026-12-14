@@ -4,7 +4,7 @@ import { useEffect, useId, useRef, useState, type KeyboardEvent, type ReactNode 
 import { createPortal } from "react-dom";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { useLenis } from "lenis/react";
+import { useScrollLock } from "@/lib/core/scrollLock";
 import { AppWindow, PanelRight, X } from "lucide-react";
 import { GradeScaleTable, ImportantLinksList, LiveDocumentList, PANEL_OPENED_KEY } from "@/components/study/hub/parts";
 import { IMPORTANT_LINK_GROUPS, PANEL_SLUGS, getHubItem } from "@/lib/study/hub";
@@ -57,24 +57,17 @@ function ResourcePanel({
   const dialogRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<HTMLElement | null>(null);
   const reduce = useReducedMotion();
-  const lenis = useLenis();
 
   const item = slug ? getHubItem(slug) : null;
   const panel = PANELS[slug];
   const Icon = item?.icon;
 
+  useScrollLock(open);
   useEffect(() => {
     if (!open) return;
     returnFocus.current = document.activeElement as HTMLElement | null;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    lenis?.stop();
-    return () => {
-      document.body.style.overflow = prev;
-      lenis?.start();
-      returnFocus.current?.focus?.();
-    };
-  }, [open, lenis]);
+    return () => returnFocus.current?.focus?.();
+  }, [open]);
 
   useEffect(() => {
     if (open) dialogRef.current?.focus();

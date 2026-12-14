@@ -1,12 +1,11 @@
 'use client';
 
 import { useEffect } from 'react';
-import { getDocs, query, where } from 'firebase/firestore';
 import { EventItem } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
+import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { getEventsCollectionRef, DEFAULT_TENURE_ID } from '@/lib/portal/firebase/paths';
 import type { EventFormState } from './useEventFormState';
+import { eventsWhere } from '@/lib/portal/db/events';
 
 // Checks, as the organiser types, that the title, slug and display position
 // are not already used by another event in the same parent event.
@@ -46,12 +45,7 @@ export function useUniquenessChecks(form: EventFormState, initialData?: Partial<
         );
       } else {
         try {
-          const nameQ = query(
-            getEventsCollectionRef(DEFAULT_TENURE_ID, currentGroupId),
-            where('name', '==', name.trim()),
-          );
-          const snap = await getDocs(nameQ);
-          const dupes = snap.docs.filter((d) => d.id !== initialData?.id);
+          const dupes = (await eventsWhere(currentGroupId, 'name', name.trim())).filter((e) => e.id !== initialData?.id);
           isDuplicate = dupes.length > 0;
         } catch (err) {
           console.error('Event title uniqueness check error:', err);
@@ -101,12 +95,7 @@ export function useUniquenessChecks(form: EventFormState, initialData?: Partial<
         );
       } else {
         try {
-          const slugQ = query(
-            getEventsCollectionRef(DEFAULT_TENURE_ID, currentGroupId),
-            where('slug', '==', cleanSlug),
-          );
-          const snap = await getDocs(slugQ);
-          const dupes = snap.docs.filter((d) => d.id !== initialData?.id);
+          const dupes = (await eventsWhere(currentGroupId, 'slug', cleanSlug)).filter((e) => e.id !== initialData?.id);
           isDuplicate = dupes.length > 0;
         } catch (err) {
           console.error('Slug uniqueness check error:', err);
@@ -161,14 +150,9 @@ export function useUniquenessChecks(form: EventFormState, initialData?: Partial<
         }
       } else {
         try {
-          const orderQ = query(
-            getEventsCollectionRef(DEFAULT_TENURE_ID, currentGroupId),
-            where('displayOrder', '==', parsed),
-          );
-          const snap = await getDocs(orderQ);
-          const dupes = snap.docs.filter((d) => d.id !== initialData?.id);
+          const dupes = (await eventsWhere(currentGroupId, 'displayOrder', parsed)).filter((e) => e.id !== initialData?.id);
           if (dupes.length > 0) {
-            duplicateEventName = (dupes[0].data() as any)?.name || `Event #${dupes[0].id}`;
+            duplicateEventName = dupes[0].name || `Event #${dupes[0].id}`;
           }
         } catch (err) {
           console.error('Display order uniqueness check error:', err);

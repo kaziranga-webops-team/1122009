@@ -3,13 +3,12 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { BrandSeal } from './Sidebar';
 import { NotificationBell } from '@/components/portal/notifications/NotificationBell';
 import { MobileAccountButton, TopAccountMenu } from './AccountMenu';
 import { cn } from '@/lib/core/utils';
-import { ViewAsSwitcher } from './ViewAsSwitcher';
+import { InlineSearch } from './command-palette/InlineSearch';
 
 export const Avatar: React.FC<{ src?: string; name: string; className?: string }> = ({
   src,
@@ -43,8 +42,6 @@ export const Navbar: React.FC = () => {
   const pathname = usePathname();
   const { user } = useAuth();
 
-  const openSearch = () => window.dispatchEvent(new CustomEvent('open-command-palette'));
-
   if (pathname === '/login' || !user) return null;
 
   return (
@@ -56,35 +53,11 @@ export const Navbar: React.FC = () => {
       </Link>
 
       {/* The brand lives in the sidebar, so the bar opens on the one thing
-          people reach for most. */}
-      <button
-        type="button"
-        onClick={openSearch}
-        title="Search"
-        aria-label="Search"
-        className="sm:hidden grid place-items-center w-10 h-10 rounded-lg text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
-      >
-        <Search className="w-5 h-5" aria-hidden />
-      </button>
-      <button
-        type="button"
-        onClick={openSearch}
-        title="Search or jump to (⌘K)"
-        aria-label="Search or jump to"
-        className="hidden sm:flex flex-1 min-w-0 max-w-[340px] items-center gap-2 h-9 pl-3 pr-1.5
-          rounded-lg bg-surface-raised border border-hairline text-ink-muted
-          hover:border-hairline-strong transition-colors text-left"
-      >
-        <Search className="w-4 h-4 shrink-0" aria-hidden />
-        <span className="flex-1 truncate text-[0.85rem]">Search events, people, pages…</span>
-        <kbd className="hidden sm:inline-flex items-center px-[7px] py-[3px] rounded-[7px] text-[0.75rem] font-bold
-          font-[inherit] bg-surface-raised border border-hairline">
-          ⌘K
-        </kbd>
-      </button>
+          people reach for most: search, typed right here, with the results
+          dropping down under it (no pop-up over the page). */}
+      <InlineSearch />
 
-      <div className="flex items-center gap-1 ml-auto">
-        <ViewAsSwitcher />
+      <div className="flex shrink-0 items-center gap-1 ml-auto">
         <NotificationBell />
         {/* You, at the top right: a sheet on phones, a menu from tablets up. */}
         <span aria-hidden className="mx-1 hidden h-6 w-px bg-hairline md:block" />

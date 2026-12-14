@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
 import type { EventItem, Registration } from '@/types/portal';
-import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { STATUS } from './constants';
 import { when } from './utils';
 

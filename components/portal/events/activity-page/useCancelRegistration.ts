@@ -2,9 +2,8 @@
 
 import { useState } from 'react';
 import type { Registration, UserProfile } from '@/types/portal';
-import { isMockMode } from '@/lib/core/firebase';
-import { updateDoc, increment } from 'firebase/firestore';
-import { getEventRef, getRegistrationRef, DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { isMockMode } from '@/lib/core/mode';
+import { updateRegistration } from '@/lib/portal/db/registrations';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import type { useToast } from '@/components/portal/ui/Toast';
 
@@ -32,21 +31,8 @@ export function useCancelRegistration({ user, myRegistration, toast, fetchDetail
       fetchDetail();
     } else {
       try {
-        const docRef = getRegistrationRef(
-          myRegistration.tenureId || DEFAULT_TENURE_ID,
-          myRegistration.mainEventId || DEFAULT_MAIN_EVENT_ID,
-          myRegistration.eventId,
-          myRegistration.subEventId,
-          myRegistration.id
-        );
-        await updateDoc(docRef, { status: 'CANCELLED', updatedAt: new Date().toISOString() });
-
-        const eventRef = getEventRef(
-          myRegistration.tenureId || DEFAULT_TENURE_ID,
-          myRegistration.mainEventId || DEFAULT_MAIN_EVENT_ID,
-          myRegistration.eventId
-        );
-        await updateDoc(eventRef, { currentRegistrationCount: increment(-1) });
+        // The database frees the seat itself.
+        await updateRegistration(myRegistration.id, { status: 'CANCELLED' });
 
         setIsCancelling(false);
         setIsCancelModalOpen(false);

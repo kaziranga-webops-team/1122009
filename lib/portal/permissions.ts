@@ -112,6 +112,8 @@ const ORGANISER_PATHS = ['/admin/events', '/admin/registrations', '/admin/announ
 export function canOpenAdminPath(role: UserRole | undefined, pathname: string): boolean {
   if (canUsePortalAdmin(role)) return true;
   if (role !== 'COMMUNITY_HEAD') return false;
+  // The Manage board itself; it shows them only their own screens.
+  if (pathname === '/admin') return true;
   return ORGANISER_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 

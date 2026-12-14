@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { adminDb } from "@/lib/portal/firebase/admin";
+import { adminConfigError, supabaseAdmin } from "@/lib/supabase/admin";
 import { ApiError, requireUser, writeAudit } from "@/lib/portal/apiAuth";
 import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type BarPlace } from "@/lib/content/announcementBar";
 
@@ -12,13 +12,13 @@ import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-const DOC = () => adminDb!.collection("siteSettings").doc("announcementBar");
+const KEY = "announcementBar";
 
 async function load(): Promise<{ config: BarConfig; saved: boolean }> {
-  if (!adminDb) return { config: STARTING_CONFIG, saved: false };
-  const snap = await DOC().get();
-  if (!snap.exists) return { config: STARTING_CONFIG, saved: false };
-  const { config } = cleanConfig(snap.data());
+  if (adminConfigError()) return { config: STARTING_CONFIG, saved: false };
+  const { data } = await supabaseAdmin().from("site_settings").select("value").eq("key", KEY).maybeSingle();
+  if (!data) return { config: STARTING_CONFIG, saved: false };
+  const { config } = cleanConfig(data.value);
   return { config: config ?? STARTING_CONFIG, saved: true };
 }
 
@@ -55,7 +55,8 @@ export async function PUT(req: Request) {
     const { config, error } = cleanConfig(await req.json().catch(() => null));
     if (!config) throw new ApiError(400, error || "Could not read the announcement bar.");
     const saved: BarConfig = { ...config, updatedAt: new Date().toISOString(), updatedBy: user.name || user.email };
-    await DOC().set(saved);
+    const { error: saveError } = await supabaseAdmin().from("site_settings").upsert({ key: KEY, value: saved });
+    if (saveError) throw saveError;
     await writeAudit({
       actor: user,
       action: "ANNOUNCEMENT_BAR_SAVED",

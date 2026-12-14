@@ -2,7 +2,7 @@
 // public card: its focus line, description and links.
 import { NextResponse } from 'next/server';
 import { revalidatePath } from 'next/cache';
-import { adminDb } from '@/lib/portal/firebase/admin';
+import { supabaseAdmin } from '@/lib/supabase/admin';
 import { ApiError, requireUser, writeAudit } from '@/lib/portal/apiAuth';
 import { canManageCommunity } from '@/lib/portal/permissions';
 import { communityBySlug } from '@/lib/communities/communities';
@@ -41,10 +41,20 @@ export async function PUT(req: Request) {
     if (str(body.headPhoto) && !headPhoto) throw new ApiError(400, 'The photo link must start with https://');
     if (str(body.headLink) && !headLink) throw new ApiError(400, 'The profile link must start with https://');
 
-    await adminDb!.collection('communities').doc(slug).set(
-      { focus, line, joinUrl, instagramUrl, headName, headAbout, headPhoto, headLink, updatedAt: new Date().toISOString(), updatedBy: user.uid },
-      { merge: true }
-    );
+    const { error } = await supabaseAdmin().from('community_pages').upsert({
+      slug,
+      focus,
+      line,
+      join_url: joinUrl,
+      instagram_url: instagramUrl,
+      head_name: headName,
+      head_about: headAbout,
+      head_photo: headPhoto,
+      head_link: headLink,
+      updated_by: user.uid,
+      updated_at: new Date().toISOString(),
+    });
+    if (error) throw error;
     revalidatePath('/api/communities');
     await writeAudit({ actor: user, action: 'COMMUNITY_PAGE_UPDATED', target: community.name, metadata: { slug } });
     return NextResponse.json({ ok: true });

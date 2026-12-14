@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTransform } from 'framer-motion';
 import { useTear } from '@/components/portal/fx/TearButton';
 import type { Phase } from './types';
+import { useScrollLock } from '@/lib/core/scrollLock';
 
 /**
  * The receipt's run: printing → stamping → ready (tear the stub) → torn →
@@ -62,8 +63,6 @@ export function useReceiptFlow({ open, reduce, onDone }: { open: boolean; reduce
   // Lock page scroll; Escape skips, then closes.
   useEffect(() => {
     if (!open) return;
-    const prev = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
       e.preventDefault();
@@ -76,11 +75,9 @@ export function useReceiptFlow({ open, reduce, onDone }: { open: boolean; reduce
       });
     };
     document.addEventListener('keydown', onKey);
-    return () => {
-      document.body.style.overflow = prev;
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('keydown', onKey);
   }, [open, onDone]);
+  useScrollLock(open);
 
   return { mounted, phase, setPhase, burst, doneRef, stubRef, bind, stubRotate, stubY };
 }

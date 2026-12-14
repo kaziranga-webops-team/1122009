@@ -8,7 +8,7 @@ import { Card } from '@/components/portal/ui/Card';
 import { Badge } from '@/components/portal/ui/Badge';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
-import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 
 interface ResultCardProps {
   event: EventItem;

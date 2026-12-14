@@ -2,8 +2,8 @@
 
 import { useEffect, type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { useLenis } from "lenis/react";
 import { X } from "lucide-react";
+import { useScrollLock } from "@/lib/core/scrollLock";
 
 /** A slow, gentle ease: quick to start, long soft landing. */
 const GLIDE = [0.32, 0.72, 0, 1] as const;
@@ -14,21 +14,14 @@ const GLIDE = [0.32, 0.72, 0, 1] as const;
  * <AnimatePresence> so it glides away too.
  */
 export default function BottomSheet({ label, onClose, children }: { label: string; onClose: () => void; children: ReactNode }) {
-  const lenis = useLenis();
   const reduce = useReducedMotion();
+  useScrollLock(true);
 
   useEffect(() => {
-    lenis?.stop();
-    const overflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
-    return () => {
-      lenis?.start();
-      document.body.style.overflow = overflow;
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [lenis, onClose]);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onClose]);
 
   return (
     <div className="kz-font fixed inset-0 z-[70] flex items-end justify-center" data-lenis-prevent>

@@ -10,7 +10,7 @@ import { EventStatusBadge } from './EventStatusBadge';
 import { CountdownTimer } from './CountdownTimer';
 import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
 import { formatDate } from '@/lib/portal/utils/formatDate';
-import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/firebase/paths';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { cn } from '@/lib/core/utils';
 
 interface EventCardProps {
