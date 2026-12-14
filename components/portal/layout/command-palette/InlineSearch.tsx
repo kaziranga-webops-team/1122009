@@ -6,6 +6,7 @@ import { Search, X } from 'lucide-react';
 import { useCommands } from './useCommands';
 import { CommandRow } from './CommandRow';
 import type { CommandItem } from './types';
+import { setPageQuery, usePageSearchState } from '@/lib/portal/pageSearch';
 
 /** Does the label, group or any keyword contain what was typed? */
 export function filterCommands(commands: CommandItem[], query: string): CommandItem[] {
@@ -40,10 +41,19 @@ const useWide = () =>
  *
  * Phones: the list spans the top bar (the box itself is narrow there), so
  * the box sits in a wrapper that is only positioned from tablets up.
+ *
+ * On a page that claims the search (usePageSearch, e.g. the events page),
+ * the box filters that page as you type instead: it says what it searches,
+ * and no results list opens, because the page itself is the result.
  */
 export function InlineSearch() {
-  const [query, setQuery] = useState('');
-  const [open, setOpen] = useState(false);
+  const page = usePageSearchState();
+  const forPage = page.placeholder !== null;
+  const [ownQuery, setOwnQuery] = useState('');
+  const query = forPage ? page.query : ownQuery;
+  const setQuery = forPage ? setPageQuery : setOwnQuery;
+  const [listOpen, setOpen] = useState(false);
+  const open = listOpen && !forPage;
   const [selected, setSelected] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const boxRef = useRef<HTMLDivElement>(null);
@@ -111,7 +121,9 @@ export function InlineSearch() {
       setSelected((s) => (s - 1 + n) % n);
     } else if (e.key === 'Enter') {
       e.preventDefault();
-      results[selected]?.onSelect();
+      // On a searching page the list below is already filtered; Enter just leaves the box.
+      if (forPage) inputRef.current?.blur();
+      else results[selected]?.onSelect();
     } else if (e.key === 'Escape') {
       e.preventDefault();
       close();
@@ -132,7 +144,7 @@ export function InlineSearch() {
           aria-expanded={open}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-label="Search events, people and pages"
+          aria-label={forPage ? page.placeholder! : 'Search events, people and pages'}
           value={query}
           onFocus={() => setOpen(true)}
           onChange={(e) => {
@@ -141,7 +153,7 @@ export function InlineSearch() {
             setOpen(true);
           }}
           onKeyDown={onKeyDown}
-          placeholder={wide ? 'Search events, people, pages…' : 'Search'}
+          placeholder={forPage ? page.placeholder! : wide ? 'Search events, people, pages…' : 'Search'}
           className="min-w-0 flex-1 bg-transparent text-[0.9rem] text-ink placeholder:text-ink-muted focus:outline-none [&::-webkit-search-cancel-button]:hidden"
         />
         {query ? (
