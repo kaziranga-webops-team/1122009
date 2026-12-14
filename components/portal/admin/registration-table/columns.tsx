@@ -1,48 +1,12 @@
-import React from 'react';
 import { ExternalLink } from 'lucide-react';
 import type { Registration } from '@/types/portal';
 import { Badge } from '@/components/portal/ui/Badge';
 import type { Column } from '@/components/portal/ui/DataTable';
 import { isUrl } from './utils';
 
-interface ColumnOptions {
-  filteredData: Registration[];
-  selectedIds: Set<string>;
-  toggleSelectAll: () => void;
-  toggleSelectOne: (id: string, e: React.MouseEvent) => void;
-}
-
-/** The table's columns: a select box, then one column per registration detail. */
-export function getRegistrationColumns({
-  filteredData,
-  selectedIds,
-  toggleSelectAll,
-  toggleSelectOne,
-}: ColumnOptions): Column<Registration>[] {
+/** The phone cards' fields (laptops get the sheet: sheetColumns.tsx). */
+export function getRegistrationColumns(): Column<Registration>[] {
   return [
-    {
-      id: 'select',
-      header: (
-        <input
-          type="checkbox"
-          checked={filteredData.length > 0 && selectedIds.size === filteredData.length}
-          onChange={toggleSelectAll}
-          aria-label="Select all registrations"
-          className="rounded border-hairline-strong text-brand focus:ring-brand w-4 h-4 cursor-pointer"
-        />
-      ),
-      hideOnMobile: true,
-      cell: (r) => (
-        <input
-          type="checkbox"
-          checked={selectedIds.has(r.id)}
-          onClick={(e) => e.stopPropagation()}
-          onChange={(e) => toggleSelectOne(r.id, e as any)}
-          aria-label={`Select ${r.nameSnapshot}`}
-          className="rounded border-hairline-strong text-brand focus:ring-brand w-4 h-4 cursor-pointer"
-        />
-      ),
-    },
     {
       id: 'student',
       header: 'Student',

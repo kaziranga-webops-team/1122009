@@ -8,7 +8,6 @@ import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { RoleManager } from '@/components/portal/super-admin/role-manager/RoleManager';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
-import { SectionHeading } from '@/components/portal/ui/Section';
 import { watchProfiles } from '@/lib/portal/db/people';
 
 export function Roles() {
@@ -58,21 +57,14 @@ export function Roles() {
   if (!user || user.role !== 'SUPER_ADMIN') return null;
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <SuperAdminNavTabs />
-      <SectionHeading
-        title="Members & roles"
-        size="lg"
-        as="h1"
-        description="Members who have signed in via the house allocation sheet. Change a role from their row."
-      />
-
       {loading ? (
         <div className="p-8 text-center text-caption text-ink-faint">
           Loading members…
         </div>
       ) : (
-        <RoleManager users={activeUsers} />
+        <RoleManager title="Members & roles" users={activeUsers} />
       )}
     </div>
   );

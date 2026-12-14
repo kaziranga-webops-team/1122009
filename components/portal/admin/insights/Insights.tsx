@@ -112,7 +112,7 @@ export function Insights() {
   const tiles = [
     { label: 'Events', value: events.length, line: `${publishedEvents.length} open · ${draftEvents.length} draft` },
     { label: 'Open now', value: publishedEvents.length, line: 'Taking registrations' },
-    { label: 'Signed up', value: confirmedRegistrations.length, line: 'Confirmed, across all events' },
+    { label: 'Registered', value: confirmedRegistrations.length, line: 'Confirmed, across all events' },
     { label: 'Waitlist', value: waitlisted, line: waitlisted ? 'Waiting for a seat' : 'Nobody waiting' },
   ];
 

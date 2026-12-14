@@ -134,9 +134,7 @@ export function useRoleChange(onRoleUpdated?: () => void) {
         }
       }
 
-      setSuccessMsg(
-        `Successfully updated role for ${targetUser.name} (${targetUser.email}) to ${selectedRole}.`,
-      );
+      setSuccessMsg(`${targetUser.name}'s role is now ${formatRoleName(selectedRole)}.`);
       setTargetUser(null);
       if (onRoleUpdated) onRoleUpdated();
       if (currentUser.uid === targetUser.uid) {

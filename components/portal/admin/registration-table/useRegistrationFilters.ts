@@ -3,15 +3,18 @@
 import { useState, useMemo } from 'react';
 import type { Registration, EventItem, MainEvent } from '@/types/portal';
 
-/** Search text and filter choices for the registrations table, plus the rows they leave. */
+/**
+ * Filter choices for the registrations, plus the rows they leave. The search
+ * text comes from the top bar (the page claims it), so it is passed in.
+ */
 export function useRegistrationFilters(
   registrations: Registration[],
   events: EventItem[],
   mainEvents: MainEvent[],
-  initialEventId?: string | null
+  initialEventId?: string | null,
+  searchQuery = ''
 ) {
   const initialEvent = initialEventId ? events.find((e) => e.id === initialEventId) : undefined;
-  const [searchQuery, setSearchQuery] = useState('');
   const [selectedMainEventId, setSelectedMainEventId] = useState(initialEvent?.mainEventId || 'ALL');
   const [selectedEventId, setSelectedEventId] = useState(initialEvent?.id || 'ALL');
   const [selectedRegion, setSelectedRegion] = useState('ALL');
@@ -21,12 +24,16 @@ export function useRegistrationFilters(
   // Filtered registrations
   const filteredData = useMemo(() => {
     return registrations.filter((reg) => {
+      // Name, email, phone, event, team, and the answers they gave.
+      const q = searchQuery.trim().toLowerCase();
       const matchSearch =
-        searchQuery === '' ||
-        reg.nameSnapshot.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        reg.emailSnapshot.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (reg.phoneSnapshot && reg.phoneSnapshot.includes(searchQuery)) ||
-        (reg.eventTitle && reg.eventTitle.toLowerCase().includes(searchQuery.toLowerCase()));
+        !q ||
+        reg.nameSnapshot.toLowerCase().includes(q) ||
+        reg.emailSnapshot.toLowerCase().includes(q) ||
+        (reg.phoneSnapshot && reg.phoneSnapshot.includes(q)) ||
+        (reg.eventTitle && reg.eventTitle.toLowerCase().includes(q)) ||
+        (reg.teamName && reg.teamName.toLowerCase().includes(q)) ||
+        Object.values(reg.customAnswers ?? {}).some((v) => String(v).toLowerCase().includes(q));
 
       const matchMainEvent =
         selectedMainEventId === 'ALL' || reg.mainEventId === selectedMainEventId;
@@ -55,8 +62,7 @@ export function useRegistrationFilters(
     selectedEventId !== 'ALL' ||
     selectedRegion !== 'ALL' ||
     selectedLevel !== 'ALL' ||
-    selectedProgramme !== 'ALL' ||
-    searchQuery !== '';
+    selectedProgramme !== 'ALL';
 
   const resetFilters = () => {
     setSelectedMainEventId('ALL');
@@ -64,7 +70,6 @@ export function useRegistrationFilters(
     setSelectedRegion('ALL');
     setSelectedLevel('ALL');
     setSelectedProgramme('ALL');
-    setSearchQuery('');
   };
 
   const festivalOptions = useMemo(
@@ -128,7 +133,6 @@ export function useRegistrationFilters(
 
   return {
     searchQuery,
-    setSearchQuery,
     selectedMainEventId,
     setSelectedMainEventId,
     selectedEventId,

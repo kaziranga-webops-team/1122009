@@ -85,7 +85,7 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
   const capacity = event.maximumParticipants;
 
   const stats = [
-    { label: 'Signed up', value: capacity ? `${counts.confirmed} / ${capacity}` : String(counts.confirmed) },
+    { label: 'Registered', value: capacity ? `${counts.confirmed} / ${capacity}` : String(counts.confirmed) },
     { label: 'Waitlist', value: String(counts.waitlisted) },
     { label: new Date(deadline).getTime() > Date.now() ? 'Registration closes' : 'Registration closed', value: relative(deadline) },
     { label: ended ? 'Ended' : 'Starts', value: relative(ended ? event.endDateTime : event.startDateTime) },

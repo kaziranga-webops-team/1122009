@@ -6,21 +6,21 @@ import { useAuth } from '@/context/AuthContext';
 import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
-import { SectionHeading } from '@/components/portal/ui/Section';
 import { Badge } from '@/components/portal/ui/Badge';
 import { Button } from '@/components/portal/ui/Button';
 import { RegistrationHistoryModal } from './RegistrationHistoryModal';
-import type { Registration, UserProfile } from '@/types/portal';
 import type { ArchivedUserEntry, HistoryFilter } from './types';
 import { CalendarCheck, FolderArchive } from 'lucide-react';
 import { DataTable } from '@/components/portal/ui/DataTable';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
-import { SearchInput } from '@/components/portal/ui/SearchInput';
-import { FilterSelect } from '@/components/portal/ui/FilterSelect';
-import { FilterToolbar } from '@/components/portal/ui/FilterToolbar';
 import { listProfiles } from '@/lib/portal/db/people';
 import { listRegistrations } from '@/lib/portal/db/registrations';
+import { DataSheet } from '@/components/portal/ui/DataSheet';
+import { FilterDropdown } from '@/components/portal/ui/FilterDropdown';
+import { useWideScreen } from '@/components/portal/admin/content-manager/useWideScreen';
+import { useFullWindow } from '@/components/portal/admin/content-manager/useFullWindow';
+import { usePageSearch } from '@/lib/portal/pageSearch';
 
 
 export function PastMembers() {
@@ -30,7 +30,8 @@ export function PastMembers() {
   const [archivedUsers, setArchivedUsers] = useState<ArchivedUserEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
+  const searchQuery = usePageSearch('Search past members');
+  const wide = useWideScreen();
 
   // Selected user for registration history modal
   const [selectedUserForEvents, setSelectedUserForEvents] = useState<ArchivedUserEntry | null>(
@@ -126,59 +127,59 @@ export function PastMembers() {
     return matchesFilter && matchesSearch;
   });
 
+  useFullWindow(wide && !loading && archivedUsers.length > 0);
+
   return (
-    <div className="space-y-6">
+    <div {...(wide ? { 'data-sheet-manager': '' } : {})} className="space-y-4">
       <SuperAdminNavTabs />
 
-      <SectionHeading
-        title="Past members"
-        size="lg"
-        as="h1"
-        description="People no longer allocated to Kaziranga House on the sheet. They can't sign in, but their event history is kept."
-      />
+      {/* One row: the title on the left; the filter and how many on the right. Search is the top bar's. */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="mr-auto font-display text-title-lg font-extrabold text-ink">Past members</h1>
+        <FilterDropdown<HistoryFilter>
+          label="History"
+          value={historyFilter}
+          onChange={setHistoryFilter}
+          options={[
+            { id: 'ALL', label: 'Everyone', count: archivedUsers.length },
+            { id: 'WITH_EVENTS', label: 'Took part in events', count: withEventsCount },
+            { id: 'NO_EVENTS', label: 'No events', count: noEventsCount },
+          ]}
+        />
+        <span className="text-[0.85rem] text-ink-muted nums" aria-live="polite">
+          {filteredUsers.length === archivedUsers.length ? `${archivedUsers.length} people` : `${filteredUsers.length} of ${archivedUsers.length}`}
+        </span>
+      </div>
 
-      {/* Search & Filter Controls */}
-      <FilterToolbar
-        variant="bare"
-        totalCount={archivedUsers.length}
-        filteredCount={filteredUsers.length}
-        countLabel="accounts"
-        filterTitle="Filter archived accounts"
-        filterCount={historyFilter !== 'ALL' ? 1 : 0}
-        hasActiveFilters={historyFilter !== 'ALL' || Boolean(searchQuery.trim())}
-        onReset={() => {
-          setHistoryFilter('ALL');
-          setSearchQuery('');
-        }}
-        search={
-          <SearchInput
-            value={searchQuery}
-            onChange={setSearchQuery}
-            placeholder="Search by student name or email…"
-            aria-label="Search archived accounts"
+      {wide && !loading && archivedUsers.length > 0 ? (
+        <div className="flex min-h-0 flex-1 flex-col">
+          <DataSheet
+            caption="Past members"
+            rows={filteredUsers}
+            rowKey={(item) => item.user.uid || item.user.email}
+            onRowClick={(item) => item.registrationCount > 0 && setSelectedUserForEvents(item)}
+            rowLabel={(item) => `${item.user.name}'s registrations`}
+            columns={[
+              { id: 'name', label: 'Name', width: 200, value: (i) => i.user.name },
+              { id: 'email', label: 'Email', width: 240, value: (i) => i.user.email },
+              { id: 'region', label: 'Region', width: 120, value: (i) => i.user.region || '' },
+              { id: 'level', label: 'Level', width: 110, value: (i) => i.user.level || '' },
+              { id: 'programme', label: 'Programme', width: 220, value: (i) => i.user.programme || '' },
+              { id: 'term', label: 'Term', width: 90, value: (i) => i.user.term || '' },
+              { id: 'regs', label: 'Registrations', width: 130, value: (i) => i.registrationCount, align: 'right' },
+              {
+                id: 'seen',
+                label: 'Last signed in',
+                width: 140,
+                value: (i) => (i.user.lastLoginAt ? new Date(i.user.lastLoginAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : ''),
+                sortValue: (i) => i.user.lastLoginAt || '',
+                align: 'right',
+              },
+            ]}
+            empty={<EmptyState icon={<FolderArchive />} title="No one matches" description="Try a different word, or show everyone." />}
           />
-        }
-        filters={
-          <div className="space-y-1.5">
-            <label className="block text-micro font-display font-semibold text-ink-muted">
-              Account History Status
-            </label>
-            <FilterSelect
-              value={historyFilter}
-              onChange={(val) => setHistoryFilter(val as HistoryFilter)}
-              options={[
-                { value: 'ALL', label: `All Archived (${archivedUsers.length})` },
-                { value: 'WITH_EVENTS', label: `With Event History (${withEventsCount})` },
-                { value: 'NO_EVENTS', label: `No Event History (${noEventsCount})` },
-              ]}
-              icon={<FolderArchive className="w-4 h-4" />}
-              ariaLabel="Filter archived accounts by history status"
-              containerClassName="w-full"
-            />
-          </div>
-        }
-      />
-
+        </div>
+      ) : (
       <DataTable
         columns={[
           {
@@ -280,6 +281,7 @@ export function PastMembers() {
           )
         }
       />
+      )}
 
       <RegistrationHistoryModal entry={selectedUserForEvents} onClose={() => setSelectedUserForEvents(null)} />
     </div>

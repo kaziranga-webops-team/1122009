@@ -11,7 +11,6 @@ import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { RegistrationTable } from '@/components/portal/admin/registration-table/RegistrationTable';
-import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 
@@ -90,13 +89,7 @@ export function Registrations() {
     <div>
       <AdminNavTabs />
 
-      <div className="space-y-7">
-        <SectionHeading
-          title="Registrations"
-          size="lg"
-          as="h1"
-        />
-
+      <div className="space-y-4">
         {loading ? (
           <div className="space-y-3">
             <RowSkeleton />
@@ -110,6 +103,8 @@ export function Registrations() {
             events={events}
             mainEvents={mainEvents}
             initialEventId={eventParam}
+            fill
+            title="Registrations"
           />
         )}
       </div>
