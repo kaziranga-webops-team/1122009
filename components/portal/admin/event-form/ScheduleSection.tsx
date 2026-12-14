@@ -33,7 +33,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-caption font-bold text-ink mb-1">
-            Sign-ups close <span className="text-signal-danger">*</span>
+            Registration closes <span className="text-signal-danger">*</span>
           </label>
           <input
             type="datetime-local"
@@ -121,7 +121,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Most teams that can sign up (optional)
+              Most teams that can register (optional)
             </label>
             <input
               type="number"
@@ -151,7 +151,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
 
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Most people who can sign up (optional)
+              Most people who can register (optional)
             </label>
             <input
               type="number"

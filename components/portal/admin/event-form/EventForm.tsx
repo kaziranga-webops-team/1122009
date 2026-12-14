@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2 } from 'lucide-react';
 import { isMockMode } from '@/lib/core/mode';
@@ -48,8 +48,13 @@ export const EventForm: React.FC<EventFormProps> = ({
   useAutoFields(form, initialData);
   useUniquenessChecks(form, initialData);
 
+  const errorRef = useRef<HTMLDivElement>(null);
+  // Bring the reason into view (it renders on the next frame).
+  const showError = () => requestAnimationFrame(() => errorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' }));
+
   const {
     status,
+    error,
     setError,
     validatedPayload,
     setValidatedPayload,
@@ -71,7 +76,7 @@ export const EventForm: React.FC<EventFormProps> = ({
       setValidatedPayload(payload);
       setShowPreviewModal(true);
     } else {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showError();
     }
   };
 
@@ -96,9 +101,9 @@ export const EventForm: React.FC<EventFormProps> = ({
       await onSubmit({ ...validatedPayload, status } as any);
       setShowPreviewModal(false);
     } catch (err: any) {
-      setError(err.message || 'Failed to save event');
+      setError(err.message || 'Could not save the event. Try again.');
       setShowPreviewModal(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      showError();
     }
   };
 
@@ -107,8 +112,30 @@ export const EventForm: React.FC<EventFormProps> = ({
     handleOpenPreview();
   };
 
+  // A required field left empty: instead of the browser's small bubble (easy
+  // to miss on a phone, far up the page), say which field in the box at the
+  // top, then take the person to it. Only the first empty field speaks.
+  const handleInvalid = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const field = e.target as HTMLInputElement;
+    if (field !== field.form?.querySelector(':invalid')) return;
+    // The field's name as it reads on screen: its own label, else the nearest
+    // label above it (most of this form's labels aren't wired to their field).
+    let near: string | undefined;
+    for (let p = field.parentElement, i = 0; p && i < 4 && !near; p = p.parentElement, i++) {
+      const l = p.querySelector('label');
+      if (l && !l.contains(field)) near = l.innerText;
+    }
+    const label = (field.labels?.[0]?.innerText || near || field.getAttribute('aria-label') || field.placeholder || 'a required field').replace(/\*/g, '').trim();
+    setError(field.validity.valueMissing ? `Fill in “${label}” to continue.` : `Check “${label}”: ${field.validationMessage}`);
+    requestAnimationFrame(() => {
+      field.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      field.focus({ preventScroll: true });
+    });
+  };
+
   return (
-    <form onSubmit={handleSubmit} className="space-y-6">
+    <form onSubmit={handleSubmit} onInvalidCapture={handleInvalid} className="space-y-6">
       <FormJumpBar
         parts={[
           { id: 'ef-festival', label: 'Festival' },
@@ -120,6 +147,14 @@ export const EventForm: React.FC<EventFormProps> = ({
           { id: 'ef-questions', label: 'Questions' },
         ]}
       />
+
+      {/* Why the form could not go on, said plainly where it can be seen
+          (it used to be set and never shown, so the button seemed dead). */}
+      {error && (
+        <div ref={errorRef} role="alert" className="scroll-mt-24 rounded-[12px] border border-signal-danger/30 bg-signal-danger/10 px-4 py-3 text-[0.9rem] font-semibold text-signal-danger">
+          {error}
+        </div>
+      )}
 
       {/* Parent Event Selection */}
       <ParentEventSection form={form} />

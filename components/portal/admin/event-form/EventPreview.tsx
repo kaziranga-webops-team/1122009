@@ -1,7 +1,9 @@
 'use client';
 
+import { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { sanitizeHtml } from '@/lib/core/safeHtml';
-import { CheckCircle2, ExternalLink, Eye, FileText, Link as LinkIcon, UploadCloud, X } from 'lucide-react';
+import { ArrowLeft, CheckCircle2, ExternalLink, FileText, Link as LinkIcon, UploadCloud } from 'lucide-react';
 import { Button } from '@/components/portal/ui/Button';
 import { Card } from '@/components/portal/ui/Card';
 import { EventStatusBadge } from '@/components/portal/events/EventStatusBadge';
@@ -18,8 +20,13 @@ interface EventPreviewProps {
   onConfirm: () => void;
 }
 
-// Full-screen popup showing the event page as members will see it, with the
-// final status choice and the confirm button.
+/**
+ * The event page as members will see it, before it is saved: a page of its
+ * own over the whole screen (drawn at the end of the page, so the form's
+ * slide-in can't pin it between the top bar and the phone's tab bar). A
+ * slim header with the way back and the status, the event in the middle,
+ * and the save bar fixed to the bottom of the screen, always in reach.
+ */
 export function EventPreview({ form, isLoading, isEditing, onConfirm }: EventPreviewProps) {
   const {
     validatedPayload,
@@ -30,51 +37,41 @@ export function EventPreview({ form, isLoading, isEditing, onConfirm }: EventPre
     newMegaEventCoverImage,
     status,
   } = form;
+  const close = () => setShowPreviewModal(false);
+  const closeRef = useRef(close);
+  closeRef.current = close;
 
-  return (
-    <div className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
-      {/* Full Screen Blur Backdrop */}
-      <div
-        className="fixed inset-0 bg-black/80 backdrop-blur-md transition-opacity animate-in fade-in duration-200"
-        onClick={() => setShowPreviewModal(false)}
-      />
+  // Escape goes back to editing (the page behind is held still by the form).
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && closeRef.current();
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
-      {/* Modal Dialog */}
-      <div className="relative z-10 bg-surface-raised border border-hairline rounded-3xl shadow-2xl max-w-4xl w-full max-h-[90vh] flex flex-col overflow-hidden my-auto animate-in zoom-in-95 duration-200">
-        {/* Modal Header */}
-        <div className="p-4 sm:p-5 border-b border-hairline flex items-center justify-between bg-surface-raised backdrop-blur-sm shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-xl bg-brand text-ink-invert shadow-sm">
-              <Eye className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base sm:text-lg font-bold font-display text-ink">
-                Live Event Preview
-              </h2>
-              <p className="text-caption text-ink-muted">
-                This is how the activity page will look to participants and house members.
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <EventStatusBadge
-              status={validatedPayload.status}
-              registrationDeadline={validatedPayload.registrationDeadline}
-            />
-            <button
-              type="button"
-              onClick={() => setShowPreviewModal(false)}
-              className="p-1.5 text-ink-faint hover:text-ink hover: hover:bg-surface-sunken rounded-xl transition-colors cursor-pointer"
-              title="Close preview"
-            >
-              <X className="w-5 h-5" />
-            </button>
-          </div>
+  if (typeof document === 'undefined') return null;
+  return createPortal(
+    <div role="dialog" aria-modal="true" aria-label="Preview of the event" className="fixed inset-0 z-[80] flex flex-col bg-surface">
+      {/* the header: back, what this is, and the status it will have */}
+      <header className="flex shrink-0 items-center gap-2 border-b border-hairline bg-surface-raised px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] sm:px-4">
+        <button
+          type="button"
+          onClick={close}
+          aria-label="Back to editing"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+        >
+          <ArrowLeft className="h-5 w-5" aria-hidden />
+        </button>
+        <div className="min-w-0 flex-1">
+          <h2 className="font-display text-[1.1rem] font-bold leading-tight text-ink">Preview</h2>
+          <p className="truncate text-caption text-ink-muted">How members will see this event</p>
         </div>
+        <EventStatusBadge status={validatedPayload.status} registrationDeadline={validatedPayload.registrationDeadline} />
+      </header>
 
-        {/* Modal Body (Scrollable) */}
-        <div className="p-4 sm:p-6 overflow-y-auto space-y-6 flex-1">
+      <div data-lenis-prevent className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+        <div className="mx-auto max-w-4xl">
+        {/* the event, as members will see it */}
+        <div className="space-y-6 p-4 sm:p-6">
           {showNewMegaEventInput && newMegaEventName.trim() && (
             <div className="space-y-3">
               <h3 className="text-micro font-semibold font-display text-accent pl-1">
@@ -228,32 +225,31 @@ export function EventPreview({ form, isLoading, isEditing, onConfirm }: EventPre
           </div>
         </div>
 
-        {/* Modal Sticky Footer */}
-        <div className="p-4 sm:p-5 border-t border-hairline flex flex-wrap items-center justify-between gap-3 bg-surface-raised backdrop-blur-sm shrink-0">
-          <Button
-            type="button"
-            variant="outline"
-            size="md"
-            onClick={() => setShowPreviewModal(false)}
-            disabled={isLoading}
-          >
-            Back to Edit Form
-          </Button>
+        </div>
+      </div>
 
+      {/* the save bar: fixed to the bottom of the screen, a quiet Edit and a wide Save in thumb reach */}
+      <footer className="shrink-0 border-t border-hairline bg-surface-raised px-3 pb-[max(env(safe-area-inset-bottom),0.75rem)] pt-3 sm:px-6">
+        <div className="mx-auto flex max-w-4xl items-center gap-2">
+          <Button type="button" variant="outline" size="lg" onClick={close} disabled={isLoading}>
+            Edit
+          </Button>
           <Button
             type="button"
             variant="primary"
-            size="md"
+            size="lg"
             onClick={onConfirm}
             leftIcon={<CheckCircle2 className="w-4 h-4" />}
             isLoading={isLoading}
             disabled={isLoading || !status}
-            className="ml-auto"
+            className="flex-1 sm:ml-auto sm:flex-none"
           >
-            {isEditing ? 'Confirm & Update Event' : 'Confirm & Save Event'}
+            {isEditing ? 'Save changes' : 'Save event'}
           </Button>
         </div>
-      </div>
-    </div>
+        {!status && <p className="mx-auto mt-2 max-w-4xl text-caption text-signal-danger">Choose the event's status in the form before saving.</p>}
+      </footer>
+    </div>,
+    document.body
   );
 }

@@ -73,7 +73,13 @@ export const UrlInput = React.forwardRef<HTMLInputElement, UrlInputProps>(
       <div className={cn('space-y-1 w-full', containerClassName)}>
         <input
           ref={ref}
-          type="url"
+          // Plain text with the link keyboard: this field checks links itself
+          // (and adds https:// on blur), so the browser's stricter check would
+          // only block a link pasted without https:// with a bubble far away.
+          type="text"
+          inputMode="url"
+          autoCapitalize="off"
+          spellCheck={false}
           value={value}
           onChange={handleChange}
           onFocus={handleFocus}

@@ -48,7 +48,8 @@ export const eventSchema = z.object({
   coverImageUrl: z
     .string()
     .trim()
-    .refine((val) => !val || isValidUrl(val), { message: 'Cover image must be a valid web link' })
+    // A web link, or a picture on this site (/images/...).
+    .refine((val) => !val || /^\/[^\s/]/.test(val) || isValidUrl(val), { message: 'The poster needs a web link (or a picture on this site).' })
     .nullable()
     .or(z.literal(''))
     .optional(),
