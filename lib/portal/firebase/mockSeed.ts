@@ -15,6 +15,7 @@
  * Never imported outside demo mode.
  */
 import type { EventGroup, EventItem, NotificationItem, Registration, UserProfile } from '@/types/portal';
+import { samplePoster } from './samplePosters';
 
 const DAY = 86400000;
 const HOUR = 3600000;
@@ -136,6 +137,10 @@ export const SEED_EVENTS: EventItem[] = [
   {
     ...base,
     id: 'evt_chess_blitz',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Swiss rounds 1 to 3', when: 'Day 1, 7 pm', detail: '5+3 blitz on Lichess. Pairings appear a minute before each round.' }, { id: 'r2', name: 'Swiss rounds 4 and 5', when: 'Day 1, 8 pm', detail: 'The top eight boards after round five go through.' }, { id: 'r3', name: 'Final eight', when: 'Day 2, 7 pm', detail: 'Knockout matches, two games each; armageddon breaks a tie.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'PERSON', name: 'Kabir Malhotra' }],
     mainEventId: 'rhinoGames27',
     communitySlug: 'grandmasters-guild',
     name: 'Rhino Blitz: Online Chess Arena',
@@ -151,7 +156,7 @@ export const SEED_EVENTS: EventItem[] = [
     registrationType: 'INDIVIDUAL',
     maximumParticipants: 64,
     rulebookUrl: 'https://lichess.org/swiss',
-    coverImageUrl: '/images/regions/kolkata-1200.webp',
+    coverImageUrl: samplePoster('chess'),
     status: 'PUBLISHED',
     currentRegistrationCount: 41,
     customQuestions: [
@@ -162,6 +167,10 @@ export const SEED_EVENTS: EventItem[] = [
   {
     ...base,
     id: 'evt_box_cricket',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'League stage', when: 'Saturday morning', detail: 'Every team plays three 6-over matches; two points a win.' }, { id: 'r2', name: 'Semi-finals', when: 'Saturday afternoon', detail: 'Top four of the table: 1st plays 4th, 2nd plays 3rd.' }, { id: 'r3', name: 'Final', when: 'Saturday, 5 pm', detail: '8 overs a side under the lights.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'REGION', name: 'Mumbai' }, { kind: 'PERSON', name: 'Rohan Barua' }],
     mainEventId: 'rhinoGames27',
     name: 'Box Cricket League',
     description:
@@ -176,7 +185,7 @@ export const SEED_EVENTS: EventItem[] = [
     maximumTeamSize: 8,
     maximumParticipants: 80,
     rulebookUrl: 'https://example.com/box-cricket-rules.pdf',
-    coverImageUrl: '/images/regions/mumbai-1200.webp',
+    coverImageUrl: samplePoster('box-cricket'),
     status: 'PUBLISHED',
     // Almost full: 3 seats left.
     currentRegistrationCount: 77,
@@ -196,7 +205,7 @@ export const SEED_EVENTS: EventItem[] = [
     minimumTeamSize: 2,
     maximumTeamSize: 2,
     maximumParticipants: 32,
-    coverImageUrl: '/images/regions/chennai-1200.webp',
+    coverImageUrl: samplePoster('badminton'),
     status: 'PUBLISHED',
     // Full.
     currentRegistrationCount: 32,
@@ -215,7 +224,7 @@ export const SEED_EVENTS: EventItem[] = [
     venue: 'Wherever you are',
     registrationType: 'INDIVIDUAL',
     maximumParticipants: null,
-    coverImageUrl: '/images/regions/bengaluru-1200.webp',
+    coverImageUrl: samplePoster('fitness'),
     status: 'PUBLISHED',
     currentRegistrationCount: 118,
     requireSubmission: true,
@@ -241,7 +250,7 @@ export const SEED_EVENTS: EventItem[] = [
     minimumTeamSize: 4,
     maximumTeamSize: 6,
     maximumParticipants: 60,
-    coverImageUrl: '/images/regions/delhi-1200.webp',
+    coverImageUrl: samplePoster('relay'),
     status: 'COMPLETED',
     currentRegistrationCount: 48,
     winner: 'Delhi Dashers',
@@ -275,6 +284,10 @@ export const SEED_EVENTS: EventItem[] = [
   {
     ...base,
     id: 'evt_bihu_dance',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Video round', when: 'Send by 28 Dec', detail: 'A three-minute rehearsal video from your team.' }, { id: 'r2', name: 'Live showcase', when: '2 Jan, 2 pm', detail: 'The best eight teams perform live on the house call; judges score rhythm, costume and joy.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'Rangmanch' }, { kind: 'REGION', name: 'Kolkata' }],
     mainEventId: 'bihuUtsav27',
     name: 'Bihu Naach: Dance Showcase',
     description:
@@ -290,7 +303,7 @@ export const SEED_EVENTS: EventItem[] = [
     maximumTeamSize: 8,
     maximumParticipants: 96,
     rulebookUrl: 'https://example.com/bihu-naach-guidelines.pdf',
-    coverImageUrl: '/images/regions/hyderabad-1200.webp',
+    coverImageUrl: samplePoster('bihu-dance'),
     status: 'PUBLISHED',
     currentRegistrationCount: 36,
     requireSubmission: true,
@@ -307,6 +320,10 @@ export const SEED_EVENTS: EventItem[] = [
   {
     ...base,
     id: 'evt_story_contest',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Submit your story', when: 'Till the deadline', detail: 'Up to 1,500 words on the theme, in Hindi or English.' }, { id: 'r2', name: 'Readings', when: 'Next Sunday', detail: 'The shortlisted writers read their stories aloud.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'PERSON', name: 'Sneha Iyer' }, { kind: 'PERSON', name: 'Riya Deshmukh' }],
     mainEventId: 'bihuUtsav27',
     name: 'Ghar ki Kahani: Short Story Contest',
     description:
@@ -318,7 +335,7 @@ export const SEED_EVENTS: EventItem[] = [
     venue: 'Online',
     registrationType: 'INDIVIDUAL',
     maximumParticipants: null,
-    coverImageUrl: '/images/regions/lucknow-1200.webp',
+    coverImageUrl: samplePoster('storytelling'),
     status: 'PUBLISHED',
     currentRegistrationCount: 23,
     requireSubmission: true,
@@ -331,6 +348,8 @@ export const SEED_EVENTS: EventItem[] = [
   {
     ...base,
     id: 'evt_pitha_potluck',
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'REGION', name: 'Patna' }],
     mainEventId: 'bihuUtsav27',
     name: 'Pitha & Potluck Photo Contest',
     description: '<p>Cook something from home, photograph it, tell us who taught you. Closed early: we hit the entries we can judge.</p>',
@@ -341,7 +360,7 @@ export const SEED_EVENTS: EventItem[] = [
     venue: 'Your kitchen',
     registrationType: 'INDIVIDUAL',
     maximumParticipants: 150,
-    coverImageUrl: '/images/regions/patna-1200.webp',
+    coverImageUrl: samplePoster('pitha'),
     status: 'CLOSED',
     currentRegistrationCount: 150,
   },
@@ -362,7 +381,7 @@ export const SEED_EVENTS: EventItem[] = [
     minimumTeamSize: 3,
     maximumTeamSize: 5,
     maximumParticipants: 50,
-    coverImageUrl: '/images/regions/chandigarh-1200.webp',
+    coverImageUrl: samplePoster('antakshari'),
     status: 'COMPLETED',
     currentRegistrationCount: 45,
     winner: 'Lucknow Lyricists',

@@ -157,7 +157,7 @@ export function EventPreview({ form, isLoading, isEditing, onConfirm }: EventPre
               {/* Description Box */}
               <Card className="p-5 space-y-3">
                 <h3 className="ed-subhead text-ink">
-                  About the Activity
+                  About the event
                 </h3>
                 <div
                   className="text-caption sm:text-sm text-ink leading-relaxed break-words overflow-x-auto prose prose-sm dark:prose-invert max-w-none"

@@ -2,12 +2,13 @@
 
 import React from 'react';
 import type { EventItem, Registration } from '@/types/portal';
-import { Button } from '@/components/portal/ui/Button';
 import type { useToast } from '@/components/portal/ui/Toast';
 import { UploadCloud, Check } from 'lucide-react';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { cn } from '@/lib/core/utils';
 import { ShareAndCalendar } from './ShareAndCalendar';
+import { RulebookCard } from '@/components/portal/events/RulebookCard';
+
 import type { ActivityStatus } from './utils';
 
 interface RegistrationPanelProps {
@@ -21,11 +22,15 @@ interface RegistrationPanelProps {
   onOpenRegistration: () => void;
   onOpenSubmission: () => void;
   onCancel: () => void;
+  /** Laid out wide (the laptop spotlight): the rulebook slip at full size. */
+  wide?: boolean;
 }
 
 /**
- * The ticket counter: where registration stands, seats left, and the one
- * thing to do next (register, send the entry, or manage a registration).
+ * The ticket's stub: where registration stands, seats left, the rulebook
+ * (right before the button that commits to it), and the one thing to do
+ * next, as the main website's red signboard button. Lesser actions (edit,
+ * cancel, share, calendar) stay quiet beneath it.
  */
 export function RegistrationPanel({
   event,
@@ -38,130 +43,103 @@ export function RegistrationPanel({
   onOpenRegistration,
   onOpenSubmission,
   onCancel,
+  wide = false,
 }: RegistrationPanelProps) {
-  const {
-    canRegister,
-    closesSoon,
-    closesIn,
-    closedReason,
-    seatsPct,
-    seatsLeft,
-    isFull,
-    submissionTimings,
-    startsIn,
-    needsEntry,
-    entryDue,
-  } = status;
+  const { canRegister, closesSoon, closesIn, closedReason, seatsPct, seatsLeft, isFull, submissionTimings, startsIn, needsEntry, entryDue } =
+    status;
 
   return (
-    <aside className="lg:sticky lg:top-20" aria-label="Registration">
-      <div className="space-y-5 rounded-2xl border border-hairline bg-surface-raised p-5">
+    <div className="space-y-4" aria-label="Registration">
+      <div className="flex flex-col gap-3">
+        {/* where it stands */}
         {isRegistered ? (
-          <div className="space-y-3">
-            <p className="flex items-center gap-2 text-title-sm text-signal-live">
-              <Check className="h-5 w-5" aria-hidden /> You&apos;re registered
+          <div className="space-y-1">
+            <p className="kz-serif flex items-center gap-2 text-[1.35rem] leading-tight text-signal-live">
+              <Check className="h-5 w-5" aria-hidden /> You&apos;re in
             </p>
-            {myRegistration?.teamName && (
-              <p className="text-caption text-ink-muted">
-                Team <span className="font-semibold text-ink">{myRegistration.teamName}</span>
-              </p>
-            )}
-            {/* What's left to do, in order. */}
-            <ol className="space-y-2 text-caption">
-              <li className="flex items-center gap-2.5 text-ink">
-                <span className="grid h-5 w-5 place-items-center rounded-full bg-signal-live text-white">
-                  <Check className="h-3 w-3" aria-hidden />
-                </span>
-                Registered
-              </li>
-              {event.requireSubmission && (
-                <li className={cn('flex items-center gap-2.5 text-ink', needsEntry && 'font-semibold')}>
-                  <span className={cn('grid h-5 w-5 place-items-center rounded-full', needsEntry ? 'border-2 border-accent' : 'bg-signal-live text-white')}>
-                    {!needsEntry && <Check className="h-3 w-3" aria-hidden />}
-                  </span>
-                  Send your entry{entryDue ? ` by ${formatDate(entryDue, false)}` : ''}
-                </li>
-              )}
-              <li className="flex items-center gap-2.5 text-ink-muted">
-                <span className="h-5 w-5 rounded-full border-2 border-hairline-strong" />
-                Take part {startsIn || formatDate(event.startDateTime, false)}
-              </li>
-            </ol>
+            <p className="text-[0.875rem] text-ink-muted">
+              {myRegistration?.teamName ? (
+                <>
+                  Team <span className="font-semibold text-ink">{myRegistration.teamName}</span> ·{' '}
+                </>
+              ) : null}
+              {needsEntry
+                ? `Send your entry${entryDue ? ` by ${formatDate(entryDue, false)}` : ''}`
+                : `Take part ${startsIn || formatDate(event.startDateTime, false)}`}
+            </p>
           </div>
         ) : canRegister ? (
           <div className="space-y-1">
-            <p className="text-title-sm text-ink">Registration is open</p>
-            <p className={cn('text-caption', closesSoon ? 'font-semibold text-accent' : 'text-ink-muted')}>
-              Closes {closesIn || formatDate(event.registrationDeadline)}
-            </p>
+            <p className="kz-serif text-[1.35rem] leading-tight text-ink">Registration is open</p>
+            {/* The ticket's Closes field has the date; here only when it is close. */}
+            {closesSoon && <p className="text-[0.875rem] font-semibold text-signal-danger">Closes {closesIn || formatDate(event.registrationDeadline)}</p>}
           </div>
         ) : (
           <div className="space-y-1">
-            <p className="text-title-sm text-ink">{closedReason}</p>
-            <p className="text-caption text-ink-muted">New activities open on the Events page every week.</p>
+            <p className="kz-serif text-[1.35rem] leading-tight text-ink">{closedReason}</p>
+            <p className="text-[0.875rem] text-ink-muted">New events open on the Events page every week.</p>
           </div>
         )}
 
         {seatsPct !== null && !isRegistered && (
-          <div>
-            <div className="flex items-baseline justify-between text-caption">
+          <div className="w-full max-w-[15rem]">
+            <div className="flex items-baseline justify-between text-[0.8rem]">
               <span className="text-ink-muted">Seats</span>
               <span className="font-semibold text-ink nums">{isFull ? 'Full' : `${seatsLeft} of ${event.maximumParticipants} left`}</span>
             </div>
-            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-surface-sunken" aria-hidden>
+            <span className="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-surface-tint" aria-hidden>
               <span
-                className={cn('block h-full origin-left rounded-full', isFull ? 'bg-signal-danger' : 'bg-brand')}
+                className={cn('block h-full origin-left rounded-full', isFull ? 'bg-signal-danger' : 'bg-ink/70')}
                 style={{ transform: `scaleX(${(seatsPct ?? 0) / 100})` }}
               />
             </span>
           </div>
         )}
-
-        {/* The one thing to do next. */}
-        {canRegister && (
-          <Button size="lg" variant="accent" fullWidth onClick={() => onOpenRegistration()}>
-            Register
-          </Button>
-        )}
-        {needsEntry && (
-          <Button size="lg" variant="accent" fullWidth leftIcon={<UploadCloud className="h-4 w-4" />} onClick={() => onOpenSubmission()}>
-            Send your entry
-          </Button>
-        )}
-        {isRegistered && (
-          <div className="flex gap-2">
-            {event.requireSubmission && !needsEntry && (
-              <Button variant="secondary" size="sm" fullWidth onClick={() => onOpenSubmission()}>
-                Update entry
-              </Button>
-            )}
-            <Button variant="secondary" size="sm" fullWidth onClick={() => onOpenRegistration()}>
-              Edit details
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              fullWidth
-              onClick={() => onCancel()}
-              className="text-signal-danger hover:bg-signal-danger/10 hover:text-signal-danger"
-            >
-              Cancel
-            </Button>
-          </div>
-        )}
-        {canRegister && event.requireSubmission && (
-          <p className="text-caption text-ink-muted">
-            {submissionTimings.includes('DURING_REGISTRATION') ? 'You add your entry while registering.' : 'You send your entry after registering.'}
-          </p>
-        )}
-
-        <ShareAndCalendar
-          event={event}
-          toast={toast}
-          showCalendarMenu={showCalendarMenu}
-          setShowCalendarMenu={setShowCalendarMenu}
-        />
       </div>
-    </aside>
+
+      {/* The rulebook, right before the button that commits to it. */}
+      {(canRegister || isRegistered) && event.rulebookUrl && <RulebookCard href={event.rulebookUrl} compact={!wide} />}
+
+      {/* The one thing to do next. */}
+      {(canRegister || needsEntry) && (
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {canRegister ? (
+            <button type="button" onClick={() => onOpenRegistration()} className="kz-btn kz-btn--red kz-focus">
+              Register now
+            </button>
+          ) : (
+            <button type="button" onClick={() => onOpenSubmission()} className="kz-btn kz-btn--red kz-focus">
+              <UploadCloud className="h-4 w-4" aria-hidden /> Send your entry
+            </button>
+          )}
+          {canRegister && event.requireSubmission && (
+            <p className="text-[0.8rem] text-ink-muted">
+              {submissionTimings.includes('DURING_REGISTRATION') ? 'You add your entry while registering.' : 'You send your entry after registering.'}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Lesser actions, quiet. */}
+      <div className="flex flex-wrap items-center gap-x-1 gap-y-1 border-t border-dashed border-hairline pt-3">
+        {isRegistered && (
+          <>
+            {event.requireSubmission && !needsEntry && (
+              <button type="button" onClick={() => onOpenSubmission()} className="kz-focus kz-sign h-10 rounded-md px-3 text-[0.72rem] uppercase tracking-[0.08em] text-ink hover:bg-surface-sunken">
+                Update entry
+              </button>
+            )}
+            <button type="button" onClick={() => onOpenRegistration()} className="kz-focus kz-sign h-10 rounded-md px-3 text-[0.72rem] uppercase tracking-[0.08em] text-ink hover:bg-surface-sunken">
+              Edit details
+            </button>
+            <button type="button" onClick={() => onCancel()} className="kz-focus kz-sign h-10 rounded-md px-3 text-[0.72rem] uppercase tracking-[0.08em] text-signal-danger hover:bg-signal-danger/10">
+              Cancel registration
+            </button>
+            <span aria-hidden className="mx-1 h-5 border-l border-hairline" />
+          </>
+        )}
+        <ShareAndCalendar event={event} toast={toast} showCalendarMenu={showCalendarMenu} setShowCalendarMenu={setShowCalendarMenu} />
+      </div>
+    </div>
   );
 }

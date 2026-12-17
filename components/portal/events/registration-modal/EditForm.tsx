@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import type { EventItem, Registration, UserProfile } from '@/types/portal';
 import { Button } from '@/components/portal/ui/Button';
 import { Users } from 'lucide-react';
@@ -10,6 +10,7 @@ import { ProfileFields } from './ProfileFields';
 import { CustomQuestionsFields } from './CustomQuestionsFields';
 import { DuringSubmissionFields } from './DuringSubmissionFields';
 import { TeammateInviteSection } from './TeammateInviteSection';
+import { RulebookCard } from '@/components/portal/events/RulebookCard';
 
 interface EditFormProps {
   form: RegistrationFormState;
@@ -34,6 +35,8 @@ export function EditForm({
   handleRemoveTeammate,
 }: EditFormProps) {
   const { loading, teammateEmails, isJoiningTeam, isInitiator, hasDuringSubmissions } = form;
+  // A new registration asks for a tick that the rulebook was read.
+  const [rulebookRead, setRulebookRead] = useState(false);
 
   return (
     <form onSubmit={handleProceedToReview} className="space-y-4">
@@ -55,6 +58,14 @@ export function EditForm({
         <div className="mb-4">
           <TeamStatusPanel registration={existingRegistration} event={event} />
         </div>
+      )}
+
+      {/* The rulebook first, so it is read before anything is filled in. */}
+      {event.rulebookUrl && (
+        <RulebookCard
+          href={event.rulebookUrl}
+          confirm={existingRegistration ? undefined : { checked: rulebookRead, onChange: setRulebookRead }}
+        />
       )}
 
       {/* Who is registering: one quiet line, not a box. */}

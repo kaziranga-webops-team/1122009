@@ -117,7 +117,7 @@ export function useCommands(onClose: () => void, active = true): CommandItem[] {
         label: 'Notifications',
         category: 'Navigation',
         icon: Bell,
-        hint: 'Activity & team invites',
+        hint: 'Updates and team invites',
         onSelect: () => {
           router.push('/dashboard/notifications');
           onClose();

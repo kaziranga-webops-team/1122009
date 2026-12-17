@@ -37,8 +37,17 @@ class MockStore {
             storedEvents.push(initE);
           }
         });
+        // The demo posters changed (city art, stock photos, then lettered
+        // posters → plain sample posters): a saved seeded event still showing
+        // an old picture gets its new poster.
+        const OLD_COVER = /^\/images\/regions\/|images\.unsplash\.com\/|\/l_text:/;
+        const seeded = new Map(INITIAL_EVENTS.map((e) => [e.id, e]));
         this.events = storedEvents.map((e: EventItem) => ({
           ...e,
+          ...(seeded.has(e.id) && OLD_COVER.test(e.coverImageUrl || '') ? { coverImageUrl: seeded.get(e.id)!.coverImageUrl } : {}),
+          // Sample organisers added to the seed later reach saved copies too.
+          ...(!e.organisers && seeded.get(e.id)?.organisers ? { organisers: seeded.get(e.id)!.organisers } : {}),
+          ...(!e.rounds && seeded.get(e.id)?.rounds ? { rounds: seeded.get(e.id)!.rounds } : {}),
           hasBeenPublished: e.hasBeenPublished ?? (e.status === 'PUBLISHED'),
         }));
       } else {

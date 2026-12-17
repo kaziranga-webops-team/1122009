@@ -73,6 +73,21 @@ export interface MainEvent {
   migratedAt?: any;
 }
 
+/** One credit for an event: a region, a community or a person. */
+export type OrganiserKind = 'REGION' | 'COMMUNITY' | 'PERSON';
+export interface EventOrganiser {
+  kind: OrganiserKind;
+  name: string;
+}
+
+/** One round of an event: its name, when it happens (optional, free text) and what happens in it. */
+export interface EventRound {
+  id: string;
+  name: string;
+  when?: string;
+  detail?: string;
+}
+
 export interface EventCustomQuestion {
   id: string;
   question: string;
@@ -125,6 +140,10 @@ export interface EventItem {
   coverImageUrl: string | null;
   /** The community running this event, if any; its heads may manage it. */
   communitySlug?: string | null;
+  /** Who else is credited for it: regions, communities and people (saved in `extra`). */
+  organisers?: EventOrganiser[];
+  /** How it runs, in order (saved in `extra`). */
+  rounds?: EventRound[];
   status: EventStatus;
   hasBeenPublished?: boolean;
   createdBy: string; // userId

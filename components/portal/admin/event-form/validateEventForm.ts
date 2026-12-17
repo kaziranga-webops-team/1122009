@@ -33,6 +33,8 @@ export function validateEventForm({
     isHead,
     communityOptions,
     communitySlug,
+    organisers,
+    rounds,
     mainEventId,
     showNewMegaEventInput,
     newMegaEventName,
@@ -266,7 +268,11 @@ export function validateEventForm({
       guests: normalizedGuests,
     });
 
-    return { ...validated, communitySlug: communitySlug || null };
+    // Rounds with no name are dropped; the rest keep their order.
+    const keptRounds = rounds
+      .map((r) => ({ ...r, name: r.name.trim(), when: r.when?.trim() || undefined, detail: r.detail?.trim() || undefined }))
+      .filter((r) => r.name);
+    return { ...validated, communitySlug: communitySlug || null, organisers, rounds: keptRounds };
   } catch (err: any) {
     // Zod lists its problems in `issues` (older versions: `errors`); say the
     // first one in plain words, never the raw list.

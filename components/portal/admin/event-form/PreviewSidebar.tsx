@@ -62,7 +62,7 @@ export function PreviewSidebar({ form }: { form: EventFormState }) {
           <div className="flex items-start gap-2.5">
             <Users className="w-4 h-4 text-ink-faint shrink-0 mt-0.5" />
             <div>
-              <div className="font-bold text-ink">Who signs up</div>
+              <div className="font-bold text-ink">Who can register</div>
               <div>
                 {validatedPayload.registrationType === 'TEAM'
                   ? `Team Event (${validatedPayload.minimumTeamSize || 2} – ${validatedPayload.maximumTeamSize || 4} members)`

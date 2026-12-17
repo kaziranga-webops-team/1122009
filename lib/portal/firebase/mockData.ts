@@ -1,5 +1,6 @@
 import { AuditLog, EventItem, NotificationItem, Registration, UserProfile } from '@/types/portal';
 import { SEED_EVENTS, SEED_GROUPS, SEED_NOTIFICATIONS, SEED_REGISTRATIONS, SEED_USERS } from './mockSeed';
+import { samplePoster } from './samplePosters';
 
 export const INITIAL_USERS: UserProfile[] = [
   {
@@ -42,6 +43,8 @@ export const INITIAL_USERS: UserProfile[] = [
 export const INITIAL_EVENTS: EventItem[] = [
   {
     id: 'evt_cricket_2026',
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'Thunder' }, { kind: 'REGION', name: 'Chennai' }],
     mainEventId: 'communityDayAug26',
     name: 'Kaziranga Intra-House Cricket Championship 2026',
     description: 'The annual Kaziranga House box cricket showdown! Show off your bowling precision and batting power as Kaziranga takes on rival houses in this high-intensity tournament.',
@@ -54,7 +57,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 50,
     maximumTeamSize: null,
     rulebookUrl: 'https://example.com/rulebook-cricket.pdf',
-    coverImageUrl: 'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('cricket'),
     status: 'PUBLISHED',
     createdBy: 'user_super_admin_1',
     createdAt: new Date(Date.now() - 5 * 86400000).toISOString(),
@@ -63,6 +66,10 @@ export const INITIAL_EVENTS: EventItem[] = [
   },
   {
     id: 'evt_rhino_hackathon',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Idea pitch', when: 'Day 1, 10 am', detail: 'Two minutes per team: the problem and your idea.' }, { id: 'r2', name: 'Build', when: 'Day 1 to Day 2', detail: '24 hours to build; mentors drop in every six hours.' }, { id: 'r3', name: 'Demo and judging', when: 'Day 2, 6 pm', detail: 'Five-minute demos; judged on impact, build quality and the demo.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'Codest' }, { kind: 'COMMUNITY', name: 'Binary Minds' }],
     mainEventId: 'communityDayAug26',
     name: 'Rhino Hackathon: AI & Sustainable Tech',
     description: 'A 24-hour rapid prototyping hackathon focusing on AI solutions for environmental sustainability, carbon tracking, and smart house governance. Prizes worth ₹50,000 up for grabs!',
@@ -75,7 +82,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 100,
     maximumTeamSize: 4,
     rulebookUrl: 'https://example.com/rulebook-hackathon.pdf',
-    coverImageUrl: 'https://images.unsplash.com/photo-1504384308090-c894fdcc538d?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('ai-hackathon'),
     status: 'PUBLISHED',
     createdBy: 'user_super_admin_2',
     createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
@@ -96,7 +103,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 200,
     maximumTeamSize: null,
     rulebookUrl: null,
-    coverImageUrl: 'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('cultural-night'),
     status: 'PUBLISHED',
     createdBy: 'user_admin_1',
     createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
@@ -117,7 +124,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 80,
     maximumTeamSize: null,
     rulebookUrl: 'https://example.com/rulebook-code-golf.pdf',
-    coverImageUrl: 'https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('hackathon'),
     status: 'PUBLISHED',
     createdBy: 'user_super_admin_1',
     createdAt: new Date(Date.now() - 4 * 86400000).toISOString(),
@@ -138,7 +145,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 40,
     maximumTeamSize: 2,
     rulebookUrl: 'https://example.com/badminton-rules.pdf',
-    coverImageUrl: 'https://images.unsplash.com/photo-1626224583764-f87db24ac4ea?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('badminton'),
     status: 'PUBLISHED',
     createdBy: 'user_admin_1',
     createdAt: new Date(Date.now() - 3 * 86400000).toISOString(),
@@ -147,6 +154,8 @@ export const INITIAL_EVENTS: EventItem[] = [
   },
   {
     id: 'evt_photography_contest',
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'Snap Sphere' }],
     mainEventId: 'communityDayAug26',
     name: 'Kaziranga Shutterbugs: Wildlife & Campus Photo Contest',
     description: 'Capture the raw spirit of flora, fauna, and architectural heritage across India. Submissions evaluated by national photography jury.',
@@ -159,7 +168,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 150,
     maximumTeamSize: null,
     rulebookUrl: null,
-    coverImageUrl: 'https://images.unsplash.com/photo-1452587925148-ce544e77e70d?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('wildlife'),
     status: 'PUBLISHED',
     createdBy: 'user_super_admin_2',
     createdAt: new Date(Date.now() - 2 * 86400000).toISOString(),
@@ -168,6 +177,8 @@ export const INITIAL_EVENTS: EventItem[] = [
   },
   {
     id: 'evt_esports_valorant',
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'Avatar Esports' }, { kind: 'PERSON', name: 'Kabir Malhotra' }],
     mainEventId: 'communityDayAug26',
     name: 'Kaziranga E-Sports Valorant Championship',
     description: 'Tactical 5v5 FPS tournament! Clashing for supremacy and house points in the annual Intra-House Gaming League.',
@@ -180,7 +191,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 32,
     maximumTeamSize: 5,
     rulebookUrl: 'https://example.com/valorant-rules.pdf',
-    coverImageUrl: 'https://images.unsplash.com/photo-1542751371-adc38448a05e?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('esports'),
     status: 'COMPLETED',
     createdBy: 'user_super_admin_1',
     createdAt: new Date(Date.now() - 15 * 86400000).toISOString(),
@@ -192,6 +203,10 @@ export const INITIAL_EVENTS: EventItem[] = [
   },
   {
     id: 'evt_intra_debate_2026',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Preliminary rounds', when: 'Week 1', detail: 'Three rounds of British Parliamentary debate.' }, { id: 'r2', name: 'Quarter and semi-finals', when: 'Week 2', detail: 'Knockouts on motions announced 30 minutes before.' }, { id: 'r3', name: 'Grand final', when: 'Week 2, Sunday', detail: 'Judged by a panel of three.' }],
+    // Sample organisers, for testing the "Organised by" credit.
+    organisers: [{ kind: 'COMMUNITY', name: 'The Kaziranga Forum' }],
     mainEventId: 'communityDayAug26',
     name: 'Kaziranga Intra-House Parliamentary Debate',
     description: 'Oxford-style parliamentary debate on "AI Governance & Digital Sovereignty in Higher Education".',
@@ -204,7 +219,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 24,
     maximumTeamSize: null,
     rulebookUrl: null,
-    coverImageUrl: 'https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('debate'),
     status: 'COMPLETED',
     createdBy: 'user_admin_1',
     createdAt: new Date(Date.now() - 20 * 86400000).toISOString(),
@@ -217,6 +232,8 @@ export const INITIAL_EVENTS: EventItem[] = [
   },
   {
     id: 'evt_quiz_night_2026',
+    // Sample rounds, for testing "How it runs".
+    rounds: [{ id: 'r1', name: 'Written prelims', when: '7 pm', detail: '25 questions in 30 minutes; top six teams go through.' }, { id: 'r2', name: 'On-stage final', when: '8 pm', detail: 'Six rounds: buzzer, visual, audio, connect, infinite bounce and a final wager.' }],
     mainEventId: 'communityDayAug26',
     name: 'Kaziranga Quiz Night: Brahmaputra Edition',
     description: 'Six rounds of trivia on Assam, cinema, science and the IITM BS programme. Teams of up to three.',
@@ -229,7 +246,7 @@ export const INITIAL_EVENTS: EventItem[] = [
     maximumParticipants: 30,
     maximumTeamSize: 3,
     rulebookUrl: null,
-    coverImageUrl: 'https://images.unsplash.com/photo-1606326608606-aa0b62935f2b?w=800&auto=format&fit=crop&q=80',
+    coverImageUrl: samplePoster('quiz'),
     status: 'COMPLETED',
     createdBy: 'user_super_admin_1',
     createdAt: new Date(Date.now() - 25 * 86400000).toISOString(),

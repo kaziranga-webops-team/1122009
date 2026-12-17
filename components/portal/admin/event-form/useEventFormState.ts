@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
-import { EventItem, EventStatus, RegistrationType, MainEvent } from '@/types/portal';
+import { EventItem, EventOrganiser, EventRound, EventStatus, RegistrationType, MainEvent } from '@/types/portal';
 import { useAuth } from '@/context/AuthContext';
 import { COMMUNITIES } from '@/lib/communities/communities';
 
@@ -19,6 +19,8 @@ export function useEventFormState(initialData?: Partial<EventItem>) {
   const [communitySlug, setCommunitySlug] = useState<string>(
     initialData?.communitySlug ?? (isHead ? communityOptions[0]?.slug ?? '' : ''),
   );
+  const [organisers, setOrganisers] = useState<EventOrganiser[]>(initialData?.organisers ?? []);
+  const [rounds, setRounds] = useState<EventRound[]>(initialData?.rounds ?? []);
   const [eventGroups, setEventGroups] = useState<MainEvent[]>([]);
   const [mainEventId, setMainEventId] = useState(initialData?.mainEventId || '');
   const [showNewMegaEventInput, setShowNewMegaEventInput] = useState(false);
@@ -104,6 +106,10 @@ export function useEventFormState(initialData?: Partial<EventItem>) {
     communityOptions,
     communitySlug,
     setCommunitySlug,
+    organisers,
+    setOrganisers,
+    rounds,
+    setRounds,
     eventGroups,
     setEventGroups,
     mainEventId,

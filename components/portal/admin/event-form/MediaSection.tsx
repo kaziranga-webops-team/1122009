@@ -1,9 +1,10 @@
 'use client';
 
 import { UrlInput } from '@/components/portal/ui/UrlInput';
+import { ImageField } from '@/components/portal/admin/ImageField';
 import type { EventFormState } from './useEventFormState';
 
-// Cover image and rulebook links.
+// The poster (upload to the house's Cloudinary, or a link) and the rulebook link.
 export function MediaSection({ form }: { form: EventFormState }) {
   const { coverImageUrl, setCoverImageUrl, rulebookUrl, setRulebookUrl } = form;
 
@@ -14,15 +15,13 @@ export function MediaSection({ form }: { form: EventFormState }) {
       </h3>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div>
-          <label className="block text-caption font-bold text-ink mb-1">Poster image</label>
-          <UrlInput
-            value={coverImageUrl}
-            onChange={setCoverImageUrl}
-            placeholder="https://images.unsplash.com/photo-..."
-            errorMessage="Please enter a valid web link (e.g. https://images.unsplash.com/...)"
-          />
-        </div>
+        <ImageField
+          id="ef-poster-image"
+          label="Poster"
+          hint="A tall poster (4:5, like 1080 × 1350) shows best. JPG, PNG or WebP under 8 MB, or paste a link."
+          value={coverImageUrl}
+          onChange={setCoverImageUrl}
+        />
 
         <div>
           <label className="block text-caption font-bold text-ink mb-1">

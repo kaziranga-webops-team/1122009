@@ -5,8 +5,9 @@ import { cn } from '@/lib/core/utils';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 import { RichDescriptionEditor } from '@/components/portal/ui/RichDescriptionEditor';
 import type { EventFormState } from './useEventFormState';
+import { RoundsField } from './RoundsField';
 
-// Title, slug, description, display position and venue.
+// Title, slug, description, display position, venue and rounds.
 export function GeneralDetailsSection({ form }: { form: EventFormState }) {
   const {
     name,
@@ -243,6 +244,7 @@ export function GeneralDetailsSection({ form }: { form: EventFormState }) {
           </div>
         </div>
       </div>
+      <RoundsField value={form.rounds} onChange={form.setRounds} />
     </div>
   );
 }

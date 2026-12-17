@@ -6,8 +6,9 @@ import { isMockMode } from '@/lib/core/mode';
 import type { EventFormState } from './useEventFormState';
 import { listMainEvents } from '@/lib/portal/db/events';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
+import { NO_FESTIVAL_ID } from '@/lib/portal/festivals';
 
-// Loads the parent events for the picker; a new event starts on the newest one.
+// Loads the festivals for the picker; a new event starts as a single event (no festival).
 export function useEventGroups(form: EventFormState, initialData?: Partial<EventItem>) {
   const { setEventGroups, setMainEventId } = form;
 
@@ -50,9 +51,7 @@ export function useEventGroups(form: EventFormState, initialData?: Partial<Event
           return timeB - timeA;
         });
         setEventGroups(sorted);
-        if (!initialData?.mainEventId && sorted.length > 0) {
-          setMainEventId(sorted[0].id);
-        }
+        if (!initialData?.mainEventId) setMainEventId(NO_FESTIVAL_ID);
       } else {
         try {
           const groups: MainEvent[] = await listMainEvents(DEFAULT_TENURE_ID);
@@ -66,9 +65,7 @@ export function useEventGroups(form: EventFormState, initialData?: Partial<Event
           });
 
           setEventGroups(sorted);
-          if (sorted.length > 0 && !initialData?.mainEventId) {
-            setMainEventId(sorted[0].id);
-          }
+          if (!initialData?.mainEventId) setMainEventId(NO_FESTIVAL_ID);
         } catch (err) {
           console.error('Error fetching event groups', err);
         }

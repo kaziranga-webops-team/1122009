@@ -15,6 +15,7 @@ import { useToast } from '@/components/portal/ui/Toast';
 import type { EventItem } from '@/types/portal';
 import { insertEvent } from '@/lib/portal/db/events';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
+import { NO_FESTIVAL_ID } from '@/lib/portal/festivals';
 
 export function CreateEvent() {
   const { user } = useAuth();
@@ -39,7 +40,7 @@ export function CreateEvent() {
         );
       } else {
         const eventId = 'evt_' + Date.now();
-        const mainEvtId = eventData.mainEventId || 'communityDayAug26';
+        const mainEvtId = eventData.mainEventId || NO_FESTIVAL_ID;
         const isPublished = eventData.status === 'PUBLISHED';
         const newEvent = {
           ...eventData,

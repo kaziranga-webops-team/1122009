@@ -75,7 +75,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Who signs up <span className="text-signal-danger">*</span>
+              Who can register <span className="text-signal-danger">*</span>
             </label>
             <select
               value={registrationType}
@@ -137,7 +137,7 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block text-caption font-bold text-ink mb-1">
-              Who signs up <span className="text-signal-danger">*</span>
+              Who can register <span className="text-signal-danger">*</span>
             </label>
             <select
               value={registrationType}

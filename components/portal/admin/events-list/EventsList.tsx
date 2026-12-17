@@ -85,7 +85,7 @@ export function EventsList() {
         onClose={() => setDeleteEventId(null)}
         onConfirm={executeDeleteEvent}
         title="Delete this event?"
-        message="The activity and every participant registration attached to it are removed permanently. This cannot be undone."
+        message="The event and every registration for it are removed permanently. This cannot be undone."
         confirmText="Delete event"
         cancelText="Keep it"
         variant="danger"

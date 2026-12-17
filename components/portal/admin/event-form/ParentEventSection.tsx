@@ -2,8 +2,11 @@
 
 import { Layers } from 'lucide-react';
 import type { EventFormState } from './useEventFormState';
+import { NO_FESTIVAL_ID, isFestival } from '@/lib/portal/festivals';
+import { OrganisersField } from './OrganisersField';
 
-// Parent event (or a new one), organising community and categories.
+// The festival it is part of (optional: None for a single event, or a new
+// festival), the organising community and categories.
 export function ParentEventSection({ form }: { form: EventFormState }) {
   const {
     canCreateParentEvent,
@@ -21,6 +24,8 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
     isHead,
     communitySlug,
     setCommunitySlug,
+    organisers,
+    setOrganisers,
     communityOptions,
     category,
     setCategory,
@@ -36,8 +41,8 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div>
           <div className="flex items-center justify-between mb-1">
-            <label className="block text-caption font-bold text-ink">
-              Festival <span className="text-signal-danger">*</span>
+            <label htmlFor="ev-festival" className="block text-caption font-bold text-ink">
+              Festival
             </label>
             {!canCreateParentEvent ? null : !showNewMegaEventInput ? (
               <button
@@ -59,21 +64,26 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
           </div>
 
           {!showNewMegaEventInput ? (
-            <select
-              required
-              value={mainEventId}
-              onChange={(e) => setMainEventId(e.target.value)}
-              className="ed-select"
-            >
-              <option value="" disabled>
-                Pick a festival
-              </option>
-              {eventGroups.map((group) => (
-                <option key={group.id} value={group.id}>
-                  {group.name}
-                </option>
-              ))}
-            </select>
+            <>
+              <select
+                id="ev-festival"
+                value={mainEventId || NO_FESTIVAL_ID}
+                onChange={(e) => setMainEventId(e.target.value)}
+                className="ed-select"
+              >
+                <option value={NO_FESTIVAL_ID}>None, a single event</option>
+                {eventGroups
+                  .filter((group) => isFestival(group.id))
+                  .map((group) => (
+                    <option key={group.id} value={group.id}>
+                      {group.name}
+                    </option>
+                  ))}
+              </select>
+              <p className="mt-1 text-caption text-ink-muted">
+                Pick one only when this event is part of a bigger festival. Members then see the festival&rsquo;s name on it and can see its events together.
+              </p>
+            </>
           ) : (
             <div className="space-y-4 pt-1">
               <div>
@@ -141,6 +151,10 @@ export function ParentEventSection({ form }: { form: EventFormState }) {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div className="mt-4">
+            <OrganisersField value={organisers} onChange={setOrganisers} />
           </div>
         </div>
 

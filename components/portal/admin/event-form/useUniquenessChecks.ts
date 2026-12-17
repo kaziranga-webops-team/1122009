@@ -105,7 +105,7 @@ export function useUniquenessChecks(form: EventFormState, initialData?: Partial<
       if (isMounted) {
         if (isDuplicate) {
           setSlugError(
-            `"/${cleanSlug}" is already in use by another activity. Please choose a unique URL slug.`,
+            `"/${cleanSlug}" is already used by another event. Choose a different web address.`,
           );
         } else {
           setSlugError(null);

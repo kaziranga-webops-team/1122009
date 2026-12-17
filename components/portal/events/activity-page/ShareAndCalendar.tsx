@@ -36,7 +36,7 @@ export function ShareAndCalendar({ event, toast, showCalendarMenu, setShowCalend
   };
 
   return (
-    <div className="flex items-center gap-1 border-t border-hairline pt-3">
+    <div className="flex items-center gap-1">
       <Button variant="ghost" size="sm" leftIcon={<Share2 className="h-4 w-4" />} onClick={handleShare}>
         Share
       </Button>

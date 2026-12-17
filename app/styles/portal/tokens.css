@@ -71,6 +71,11 @@
   /* The colour printed offset shadows are pulled in */
   --offset-ink: 28 19 12;
 
+  /* Events' accent (icons, links, round numbers, seats): gamosa red by day,
+     marigold at night, so it reads in both and is never pink or green. */
+  --event-accent: 200 16 46;
+  --event-accent-contrast: 255 250 240;
+
   /* Elevation is a hierarchy, not a texture:
        e-1  flat      — cards, rows, inputs, tables, bars (a contact line only)
        e-2  resting   — a card that must lift a hair off the page
@@ -139,6 +144,9 @@
   /* At night the offset is chalk: cream laid under the shape. */
   --offset-ink: 245 233 207;
 
+  --event-accent: 246 181 30;
+  --event-accent-contrast: 28 19 12;
+
   --elev-1: 0 1px 0 rgba(0, 0, 0, 0.25);
   --elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 18px -10px rgba(0, 0, 0, 0.55);
   --elev-3: 0 2px 6px -2px rgba(0, 0, 0, 0.45), 0 20px 40px -14px rgba(0, 0, 0, 0.7);
@@ -158,6 +166,8 @@
    each one a live reference, so .dark re-values them. */
 @theme inline {
   --color-surface: rgb(var(--surface));
+  --color-event-accent: rgb(var(--event-accent));
+  --color-event-accent-contrast: rgb(var(--event-accent-contrast));
   --color-surface-raised: rgb(var(--surface-raised));
   --color-surface-sunken: rgb(var(--surface-sunken));
   --color-surface-overlay: rgb(var(--surface-overlay));
