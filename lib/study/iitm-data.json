@@ -118,6 +118,12 @@
       "group": "Student life",
       "title": "Paradox",
       "description": "The BS degree fests, every edition",
+      "url": "https://iitmparadox.org/"
+    },
+    {
+      "group": "Student life",
+      "title": "Paradox showcase",
+      "description": "Workshops and masterclasses from Paradox, in your city",
       "url": "https://paradox-showcase.web.app/"
     },
     {
@@ -125,6 +131,18 @@
       "title": "Houses and societies",
       "description": "All 12 houses, the regions and 30+ clubs",
       "url": "https://study.iitm.ac.in/ds/student_life.html"
+    },
+    {
+      "group": "Student life",
+      "title": "Student activities",
+      "description": "Your roles, events, houses and societies in one place",
+      "url": "https://iitmbs.org/"
+    },
+    {
+      "group": "Student life",
+      "title": "Student elections",
+      "description": "Vote in student elections, and see house and society roles",
+      "url": "https://elections.iitmbs.org/"
     },
     {
       "group": "Student life",

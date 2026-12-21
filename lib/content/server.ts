@@ -20,6 +20,7 @@ import type {
 } from "@/lib/content/api";
 import { youtubeId, youtubeThumb } from "@/lib/media/youtube";
 import { serverApiHeaders, supabaseSecretKey } from "@/lib/supabase/env";
+import { directLink } from "@/lib/content/directLinks";
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
 const SERVICE_KEY = supabaseSecretKey();
@@ -234,11 +235,14 @@ export interface RevisionSessionRow {
 export async function getStudyLinks(): Promise<StudyLinkRow[]> {
   if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("study_links", "select=*&order=sort_order.asc");
-  return rows.map((r) => ({
-    Degree: str(r.degree),
-    "Student Handbook": str(r.handbook_url),
-    "Grading Doc": str(r.grading_url),
-  }));
+  // Short links are swapped for where they lead, so a tap opens the document at once.
+  return Promise.all(
+    rows.map(async (r) => ({
+      Degree: str(r.degree),
+      "Student Handbook": await directLink(str(r.handbook_url)),
+      "Grading Doc": await directLink(str(r.grading_url)),
+    }))
+  );
 }
 
 export interface StudyResourceRow {
@@ -254,9 +258,11 @@ export interface StudyResourceRow {
 export async function getStudyResources(): Promise<StudyResourceRow[]> {
   if (!usingSupabase) return [];
   const rows = await pg<Record<string, unknown>>("study_resources", "select=*&order=sort_order.asc");
-  return rows.map((r) => ({
+  // Short links are swapped for where they lead, so a tap opens the document at once.
+  const urls = await Promise.all(rows.map((r) => directLink(str(r.url))));
+  return rows.map((r, i) => ({
     title: str(r.title),
-    url: str(r.url),
+    url: urls[i],
     level: str(r.level),
     subject: str(r.subject),
     kind: str(r.kind),

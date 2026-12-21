@@ -421,3 +421,23 @@
 :root.kz-bar-folded {
   --kz-header-live: var(--kz-nav-h);
 }
+
+/* A link's tilted arrow whooshes off up-right and comes back in from the
+   lower left when the link is hovered or focused. Put `kz-whoosh` on the
+   arrow and `group` on the link. */
+@keyframes kz-whoosh {
+  0% { transform: translate(0, 0); opacity: 1; }
+  45% { transform: translate(110%, -110%); opacity: 0; }
+  46% { transform: translate(-110%, 110%); opacity: 0; }
+  100% { transform: translate(0, 0); opacity: 1; }
+}
+.group:hover .kz-whoosh,
+.group:focus-visible .kz-whoosh {
+  animation: kz-whoosh 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .kz-whoosh,
+  .group:focus-visible .kz-whoosh {
+    animation: none;
+  }
+}

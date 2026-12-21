@@ -21,7 +21,7 @@ export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({
   if (onImage) {
     if (status === 'DRAFT') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-stage/70 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/90">
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/90">
           <FileEdit className="w-3 h-3 text-signal-warn" aria-hidden />
           Draft
         </span>
@@ -30,7 +30,7 @@ export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({
 
     if (status === 'CLOSED' || isDeadlinePassed) {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-stage/70 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/80">
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/80">
           <Lock className="w-3 h-3 text-signal-danger" aria-hidden />
           Closed
         </span>
@@ -39,7 +39,7 @@ export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({
 
     if (status === 'COMPLETED') {
       return (
-        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-stage/70 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/70">
+        <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/70">
           <CheckCircle2 className="w-3 h-3 text-white/60" aria-hidden />
           Completed
         </span>
@@ -47,7 +47,7 @@ export const EventStatusBadge: React.FC<EventStatusBadgeProps> = ({
     }
 
     return (
-      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-stage/70 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/95">
+      <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-black/60 backdrop-blur-md border border-white/15 text-[0.625rem] font-display font-bold uppercase tracking-wider text-white/95">
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-signal-live" aria-hidden />
         Open
       </span>

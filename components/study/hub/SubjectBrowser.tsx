@@ -1,5 +1,7 @@
 "use client";
 
+import LevelPicker from "@/components/study/resources-page/LevelPicker";
+
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { ArrowUpRight, BookOpenText, FileText, Library, ListVideo, Play, Search, X, Youtube } from "lucide-react";
@@ -168,7 +170,7 @@ function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; pr
         target="_blank"
         rel="noopener noreferrer"
         aria-label={`${short}: ${name} on YouTube (opens a new tab)`}
-        className="kz-focus group flex h-full items-center gap-4 border border-[#1c130c]/12 bg-[#fffaf0] p-4 transition-[border-color,transform,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#c8102e]/45 hover:shadow-[0_16px_30px_-24px_rgba(200,16,46,0.6)]"
+        className="kz-focus group flex h-full items-center gap-3.5 rounded-[1.25rem] border border-[#1c130c]/10 bg-[#fffaf0] p-3.5 transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#1c130c]/25 sm:gap-4 sm:p-4"
       >
         <span className="relative shrink-0">
           {preview?.avatar ? (
@@ -189,7 +191,7 @@ function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; pr
 
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className="kz-serif truncate text-[1.3rem] leading-tight text-[#1c130c]">{short}</span>
+            <span className="kz-serif truncate text-[1.12rem] leading-tight text-[#1c130c] sm:text-[1.25rem]">{short}</span>
             {hindi && <span className="shrink-0 rounded-full bg-[#f6b51e]/30 px-2 py-0.5 text-[0.7rem] font-semibold text-[#7a470d]">Hindi</span>}
           </span>
           <span className="mt-0.5 block truncate text-[0.88rem] text-[#5e4a35]">{name}</span>
@@ -204,7 +206,9 @@ function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; pr
           </span>
         </span>
 
-        <ArrowUpRight size={20} aria-hidden="true" className="shrink-0 text-[#5e4a35]/60 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#c8102e]" />
+        <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1c130c]/[0.05] text-[#1c130c] transition-colors group-hover:bg-[#1c130c] group-hover:text-[#f5e9cf]">
+          <ArrowUpRight size={15} className="kz-whoosh" aria-hidden="true" />
+        </span>
       </a>
     </li>
   );
@@ -230,17 +234,17 @@ export function YouTubeChannelsBrowser() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <Segmented
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <LevelPicker
           id="channel-level"
+          levels={LEVELS}
           value={level}
           onChange={(l) => {
             setLevel(l);
             setQuery("");
           }}
-          options={LEVELS.map((l) => ({ label: l, value: l, count: channels.filter((c) => c.level === l).length }))}
         />
-        <label className="flex h-12 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#1c130c]/15 bg-[#f5e9cf] px-4 transition-colors focus-within:border-[#0f5e48]">
+        <label className="flex h-11 min-w-0 flex-1 items-center gap-2.5 rounded-full border border-[#1c130c]/15 bg-[#fffaf0] px-4 transition-colors focus-within:border-[#1c130c]/40 sm:max-w-[22rem]">
           <Search size={16} className="shrink-0 text-[#5e4a35]" aria-hidden="true" />
           <span className="sr-only">Search subjects</span>
           <input
@@ -254,7 +258,7 @@ export function YouTubeChannelsBrowser() {
       </div>
 
       {shown.length === 0 ? (
-        <div className="border border-dashed border-[#1c130c]/20 px-6 py-14 text-center">
+        <div className="rounded-[1.25rem] border border-dashed border-[#1c130c]/20 px-6 py-14 text-center">
           <h2 className="kz-serif text-[1.5rem]">{q ? `No ${level.toLowerCase()} subject matches “${query}”` : `No ${level.toLowerCase()} channels yet`}</h2>
           <p className="kz-body mt-1.5 text-[#5e4a35]">{q ? "Try a shorter name, like Maths 1." : "They’re being collected and will appear here."}</p>
         </div>

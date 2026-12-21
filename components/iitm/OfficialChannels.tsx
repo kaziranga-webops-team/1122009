@@ -87,7 +87,7 @@ function ChannelHeader({ row }: { row: Row }) {
           {facts && <p className="mt-1 truncate text-[0.84rem] text-[#5e4a35]">{facts}</p>}
           <p className="mt-1.5 line-clamp-2 text-[0.9rem] leading-snug text-[#1c130c]/80">{p?.description || row.programme}</p>
           <span className="mt-3 inline-flex items-center gap-1 text-[0.88rem] font-bold text-[#2343b8] group-hover:underline">
-            Open channel <ArrowUpRight size={15} aria-hidden="true" />
+            Open channel <ArrowUpRight size={15} className="kz-whoosh" aria-hidden="true" />
           </span>
         </div>
       </div>

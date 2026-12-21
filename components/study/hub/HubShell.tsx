@@ -27,10 +27,10 @@ function HubNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; co
   const itemLink = (item: HubItem) => {
     const Icon = item.icon;
     const current = item.opens === "page" && pathname === `${HUB_PATH}/${item.slug}`;
-    const className = `${row} ${fit} ${current ? "bg-[#0f5e48] font-semibold text-[#f5e9cf]" : "font-medium text-[#1c130c]/75 hover:bg-[#1c130c]/6 hover:text-[#1c130c]"}`;
+    const className = `${row} ${fit} ${current ? "bg-[#1c130c] font-semibold text-[#f5e9cf]" : "font-medium text-[#1c130c]/75 hover:bg-[#1c130c]/6 hover:text-[#1c130c]"}`;
     const body = (
       <>
-        <Icon size={collapsed ? 18 : 16} className={`shrink-0 ${current ? "" : "text-[#5e4a35] group-hover:text-[#1c130c]"}`} aria-hidden="true" />
+        <Icon size={collapsed ? 18 : 16} className={`shrink-0 ${current ? "text-[#f6b51e]" : "text-[#5e4a35] group-hover:text-[#1c130c]"}`} aria-hidden="true" />
         <span className={name}>{item.title}</span>
         {item.opens === "panel" && <span className="sr-only">(opens a panel)</span>}
         {item.opens === "link" && (
@@ -196,7 +196,7 @@ export default function HubShell({ children }: { children: ReactNode }) {
             onClick={() => setDrawer(true)}
             aria-haspopup="dialog"
             aria-expanded={drawer}
-            className="kz-focus inline-flex h-11 items-center gap-2 rounded-full border border-[#1c130c]/15 bg-[#ebd9b2] px-4 text-[0.85rem] font-semibold text-[#1c130c]/80 hover:border-[#0f5e48] hover:text-[#1c130c]"
+            className="kz-focus inline-flex h-10 items-center gap-2 rounded-full border border-[#1c130c]/15 bg-[#fffaf0] px-4 text-[0.85rem] font-semibold text-[#1c130c] hover:border-[#1c130c]/35"
           >
             <Menu size={16} aria-hidden="true" />
             All tools
@@ -221,11 +221,11 @@ export default function HubShell({ children }: { children: ReactNode }) {
                   aria-hidden="true"
                 />
                 <motion.div
-                  initial={reduce ? { opacity: 0 } : { x: "-100%" }}
+                  initial={reduce ? { opacity: 0 } : { x: "100%" }}
                   animate={reduce ? { opacity: 1 } : { x: 0 }}
-                  exit={reduce ? { opacity: 0 } : { x: "-100%" }}
+                  exit={reduce ? { opacity: 0 } : { x: "100%" }}
                   transition={{ duration: 0.4, ease: SOFT }}
-                  className="absolute inset-y-0 left-0 flex w-[19rem] max-w-[86vw] flex-col bg-[#f5e9cf] shadow-[20px_0_60px_-30px_rgba(28,19,12,0.6)]"
+                  className="absolute inset-y-0 right-0 flex w-[19rem] max-w-[86vw] flex-col rounded-l-[1.5rem] bg-[#f5e9cf] shadow-[-20px_0_60px_-30px_rgba(28,19,12,0.6)]"
                 >
                   <div className="flex h-16 shrink-0 items-center justify-between border-b border-[#1c130c]/10 pl-5 pr-2">
                     <span className="kz-serif text-[1.2rem]">All tools</span>

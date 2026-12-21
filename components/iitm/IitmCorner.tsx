@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import {
   ArrowUpRight,
   Briefcase,
+  CalendarCheck,
   GraduationCap,
   LifeBuoy,
   MessageCircle,
@@ -13,7 +14,9 @@ import {
   ScrollText,
   Search,
   Sparkles,
+  Ticket,
   Users,
+  Vote,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -65,17 +68,40 @@ function cardCopy(link: IitmLink): { title: string; description: string } {
   }
   if (/oppe/.test(t)) return { title: "OPPE and exams", description: "The link for each exam and OPPE, by subject." };
   if (/student data|looker|data studio/.test(t)) return { title: "Student Data (Looker Studio)", description: "Your scores and data for every subject, all in one place." };
-  return { title: shortTitle(link.title), description: link.description ?? "" };
+  if (/score/.test(t)) return { title: "Score Checker", description: describe(link) };
+  return { title: shortTitle(link.title), description: describe(link) };
+}
+
+/**
+ * A plain line on what a link is, for links the portal lists without one
+ * ("Score Checker"). Matched by what the link is, so it holds when the
+ * link changes term. Links that come with their own line keep it.
+ */
+function describe(link: IitmLink): string {
+  if (link.description) return link.description;
+  const t = link.title.toLowerCase();
+  if (/score/.test(t)) return "Your latest quiz and exam scores, as soon as they are released.";
+  if (/syllabus/.test(t)) return "What each exam covers this term, and whether it is in person or online.";
+  if (/hall ticket/.test(t)) return "Your hall ticket for each in-person exam.";
+  if (/oppe/.test(t)) return "The link for each exam and OPPE, by subject.";
+  if (/student data|looker|data studio/.test(t)) return "Your scores and records for every subject, in one report.";
+  if (/student portal|dashboard/.test(t)) return "Your courses, announcements and progress.";
+  if (/grievance/.test(t)) return "Raise a problem with the programme office.";
+  if (/placement/.test(t)) return "Jobs and internships through the programme.";
+  return "";
 }
 
 /** A student-life link's own icon, from what it is. */
 function lifeIcon(title: string): LucideIcon {
   const t = title.toLowerCase();
+  if (/showcase|workshop/.test(t)) return Ticket;
   if (/paradox|fest/.test(t)) return Sparkles;
   if (/house|societ|club/.test(t)) return Users;
   if (/youtube|video/.test(t)) return PlayCircle;
   if (/whatsapp|chat|group/.test(t)) return MessageCircle;
   if (/insider|blog|news/.test(t)) return Newspaper;
+  if (/election|vote/.test(t)) return Vote;
+  if (/activit/.test(t)) return CalendarCheck;
   return ArrowUpRight;
 }
 
@@ -89,19 +115,19 @@ function LinkRow({ link }: { link: IitmLink }) {
     >
       <span className="min-w-0 flex-1">
         <span className="block font-semibold leading-snug text-[#1c130c] group-hover:text-[#2343b8]">{link.title}</span>
-        {link.description && <span className="mt-0.5 block text-[0.85rem] leading-snug text-[#5e4a35]">{link.description}</span>}
+        {describe(link) && <span className="mt-0.5 block text-[0.85rem] leading-snug text-[#5e4a35]">{describe(link)}</span>}
       </span>
-      <ArrowUpRight size={16} className="mt-1 shrink-0 text-[#5e4a35]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#2343b8]" aria-hidden="true" />
+      <ArrowUpRight size={16} className="kz-whoosh mt-1 shrink-0 text-[#5e4a35]/60 group-hover:text-[#2343b8]" aria-hidden="true" />
     </a>
   );
 }
 
 /** A group of links in a card: its icon and name, then its links. */
-function GroupCard({ title, links }: { title: string; links: IitmLink[] }) {
+function GroupCard({ title, links, fill = false }: { title: string; links: IitmLink[]; fill?: boolean }) {
   const Icon = ICONS[title] ?? ScrollText;
   const id = `g-${title.replace(/\s+/g, "-").toLowerCase()}`;
   return (
-    <section aria-labelledby={id} className="mb-4 break-inside-avoid rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] p-2">
+    <section aria-labelledby={id} className={`mb-4 break-inside-avoid rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] p-2 last:mb-0 md:mb-0 ${fill ? "h-full" : ""}`}>
       <h3 id={id} className="mb-1 flex items-center gap-2.5 border-b border-[#1c130c]/10 px-3 pb-3 pt-2">
         <span className="grid h-8 w-8 place-items-center rounded-xl bg-[#2343b8] text-[#f6b51e]">
           <Icon size={16} aria-hidden="true" />
@@ -139,10 +165,8 @@ function SectionHead({ id, title, line }: { id: string; title: string; line?: st
  */
 function MostUsed({ links }: { links: IitmLink[] }) {
   return (
-    <section aria-labelledby="most-used">
-      <h2 id="most-used" className="sr-only">
-        Most used
-      </h2>
+    <section aria-labelledby="most-used" className="space-y-4">
+      <SectionHead id="most-used" title="Used most" line="The pages students open every week: one tap each." />
       <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-4">
         {links.map((l) => {
           const Icon = ICONS[l.group] ?? ScrollText;
@@ -160,7 +184,7 @@ function MostUsed({ links }: { links: IitmLink[] }) {
                   <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#2343b8] text-[#f6b51e] transition-colors duration-300 group-hover:bg-[#f6b51e] group-hover:text-[#1c130c]">
                     <Icon size={19} aria-hidden="true" />
                   </span>
-                  <ArrowUpRight size={18} className="hidden shrink-0 text-[#2343b8] transition-[transform,color] duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#f6b51e] lg:block" aria-hidden="true" />
+                  <ArrowUpRight size={18} className="kz-whoosh hidden shrink-0 text-[#2343b8] transition-colors duration-300 group-hover:text-[#f6b51e] lg:block" aria-hidden="true" />
                 </span>
                 <span className="min-w-0 flex-1 lg:flex-none">
                   <span className="kz-serif block text-[1.12rem] leading-tight text-[#1c130c] transition-colors duration-300 group-hover:text-[#f5e9cf] lg:text-[1.25rem]">
@@ -173,7 +197,7 @@ function MostUsed({ links }: { links: IitmLink[] }) {
                     </span>
                   )}
                 </span>
-                <ArrowUpRight size={18} className="shrink-0 text-[#2343b8] transition-colors duration-300 group-hover:text-[#f6b51e] lg:hidden" aria-hidden="true" />
+                <ArrowUpRight size={18} className="kz-whoosh shrink-0 text-[#2343b8] transition-colors duration-300 group-hover:text-[#f6b51e] lg:hidden" aria-hidden="true" />
               </a>
             </li>
           );
@@ -187,7 +211,7 @@ function MostUsed({ links }: { links: IitmLink[] }) {
 function StudentLife({ links }: { links: IitmLink[] }) {
   const grounds = ["#c8102e", "#0f5e48", "#e2387a", "#9c5d14", "#2343b8"];
   return (
-    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
       {links.map((l, i) => {
         const Icon = lifeIcon(l.title);
         return (
@@ -195,16 +219,16 @@ function StudentLife({ links }: { links: IitmLink[] }) {
             <a
               href={l.url}
               {...external(l.url)}
-              className="kz-focus group flex h-full items-start gap-3.5 rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#1c130c]/20 hover:shadow-[0_16px_30px_-24px_rgba(28,19,12,0.55)]"
+              className="kz-focus group relative flex h-full items-start gap-3.5 rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] p-4 transition-[transform,border-color,box-shadow] duration-300 hover:-translate-y-0.5 hover:border-[#1c130c]/20 hover:shadow-[0_16px_30px_-24px_rgba(28,19,12,0.55)] lg:flex-col lg:gap-4 lg:p-5"
             >
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl text-[#f5e9cf]" style={{ background: grounds[i % grounds.length] }}>
                 <Icon size={20} aria-hidden="true" />
               </span>
               <span className="min-w-0 flex-1">
-                <span className="kz-serif block text-[1.2rem] leading-tight text-[#1c130c]">{l.title}</span>
+                <span className="kz-serif block pr-6 text-[1.2rem] leading-tight text-[#1c130c] lg:pr-0 lg:text-[1.15rem]">{l.title}</span>
                 {l.description && <span className="mt-1 block text-[0.88rem] leading-snug text-[#5e4a35]">{l.description}</span>}
               </span>
-              <ArrowUpRight size={17} className="mt-1 shrink-0 text-[#5e4a35]/60 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-[#1c130c]" aria-hidden="true" />
+              <ArrowUpRight size={17} className="kz-whoosh mt-1 shrink-0 text-[#5e4a35]/60 group-hover:text-[#1c130c] lg:absolute lg:right-5 lg:top-5 lg:mt-0" aria-hidden="true" />
             </a>
           </li>
         );
@@ -237,10 +261,11 @@ function SearchBox({ q, setQ }: { q: string; setQ: (v: string) => void }) {
 
 /**
  * IITM corner: IIT Madras, for its BS students. Search sits in the opener.
- * Then the four links used most; your account and the programme's documents;
- * student life; IIT Madras's own YouTube channels; and the exam pages, help
- * and careers. The academic calendar lives in the Study zone. A search shows
- * only the matching links.
+ * Then the sections in the order they are needed, each link shown once
+ * (the four used most are not repeated in their groups): the links used
+ * most; exams, your account and the programme's rules; help and careers;
+ * student life; IIT Madras's own YouTube channels. The academic calendar lives in the Study zone. A search
+ * shows only the matching links.
  */
 export default function IitmCorner() {
   const links = useIitmLinks();
@@ -250,7 +275,8 @@ export default function IitmCorner() {
   const matches = (l: IitmLink) => !query || `${l.title} ${l.description ?? ""} ${l.group}`.toLowerCase().includes(query);
 
   const key = useMemo(() => links.filter((l) => l.key && l.url).slice(0, 4), [links]);
-  const groups = groupLinks(links.filter(matches));
+  // Each link once: the most-used ones are not repeated in their groups (a search shows everything).
+  const groups = groupLinks(links.filter(matches).filter((l) => query || !key.some((k) => k.url === l.url)));
   const total = groups.reduce((n, g) => n + g.links.length, 0);
   const group = (title: string) => groups.find((g) => g.title === title);
   const known = ["Your account", "Rules and guidelines", "Student life", "Help", "Careers", "Exams"];
@@ -288,20 +314,33 @@ export default function IitmCorner() {
             <>
               {key.length > 0 && <MostUsed links={key} />}
 
-              {/* Your account and the programme's documents */}
-              {(account || rules) && (
-                <section aria-labelledby="documents" className="space-y-4">
-                  <SectionHead id="documents" title="Your account and documents" line="Your portal, ID card and receipts, course planner, and the programme's rules and guidelines." />
-                  <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2">
-                    {account && <GroupCard title={account.title} links={account.links} />}
-                    {rules && <GroupCard title={rules.title} links={rules.links} />}
+              {/* Exams, your account and the programme's rules: three across on a laptop. */}
+              {(exams || account || rules) && (
+                <section id="exams-account" aria-labelledby="documents" className="space-y-4">
+                  <SectionHead id="documents" title="Exams and your account" line="Exam pages, your portal, ID card and receipts, course planner, and the programme's rules." />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+                    {[exams, account, rules].filter(Boolean).map((g) => (
+                      <GroupCard key={g!.title} title={g!.title} links={g!.links} fill />
+                    ))}
+                  </div>
+                </section>
+              )}
+
+              {/* Who to ask, and the placement portal. */}
+              {support.length > 0 && (
+                <section id="help-careers-section" aria-labelledby="help-careers" className="space-y-4">
+                  <SectionHead id="help-careers" title="Help and careers" line="Who to ask when something goes wrong, and the placement portal." />
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+                    {support.map((g) => (
+                      <GroupCard key={g.title} title={g.title} links={g.links} fill />
+                    ))}
                   </div>
                 </section>
               )}
 
               {/* Student life */}
               {life && (
-                <section aria-labelledby="student-life" className="space-y-4">
+                <section id="student-life-section" aria-labelledby="student-life" className="space-y-4">
                   <SectionHead id="student-life" title="Student life" line="The fest, houses and societies, and where the programme shares what's going on." />
                   <StudentLife links={life.links} />
                 </section>
@@ -309,19 +348,6 @@ export default function IitmCorner() {
 
               {/* IIT Madras's own YouTube channels */}
               <OfficialChannels />
-
-              {/* Exams, help and careers: the official exam pages (the calendar is in
-                  the Study zone), who to ask, and the placement portal. */}
-              {(exams || support.length > 0) && (
-                <section aria-labelledby="help-careers" className="space-y-4">
-                  <SectionHead id="help-careers" title="Exams, help and careers" line="The official exam pages, who to ask when something goes wrong, and the placement portal." />
-                  <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    {[...(exams ? [exams] : []), ...support].map((g) => (
-                      <GroupCard key={g.title} title={g.title} links={g.links} />
-                    ))}
-                  </div>
-                </section>
-              )}
             </>
           )}
 

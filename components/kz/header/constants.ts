@@ -7,6 +7,13 @@ export const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen,
 /** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
 export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 
+/**
+ * The house's Discord invite. Empty while the server is being set up: the
+ * footer then shows Discord as "coming soon" (not a link). Paste the invite
+ * link here when it is ready and it becomes a link everywhere it is shown.
+ */
+export const DISCORD_URL = "";
+
 // The pages members use most stay one click away; the rest of the house sits
 // in one short menu. Six items in the bar instead of eight, so the house's
 // name fits beside them at a laptop's normal zoom.

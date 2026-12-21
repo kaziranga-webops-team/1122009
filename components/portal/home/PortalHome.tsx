@@ -6,10 +6,9 @@ import { CalendarX2 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/core/utils';
-import { EventCard } from '@/components/portal/events/EventCard';
+import { PosterSkeleton, PosterTile } from '@/components/portal/events/member-events/PosterTile';
 import { ResultCard } from '@/components/portal/events/ResultCard';
 import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
-import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';
 import { useTermStats } from '@/components/portal/home/useTermStats';
@@ -64,6 +63,11 @@ function sheetResultsToEvents(rows: EventRow[]): EventItem[] {
       })
     );
 }
+
+/** The poster cards of the Events page, four across; a sideways row on phones. */
+const POSTER_ROW =
+  '-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 no-scrollbar sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible';
+const POSTER_ITEM = 'w-[44%] min-w-0 shrink-0 snap-start sm:w-auto';
 
 export function PortalHome() {
   const { user } = useAuth();
@@ -276,9 +280,11 @@ export function PortalHome() {
           linkLabel={openEvents.length > 3 ? `All ${openEvents.length}` : 'All events'}
         />
         {loading ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <EventCardSkeleton key={i} />
+          <div className={POSTER_ROW}>
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div key={i} className={POSTER_ITEM}>
+                <PosterSkeleton />
+              </div>
             ))}
           </div>
         ) : openEvents.length === 0 ? (
@@ -287,10 +293,10 @@ export function PortalHome() {
             No events are open for registration right now.
           </div>
         ) : (
-          <ul className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
-            {forYou.filter((evt) => !closingIds.has(evt.id)).slice(0, 6).map((evt) => (
-              <li key={evt.id} className="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-auto">
-                <EventCard event={evt} isRegistered={registeredIds.has(evt.id)} onRegisterClick={setEventToRegister} />
+          <ul className={POSTER_ROW}>
+            {forYou.filter((evt) => !closingIds.has(evt.id)).slice(0, 4).map((evt) => (
+              <li key={evt.id} className={POSTER_ITEM}>
+                <PosterTile event={evt} isRegistered={registeredIds.has(evt.id)} />
               </li>
             ))}
           </ul>

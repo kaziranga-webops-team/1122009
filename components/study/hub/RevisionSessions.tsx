@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { loadFeed, peekFeed } from "@/lib/core/feeds";
 import { CalendarDays, Play, Video } from "lucide-react";
+import UnderlineTabs from "@/components/study/UnderlineTabs";
 
 interface Session {
   Subject: string;
@@ -70,8 +71,8 @@ export default function RevisionSessions({ bare = false }: { bare?: boolean }) {
         setShown(8);
       }}
       aria-pressed={current === value}
-      className={`kz-focus h-9 shrink-0 rounded-full px-3.5 text-[0.85rem] font-semibold transition-colors ${
-        current === value ? "bg-[#1c130c] text-[#f5e9cf]" : "bg-[#ebd9b2] text-[#5e4a35] hover:text-[#1c130c]"
+      className={`kz-focus h-8 shrink-0 rounded-full px-3.5 text-[0.82rem] font-semibold transition-colors ${
+        current === value ? "bg-[#1c130c] text-[#f5e9cf]" : "border border-[#1c130c]/12 bg-[#fffaf0] text-[#5e4a35] hover:text-[#1c130c]"
       }`}
     >
       {value}
@@ -93,12 +94,21 @@ export default function RevisionSessions({ bare = false }: { bare?: boolean }) {
       )}
 
       {rows.length > 0 && (
-        <div className="space-y-2">
-          <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Degree">
-            {degrees.map((d) => chip(d, degree, setDegree))}
-          </div>
+        <div className="space-y-3 lg:flex lg:items-end lg:justify-between lg:gap-6 lg:space-y-0">
+          {degrees.length > 2 && (
+            <UnderlineTabs
+              id="revision-degree"
+              label="Degree"
+              options={degrees.map((d) => ({ value: d, label: d === "All" ? "All degrees" : d }))}
+              value={degree}
+              onChange={(d) => {
+                setDegree(d);
+                setShown(8);
+              }}
+            />
+          )}
           {exams.length > 2 && (
-            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none]" role="group" aria-label="Exam">
+            <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] lg:mx-0 lg:px-0 lg:pb-2" role="group" aria-label="Exam">
               {exams.map((e) => chip(e, exam, setExam))}
             </div>
           )}
@@ -133,7 +143,7 @@ export default function RevisionSessions({ bare = false }: { bare?: boolean }) {
 
       {recordings.length > 0 && (
         <>
-          <ul className="grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-2.5 sm:grid-cols-2 sm:gap-4 xl:grid-cols-3">
             {recordings.slice(0, shown).map((r, i) => {
               const id = youtubeId(r.URL);
               return (
@@ -142,22 +152,22 @@ export default function RevisionSessions({ bare = false }: { bare?: boolean }) {
                     href={r.URL}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="kz-focus group block overflow-hidden rounded-2xl border border-[#1c130c]/10 bg-[#fffaf0] transition-transform hover:-translate-y-0.5"
+                    className="kz-focus group flex items-center gap-3 overflow-hidden rounded-[1.1rem] border border-[#1c130c]/10 bg-[#fffaf0] p-2 transition-[transform,border-color] hover:-translate-y-0.5 hover:border-[#1c130c]/25 sm:block sm:rounded-[1.25rem] sm:p-0"
                   >
-                    <span className="relative block aspect-video bg-[#1c130c]">
+                    <span className="relative block aspect-video w-32 shrink-0 overflow-hidden rounded-lg bg-[#1c130c] sm:w-auto sm:rounded-none">
                       {id && (
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={`https://i.ytimg.com/vi/${id}/mqdefault.jpg`} alt="" loading="lazy" className="h-full w-full object-cover opacity-90" />
                       )}
                       <span className="absolute inset-0 grid place-items-center">
-                        <span className="grid h-11 w-11 place-items-center rounded-full bg-[#c8102e] text-white shadow-lg transition-transform group-hover:scale-110">
+                        <span className="grid h-8 w-8 place-items-center rounded-full bg-[#c8102e] text-white shadow-lg transition-transform group-hover:scale-110 sm:h-11 sm:w-11">
                           <Play size={18} fill="currentColor" aria-hidden="true" />
                         </span>
                       </span>
                     </span>
-                    <span className="block p-3.5">
+                    <span className="block min-w-0 flex-1 pr-1 sm:p-3.5">
                       <span className="block truncate font-semibold text-[#1c130c]">{title(r)}</span>
-                      <span className="mt-0.5 flex items-center justify-between gap-2 text-[0.82rem] text-[#5e4a35]">
+                      <span className="mt-0.5 flex flex-wrap items-center justify-between gap-x-2 text-[0.8rem] text-[#5e4a35] sm:text-[0.82rem]">
                         <span className="truncate">{tags(r)}</span>
                         {r.Held_at && (
                           <span className="inline-flex shrink-0 items-center gap-1">

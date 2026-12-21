@@ -153,11 +153,25 @@ export type ToolDocument = {
  * Study zone reads the live ones from the database (Website → Study links in
  * the portal), so update them there.
  */
+// Direct links to the published documents (never short links: each costs a
+// visitor an extra hop before the document opens).
 const DOC_LINKS: Record<Programme["id"], { handbook: string; grading: string }> = {
-  ds: { handbook: "https://tinyurl.com/ycjb2xh5", grading: "https://tinyurl.com/bd8khp9u" },
-  es: { handbook: "https://tinyurl.com/a94xbwtn", grading: "https://tinyurl.com/3x8nhhp7" },
-  mg: { handbook: "https://tinyurl.com/yszrdpty", grading: "https://tinyurl.com/ybcysabk" },
-  ae: { handbook: "https://tinyurl.com/9sunhp3h", grading: "https://tinyurl.com/yvjt2vfk" },
+  ds: {
+    handbook: "https://docs.google.com/document/d/e/2PACX-1vRxGnnDCVAO3KX2CGtMIcJQuDrAasVk2JHbDxkjsGrTP5ShhZK8N6ZSPX89lexKx86QPAUswSzGLsOA/pub#h.pkln26k3afd",
+    grading: "https://docs.google.com/document/d/e/2PACX-1vT_FeqnTq0Br4sUaN7OYAmj1B9MwjchyTEed1Bh5FkZvi5NyIMeAvvkuttostVsJBPjZcs3SjjEfiho/pub",
+  },
+  es: {
+    handbook: "https://docs.google.com/document/d/e/2PACX-1vSD1ldcEz7GatzyEJyMkQMZmSyf4INBZ8AlD3b8SV8jksl7HgYyKqOsR5QjuVYz8A/pub",
+    grading: "https://docs.google.com/document/d/e/2PACX-1vSkoDSTyn0V08_sPt-G1CKdAQk8ntYCcxgQKQaqjgzl4Tfr8gWnJKMJppW1jA6pN2BN83MPyFZIq7Wr/pub",
+  },
+  mg: {
+    handbook: "https://docs.google.com/document/d/e/2PACX-1vTnw4G6smKsm_EJqeksqBE2qX9tFcn2PYkC2b4QH_TTInjUCQg5-jZjW-paQ4L3g6CLdTKj_zyyDs31/pub",
+    grading: "https://docs.google.com/document/d/e/2PACX-1vSn46R_x5cmXfG-L7-uOWPedW35kn-Z2BkWsFQYrLYkT1FSCbu5fwuA37pZKHUn6OutOvVVndUHbi6S/pub",
+  },
+  ae: {
+    handbook: "https://docs.google.com/document/d/e/2PACX-1vRadnRadP6fNAvriKIM5mwKW2QBSrVx_f5b66VD_BTAYT1Kz_NxkWtYKavevPL6Cw/pub",
+    grading: "https://docs.google.com/document/d/e/2PACX-1vQJ2fE8-LRXgHJMpZZKyGE3bG5uI6zO1TOdWOSYQkQ-h8YVfukm6eeKwa9Dz5WVzs5F1jM2Hc1iz94n/pub#h.dw4347dvuzhr",
+  },
 };
 
 export const STUDENT_HANDBOOKS: ToolDocument[] = PROGRAMMES.map((p) => ({

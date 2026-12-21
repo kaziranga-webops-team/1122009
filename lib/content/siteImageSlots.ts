@@ -17,10 +17,6 @@ export const SITE_IMAGE_SLOTS = [
   "Home · Poster wall · Aarohan",
   "Home · Poster wall · Meetups across India",
   "Home · Join the house",
-  "Study zone · Notes",
-  "Study zone · Revision sessions",
-  "Study zone · YouTube channels",
-  "Study zone · GPA calculator",
 ] as const;
 
 export type SiteImageSlot = (typeof SITE_IMAGE_SLOTS)[number];

@@ -1,15 +1,15 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { LayoutGrid, List, Search, X } from "lucide-react";
-import { Segmented } from "@/components/kz/PageHero";
 import { LEVELS, SUBJECTS, findSubjectLevel, formatSubjectTitle, getSubjectShortName, isLevel, type Level } from "@/lib/study/subjects";
 import { SOFT } from "./constants";
 import EmptyState from "./EmptyState";
 import ResourceCard from "./ResourceCard";
 import SubjectDropdown from "./SubjectDropdown";
+import LevelPicker from "./LevelPicker";
 import type { ViewMode } from "./types";
 import { useResources } from "./useResources";
 
@@ -27,6 +27,10 @@ function ResourcesContent() {
   const [subject, setSubject] = useState(paramSubject || "All");
   const [query, setQuery] = useState(params.get("search") || "");
   const [view, setView] = useState<ViewMode>("grid");
+  // On a phone the compact list fits more notes on a screen; start there.
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 639px)").matches) setView("list");
+  }, []);
 
   const syncUrl = (lvl: Level, subj: string, search = query) => {
     const next = new URLSearchParams();
@@ -95,18 +99,13 @@ function ResourcesContent() {
   return (
     <>
       <section className="space-y-6 pb-24 pt-6 lg:pt-8 md:pb-32">
-        {/* The title on the left, the level beside it on the right. */}
-        <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        {/* The title, then the three levels in order: pick yours first. */}
+        <header className="space-y-4">
           <div className="min-w-0">
             <h1 className="kz-serif text-[clamp(2rem,4vw,3rem)] leading-none">Notes</h1>
             <p className="kz-body mt-2 max-w-2xl text-[#5e4a35]">Notes, past papers and cheat sheets for every subject. Pick your level, then your subject.</p>
           </div>
-          <Segmented
-            id="resources-level"
-            value={level}
-            onChange={pickLevel}
-            options={LEVELS.map((l) => ({ label: l, value: l, count: resources.filter((r) => r.level === l).length }))}
-          />
+          <LevelPicker levels={LEVELS} value={level} onChange={pickLevel} />
         </header>
 
         {/* One slim row: subject, search, then the count and the view. Wraps rather than overflowing. */}
