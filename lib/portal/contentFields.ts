@@ -11,6 +11,7 @@ import { COMMUNITIES } from '@/lib/communities/communities';
 import { REGIONS } from '@/lib/portal/regions';
 import { LEVELS, SUBJECTS } from '@/lib/study/subjects';
 import { SITE_IMAGE_SLOTS } from '@/lib/content/siteImageSlots';
+import { FESTIVALS, PLACES } from '@/lib/achievers/achievers';
 import { SITE_SECTIONS } from '@/lib/content/siteSectionsList';
 
 /**
@@ -70,6 +71,8 @@ export interface FieldConfig {
   hint?: string;
   /** Visible but never editable after creation. */
   lockedAfterCreate?: boolean;
+  /** For a picture: its longest side in pixels once stored. Bigger ones are shrunk on upload. */
+  maxSide?: number;
   /** Occupies the full width of the two-column form grid. */
   wide?: boolean;
 }
@@ -211,6 +214,27 @@ export const CONTENT_FIELDS: Record<ContentResource, ResourceConfig> = {
       { name: 'date_text', label: 'Date', type: 'date', hint: 'The day the episode went live.' },
       { name: 'image_url', label: 'Thumbnail', type: 'url', wide: true },
       { name: 'instagram_url', label: 'Instagram link', type: 'url', wide: true },
+      ORDER_FIELD,
+    ],
+  },
+
+  achievements: {
+    columns: [
+      { name: 'names', label: 'Winner' },
+      { name: 'place', label: 'Place', type: 'badge' },
+      { name: 'event', label: 'Event' },
+      { name: 'festival', label: 'Festival' },
+      { name: 'year', label: 'Year' },
+    ],
+    fields: [
+      { name: 'names', label: 'Winner', type: 'text', wide: true, placeholder: 'Name, or every name in the team',
+        hint: 'For a team, put a comma between the names. They share one photo.' },
+      { name: 'festival', label: 'Festival', type: 'select', options: FESTIVALS },
+      { name: 'year', label: 'Year', type: 'number', placeholder: '2026' },
+      { name: 'event', label: 'Event', type: 'text', placeholder: 'Street play' },
+      { name: 'place', label: 'Place', type: 'select', options: PLACES },
+      { name: 'image_url', label: 'Photo', type: 'image', wide: true, maxSide: 2000,
+        hint: 'An upright photo for one person, a wide one for a team. Under 8 MB. Without one, the first letter of the name shows.' },
       ORDER_FIELD,
     ],
   },

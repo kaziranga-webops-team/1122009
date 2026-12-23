@@ -3,11 +3,11 @@
 import type { Dispatch, SetStateAction } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
-import { ChevronDown } from "lucide-react";
 import { CURTAIN, SOCIALS, SOFT } from "./constants";
-import type { NavItem, NavLink, PortalLink } from "./types";
+import PhoneMenuGroup from "./PhoneMenuGroup";
+import type { NavItem, PortalLink } from "./types";
 
-/** The full-screen menu below laptop width: every page in one plain list, then the portal button and the house's socials. */
+/** The full-screen menu below laptop width: the same items as the bar in one plain list ("The house" opens in place), then the portal button and the house's socials. */
 export default function PhoneMenu({
   sheet,
   setSheet,
@@ -39,28 +39,31 @@ export default function PhoneMenu({
           className="kz-font kz-cloth fixed inset-0 z-40 overflow-y-auto bg-[#c8102e] text-[#f5e9cf]"
           data-lenis-prevent
         >
+          {/* On a short phone the list scrolls: the names fade out here, not behind the logo. */}
+          <div aria-hidden className="kz-cloth sticky top-0 z-10 -mb-[calc(var(--kz-nav-h)+1rem)] h-[calc(var(--kz-nav-h)+1rem)] bg-[#c8102e] [mask-image:linear-gradient(#000_70%,transparent)]" />
           <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pb-10 pt-[calc(var(--kz-header-h)+1.5rem)] sm:px-8">
             <nav aria-label="Main" className="flex-1">
-              {/* every page, one even list, in the same order as the bar */}
               <ul className="space-y-1">
                 {/* Home first in the phone menu: the logo is easy to miss as a way back. */}
-                {[{ label: "Home", href: "/" }, ...nav.flatMap((item): NavLink[] => ("links" in item ? item.links : [item]))]
-                  .map((l, i) => {
-                    const active = isActive(l.href);
-                    return (
-                      <motion.li key={l.href} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.45, delay: 0.14 + i * 0.05, ease: SOFT }}>
+                {[{ label: "Home", href: "/" }, ...nav].map((l, i) => {
+                  const active = "href" in l && isActive(l.href);
+                  return (
+                    <motion.li key={l.label} initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, transition: { duration: 0.1 } }} transition={{ duration: 0.45, delay: 0.14 + i * 0.05, ease: SOFT }}>
+                      {"links" in l ? (
+                        <PhoneMenuGroup item={l} isActive={isActive} onGo={() => setSheet(false)} reduce={reduce} />
+                      ) : (
                         <Link
                           href={l.href}
                           onClick={() => setSheet(false)}
                           aria-current={active ? "page" : undefined}
-                          className={`kz-serif flex min-h-[3.25rem] items-center justify-between border-b border-[#f5e9cf]/15 text-[1.7rem] leading-none outline-none transition-colors focus-visible:underline ${active ? "text-[#f6b51e]" : "text-[#f5e9cf] hover:text-[#f6b51e]"}`}
+                          className={`kz-serif flex min-h-[3.25rem] items-center text-[1.7rem] leading-none outline-none transition-colors focus-visible:underline ${active ? "text-[#f6b51e]" : "text-[#f5e9cf] hover:text-[#f6b51e]"}`}
                         >
                           {l.label}
-                          <ChevronDown size={22} className="-rotate-90 opacity-60" aria-hidden />
                         </Link>
-                      </motion.li>
-                    );
-                  })}
+                      )}
+                    </motion.li>
+                  );
+                })}
               </ul>
 
             </nav>

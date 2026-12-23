@@ -42,9 +42,9 @@ export function FieldControl({
 
   if (f.type === 'image') {
     return compact ? (
-      <CompactImageInput id={id} value={text} disabled={disabled} invalid={invalid} onChange={onChange} />
+      <CompactImageInput id={id} value={text} disabled={disabled} invalid={invalid} maxSide={f.maxSide} onChange={onChange} />
     ) : (
-      <ImageField id={id} label="" value={text} disabled={disabled} onChange={onChange} />
+      <ImageField id={id} label="" value={text} disabled={disabled} maxSide={f.maxSide} onChange={onChange} />
     );
   }
 

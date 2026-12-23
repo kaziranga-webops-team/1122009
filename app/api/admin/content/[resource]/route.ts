@@ -41,6 +41,7 @@ const SEARCH_COLUMNS: Record<ContentResource, string[]> = {
   gallery_items: ['student', 'category'],
   meetups: ['region', 'venue'],
   episodes: ['title', 'host'],
+  achievements: ['names', 'event', 'festival'],
   study_links: ['degree'],
   revision_sessions: ['degree', 'level', 'exam_type'],
   academic_dates: ['title', 'kind', 'term', 'audience'],
@@ -203,7 +204,7 @@ export async function POST(req: Request, ctx: Ctx) {
       actor: user,
       action: 'CONTENT_CREATED',
       target: `${resource}/${row?.id}`,
-      metadata: { resource, title: row?.title ?? row?.name ?? null },
+      metadata: { resource, title: row?.title ?? row?.name ?? row?.names ?? null },
     });
 
     return NextResponse.json({ row, location }, { status: 201 });

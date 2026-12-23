@@ -67,7 +67,7 @@ console.log('\nWhich sections each role is offered');
 check('USER sees none', writableResources('USER'), []);
 check('RC sees events', writableResources('RC'), ['events']);
 check('ADMIN sees events and the weekly sections', writableResources('ADMIN').sort(), [
-  'academic_dates', 'course_channels', 'events', 'iitm_links', 'meetups', 'revision_sessions', 'study_links', 'study_resources',
+  'academic_dates', 'achievements', 'course_channels', 'events', 'iitm_links', 'meetups', 'revision_sessions', 'study_links', 'study_resources',
 ]);
 
 console.log('\nRole-gated areas');

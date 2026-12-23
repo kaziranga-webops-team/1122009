@@ -15,6 +15,7 @@ export const CONTENT_RESOURCES = [
   'gallery_items',
   'meetups',
   'episodes',
+  'achievements',
   'study_links',
   'revision_sessions',
   'academic_dates',
@@ -32,6 +33,7 @@ export type Action = 'read' | 'create' | 'update' | 'delete';
 /** What a house admin may add, change and remove, besides events. */
 const ADMIN_EDITS = new Set<ContentResource>([
   'meetups',
+  'achievements',
   'academic_dates',
   'study_links',
   'revision_sessions',
@@ -54,7 +56,7 @@ export interface PermissionContext {
  * May `role` perform `action` on `resource`?
  *
  * The super admin changes everything on the public website. House admins run
- * the parts that change week to week: events, meetups and everything in the
+ * the parts that change week to week: events, meetups, achievers and everything in the
  * Study zone (links, revision sessions, notes, the IITM corner, YouTube
  * channels and the academic calendar). Everyone can read it all.
  * `ctx` is kept for callers that pass a row, in case row-level editing

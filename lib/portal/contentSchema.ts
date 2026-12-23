@@ -9,6 +9,7 @@
 import { z } from 'zod';
 import type { UserRole } from '@/types/portal';
 import type { ContentResource } from '@/lib/portal/permissions';
+import { FESTIVALS, PLACES, splitNames } from '@/lib/achievers/achievers';
 
 /** Trimmed string that treats null/undefined as empty — the tables use '' not null. */
 const text = z.preprocess((v) => (v == null ? '' : String(v).trim()), z.string());
@@ -113,6 +114,16 @@ const schemas = {
     host: text,
     image_url: url,
     instagram_url: url,
+    sort_order: order,
+  }),
+
+  achievements: z.object({
+    names: text.refine((v) => splitNames(v).length > 0, 'Add the winner’s name').pipe(z.string().max(1000)),
+    festival: z.enum(FESTIVALS, 'Pick the festival'),
+    year: z.coerce.number('Add the year').int('Add the year, like 2026').min(2020, 'Add the year, like 2026').max(2100, 'Add the year, like 2026'),
+    event: text.pipe(z.string().min(1, 'Add the event they won').max(160)),
+    place: z.enum(PLACES, 'Pick the place'),
+    image_url: url,
     sort_order: order,
   }),
 
@@ -224,6 +235,7 @@ export const RESOURCE_LABELS: Record<ContentResource, { title: string; singular:
   gallery_items: { title: 'Gallery', singular: 'photo' },
   meetups: { title: 'Meetups', singular: 'meetup' },
   episodes: { title: 'Kaziranga Tak', singular: 'episode' },
+  achievements: { title: 'Achievers', singular: 'winner' },
   study_links: { title: 'Study links', singular: 'study link' },
   revision_sessions: { title: 'Revision sessions', singular: 'session' },
   academic_dates: { title: 'Academic calendar', singular: 'date' },

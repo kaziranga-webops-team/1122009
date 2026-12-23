@@ -20,6 +20,7 @@ export const SITE_PAGES: { name: string; path: string }[] = [
   { name: "Page · Meetups", path: "/meetups" },
   { name: "Page · Events", path: "/events" },
   { name: "Page · Kaziranga Tak", path: "/tak" },
+  { name: "Page · Achievers", path: "/achievers" },
 ];
 
 export const SITE_SECTIONS = [...HOME_SECTIONS, ...SITE_PAGES.map((p) => p.name)];

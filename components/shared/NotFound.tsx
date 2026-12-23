@@ -43,6 +43,7 @@ const PLACES: { href: string; label: string; also?: string[] }[] = [
   { href: "/", label: "the home page", also: ["home", "index", "about", "house"] },
   { href: "/events", label: "Events", also: ["event", "fest", "fests"] },
   { href: "/council", label: "the Council", also: ["team", "core", "members"] },
+  { href: "/achievers", label: "Achievers", also: ["achiever", "achievements", "winners"] },
   { href: "/contributors", label: "Contributors", also: ["contributor", "volunteers"] },
   { href: "/meetups", label: "Meetups", also: ["meetup", "meet"] },
   { href: "/communities", label: "Internal communities", also: ["community", "clubs"] },

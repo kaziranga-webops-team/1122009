@@ -26,15 +26,20 @@ export async function POST(req: Request) {
     if (!file.type.startsWith('image/')) throw new ApiError(400, 'That file is not an image. Choose a JPG, PNG or WebP.');
     if (file.size > MAX_BYTES) throw new ApiError(400, 'That image is over 8 MB. Choose a smaller one.');
 
+    // Asked for by the form: a bigger picture is stored at this size, not its own.
+    const side = Math.floor(Number(form.get('maxSide')) || 0);
+    const transformation = side >= 400 && side <= 4000 ? `c_limit,w_${side},h_${side}` : '';
+
     const timestamp = Math.floor(Date.now() / 1000);
     const folder = 'kaziranga-site';
-    const signature = createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${secret}`).digest('hex');
+    const signature = createHash('sha1').update(`folder=${folder}&timestamp=${timestamp}${transformation && `&transformation=${transformation}`}${secret}`).digest('hex');
 
     const body = new FormData();
     body.append('file', file);
     body.append('api_key', key);
     body.append('timestamp', String(timestamp));
     body.append('folder', folder);
+    if (transformation) body.append('transformation', transformation);
     body.append('signature', signature);
 
     const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, { method: 'POST', body });

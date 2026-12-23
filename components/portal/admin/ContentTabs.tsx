@@ -8,7 +8,7 @@ import { RESOURCE_LABELS } from '@/lib/portal/contentSchema';
 
 /** The website's parts, grouped the way the site itself is. */
 const GROUPS: { label: string; items: ContentResource[] }[] = [
-  { label: 'House', items: ['council_members', 'events', 'meetups', 'gallery_items', 'episodes'] },
+  { label: 'House', items: ['council_members', 'events', 'meetups', 'gallery_items', 'episodes', 'achievements'] },
   { label: 'Study', items: ['academic_dates', 'revision_sessions', 'study_resources', 'course_channels', 'study_links', 'iitm_links'] },
   { label: 'Site', items: ['site_images', 'site_sections'] },
 ];

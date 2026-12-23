@@ -1,4 +1,4 @@
-import { CalendarCheck, FileText, LayoutDashboard, Calendar, CalendarCog, CalendarDays, ClipboardList, Users, Shield, Crown, History, FolderArchive, Globe, Megaphone, UsersRound, Trophy, HeartHandshake, GraduationCap, RadioTower, LayoutGrid, MapPin, Images, Tv, ImagePlus, PanelsTopLeft, BookOpenCheck, NotebookText, Youtube, Link2, Landmark, type LucideIcon } from 'lucide-react';
+import { CalendarCheck, FileText, LayoutDashboard, Calendar, CalendarCog, CalendarDays, ClipboardList, Users, Shield, Crown, History, FolderArchive, Globe, Megaphone, UsersRound, Trophy, HeartHandshake, GraduationCap, RadioTower, LayoutGrid, MapPin, Images, Tv, ImagePlus, PanelsTopLeft, BookOpenCheck, NotebookText, Youtube, Link2, Landmark, Medal, type LucideIcon } from 'lucide-react';
 import type { UserRole } from '@/types/portal';
 import { canManageRoles, canOrganiseEvents, canUsePortalAdmin, writableResources } from '@/lib/portal/permissions';
 
@@ -101,6 +101,7 @@ const WEBSITE_TABS: NavItem[] = [
   content('meetups', 'Meetups', MapPin),
   content('gallery_items', 'Gallery', Images),
   content('episodes', 'Kaziranga Tak', Tv),
+  content('achievements', 'Achievers', Medal),
   content('site_images', 'Site images', ImagePlus),
   content('site_sections', 'Page sections', PanelsTopLeft),
 ];

@@ -21,6 +21,7 @@ import type {
 import { youtubeId, youtubeThumb } from "@/lib/media/youtube";
 import { serverApiHeaders, supabaseSecretKey } from "@/lib/supabase/env";
 import { directLink } from "@/lib/content/directLinks";
+import { splitNames, type Win } from "@/lib/achievers/achievers";
 
 const SUPABASE_URL = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").replace(/\/+$/, "");
 const SERVICE_KEY = supabaseSecretKey();
@@ -323,6 +324,21 @@ export async function getAcademicDates(): Promise<AcademicDate[]> {
     term: str(r.term),
     note: str(r.note),
     url: str(r.url),
+  }));
+}
+
+/** The festival winners, in the order set in the portal. */
+export async function getAchievements(): Promise<Win[]> {
+  if (!usingSupabase) return [];
+  const rows = await pg<Record<string, unknown>>("achievements", "select=id,names,festival,year,event,place,image_url&order=sort_order.asc,created_at.asc");
+  return rows.map((r) => ({
+    id: str(r.id),
+    names: splitNames(str(r.names)),
+    festival: str(r.festival),
+    year: Number(r.year),
+    event: str(r.event),
+    place: str(r.place),
+    photo: str(r.image_url),
   }));
 }
 

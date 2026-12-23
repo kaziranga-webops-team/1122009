@@ -16,7 +16,7 @@ const withScheme = (v: string) => {
  * Uploading a picture to the house's Cloudinary account: a hidden file input,
  * a function that opens it, and whether an upload is under way.
  */
-export function useImageUpload(onChange: (url: string) => void) {
+export function useImageUpload(onChange: (url: string) => void, maxSide?: number) {
   const toast = useToast();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
@@ -28,6 +28,7 @@ export function useImageUpload(onChange: (url: string) => void) {
       if (!token) throw new Error('You are signed out. Sign in again to upload.');
       const body = new FormData();
       body.append('file', file);
+      if (maxSide) body.append('maxSide', String(maxSide));
       const res = await fetch('/api/admin/upload', { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body });
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) throw new Error(data.error || 'Upload failed. Try again.');
@@ -69,6 +70,7 @@ export function ImageField({
   error,
   value,
   disabled,
+  maxSide,
   onChange,
   className,
 }: {
@@ -78,10 +80,12 @@ export function ImageField({
   error?: string | null;
   value: string;
   disabled?: boolean;
+  /** Shrink a bigger picture to this many pixels on its longest side. */
+  maxSide?: number;
   onChange: (url: string) => void;
   className?: string;
 }) {
-  const { busy, pick, fileInput } = useImageUpload(onChange);
+  const { busy, pick, fileInput } = useImageUpload(onChange, maxSide);
 
   return (
     <Field label={label} hint={hint} error={error} htmlFor={id} className={className}>
@@ -128,15 +132,18 @@ export function CompactImageInput({
   value,
   disabled,
   invalid,
+  maxSide,
   onChange,
 }: {
   id: string;
   value: string;
   disabled?: boolean;
   invalid?: boolean;
+  /** Shrink a bigger picture to this many pixels on its longest side. */
+  maxSide?: number;
   onChange: (url: string) => void;
 }) {
-  const { busy, pick, fileInput } = useImageUpload(onChange);
+  const { busy, pick, fileInput } = useImageUpload(onChange, maxSide);
   return (
     <div className="flex items-center gap-2">
       <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg border border-hairline bg-surface-sunken">
