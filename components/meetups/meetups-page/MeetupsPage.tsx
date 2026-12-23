@@ -212,7 +212,7 @@ export default function MeetupsPage() {
         <RegionShelf rows={rows} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
         <HostBand />
       </main>
-      <KzFooter />
+      <KzFooter under="#c8102e" />
     </div>
   );
 }

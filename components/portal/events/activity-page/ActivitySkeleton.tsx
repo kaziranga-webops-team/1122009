@@ -1,4 +1,3 @@
-import React from 'react';
 import { Skeleton } from '@/components/portal/ui/Skeleton';
 
 /** The activity page's shape while it loads: poster, title block, then the body. */

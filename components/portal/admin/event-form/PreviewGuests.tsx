@@ -28,13 +28,13 @@ export function PreviewGuests({ guests }: { guests: any[] }) {
                   <img
                     src={getOptimizedImageUrl(g.photoUrl) || g.photoUrl}
                     alt={g.name}
-                    className="w-10 h-10 rounded-full object-cover border border-hairline shrink-0"
+                    className="w-10 h-10 rounded-[10px] object-cover border border-hairline shrink-0"
                     onError={(e) => {
                       (e.target as HTMLElement).style.display = 'none';
                     }}
                   />
                 ) : (
-                  <div className="w-10 h-10 rounded-full bg-brand-soft flex items-center justify-center text-accent font-bold text-caption shrink-0 border border-hairline">
+                  <div className="w-10 h-10 rounded-[10px] bg-brand-soft flex items-center justify-center text-accent font-bold text-caption shrink-0 border border-hairline">
                     {g.name ? (
                       g.name.charAt(0).toUpperCase()
                     ) : (

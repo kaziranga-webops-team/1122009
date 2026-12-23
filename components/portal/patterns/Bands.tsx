@@ -55,8 +55,3 @@ export function TruckArtBorder({ orientation = 'horizontal', size = 'sm', classN
     <div aria-hidden="true" className={cn('ed-truckart-v self-stretch', size === 'lg' && 'ed-truckart-lg', className)} style={style} />
   );
 }
-
-/** A thin rolling Brahmaputra wave line (cobalt by day, sage at night). */
-export function WavesBorder({ className, style }: { className?: string; style?: CSSProperties }) {
-  return <div aria-hidden="true" className={cn('ed-waves w-full', className)} style={style} />;
-}

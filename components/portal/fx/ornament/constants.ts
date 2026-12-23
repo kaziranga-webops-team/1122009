@@ -53,14 +53,3 @@ export const TILES = {
 } as const;
 
 export type WeaveKind = keyof typeof TILES;
-
-/* ─── Button tones (shared by the FX buttons) ────────────────────────── */
-
-export type FxButtonTone = 'red' | 'forest' | 'ink' | 'marigold';
-
-export const BUTTON_TONE: Record<FxButtonTone, { bg: string; fg: string; fill: string }> = {
-  red: { bg: 'var(--kz-red, #c8102e)', fg: '#fff', fill: 'var(--kz-marigold, #f6b51e)' },
-  forest: { bg: 'var(--kz-green, #0f5e48)', fg: 'var(--kz-cream, #f5e9cf)', fill: 'var(--kz-marigold, #f6b51e)' },
-  ink: { bg: 'var(--kz-ink, #1c130c)', fg: 'var(--kz-cream, #f5e9cf)', fill: 'var(--kz-red, #c8102e)' },
-  marigold: { bg: 'var(--kz-marigold, #f6b51e)', fg: 'var(--kz-ink, #1c130c)', fill: 'var(--kz-red, #c8102e)' },
-};

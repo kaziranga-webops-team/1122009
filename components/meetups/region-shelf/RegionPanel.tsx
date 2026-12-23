@@ -100,10 +100,10 @@ export default function RegionPanel({
             onClick={toggle}
             className="kz-focus absolute inset-0 flex items-end justify-end gap-2 p-2.5 sm:hidden"
           >
-            <span className="rounded-full px-2.5 py-1 text-[0.8rem] font-bold tabular-nums" style={{ background: palette.base, color: palette.onBase }}>
+            <span className="rounded-[8px] px-2.5 py-1.5 text-[0.8rem] font-bold tabular-nums" style={{ background: palette.base, color: palette.onBase }}>
               {count}
             </span>
-            <span className="grid h-8 w-8 place-items-center rounded-full bg-[#fffdf8]" style={{ color: palette.deep }}>
+            <span className="grid h-8 w-8 place-items-center rounded-[8px] bg-[#fffdf8]" style={{ color: palette.deep }}>
               <ChevronDown size={18} className={`transition-transform duration-200 ${open ? "rotate-180" : ""}`} />
             </span>
           </button>

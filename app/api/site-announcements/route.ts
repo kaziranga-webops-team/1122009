@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
-import { adminConfigError, supabaseAdmin } from "@/lib/supabase/admin";
+import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ApiError, requireUser, writeAudit } from "@/lib/portal/apiAuth";
-import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type BarPlace } from "@/lib/content/announcementBar";
+import { BAR_PLACES, cleanConfig, showing, type BarConfig, type BarPlace } from "@/lib/content/announcementBar";
+import { BAR_KEY, loadBar } from "@/lib/content/announcementBarServer";
 
 /**
  * The announcement bar (lib/content/announcementBar.ts).
@@ -11,16 +12,6 @@ import { BAR_PLACES, STARTING_CONFIG, cleanConfig, showing, type BarConfig, type
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-
-const KEY = "announcementBar";
-
-async function load(): Promise<{ config: BarConfig; saved: boolean }> {
-  if (adminConfigError()) return { config: STARTING_CONFIG, saved: false };
-  const { data } = await supabaseAdmin().from("site_settings").select("value").eq("key", KEY).maybeSingle();
-  if (!data) return { config: STARTING_CONFIG, saved: false };
-  const { config } = cleanConfig(data.value);
-  return { config: config ?? STARTING_CONFIG, saved: true };
-}
 
 function fail(e: unknown) {
   if (e instanceof ApiError) return e.response;
@@ -34,12 +25,12 @@ export async function GET(req: Request) {
     if (url.searchParams.get("all")) {
       const user = await requireUser(req);
       if (user.role !== "SUPER_ADMIN") throw new ApiError(403, "Only super admins can change the announcement bar.");
-      const { config, saved } = await load();
+      const { config, saved } = await loadBar();
       return NextResponse.json({ ...config, saved });
     }
     const place = url.searchParams.get("place") as BarPlace;
     if (!BAR_PLACES.some((p) => p.id === place)) return NextResponse.json({ error: "Say which place." }, { status: 400 });
-    const { config } = await load();
+    const { config } = await loadBar();
     return NextResponse.json(showing(config, place), { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch (e) {
     if (e instanceof ApiError) return e.response;
@@ -55,7 +46,7 @@ export async function PUT(req: Request) {
     const { config, error } = cleanConfig(await req.json().catch(() => null));
     if (!config) throw new ApiError(400, error || "Could not read the announcement bar.");
     const saved: BarConfig = { ...config, updatedAt: new Date().toISOString(), updatedBy: user.name || user.email };
-    const { error: saveError } = await supabaseAdmin().from("site_settings").upsert({ key: KEY, value: saved });
+    const { error: saveError } = await supabaseAdmin().from("site_settings").upsert({ key: BAR_KEY, value: saved });
     if (saveError) throw saveError;
     await writeAudit({
       actor: user,

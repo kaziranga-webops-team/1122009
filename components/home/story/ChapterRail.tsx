@@ -2,7 +2,9 @@
 
 import { useEffect, useState } from "react";
 
-/* ═══ Chapter rail — in-page navigation for the long homepage ═══════ */
+/* ═══ Chapter rail — in-page navigation for the long homepage ═══════
+   Only from 112rem: on anything narrower the page margin is slimmer than
+   the list, which would sit on the words. */
 
 export const CHAPTERS = [
   { id: "top", label: "Arrival" },
@@ -32,7 +34,7 @@ export function ChapterRail() {
   }, []);
 
   return (
-    <nav aria-label="Chapters on this page" className="kz-font fixed left-4 top-1/2 z-40 hidden -translate-y-1/2 2xl:block">
+    <nav aria-label="Chapters on this page" className="kz-font fixed left-4 top-1/2 z-40 hidden -translate-y-1/2 min-[112rem]:block">
       <ol className="flex flex-col gap-1.5 rounded-[2px] bg-[#1c130c]/85 px-2.5 py-3 backdrop-blur-sm">
         {CHAPTERS.map((c, i) => {
           const on = active === c.id;

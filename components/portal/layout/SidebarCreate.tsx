@@ -48,12 +48,12 @@ export const SidebarCreate: React.FC<{ actions: CreateAction[]; rail: boolean }>
         aria-label={rail ? 'Add new' : undefined}
         title={rail ? 'Add new' : undefined}
         className={cn(
-          'flex h-11 w-full items-center rounded-[8px] bg-brand text-[0.9375rem] font-semibold text-brand-contrast transition-colors hover:bg-brand/90',
+          'flex h-10 w-full items-center rounded-[8px] bg-brand text-[0.875rem] font-semibold text-brand-contrast transition-colors hover:bg-brand/90',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised',
           rail ? 'justify-center' : 'gap-2 px-3'
         )}
       >
-        <Plus className="h-5 w-5 shrink-0" strokeWidth={2.4} aria-hidden />
+        <Plus className="h-[18px] w-[18px] shrink-0" aria-hidden />
         {!rail && (
           <>
             <span className="flex-1 text-left">New</span>
@@ -72,8 +72,8 @@ export const SidebarCreate: React.FC<{ actions: CreateAction[]; rail: boolean }>
             exit={reduce ? { opacity: 0 } : { opacity: 0, y: -4 }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
             className={cn(
-              'kz-island absolute z-50 mt-2 w-56 rounded-[12px] p-1.5',
-              rail ? 'left-full top-0 ml-2 mt-0' : 'left-3'
+              'kz-island absolute z-50 mt-2 rounded-[12px] p-1.5',
+              rail ? 'left-full top-0 ml-2 mt-0 w-52' : 'inset-x-3'
             )}
           >
             {actions.map((a) => (
@@ -82,9 +82,9 @@ export const SidebarCreate: React.FC<{ actions: CreateAction[]; rail: boolean }>
                   role="menuitem"
                   href={a.href}
                   onClick={() => setOpen(false)}
-                  className="flex items-center gap-3 rounded-[6px] px-2 py-2 transition-colors hover:bg-surface-sunken focus-visible:bg-surface-sunken focus-visible:outline-none"
+                  className="flex items-center gap-2.5 rounded-[6px] p-1.5 transition-colors hover:bg-surface-sunken focus-visible:bg-surface-sunken focus-visible:outline-none"
                 >
-                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[6px] bg-brand/12 text-brand">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[6px] text-[#fffaf0]" style={{ background: a.color }}>
                     <a.icon className="h-[18px] w-[18px]" aria-hidden />
                   </span>
                   <span className="min-w-0 truncate text-[0.875rem] font-semibold text-ink">{a.label}</span>

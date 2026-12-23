@@ -225,34 +225,6 @@ export interface TeamInvitation {
   updatedAt: string;
 }
 
-export interface Submission {
-  id: string;
-  userId: string;
-  tenureId?: string;
-  mainEventId?: string;
-  eventId: string;
-  subEventId?: string | null;
-  content: string; // e.g. URL or text
-  status: 'PENDING' | 'APPROVED' | 'REJECTED';
-  createdAt: any;
-  updatedAt: any;
-  migratedAt?: any;
-}
-
-export interface Winner {
-  id: string;
-  userId: string;
-  tenureId?: string;
-  mainEventId?: string;
-  eventId: string;
-  subEventId?: string | null;
-  position: number;
-  category?: string;
-  submissionId?: string;
-  createdAt: any;
-  updatedAt: any;
-}
-
 export interface NotificationItem {
   id: string;
   userId: string; // Target user or 'GLOBAL'

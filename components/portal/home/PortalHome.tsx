@@ -1,14 +1,19 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import RailArrows from '@/components/kz/RailArrows';
 import { readPageCache, writePageCache } from '@/lib/portal/pageCache';
 import { CalendarX2 } from 'lucide-react';
 
 import { useAuth } from '@/context/AuthContext';
 import { cn } from '@/lib/core/utils';
+import { PosterRail } from '@/components/portal/events/member-events/PosterRail';
 import { PosterSkeleton, PosterTile } from '@/components/portal/events/member-events/PosterTile';
 import { ResultCard } from '@/components/portal/events/ResultCard';
 import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
+import { RegisteredCelebration } from '@/components/portal/events/RegisteredCelebration';
+import type { RegistrationResult } from '@/components/portal/events/registration-modal/RegistrationModal';
+import { Greeting } from '@/components/portal/home/Greeting';
 import { MemberCard } from '@/components/portal/home/MemberCard';
 import { YourRC } from '@/components/portal/home/YourRC';
 import { useTermStats } from '@/components/portal/home/useTermStats';
@@ -19,6 +24,7 @@ import { Announcements } from '@/components/portal/home/blocks/Announcements';
 import { BlockHeader } from '@/components/portal/home/blocks/BlockHeader';
 import { Meetups, parseSheetDate, type MeetupCardData } from '@/components/portal/home/blocks/Meetups';
 import { NextUp } from '@/components/portal/home/blocks/NextUp';
+import { LevelCard } from '@/components/portal/home/blocks/LevelCard';
 import { ClosingSoon, closingSoon } from '@/components/portal/home/blocks/ClosingSoon';
 import { EventItem, Registration } from '@/types/portal';
 import { isMockMode } from '@/lib/core/mode';
@@ -65,21 +71,20 @@ function sheetResultsToEvents(rows: EventRow[]): EventItem[] {
 }
 
 /** The poster cards of the Events page, four across; a sideways row on phones. */
-const POSTER_ROW =
-  '-mx-1 flex snap-x snap-mandatory gap-3 overflow-x-auto px-1 pb-1 no-scrollbar sm:grid sm:grid-cols-4 sm:gap-4 sm:overflow-visible';
-const POSTER_ITEM = 'w-[44%] min-w-0 shrink-0 snap-start sm:w-auto';
 
 export function PortalHome() {
   const { user } = useAuth();
   const { items: allAnnouncements } = useAnnouncements(20);
 
   const [events, setEvents] = useState<EventItem[]>([]);
+  const resultsRail = useRef<HTMLUListElement>(null);
   const [managed, setManaged] = useState<EventItem[]>([]);
   const [sheetResults, setSheetResults] = useState<EventItem[]>([]);
   const [meetupRows, setMeetupRows] = useState<MeetupRow[]>([]);
   const [myRegistrations, setMyRegistrations] = useState<Registration[]>([]);
   const [loading, setLoading] = useState(true);
   const [eventToRegister, setEventToRegister] = useState<EventItem | null>(null);
+  const [registered, setRegistered] = useState<{ event: EventItem; result: RegistrationResult } | null>(null);
 
   const role = user?.role;
   const organiser = canOrganiseEvents(role);
@@ -178,6 +183,13 @@ export function PortalHome() {
   // Members see what closes soon beside Next up; organisers see Needs you.
   const closing = useMemo(() => (organiser ? [] : closingSoon(openEvents, registeredIds)), [organiser, openEvents, registeredIds]);
   const closingIds = useMemo(() => new Set(closing.map((e) => e.id)), [closing]);
+  // Four to try next: not the ones already in Closing soon or already joined,
+  // unless the member has joined everything that is open.
+  const picks = useMemo(() => {
+    const rest = forYou.filter((e) => !closingIds.has(e.id));
+    const fresh = rest.filter((e) => !registeredIds.has(e.id));
+    return (fresh.length ? fresh : rest).slice(0, 4);
+  }, [forYou, closingIds, registeredIds]);
 
   const nextUp = useMemo(() => {
     const upcoming = events
@@ -226,10 +238,6 @@ export function PortalHome() {
   if (!user) return null;
 
   const firstName = user.name?.trim().split(/\s+/)[0] || 'there';
-  // Said like a person would; what needs you is right below, so the greeting stays one line.
-  const hour = new Date().getHours();
-  const greeting = hour < 5 ? 'Hello' : hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening';
-
   // The desk's title says whose events these are.
   const communityNames = (user.communitySlugs ?? []).map((s) => communityBySlug(s)?.name).filter(Boolean);
   const scopeLabel =
@@ -243,34 +251,31 @@ export function PortalHome() {
     // Most important first, one thing at a time: what needs you (organisers),
     // your next event, what is open, the house's news; who you are, your RC,
     // meetups and results come after, for when you have a moment.
-    <div className="space-y-10 pb-12">
-      <div>
-        <h1 className="font-display font-extrabold text-title-lg text-ink">
-          {greeting}, {firstName}
-        </h1>
-        {/* Today, on the house's own calendar, like a diary page. */}
-        <p className="mt-1 text-body text-ink-muted">
-          {new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', day: 'numeric', month: 'long' }).format(new Date())}
-        </p>
+    <div className="space-y-8 pb-12 sm:space-y-10">
+      <div className="space-y-5">
+        <Greeting name={firstName} />
+
+        {/* The top row, two cards side by side on a laptop (phones stack them):
+            organisers get Needs you and Next up; members get Next up and what
+            closes soon, so the row is never one card with empty space beside
+            it. Alone, a card keeps a readable width. */}
+        {organiser
+          ? (
+            <div className={cn('grid gap-5', nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'max-w-3xl')}>
+              <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />
+              {nextUp && <NextUp next={nextUp} me={user} region={user.region} />}
+            </div>
+          )
+          : (nextUp || closing.length > 0) && (
+            <div className={cn('grid gap-5', nextUp && closing.length ? 'lg:grid-cols-2' : 'max-w-3xl')}>
+              {nextUp && <NextUp next={nextUp} me={user} region={user.region} />}
+              {closing.length > 0 && <ClosingSoon events={closing} onRegister={setEventToRegister} />}
+            </div>
+          )}
       </div>
 
-      {/* The top row, two cards side by side on a laptop (phones stack them):
-          organisers get Needs you and Next up; members get Next up and what
-          closes soon, so the row is never one card with empty space beside
-          it. Alone, a card keeps a readable width. */}
-      {organiser
-        ? (
-          <div className={cn('grid gap-5', nextUp ? 'lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]' : 'max-w-3xl')}>
-            <OrganiserDesk events={managed} title={scopeLabel} loading={loading} />
-            {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
-          </div>
-        )
-        : (nextUp || closing.length > 0) && (
-          <div className={cn('grid gap-5', nextUp && closing.length ? 'lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]' : 'max-w-3xl')}>
-            {nextUp && <NextUp next={nextUp} openCount={openEvents.length} loading={false} />}
-            {closing.length > 0 && <ClosingSoon events={closing} onRegister={setEventToRegister} />}
-          </div>
-        )}
+      {/* Asked once a term. Below the events, so it never pushes them down. */}
+      <LevelCard />
 
       {/* ─── Open for registration ─── */}
       <section aria-label="Events open now">
@@ -280,26 +285,22 @@ export function PortalHome() {
           linkLabel={openEvents.length > 3 ? `All ${openEvents.length}` : 'All events'}
         />
         {loading ? (
-          <div className={POSTER_ROW}>
+          <PosterRail label="Loading events">
             {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className={POSTER_ITEM}>
-                <PosterSkeleton />
-              </div>
+              <PosterSkeleton key={i} />
             ))}
-          </div>
+          </PosterRail>
         ) : openEvents.length === 0 ? (
           <div className="flex items-center gap-3 rounded-[16px] border border-dashed border-hairline-strong p-5 text-[0.875rem] text-ink-muted">
             <CalendarX2 className="w-5 h-5 shrink-0" aria-hidden />
             No events are open for registration right now.
           </div>
         ) : (
-          <ul className={POSTER_ROW}>
-            {forYou.filter((evt) => !closingIds.has(evt.id)).slice(0, 4).map((evt) => (
-              <li key={evt.id} className={POSTER_ITEM}>
-                <PosterTile event={evt} isRegistered={registeredIds.has(evt.id)} />
-              </li>
+          <PosterRail label="Open events">
+            {picks.map((evt) => (
+              <PosterTile key={evt.id} event={evt} isRegistered={registeredIds.has(evt.id)} />
             ))}
-          </ul>
+          </PosterRail>
         )}
       </section>
 
@@ -329,13 +330,14 @@ export function PortalHome() {
       {results.length > 0 && (
         <section aria-label="Latest results">
           <BlockHeader title="Latest results" href="/events" />
-          <ul className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
+          <ul ref={resultsRail} className="flex lg:grid lg:grid-cols-3 gap-5 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
             {results.map((evt) => (
               <li key={evt.id} className="snap-start shrink-0 w-[85%] sm:w-[48%] lg:w-auto">
                 <ResultCard event={evt} />
               </li>
             ))}
           </ul>
+          <RailArrows rail={resultsRail} tone="portal" className="mt-3" />
         </section>
       )}
 
@@ -343,8 +345,12 @@ export function PortalHome() {
         event={eventToRegister}
         isOpen={!!eventToRegister}
         onClose={() => setEventToRegister(null)}
-        onSuccess={fetchPortalData}
+        onSuccess={(result) => {
+          if (result && eventToRegister) setRegistered({ event: eventToRegister, result });
+          void fetchPortalData();
+        }}
       />
+      {registered && <RegisteredCelebration {...registered} user={user} onDone={() => setRegistered(null)} />}
     </div>
   );
 }

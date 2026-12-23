@@ -21,13 +21,6 @@ export interface EventStatusView {
 const IST = 'Asia/Kolkata';
 const stampDate = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', timeZone: IST }).toUpperCase() : '';
-
-export const TONE_TEXT: Record<StatusTone, string> = {
-  go: 'text-signal-live',
-  hurry: 'text-signal-warn',
-  no: 'text-signal-danger',
-  quiet: 'text-ink-muted',
-};
 export const TONE_PILL: Record<StatusTone, string> = {
   go: 'bg-signal-live/10 text-signal-live ring-signal-live/25',
   hurry: 'bg-signal-warn/10 text-signal-warn ring-signal-warn/30',

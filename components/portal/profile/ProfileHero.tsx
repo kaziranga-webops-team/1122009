@@ -2,7 +2,7 @@
 
 import type { UserProfile } from '@/types/portal';
 import { LazyAccountCard } from '@/components/portal/fx/lazy';
-import { getRegionArt } from '@/components/portal/patterns';
+import { getRegionArt } from '@/components/portal/patterns/region-art/regionArt';
 import { rollNumberOf } from '@/components/portal/home/MemberCard';
 import { ROLE_LABELS } from '@/lib/portal/permissions';
 import type { Region } from '@/lib/portal/regions';

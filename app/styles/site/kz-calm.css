@@ -113,6 +113,9 @@
   .kz-social[data-brand="linkedin"] {
     --brand: #0a66c2;
   }
+  .kz-social[data-brand="discord"] {
+    --brand: #5865f2;
+  }
   .kz-social[data-brand="linktree"] {
     --brand: #43e55e;
     --brand-ink: #0b1a10;
@@ -179,6 +182,46 @@
     background: #fffaf0;
     padding: 6px;
     box-shadow: 0 14px 28px -14px rgba(28, 19, 12, 0.55);
+  }
+
+  /* Rays from the middle, like the sun on an old matchbox label. Set over the section's own colour. */
+  .kz-rays {
+    background: repeating-conic-gradient(from -5deg at 50% 42%, rgba(255, 255, 255, 0.1) 0 10deg, transparent 10deg 20deg);
+  }
+
+  /* The council's opening (components/council/council-page/film). */
+  .kz-film-title {
+    font-size: clamp(2.8rem, 15.6vw, 7rem);
+    line-height: 0.98;
+    --offset: #1c130c;
+  }
+  /* The words and posters behind the opening. If scripts never run, both give
+     way by themselves and the page is simply there. */
+  .kz-film-wait {
+    opacity: 0;
+    animation: kz-film-show 0.4s 14s forwards;
+  }
+  .kz-film:not([data-live]) {
+    animation: kz-film-hide 0.4s 14s forwards;
+  }
+  /* The leaders' cards come up just as their posters reach them. */
+  .kz-film-late {
+    animation: kz-film-show 0.5s 0.95s both;
+  }
+  .kz-cover[data-reel="landing"] [data-film] {
+    visibility: hidden;
+  }
+
+  /* Coming up the page, cards lean back and settle flat, driven by the scroll
+     itself (no script). Browsers without it show them flat. */
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .kz-settle > li {
+        animation: kz-settle linear both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 85%;
+      }
+    }
   }
 
   /* Signboard: a painted arrow plank, like the street signs of a hill town. */
@@ -333,5 +376,42 @@
     .kz-burst-in {
       animation: none;
     }
+  }
+}
+
+@media (min-width: 1024px) {
+  .kz-film-title {
+    /* As wide as the page's column, never wider. */
+    font-size: min(9vw, 19svh, 8.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-film {
+    display: none;
+  }
+  .kz-film-wait {
+    opacity: 1;
+    animation: none;
+  }
+}
+
+@keyframes kz-film-show {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes kz-film-hide {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+@keyframes kz-settle {
+  from {
+    transform: perspective(1000px) translateY(5rem) rotateX(-16deg) scale(0.94);
   }
 }

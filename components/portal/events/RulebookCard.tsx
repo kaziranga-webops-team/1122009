@@ -25,7 +25,7 @@ export function RulebookCard({
   return (
     <div className={cn('rounded-[14px] border border-[#1c130c]/10 bg-[#f6c453] text-[#1c130c]', compact ? 'p-3' : 'p-4 sm:p-5', className)}>
       <div className="flex flex-wrap items-center gap-3">
-        <span className={cn('grid shrink-0 place-items-center rounded-full bg-[#1c130c] text-[#f6c453]', compact ? 'h-9 w-9' : 'h-11 w-11')} aria-hidden>
+        <span className={cn('grid shrink-0 place-items-center rounded-[8px] bg-[#1c130c] text-[#f6c453]', compact ? 'h-9 w-9' : 'h-11 w-11')} aria-hidden>
           <FileText className={compact ? 'h-4 w-4' : 'h-5 w-5'} />
         </span>
         <div className={cn('min-w-0 flex-1', compact ? 'basis-0' : 'basis-[11rem]')}>

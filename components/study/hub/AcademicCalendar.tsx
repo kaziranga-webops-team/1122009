@@ -135,7 +135,17 @@ export default function AcademicCalendar({
 
         {/* The month */}
         {!dates ? (
-          <div className="mt-4 h-60 animate-pulse rounded-2xl bg-[#ebd9b2]" />
+          // The month's exact shape, still blank, so nothing below it moves when the dates arrive.
+          <div aria-hidden="true" className="mt-4 grid animate-pulse grid-cols-7 gap-1 text-center sm:gap-1.5">
+            {WEEKDAYS.map((w, i) => (
+              <span key={i} className="invisible pb-1 text-[0.7rem] font-bold">
+                {w}
+              </span>
+            ))}
+            {cells.map((n, i) => (
+              <span key={i} className={`aspect-square w-full max-w-[2.75rem] justify-self-center rounded-xl lg:max-w-[3.4rem] ${n < 1 || n > daysInMonth ? "" : "bg-[#ebd9b2]/50"}`} />
+            ))}
+          </div>
         ) : (
           <div className="mt-4 grid grid-cols-7 gap-1 text-center sm:gap-1.5">
             {WEEKDAYS.map((w, i) => (

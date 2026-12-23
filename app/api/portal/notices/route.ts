@@ -9,6 +9,7 @@
 // Notices that could be sent twice (a retried request, two tabs) use fixed
 // ids, so the second write is ignored.
 // ─────────────────────────────────────────────────────────────────────────────
+import { everyRow } from '@/lib/core/everyRow';
 import { NextResponse } from 'next/server';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { supabaseAdmin } from '@/lib/supabase/admin';
@@ -43,12 +44,14 @@ async function loadEvent(db: SupabaseClient, p: EventPath | undefined) {
 type Reg = { id: string; user_id: string; status: string; team_id: string | null; team_role: string | null; team_name: string | null; name_snapshot: string; event_title: string | null };
 
 async function registrationsFor(db: SupabaseClient, eventId: string, filter: { status?: string; teamId?: string } = {}): Promise<Reg[]> {
-  let q = db.from('registrations').select('id, user_id, status, team_id, team_role, team_name, name_snapshot, event_title').eq('counted_event_id', eventId);
-  if (filter.status) q = q.eq('status', filter.status);
-  if (filter.teamId) q = q.eq('team_id', filter.teamId);
-  const { data, error } = await q;
+  const { data, error } = await everyRow<Reg>((from, to) => {
+    let q = db.from('registrations').select('id, user_id, status, team_id, team_role, team_name, name_snapshot, event_title').eq('counted_event_id', eventId);
+    if (filter.status) q = q.eq('status', filter.status);
+    if (filter.teamId) q = q.eq('team_id', filter.teamId);
+    return q.order('id').range(from, to);
+  });
   if (error) throw error;
-  return (data ?? []) as Reg[];
+  return data ?? [];
 }
 
 /** Admins and RCs organise every event; a head only their communities'. */

@@ -68,39 +68,6 @@ export function Postmark({
   );
 }
 
-/** A postage stamp: perforated frame, country line and a face value. */
-export function Stamp({
-  children,
-  value,
-  country = "INDIA",
-  bg = "#f5e9cf",
-  className = "",
-  style,
-}: {
-  children: ReactNode;
-  value?: string;
-  country?: string;
-  bg?: string;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <div className={`kz-stamp ${className}`} style={{ ["--stamp-bg" as string]: bg, ...style }}>
-      <div className="relative overflow-hidden">
-        {children}
-        <span className="pointer-events-none absolute left-2 top-1.5 font-[family-name:var(--kz-f-sign)] text-[0.7rem] tracking-[0.12em] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
-          {country}
-        </span>
-        {value && (
-          <span className="pointer-events-none absolute bottom-1.5 right-2 font-[family-name:var(--kz-f-sign)] text-[1.1rem] text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.6)]">
-            {value}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-}
-
 /** A chapter title in Yatra One, printed slightly off-register in a second colour. */
 export function ChapterTitle({
   children,

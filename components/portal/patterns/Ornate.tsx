@@ -1,11 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/core/utils';
 import { toneColor, type Tone } from './palette';
-import { GamosaBorder, MekhelaBand, TruckArtBorder } from './Bands';
-import { JaaliLattice, PaisleyTile, LotusTile, BlockPrintTile, KolamTile } from './Tiles';
-import { RangoliMedallion } from './FloorArt';
-import { TruckArtPanel, type TruckArtTone } from './TruckArt';
-import { SpotMotif, type SpotMotifName } from './SpotMotifs';
 
 /* ─── Divider centre pieces (24×24, currentColor) ─── */
 
@@ -92,96 +87,5 @@ export function OrnateDivider({
       <span className="h-1.5 w-1.5 shrink-0 rotate-45 bg-current" />
       <Taper flip />
     </div>
-  );
-}
-
-const BANDS = {
-  gamosa: () => <GamosaBorder size="sm" />,
-  mekhela: () => <MekhelaBand size="sm" />,
-  truckart: () => <TruckArtBorder size="sm" />,
-  none: () => null,
-};
-
-const PATTERNS = { jaali: JaaliLattice, paisley: PaisleyTile, lotus: LotusTile, blockprint: BlockPrintTile, kolam: KolamTile };
-
-/**
- * THE page header: the one strong ornament moment on a portal screen.
- * A paper panel with a woven band across the top, a pattern screen on the
- * right melting toward the title, a faint rangoli behind a spot motif, a
- * truck-art eyebrow, the title in Yatra One (printed a hair off-register),
- * a subtitle and an actions slot.
- *
- * Text always sits on the solid side of the panel.
- */
-export function OrnateHeader({
-  title,
-  subtitle,
-  eyebrow,
-  eyebrowTone = 'night',
-  actions,
-  motif = 'rhino',
-  band = 'mekhela',
-  pattern = 'jaali',
-  medallion = true,
-  size = 'md',
-  as: Tag = 'h1',
-  className,
-  children,
-}: {
-  title: ReactNode;
-  subtitle?: ReactNode;
-  /** A short kicker on a truck-art plate ("Admin · Events"). */
-  eyebrow?: ReactNode;
-  eyebrowTone?: TruckArtTone;
-  /** Buttons/links; one primary at most. */
-  actions?: ReactNode;
-  /** A spot motif name, your own node, or false for none. */
-  motif?: SpotMotifName | ReactNode | false;
-  band?: keyof typeof BANDS;
-  pattern?: keyof typeof PATTERNS | 'none';
-  /** A faint line rangoli behind the motif. */
-  medallion?: boolean;
-  size?: 'md' | 'lg';
-  as?: 'h1' | 'h2';
-  className?: string;
-  /** Extra content under the header text (tabs, a search box …). */
-  children?: ReactNode;
-}) {
-  const Band = BANDS[band];
-  const Pattern = pattern === 'none' ? null : PATTERNS[pattern];
-  const motifNode =
-    motif === false || motif == null ? null : typeof motif === 'string' ? (
-      <SpotMotif name={motif as SpotMotifName} size="100%" />
-    ) : (
-      motif
-    );
-
-  return (
-    <header className={cn('relative isolate overflow-hidden rounded-[0.9rem] border border-hairline-strong bg-surface-raised', className)}>
-      <Band />
-      <div className="relative px-5 py-5 sm:px-7 sm:py-6">
-        {Pattern && <Pattern fade="left" className="-z-10" />}
-        {medallion && (
-          <RangoliMedallion
-            size={240}
-            className="pointer-events-none absolute -right-14 -top-16 -z-10 opacity-[0.16] sm:-right-10 sm:-top-14"
-          />
-        )}
-        <div className="flex items-start gap-4">
-          <div className="min-w-0 flex-1 space-y-2.5">
-            {eyebrow && (
-              <TruckArtPanel size="sm" tone={eyebrowTone}>
-                {eyebrow}
-              </TruckArtPanel>
-            )}
-            <Tag className={cn('ed-offset text-ink', size === 'lg' ? 'text-display-lg' : 'text-display-sm')}>{title}</Tag>
-            {subtitle && <p className="max-w-prose text-body text-ink-muted">{subtitle}</p>}
-          </div>
-          {motifNode && <div className="relative grid h-16 w-16 shrink-0 place-items-center sm:h-24 sm:w-24">{motifNode}</div>}
-        </div>
-        {actions && <div className="mt-4 flex flex-wrap items-center gap-2">{actions}</div>}
-        {children && <div className="mt-4">{children}</div>}
-      </div>
-    </header>
   );
 }

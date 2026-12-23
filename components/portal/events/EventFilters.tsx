@@ -58,7 +58,7 @@ export const EventFilters: React.FC<{
         aria-pressed={value.notJoined}
         onClick={() => set({ notJoined: !value.notJoined })}
         className={cn(
-          'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[0.875rem] font-semibold transition-colors',
+          'inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-4 text-[0.875rem] font-semibold transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
           value.notJoined ? 'border-brand/50 bg-brand/10 text-brand' : 'border-hairline bg-surface-raised text-ink hover:border-hairline-strong'
         )}
@@ -76,7 +76,7 @@ export const EventFilters: React.FC<{
           <button
             type="button"
             onClick={() => set({ when: 'all', notJoined: false })}
-            className="ml-1 inline-flex h-9 items-center gap-1 rounded-full px-3 font-semibold text-ink hover:bg-surface-sunken"
+            className="ml-1 inline-flex h-9 items-center gap-1 rounded-[8px] px-3 font-semibold text-ink hover:bg-surface-sunken"
           >
             <X className="h-3.5 w-3.5" aria-hidden /> Clear
           </button>

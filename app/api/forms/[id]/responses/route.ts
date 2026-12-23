@@ -6,11 +6,12 @@
 // per member is enforced by the response's id being the member's uid, and
 // the count and limit are kept in a transaction, so a double tap or two
 // tabs can never sneak a second response or pass the limit.
+import { everyRow } from '@/lib/core/everyRow';
 import { NextResponse } from 'next/server';
 import { ApiError } from '@/lib/portal/apiAuth';
 import { availability, isLayout, normalise, problemsIn, visibleFields } from '@/lib/forms/logic';
 import { db, managedForm, optionalUser, readForm, responseFromRow } from '@/lib/forms/server';
-import type { Answers, FormDoc, FormResponse } from '@/lib/forms/types';
+import type { Answers, FormResponse } from '@/lib/forms/types';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -97,7 +98,9 @@ export async function GET(req: Request, { params }: Ctx) {
   try {
     const { id } = await params;
     await managedForm(req, id);
-    const { data, error } = await db().from('form_responses').select('*').eq('form_id', id).order('created_at', { ascending: false }).limit(2000);
+    const { data, error } = await everyRow<Parameters<typeof responseFromRow>[0]>((from, to) =>
+      db().from('form_responses').select('*').eq('form_id', id).order('created_at', { ascending: false }).order('id').range(from, to)
+    );
     if (error) throw error;
     const responses: FormResponse[] = (data ?? []).map(responseFromRow);
     return NextResponse.json({ responses });

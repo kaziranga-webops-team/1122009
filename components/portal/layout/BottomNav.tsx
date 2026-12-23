@@ -64,7 +64,7 @@ const NO_CREATE = [/^\/dashboard\/events\/[^/]+\/subevents\//, /^\/admin\/events
 /**
  * Phones: a pale floating tab bar above the bottom edge (the iOS 26 and
  * Material 3 Expressive shape) with the places to go, and for anyone who can
- * add things a + button above its right end that opens what their role may
+ * add things a small + above its right end that opens what their role may
  * add (CreateMenu). Five tabs at most (Hick), in the thumb zone (Fitts); your
  * account is the avatar at the top right. Main carries matching bottom
  * padding (AppShell), so neither ever covers the end of a page.
@@ -90,7 +90,7 @@ export const BottomNav: React.FC = () => {
   // same way as the laptop's sidebar and the starting place is where the eye
   // starts.
   const tabs = kept;
-  const board: TileGroup[] = moved.length ? [{ label: 'You', items: moved }, ...groups] : groups;
+  const board: TileGroup[] = moved.length ? [...groups, { label: 'You', items: moved }] : groups;
   const manageActive =
     groups.some((g) => g.items.some((i) => isNavItemActive(i, pathname))) || moved.some((i) => isNavItemActive(i, pathname));
 

@@ -41,6 +41,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
             the wheel, so the sidebar and other inner lists would not scroll:
             anything under .ed-app scrolls natively, and nested scrollers
             elsewhere (modals, panels) keep their own scroll. */}
+        {/* The public website only: the portal stays quiet. */}
         <SmoothScroll enabled={!isPortalRoute && !inPortalShell}>
           <NavProgress />
           {/* Every page brings its own header (KzHeader on the public site, the

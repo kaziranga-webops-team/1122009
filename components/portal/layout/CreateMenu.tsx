@@ -9,10 +9,13 @@ import { cn } from '@/lib/core/utils';
 import type { CreateAction } from './createActions';
 
 /**
- * The round + above the right end of the phone's tab bar (Material 3
- * Expressive's FAB menu, which replaced the old speed dial). It opens a short
- * stack of what this person may add, nothing they may not; the + turns into
- * a close mark, and tapping outside, Escape or choosing closes it.
+ * The + above the right end of the phone's tab bar. It opens a short
+ * column of small lines, one for each thing this person may add and nothing
+ * they may not: the name right beside its own coloured icon, the icons in one
+ * line above the +. The + turns into a close mark; tapping outside, Escape or
+ * choosing closes it.
+ *
+ * Radii: line 12px, icon 5px in, so 7px; the + 12px like the bar it sits on.
  */
 export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) => {
   const [open, setOpen] = useState(false);
@@ -54,14 +57,13 @@ export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) =
         )}
       </AnimatePresence>
 
-      <div className="pointer-events-none absolute bottom-full right-0 z-10 mb-3 flex flex-col items-end gap-2">
+      <div className="pointer-events-none absolute bottom-full right-0 z-10 mb-2.5 flex flex-col items-end gap-2.5">
         <AnimatePresence>
           {open && (
             <motion.ul
               id="create-menu"
               aria-label="Add new"
-              // One even column: every item the same width, the name and its icon.
-              className="pointer-events-auto flex w-[12.5rem] flex-col gap-2"
+              className="flex flex-col items-end gap-1.5"
               initial="closed"
               animate="open"
               exit="closed"
@@ -70,22 +72,19 @@ export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) =
               {actions.map((a) => (
                 <motion.li
                   key={a.id}
-                  variants={
-                    reduce
-                      ? { open: { opacity: 1 }, closed: { opacity: 0 } }
-                      : { open: { opacity: 1, y: 0, scale: 1 }, closed: { opacity: 0, y: 8, scale: 0.96 } }
-                  }
+                  className="pointer-events-auto"
+                  variants={reduce ? { open: { opacity: 1 }, closed: { opacity: 0 } } : { open: { opacity: 1, y: 0, scale: 1 }, closed: { opacity: 0, y: 8, scale: 0.96 } }}
                   transition={{ duration: 0.16, ease: 'easeOut' }}
                   style={{ transformOrigin: 'right center' }}
                 >
                   <Link
                     href={a.href}
                     onClick={() => setOpen(false)}
-                    className="kz-island flex min-h-12 w-full items-center justify-between gap-3 rounded-[12px] py-1.5 pl-4 pr-1.5 text-left"
+                    className="kz-island flex h-11 items-center gap-2.5 rounded-[12px] pl-3.5 pr-[5px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
                   >
-                    <span className="truncate text-[0.9375rem] font-semibold text-ink">{a.label}</span>
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[6px] bg-brand/12 text-brand">
-                      <a.icon className="h-5 w-5" aria-hidden />
+                    <span className="whitespace-nowrap text-[0.875rem] font-semibold text-ink">{a.label}</span>
+                    <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[7px] text-[#fffaf0]" style={{ background: a.color }}>
+                      <a.icon className="h-4 w-4" aria-hidden />
                     </span>
                   </Link>
                 </motion.li>
@@ -102,12 +101,12 @@ export const CreateMenu: React.FC<{ actions: CreateAction[] }> = ({ actions }) =
           aria-controls="create-menu"
           aria-label={open ? 'Close add menu' : 'Add new'}
           className={cn(
-            'kz-island-action pointer-events-auto grid h-14 w-14 place-items-center rounded-[16px]',
+            'kz-island-action pointer-events-auto grid h-11 w-11 place-items-center rounded-[12px]',
             'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2 focus-visible:ring-offset-surface',
             open ? 'bg-ink text-surface' : 'bg-brand text-brand-contrast'
           )}
         >
-          <Plus className={cn('h-7 w-7 stroke-[2.4] transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-45')} aria-hidden />
+          <Plus className={cn('h-5 w-5 stroke-[2.2] transition-transform duration-200 motion-reduce:transition-none', open && 'rotate-45')} aria-hidden />
         </button>
       </div>
     </>

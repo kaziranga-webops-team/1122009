@@ -6,6 +6,7 @@ import { useAuth } from '@/context/AuthContext';
 import { EventItem, Registration, MainEvent } from '@/types/portal';
 import { isMockMode } from '@/lib/core/mode';
 import { organiserCommunities, organiserEvents, organiserRegistrations } from '@/lib/portal/organiser';
+import { listRegistrations } from '@/lib/portal/db/registrations';
 import { listMainEvents } from '@/lib/portal/db/events';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
 import { canOrganiseEvents } from '@/lib/portal/permissions';
@@ -60,12 +61,14 @@ export function Registrations() {
         setLoading(false);
       } else {
         try {
-          const [regs, evs, mainEvList] = await Promise.all([
+          const [latest, one, evs, mainEvList] = await Promise.all([
             organiserRegistrations(user),
+            // The latest across events, plus the whole register of the one asked for.
+            eventParam ? listRegistrations({ eventId: eventParam, communitySlugs: organiserCommunities(user) }) : [],
             organiserEvents(user),
             listMainEvents(DEFAULT_TENURE_ID),
           ]);
-          const regList: Registration[] = regs ?? [];
+          const regList: Registration[] = Array.from(new Map([...(latest ?? []), ...one].map((r) => [r.id, r])).values());
           const evList: EventItem[] = evs ?? [];
 
           regList.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
@@ -81,7 +84,7 @@ export function Registrations() {
     };
 
     fetchData();
-  }, [user, router]);
+  }, [user, router, eventParam]);
 
   if (!user || !canOrganiseEvents(user.role)) return null;
 

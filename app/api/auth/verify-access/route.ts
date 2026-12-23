@@ -58,9 +58,7 @@ export async function POST(req: NextRequest) {
       {
         approved: false,
         reason: 'NON_IITM',
-        message: email
-          ? `${email} is not an IIT Madras study account. Use your IITM email (@ds, @es, @mg, @ae… .study.iitm.ac.in).`
-          : 'Use your IIT Madras study email (@ds, @es, @mg, @ae… .study.iitm.ac.in).',
+        message: email ? `You chose ${email}.` : 'That account has no email address.',
       },
       { status: 403 }
     );
@@ -70,6 +68,15 @@ export async function POST(req: NextRequest) {
   const result = await lookupAllocation(email);
 
   if (result.status === 'UNCONFIGURED' || result.status === 'ERROR') {
+    // The house list is not answering. Someone it approved before, and has not
+    // removed since, still gets in; the list is asked again next time.
+    if (result.status === 'ERROR') {
+      const [{ data: allowed }, { data: known }] = await Promise.all([
+        db.from('allowed_members').select('email').eq('email', email).maybeSingle(),
+        db.from('profiles').select('*').eq('id', uid).maybeSingle(),
+      ]);
+      if (allowed && known && !known.is_access_revoked) return NextResponse.json({ approved: true, profile: fromRow<UserProfile>(PROFILE, known) });
+    }
     return NextResponse.json({ approved: false, reason: result.status, message: result.message }, { status: 503 });
   }
 
@@ -137,7 +144,7 @@ export async function POST(req: NextRequest) {
         {
           approved: false,
           reason: 'ACCOUNT_MISMATCH',
-          message: 'Your house profile is linked to a different sign-in. Write to kaziranga.webops@gmail.com and we will fix it.',
+          message: 'Your house profile is linked to a different sign-in.',
         },
         { status: 409 }
       );

@@ -1,10 +1,11 @@
 import Link from "next/link";
+import { HOUSE_EMAIL } from "@/lib/core/contact";
 import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 
 /** The house's contact for anything about these pages. */
-export const LEGAL_CONTACT = "kaziranga.webops@gmail.com";
+export const LEGAL_CONTACT = HOUSE_EMAIL;
 
 /** The shared sheet for the privacy policy and the terms of use. */
 export function LegalPage({

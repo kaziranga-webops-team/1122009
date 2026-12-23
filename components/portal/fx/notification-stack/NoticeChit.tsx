@@ -93,7 +93,7 @@ export function NoticeChit({
           }}
           tabIndex={tabbable ? 0 : -1}
           aria-label={closeLabel}
-          className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-full text-ink-faint transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-[rgb(var(--brand))]"
+          className="absolute right-1 top-1 grid h-9 w-9 place-items-center rounded-[8px] text-ink-faint transition-colors hover:bg-surface-sunken hover:text-ink focus-visible:outline-2 focus-visible:outline-[rgb(var(--brand))]"
         >
           <XIcon className="h-4 w-4" aria-hidden />
         </button>

@@ -13,7 +13,7 @@ import { byDate, citiesOf, matches, meetupKey, rcsFor, regionName, regionOf, tid
 /*
  * Every meetup, filed by region (moved here from the gallery's Meetups tab).
  *
- * One strong moment, then calm: a railway route strip with four stops (the
+ * Calm on purpose: four plain figures (the
  * house's meetup numbers), and below it a plain grid of regions. Each region
  * has one colour, taken from its own illustration (components/meetups/
  * regionColors.ts): the illustration heads the panel with the name plate in
@@ -128,10 +128,10 @@ export default function RegionShelf({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Find a city, venue or host"
-                className="h-12 w-full rounded-full border border-[#1c130c]/30 bg-[#fffaf0] pl-11 pr-11 text-[1rem] outline-none transition-colors placeholder:text-[#5e4a35]/75 focus:border-[#1c130c] [&::-webkit-search-cancel-button]:hidden"
+                className="h-12 w-full rounded-[10px] border border-[#1c130c]/30 bg-[#fffaf0] pl-11 pr-11 text-[1rem] outline-none transition-colors placeholder:text-[#5e4a35]/75 focus:border-[#1c130c] [&::-webkit-search-cancel-button]:hidden"
               />
               {query && (
-                <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="kz-focus absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-[#5e4a35] hover:bg-[#1c130c]/5">
+                <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="kz-focus absolute right-2 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[8px] text-[#5e4a35] hover:bg-[#1c130c]/5">
                   <X size={15} />
                 </button>
               )}

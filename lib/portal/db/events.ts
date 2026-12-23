@@ -36,6 +36,15 @@ export async function getEvent(id: string): Promise<EventItem | null> {
   return data ? fromRow<EventItem>(EVENT, data) : null;
 }
 
+/** Just these events (those this person may see), for lists that already know which they need. */
+export async function getEventsByIds(ids: string[]): Promise<EventItem[]> {
+  const wanted = Array.from(new Set(ids));
+  if (!wanted.length) return [];
+  const { data, error } = await supabase().from("house_events").select("*").in("id", wanted);
+  if (error) fail("Could not load events", error);
+  return (data ?? []).map((r) => fromRow<EventItem>(EVENT, r));
+}
+
 /** An event in an umbrella event by its id or its slug. */
 export async function findEvent(mainEventId: string, idOrSlug: string): Promise<EventItem | null> {
   const byId = await getEvent(idOrSlug);

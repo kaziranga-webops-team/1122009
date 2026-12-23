@@ -57,8 +57,10 @@ export function useScrollLock(active: boolean) {
   const lenis = useLenis();
   useEffect(() => {
     if (!active) return;
-    lenis?.stop();
+    // Lock first: stopping smooth scrolling hides the scrollbar too, and its
+    // width must be measured while it is still there.
     const unlock = lockScroll();
+    lenis?.stop();
     return () => {
       unlock();
       lenis?.start();

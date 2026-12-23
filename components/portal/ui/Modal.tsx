@@ -94,7 +94,7 @@ export const Modal: React.FC<ModalProps> = ({
   return createPortal(
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 overflow-y-auto" data-lenis-prevent>
+        <div className="ed-layer fixed inset-0 z-50 overflow-y-auto" data-lenis-prevent>
           {/* No backdrop blur: blurring the whole page behind a sheet is the
               most expensive paint on a phone. A warm ink wash instead. */}
           <motion.div
@@ -146,7 +146,7 @@ export const Modal: React.FC<ModalProps> = ({
                 <button
                   onClick={onClose}
                   aria-label="Close dialog"
-                  className="group shrink-0 grid place-items-center h-10 w-10 -mr-2 -mt-1 rounded-full text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
+                  className="group shrink-0 grid place-items-center h-10 w-10 -mr-2 -mt-1 rounded-[10px] text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
                 >
                   <X className="w-5 h-5 transition-transform duration-200 group-hover:rotate-90" />
                 </button>

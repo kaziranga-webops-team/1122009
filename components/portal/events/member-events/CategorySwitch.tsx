@@ -13,7 +13,7 @@ const CHOICES: Choice[] = ['All', ...CATEGORIES.filter((c) => c !== 'Other')];
 
 /**
  * The events page's category, as one switch beside the title in the main
- * website's signwriter capitals: a pale jute track with an ink pill that
+ * website's signwriter capitals: a pale jute track with an ink block that
  * slides to the chosen category. Arrow keys
  * move along it; on a phone it scrolls sideways if it has to.
  */
@@ -33,7 +33,7 @@ export function CategorySwitch({ value, onChange }: { value: Choice; onChange: (
       <div
         role="radiogroup"
         aria-label="Category"
-        className="inline-flex items-center gap-0.5 rounded-full bg-surface-sunken p-1"
+        className="inline-flex items-center gap-0.5 rounded-[12px] bg-surface-sunken p-1"
         onKeyDown={(e) => {
           const at = CHOICES.indexOf(value);
           if (e.key === 'ArrowRight' || e.key === 'ArrowDown') (e.preventDefault(), move(at + 1));
@@ -56,7 +56,7 @@ export function CategorySwitch({ value, onChange }: { value: Choice; onChange: (
               tabIndex={on ? 0 : -1}
               onClick={() => onChange(c)}
               className={cn(
-                'kz-sign relative h-8 shrink-0 whitespace-nowrap rounded-full px-2 pt-[0.12em] text-[0.66rem] uppercase tracking-[0.06em] transition-colors sm:h-9 sm:px-4 sm:text-[0.76rem]',
+                'kz-sign relative h-8 shrink-0 whitespace-nowrap rounded-[8px] px-2 pt-[0.12em] text-[0.66rem] uppercase tracking-[0.06em] transition-colors sm:h-9 sm:px-4 sm:text-[0.76rem]',
                 'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
                 on ? 'text-ink-invert' : 'text-ink-muted hover:text-ink'
               )}
@@ -65,7 +65,7 @@ export function CategorySwitch({ value, onChange }: { value: Choice; onChange: (
                 <motion.span
                   layoutId="events-category-pill"
                   transition={reduce ? { duration: 0 } : { type: 'spring', stiffness: 520, damping: 40 }}
-                  className="absolute inset-0 rounded-full bg-ink"
+                  className="absolute inset-0 rounded-[8px] bg-ink"
                   aria-hidden
                 />
               )}

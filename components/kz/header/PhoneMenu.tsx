@@ -75,17 +75,29 @@ export default function PhoneMenu({
               </Link>
               <ul className="flex justify-center gap-3">
                 {SOCIALS.map(({ Icon, href, label }) => (
-                  <li key={label}>
-                    <a
-                      href={href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={label}
-                      data-brand={label.toLowerCase()}
-                      className="kz-social kz-focus grid h-11 w-11 place-items-center rounded-full border border-white/30"
-                    >
-                      <Icon size={16} />
-                    </a>
+                  <li key={label} className="relative">
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={label}
+                        data-brand={label.toLowerCase()}
+                        className="kz-social kz-focus grid h-11 w-11 place-items-center rounded-full border border-white/30"
+                      >
+                        <Icon size={16} />
+                      </a>
+                    ) : (
+                      // Not ready yet (the Discord server): shown, but not a link, as in the footer.
+                      <>
+                        <span role="img" aria-label={`${label}, coming soon`} className="grid h-11 w-11 place-items-center rounded-full border border-white/30">
+                          <Icon size={16} className="opacity-60" />
+                        </span>
+                        <span aria-hidden="true" className="absolute -right-1.5 -top-2 rounded-full bg-[#f6b51e] px-1.5 py-px text-[0.58rem] font-bold uppercase tracking-wide text-[#1c130c]">
+                          Soon
+                        </span>
+                      </>
+                    )}
                   </li>
                 ))}
               </ul>

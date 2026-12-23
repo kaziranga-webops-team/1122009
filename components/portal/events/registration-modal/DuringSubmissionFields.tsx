@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import type { EventItem } from '@/types/portal';
 import { UrlInput } from '@/components/portal/ui/UrlInput';
 import { Info } from 'lucide-react';

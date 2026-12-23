@@ -75,7 +75,7 @@ export function MyCommunities() {
           <p className="mx-auto mt-1 max-w-md text-[0.9375rem] text-ink-muted">
             Code, chess, music, debate, photography and more. Pick one and the form takes about two minutes.
           </p>
-          <Link href="/communities" className="mt-4 inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[0.9375rem] font-semibold text-white hover:opacity-90">
+          <Link href="/communities" className="mt-4 inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 text-[0.9375rem] font-semibold text-white hover:opacity-90">
             Find a community <ArrowRight className="h-4 w-4" aria-hidden />
           </Link>
         </section>
@@ -121,7 +121,7 @@ export function MyCommunities() {
 
                 <div className="flex flex-wrap gap-2 border-t border-hairline p-3">
                   {c.joinUrl ? (
-                    <a href={c.joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-full bg-[#25d366] px-4 text-[0.875rem] font-semibold text-[#0b1a10] hover:opacity-90">
+                    <a href={c.joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-[#25d366] px-4 text-[0.875rem] font-semibold text-[#0b1a10] hover:opacity-90">
                       <FaWhatsapp className="h-4 w-4" aria-hidden /> WhatsApp group
                     </a>
                   ) : (
@@ -130,7 +130,7 @@ export function MyCommunities() {
                   <button
                     type="button"
                     onClick={() => setEditing(j.slug)}
-                    className="ml-auto inline-flex h-10 items-center gap-2 rounded-full border border-hairline-strong px-4 text-[0.875rem] font-semibold text-ink hover:bg-surface-sunken"
+                    className="ml-auto inline-flex h-10 items-center gap-2 rounded-[10px] border border-hairline-strong px-4 text-[0.875rem] font-semibold text-ink hover:bg-surface-sunken"
                   >
                     <Pencil className="h-4 w-4" aria-hidden /> Edit answers
                   </button>

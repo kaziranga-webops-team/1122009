@@ -1,29 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Kalam, Mukta, Yatra_One } from "next/font/google";
+import { Mukta, Yatra_One } from "next/font/google";
 import Providers from "./providers";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/content/site";
 
 /**
- * The site's own faces, self-hosted by Next.js and preloaded with the page, so
+ * The site's two faces, self-hosted by Next.js and preloaded with the page, so
  * the title is set in Yatra One from the first paint rather than swapping in
  * after a trip to Google. They are exposed as CSS variables that app/styles/site/kz.css and
  * globals.css read.
  */
 const yatra = Yatra_One({ weight: "400", subsets: ["latin"], variable: "--font-yatra", display: "swap" });
-const mukta = Mukta({ weight: ["300", "400", "500", "600", "700"], subsets: ["latin"], variable: "--font-mukta", display: "swap" });
-const kalam = Kalam({ weight: ["300", "400", "700"], subsets: ["latin"], variable: "--font-kalam", display: "swap" });
-
-/**
- * The remaining Google faces: Inter, the body's fallback face (globals.css
- * --app-font-sans), and Montserrat at the one weight the meetup map's counts
- * use. Playfair Display and Caveat were dropped: nothing on the site uses them
- * any more. Loaded here rather than with an @import in globals.css: Next.js
- * 16's bundler drops remote @imports from CSS.
- */
-const GOOGLE_FONTS_URL =
-  "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800&display=swap";
-
+const mukta = Mukta({ weight: ["400", "500", "600", "700", "800"], subsets: ["latin"], variable: "--font-mukta", display: "swap" });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -42,7 +30,8 @@ export const metadata: Metadata = {
     "max-snippet": -1,
     "max-video-preview": -1,
   },
-  icons: { icon: "/logo.png", apple: "/logo.png" },
+  // Small copies: the full logo is 400 KB, and every visitor downloads this one.
+  icons: { icon: "/icon-192.png", apple: "/icon-apple.png" },
   // The share picture comes from app/opengraph-image.tsx (and twitter-image),
   // which Next.js adds to every page with its size and alt text.
   openGraph: {
@@ -75,12 +64,7 @@ export default function RootLayout({
     // suppressHydrationWarning: browser extensions add their own attributes to
     // <html> before React loads (one adds crxemulator=""), which would report
     // a mismatch. It covers this one tag's attributes only, nothing inside it.
-    <html lang="en" data-scroll-behavior="smooth" className={`${yatra.variable} ${mukta.variable} ${kalam.variable}`} suppressHydrationWarning>
-      <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="stylesheet" href={GOOGLE_FONTS_URL} />
-      </head>
+    <html lang="en" data-scroll-behavior="smooth" className={`${yatra.variable} ${mukta.variable}`} suppressHydrationWarning>
       <body>
         <Providers>{children}</Providers>
 

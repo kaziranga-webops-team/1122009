@@ -51,13 +51,6 @@ export const BODY = 'font-[family-name:var(--kz-f-body)]';
 /** Monospace "printed" receipt lines (Akasha falls back to Courier). */
 export const MONO = 'font-[family-name:var(--kz-f-sign)] tracking-[0.06em]';
 
-/* ─── Shapes ─────────────────────────────────────────────────────────── */
-
-/** Cut-corner signboard clip-path, same geometry as .kz-btn. */
-export function cutCorners(n = 10): string {
-  return `polygon(${n}px 0, calc(100% - ${n}px) 0, 100% ${n}px, 100% calc(100% - ${n}px), calc(100% - ${n}px) 100%, ${n}px 100%, 0 calc(100% - ${n}px), 0 ${n}px)`;
-}
-
 /** Postage-stamp perforated edge as a CSS mask (solid centre + a ring of holes). */
 export const STAMP_MASK =
   'linear-gradient(#000 0 0) center / calc(100% - 6px) calc(100% - 6px) no-repeat, radial-gradient(circle, #0000 1.6px, #000 1.9px) -3px -3px / 6px 6px';
@@ -126,45 +119,9 @@ export function ToneStamp({
   );
 }
 
-/** A tilted rubber-stamp word ("ADMIT ONE", "PAID", "DONE"). */
-export function RubberStamp({
-  children,
-  color = KZ.red,
-  rotate = -8,
-  className,
-  style,
-}: {
-  children: ReactNode;
-  color?: string;
-  rotate?: number;
-  className?: string;
-  style?: CSSProperties;
-}) {
-  return (
-    <span
-      className={cn(
-        SIGN,
-        'inline-flex items-center justify-center border-[2.5px] px-2.5 py-1 text-[0.8rem] leading-none',
-        className
-      )}
-      style={{
-        color,
-        borderColor: 'currentColor',
-        transform: `rotate(${rotate}deg)`,
-        boxShadow: 'inset 0 0 0 2px transparent, inset 0 0 0 3.5px currentColor',
-        borderRadius: 4,
-        ...style,
-      }}
-    >
-      {children}
-    </span>
-  );
-}
-
 /* ─── Motion helpers ─────────────────────────────────────────────────── */
 
 export const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
-export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 export const prefersReducedMotion = (): boolean =>
   typeof window !== 'undefined' &&
@@ -197,18 +154,6 @@ export function useMediaQuery(query: string): boolean {
   }, [query]);
   return match;
 }
-
-export function haptic(ms = 8): void {
-  if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
-    try {
-      navigator.vibrate(ms);
-    } catch {
-      /* some browsers throw when not user-activated */
-    }
-  }
-}
-
-export const clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);
 
 /* ─── Elevation ──────────────────────────────────────────────────────── */
 

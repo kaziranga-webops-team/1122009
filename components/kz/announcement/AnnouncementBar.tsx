@@ -59,8 +59,8 @@ function Piece({ item, hidden }: { item: BarItem; hidden?: boolean }) {
 }
 
 /** What is showing in a place now, from the server (cached for a minute there). */
-function useBar(place: BarPlace, preview?: BarItem[]) {
-  const [items, setItems] = useState<BarItem[]>(preview ?? []);
+function useBar(place: BarPlace, preview?: BarItem[], initial?: BarItem[]) {
+  const [items, setItems] = useState<BarItem[]>(preview ?? initial ?? []);
   useEffect(() => {
     if (preview) {
       setItems(preview);
@@ -84,8 +84,8 @@ function useBar(place: BarPlace, preview?: BarItem[]) {
   return items;
 }
 
-export default function AnnouncementBar({ place, variant = "bar", preview }: { place: BarPlace; variant?: "bar" | "card"; preview?: BarItem[] }) {
-  const items = useBar(place, preview);
+export default function AnnouncementBar({ place, variant = "bar", preview, initial }: { place: BarPlace; variant?: "bar" | "card"; preview?: BarItem[]; /** Already read on the server, so nothing jumps when it arrives. */ initial?: BarItem[] }) {
+  const items = useBar(place, preview, initial);
   const [hidden, setHidden] = useState<string | null>(hiddenThisLoad);
   const signature = items.map((i) => `${i.id}:${i.title}`).join("|");
 

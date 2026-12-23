@@ -42,7 +42,6 @@ export function useRegistrationForm({
   const [teammateEmails, setTeammateEmails] = useState<string[]>([]);
   const [teammateError, setTeammateError] = useState<string | null>(null);
   const [isVerifyingEmail, setIsVerifyingEmail] = useState(false);
-  const [inviteResults, setInviteResults] = useState<{ created: string[]; errors: string[] } | null>(null);
 
   const isTeamEvent = event?.registrationType === 'TEAM';
   const isJoiningTeam = !!(joinTeamId && joinInvitationId);
@@ -155,7 +154,6 @@ export function useRegistrationForm({
     setTeammateEmails([]);
     setTeammateInput('');
     setTeammateError(null);
-    setInviteResults(null);
     setIsReviewing(false);
     setError(null);
   }, [user, existingRegistration, isOpen]);
@@ -175,7 +173,6 @@ export function useRegistrationForm({
     teammateEmails, setTeammateEmails,
     teammateError, setTeammateError,
     isVerifyingEmail, setIsVerifyingEmail,
-    inviteResults, setInviteResults,
     isTeamEvent,
     isJoiningTeam,
     isInitiator,

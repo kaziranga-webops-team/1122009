@@ -3,7 +3,7 @@
 import { useAuth } from '@/context/AuthContext';
 import { ManageBoard } from '@/components/portal/layout/ManageBoard';
 import { manageBoard } from '@/components/portal/layout/navConfig';
-import { JaaliLattice } from '@/components/portal/patterns';
+import { JaaliLattice } from '@/components/portal/patterns/Tiles';
 
 /**
  * The Manage page: every screen this role runs, as tiles, so admins, super

@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import { cn } from '@/lib/core/utils';
 
 /*
@@ -55,8 +55,6 @@ export const JaaliLattice = (p: TileProps) => <Tile tile="ed-jaali" {...p} />;
 
 /** Paisley (buta/kalka) half-drop repeat with little four-dot flowers. */
 export const PaisleyTile = (p: TileProps) => <Tile tile="ed-paisley" {...p} />;
-/** Alias of PaisleyTile: the buta is the paisley's Indian name. */
-export const ButaTile = PaisleyTile;
 
 /** Lotus repeat. Calm; good behind profile and welcome areas. */
 export const LotusTile = (p: TileProps) => <Tile tile="ed-lotus" {...p} />;
@@ -66,30 +64,3 @@ export const BlockPrintTile = (p: TileProps) => <Tile tile="ed-blockprint" {...p
 
 /** Kolam pulli dot grid with its threading curves. For empty grounds and wells. */
 export const KolamTile = (p: TileProps) => <Tile tile="ed-kolam" {...p} />;
-
-/**
- * A surface with a pattern behind its content: the content sits on top in
- * its own layer. Use for panels where the pattern is the point (a hero, a
- * header) and keep text on the solid side with `fade`.
- */
-export function PatternPanel({
-  pattern = 'jaali',
-  fade = 'left',
-  opacity,
-  className,
-  children,
-}: {
-  pattern?: 'jaali' | 'paisley' | 'lotus' | 'blockprint' | 'kolam';
-  fade?: Fade;
-  opacity?: number;
-  className?: string;
-  children?: ReactNode;
-}) {
-  const T = { jaali: JaaliLattice, paisley: PaisleyTile, lotus: LotusTile, blockprint: BlockPrintTile, kolam: KolamTile }[pattern];
-  return (
-    <div className={cn('relative isolate overflow-hidden', className)}>
-      <T fade={fade} opacity={opacity} className="-z-10" />
-      {children}
-    </div>
-  );
-}

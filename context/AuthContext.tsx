@@ -1,7 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
 import type { Session } from '@supabase/supabase-js';
 import { isMockMode } from '@/lib/core/mode';
@@ -9,10 +9,10 @@ import { accessToken, supabase } from '@/lib/supabase/browser';
 import { getProfile, updateOwnProfile, watchProfile } from '@/lib/portal/db/people';
 import { clearPageCache } from '@/lib/portal/pageCache';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { useToast } from '@/components/portal/ui/Toast';
 import { canViewAs, effectiveScope } from '@/lib/portal/roles';
 import { readViewAs, writeViewAs, type ViewAs } from '@/lib/portal/viewAs';
-import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
+import { checkAccess, cleanGoogleReturn, NOT_FINISHED, readGoogleReturn, type SignInProblem, type SignInStep } from '@/lib/auth/signIn';
+import { clearLastActive, isIdleTooLong, markActive } from '@/lib/auth/idleSession';
 
 interface AuthContextType {
   /**
@@ -26,10 +26,14 @@ interface AuthContextType {
   viewAs: ViewAs | null;
   /** Switch the portal to a lower role (or back to your own). */
   setViewAs: (role: UserRole, community?: string | null) => Promise<void>;
-  loginError: string | null;
-  clearLoginError: () => void;
+  /** Why the last sign-in did not go through, or null. */
+  loginError: SignInProblem | null;
   loading: boolean;
+  /** What signing in is busy with, for the button's words. */
+  signInStep: SignInStep;
   loginWithGoogle: () => Promise<void>;
+  /** Runs the house-list check again for someone already signed in to Google. */
+  retryAccess: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (data: Partial<UserProfile>) => Promise<void>;
   switchDemoRole: (role: UserRole) => void;
@@ -38,52 +42,31 @@ interface AuthContextType {
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
-/**
- * Staying signed in. Supabase keeps the session in this browser, so moving
- * between the website and the portal never asks you to sign in again, and
- * closing the tab does not sign you out. A session left unused for a week
- * is closed the next time the site opens, so a shared or lost device does
- * not stay in someone's account for ever.
- */
-const LAST_ACTIVE_KEY = 'kz-last-active';
-const IDLE_LIMIT_MS = 7 * 24 * 60 * 60 * 1000;
-
-function readLastActive(): number | null {
-  try {
-    const v = Number(localStorage.getItem(LAST_ACTIVE_KEY));
-    return Number.isFinite(v) && v > 0 ? v : null;
-  } catch {
-    return null;
-  }
-}
-
-function markActive() {
-  try {
-    localStorage.setItem(LAST_ACTIVE_KEY, String(Date.now()));
-  } catch {
-    // private windows may refuse storage; the session simply never times out
-  }
-}
-
-function clearLastActive() {
-  try {
-    localStorage.removeItem(LAST_ACTIVE_KEY);
-  } catch {
-    // ignore
-  }
+/** The same profile, apart from the times the server stamps on every visit. */
+function sameProfile(a: UserProfile, b: UserProfile) {
+  const bare = (p: UserProfile) => JSON.stringify({ ...p, lastLoginAt: null, updatedAt: null });
+  return bare(a) === bare(b);
 }
 
 export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  // Safe: <ToastProvider> wraps <AuthProvider> in the root layout.
-  const toast = useToast();
   const [account, setAccount] = useState<UserProfile | null>(null);
   const [viewAs, setViewAsState] = useState<ViewAs | null>(null);
-  const [loginError, setLoginError] = useState<string | null>(null);
+  const [loginError, setLoginError] = useState<SignInProblem | null>(null);
+  const [signInStep, setSignInStep] = useState<SignInStep>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
-  const inFlightVerifyRef = useRef<Map<string, Promise<boolean>>>(new Map());
+  const googleReturn = useRef<'code' | 'error' | null>(null);
+  const openSession = useRef<((session: Session | null) => Promise<void>) | null>(null);
 
-  const clearLoginError = useCallback(() => setLoginError(null), []);
+  // The reason stays for as long as the sign-in page is open, and goes when
+  // they leave it. (Following the address, not the page's own unmounting,
+  // which also happens while it is still settling and wiped the message.)
+  const pathname = usePathname();
+  const lastPath = useRef(pathname);
+  useEffect(() => {
+    if (lastPath.current === '/login' && pathname !== '/login') setLoginError(null);
+    lastPath.current = pathname;
+  }, [pathname]);
 
   const handleDemotionCheck = (newRole: UserRole) => {
     if (typeof window === 'undefined') return;
@@ -100,69 +83,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signOutQuietly = () => supabase().auth.signOut().catch(() => {});
 
-  /** Checks a signed-in person against the house sheet; false if declined. */
-  const verifyWithSheet = async (session: Session): Promise<boolean> => {
-    const email = (session.user.email || '').trim().toLowerCase();
-
-    // Block any non-IITM account immediately at sign-in.
-    if (!isIITMEmail(email)) {
-      clearLastActive();
-      setAccount(null);
-      setLoginError(
-        email
-          ? `${email} is not an IIT Madras study account. Use your IITM email (@ds, @es, @mg, @ae… .study.iitm.ac.in).`
-          : 'Use your IIT Madras study email (@ds, @es, @mg, @ae… .study.iitm.ac.in).'
-      );
-      await signOutQuietly();
-      return false;
-    }
-
-    const meta = session.user.user_metadata ?? {};
-    const res = await fetch('/api/auth/verify-access', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${session.access_token}`,
-      },
-      body: JSON.stringify({
-        displayName: meta.full_name || meta.name || '',
-        photoURL: meta.avatar_url || meta.picture || '',
-      }),
-    });
-
-    const data = (await res.json().catch(() => null)) as {
-      approved?: boolean;
-      message?: string;
-      profile?: UserProfile;
-    } | null;
-
-    if (!res.ok || !data?.approved) {
-      clearLastActive();
-      setAccount(null);
-      setLoginError(data?.message || 'Access declined. Your email is not approved for Kaziranga House.');
-      await signOutQuietly();
-      return false;
-    }
-
-    setLoginError(null);
-    if (data.profile) {
-      setAccount(data.profile);
-    }
-    return true;
-  };
-
-  const handleSignedIn = (session: Session): Promise<boolean> => {
-    const uid = session.user.id;
-    const existing = inFlightVerifyRef.current.get(uid);
-    if (existing) return existing;
-
-    const promise = verifyWithSheet(session).finally(() => {
-      inFlightVerifyRef.current.delete(uid);
-    });
-    inFlightVerifyRef.current.set(uid, promise);
-    return promise;
-  };
-
   useEffect(() => {
     if (isMockMode) {
       const active = mockStore.getActiveUser();
@@ -174,7 +94,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         if (activeUser) {
           if (activeUser.isAccessRevoked) {
             setAccount(null);
-            setLoginError('Access declined. This account is not currently active for Kaziranga House.');
+            setLoginError({ kind: 'not-member', message: 'This account is not active in Kaziranga House right now.' });
             router.push('/login');
             return;
           }
@@ -193,61 +113,120 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // ignore localStorage access errors
         }
       }
+      // Read before Supabase starts, which tidies the address itself.
+      const back = readGoogleReturn();
+      if (back) googleReturn.current = back;
+      if (back === 'code') setSignInStep('checking');
+
+      let live = true;
       let stopWatching: (() => void) | null = null;
       let verifiedUid: string | null = null;
+      let openingUid: string | null = null;
+
+      /** Closes the session and says why on the sign-in page. */
+      const turnAway = async (problem: SignInProblem) => {
+        stopWatching?.();
+        stopWatching = null;
+        clearLastActive();
+        setAccount(null);
+        setLoginError(problem);
+        await signOutQuietly();
+      };
 
       const onSession = async (session: Session | null) => {
+        if (!live) return;
         if (!session) {
           stopWatching?.();
           stopWatching = null;
           verifiedUid = null;
           setAccount(null);
           setLoading(false);
+          setSignInStep(null);
+          // Back from Google and nobody is signed in: they closed it, or the
+          // link was opened in another browser. Never leave that unsaid.
+          if (googleReturn.current) {
+            setLoginError(NOT_FINISHED);
+            cleanGoogleReturn();
+          }
+          googleReturn.current = null;
           return;
         }
-        // Token refreshes don't need the sheet check again.
-        if (verifiedUid === session.user.id) return;
-        setLoading(true);
+        googleReturn.current = null;
+        const uid = session.user.id;
+        // Token refreshes don't need the house-list check again.
+        if (verifiedUid === uid || openingUid === uid) return;
 
         // Unused for longer than the limit: close the old session quietly.
-        const last = readLastActive();
-        if (last && Date.now() - last > IDLE_LIMIT_MS) {
+        if (isIdleTooLong()) {
           clearLastActive();
           await signOutQuietly();
           return; // the listener runs again with no session
         }
+
+        openingUid = uid;
+        setLoading(true);
+        setSignInStep('checking');
         try {
-          const isAllowed = await handleSignedIn(session);
-          if (!isAllowed) {
-            setLoading(false);
+          // Someone who has been here before goes straight in on their stored
+          // profile while the house list (a slow sheet) is checked behind them.
+          // The database decides what they may read either way.
+          let settled = false;
+          let known: UserProfile | null = null;
+          const knownProfile = getProfile(uid)
+            .then((p) => {
+              if (!live || settled || !p || p.isAccessRevoked) return;
+              known = p;
+              setLoginError(null);
+              setAccount(p);
+              setLoading(false);
+              setSignInStep(null);
+            })
+            .catch(() => {});
+
+          const result = await checkAccess(session);
+          if (!live) return;
+
+          if (!result.ok && result.problem.kind !== 'check-failed') {
+            settled = true;
+            await turnAway(result.problem);
             return;
           }
-          verifiedUid = session.user.id;
+          if (!result.ok) {
+            // Our trouble, not theirs: a member stays in, and a newcomer keeps
+            // their Google session so "Try again" is one tap.
+            await knownProfile;
+            if (!known) {
+              setLoginError(result.problem);
+              return;
+            }
+          } else {
+            settled = true;
+            setLoginError(null);
+            const fresh = result.profile;
+            if (fresh) setAccount((prev) => (prev && sameProfile(prev, fresh) ? prev : fresh));
+          }
+          verifiedUid = uid;
           markActive();
 
           // Live updates to the member's own profile (role changes, revokes).
           stopWatching?.();
-          stopWatching = watchProfile(session.user.id, (liveProfile) => {
+          stopWatching = watchProfile(uid, (liveProfile) => {
             if (liveProfile.isAccessRevoked) {
-              clearLastActive();
-              setAccount(null);
-              setLoginError('Access declined. Your email is no longer active on the Kaziranga House sheet.');
-              void signOutQuietly();
+              void turnAway({ kind: 'not-member', message: 'Your email is no longer on the Kaziranga House list.' });
               return;
             }
-            setAccount(liveProfile);
+            setAccount((prev) => (prev && sameProfile(prev, liveProfile) ? prev : liveProfile));
             handleDemotionCheck(liveProfile.role);
           });
-          setLoading(false);
-        } catch (err) {
-          console.error('Login error:', err);
-          clearLastActive();
-          setAccount(null);
-          setLoginError('Could not verify your access against the house sheet. Please try again.');
-          await signOutQuietly();
-          setLoading(false);
+        } finally {
+          openingUid = null;
+          if (live) {
+            setLoading(false);
+            setSignInStep(null);
+          }
         }
       };
+      openSession.current = onSession;
 
       // Supabase asks that the listener itself does no database work, so
       // each event is handled on the next tick.
@@ -256,23 +235,34 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       });
 
       return () => {
+        live = false;
         stopWatching?.();
         listener.subscription.unsubscribe();
       };
     }
   }, []);
 
+  // Back from Google's page with the browser's Back button: some browsers show
+  // this page exactly as it was left, so the button must be usable again.
+  useEffect(() => {
+    const onShow = (e: PageTransitionEvent) => {
+      if (e.persisted) setSignInStep((step) => (step === 'google' ? null : step));
+    };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
+
   const loginWithGoogle = async () => {
-    setLoading(true);
     setLoginError(null);
 
     if (isMockMode) {
       const currentMock = mockStore.getActiveUser() || mockStore.getUsers()[0];
       mockStore.setActiveUser(currentMock);
       setAccount(currentMock);
-      setLoading(false);
       return;
     }
+
+    setSignInStep('google');
 
     // Off to Google and back to this page (which keeps ?redirect=), where
     // the session is picked up and checked against the house sheet.
@@ -287,9 +277,18 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     });
     if (error) {
       console.error('Google Sign In Error:', error);
-      toast.error('Sign-in failed', error.message || 'An unexpected error occurred.');
-      setLoading(false);
+      setLoginError({ kind: 'not-finished', message: 'Google did not open. Check your connection and try again.' });
+      setSignInStep(null);
     }
+  };
+
+  const retryAccess = async () => {
+    if (isMockMode) return loginWithGoogle();
+    setLoginError(null);
+    const { data } = await supabase().auth.getSession();
+    // The session ran out while they waited: start from Google after all.
+    if (!data.session) return loginWithGoogle();
+    await openSession.current?.(data.session);
   };
 
   const logout = async () => {
@@ -437,9 +436,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         viewAs,
         setViewAs,
         loginError,
-        clearLoginError,
         loading,
+        signInStep,
         loginWithGoogle,
+        retryAccess,
         logout,
         updateProfile,
         switchDemoRole,

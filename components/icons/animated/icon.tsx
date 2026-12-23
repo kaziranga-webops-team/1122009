@@ -1075,7 +1075,6 @@ export {
   IconPathStyle,
   staticAnimations,
   AnimateIcon,
-  AnimateIcon as AnimatedIconGroup,
   IconWrapper,
   IconTempoContext,
   ReducedMotionContext,

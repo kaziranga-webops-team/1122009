@@ -4,6 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowUpRight, CheckCircle2, Copy, Download, UsersRound, X } from 'lucide-react';
 import type { UserProfile, UserRole } from '@/types/portal';
 import { Button } from '@/components/portal/ui/Button';
+import { RECENT_ROWS } from '@/lib/core/everyRow';
 import { DataTable } from '@/components/portal/ui/DataTable';
 import { DataSheet, sheetToCsv, type SheetColumn } from '@/components/portal/ui/DataSheet';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
@@ -156,7 +157,7 @@ export const RoleManager: React.FC<RoleManagerProps> = ({ title, users, onRoleUp
           <FilterDropdown label="Level" value={levelFilter} onChange={setLevelFilter} options={[{ id: 'ALL', label: 'Every level' }, ...availableLevels.map((l) => ({ id: l, label: l }))]} />
         )}
         <span className="flex items-center gap-1 pl-1 text-[0.85rem] text-ink-muted" aria-live="polite">
-          <span className="nums">{shown === users.length ? `${users.length} members` : `${shown} of ${users.length}`}</span>
+          <span className="nums">{shown === users.length ? (users.length >= RECENT_ROWS ? `Latest ${users.length}, the rest are in Supabase` : `${users.length} members`) : `${shown} of ${users.length}`}</span>
           {filtered && (
             <button
               type="button"
@@ -165,7 +166,7 @@ export const RoleManager: React.FC<RoleManagerProps> = ({ title, users, onRoleUp
                 setRegionFilter('ALL');
                 setLevelFilter('ALL');
               }}
-              className="ml-1 inline-flex h-9 items-center gap-1 rounded-full px-3 font-semibold text-ink hover:bg-surface-sunken"
+              className="ml-1 inline-flex h-9 items-center gap-1 rounded-[8px] px-3 font-semibold text-ink hover:bg-surface-sunken"
             >
               <X className="h-3.5 w-3.5" aria-hidden /> Clear
             </button>

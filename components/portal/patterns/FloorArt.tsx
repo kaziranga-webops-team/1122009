@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react';
 import { cn } from '@/lib/core/utils';
-import { KZ, INK, toneColor, type Tone } from './palette';
+import { KZ, toneColor, type Tone } from './palette';
 
 /*
  * Floor art: alpana (Bengal/Assam rice paste), kolam (Tamil dot-grid
@@ -261,4 +261,3 @@ export function RangoliMedallion({
 }
 
 /** The line colour helpers, re-exported for page agents composing their own SVG. */
-export { INK as ORNAMENT_INK };

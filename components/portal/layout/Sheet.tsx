@@ -2,12 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import Link from 'next/link';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ChevronRight, X, type LucideIcon } from 'lucide-react';
-import { cn } from '@/lib/core/utils';
+import { X } from 'lucide-react';
 import { EASE_EDITORIAL } from '@/components/portal/ui/Motion';
-import { GamosaBorder } from '@/components/portal/patterns';
+import { GamosaBorder } from '@/components/portal/patterns/Bands';
 import { useScrollLock } from '@/lib/core/scrollLock';
 
 /** A panel that rises from the bottom of the screen (phones and tablets). Drag it down to close. */
@@ -29,7 +27,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
   return createPortal(
     <AnimatePresence>
       {open && (
-        <div className="fixed inset-0 z-50">
+        <div className="ed-layer fixed inset-0 z-50">
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -58,7 +56,7 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
               <span className="mx-auto block h-1.5 w-10 rounded-full bg-[rgb(var(--hairline-strong))]" aria-hidden />
               <div className="mt-3 flex items-center justify-between gap-3">
                 <h2 className="font-display text-[1.25rem] text-ink">{title}</h2>
-                <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-full bg-surface-sunken text-ink-muted">
+                <button type="button" onClick={onClose} aria-label="Close" className="grid h-10 w-10 place-items-center rounded-[10px] bg-surface-sunken text-ink-muted">
                   <X className="h-4 w-4" />
                 </button>
               </div>
@@ -69,44 +67,5 @@ export function Sheet({ open, onClose, title, children }: { open: boolean; onClo
       )}
     </AnimatePresence>,
     document.body
-  );
-}
-
-/** One row in a sheet or menu: icon, name, and an arrow (or a count). */
-export function SheetLink({
-  href,
-  icon: Icon,
-  label,
-  active,
-  badge,
-  onClick,
-}: {
-  href: string;
-  icon: LucideIcon;
-  label: string;
-  active?: boolean;
-  badge?: number;
-  onClick?: () => void;
-}) {
-  return (
-    <Link
-      href={href}
-      onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'flex min-h-12 items-center gap-3 rounded-xl px-3 text-[0.9375rem] font-semibold transition-colors hover:bg-surface-sunken',
-        active ? 'bg-brand-soft text-brand' : 'text-ink'
-      )}
-    >
-      <span className={cn('grid h-9 w-9 shrink-0 place-items-center rounded-lg', active ? 'bg-surface-raised' : 'bg-surface-sunken')}>
-        <Icon className="h-[18px] w-[18px]" aria-hidden />
-      </span>
-      <span className="min-w-0 flex-1 truncate">{label}</span>
-      {badge ? (
-        <span className="grid h-5 min-w-5 place-items-center rounded-full bg-signal-danger px-1.5 text-[0.6875rem] font-bold text-white">{badge > 99 ? '99+' : badge}</span>
-      ) : (
-        <ChevronRight className="h-4 w-4 text-ink-faint" aria-hidden />
-      )}
-    </Link>
   );
 }

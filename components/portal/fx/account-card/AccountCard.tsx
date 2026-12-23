@@ -26,7 +26,6 @@ import { RefreshCw } from '@/components/icons/animated/refresh-cw';
 import { cn } from '@/lib/core/utils';
 import { PRINT_SHADOW, SIGN, useReducedMotionFlag } from '@/components/portal/fx/shared';
 import { AccountLinks } from './AccountLinks';
-import { ROLE_STAMP } from './constants';
 import { Face } from './Face';
 import { PassBack } from './PassBack';
 import type { AccountCardProps } from './types';
@@ -49,7 +48,6 @@ export function AccountCard({
   const ry = useSpring(useTransform(px, [-0.5, 0.5], [-9, 9]), { stiffness: 260, damping: 24 });
   const canTilt = tilt && !reduce;
 
-  const stamp = ROLE_STAMP[user.role] ?? ROLE_STAMP.USER;
   const memberNo = `KH-${(hash(user.uid ?? user.email ?? user.name) % 100000).toString().padStart(5, '0')}`;
   const region = user.role === 'RC' && user.rcRegion ? user.rcRegion : user.region;
 
@@ -105,7 +103,7 @@ export function AccountCard({
         <button
           type="button"
           onClick={flip}
-          className={cn(SIGN, 'mx-auto mt-2 flex min-h-9 items-center gap-1.5 rounded-full px-3 text-[0.62rem] text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-[rgb(var(--brand))]')}
+          className={cn(SIGN, 'mx-auto mt-2 flex min-h-9 items-center gap-1.5 rounded-[8px] px-3 text-[0.62rem] text-ink-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-[rgb(var(--brand))]')}
         >
           <RefreshCw size={13} animateOnHover aria-hidden /> Flip pass
         </button>

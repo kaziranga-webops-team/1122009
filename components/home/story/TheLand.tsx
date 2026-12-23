@@ -3,7 +3,7 @@
 import { useRef } from "react";
 import { motion, useReducedMotion, useScroll, useTransform, type MotionValue } from "framer-motion";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { useSiteImageState } from "@/lib/content/siteImages";
+import type { SiteImages } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { SOFT } from "@/components/home/story/constants";
 
@@ -24,15 +24,14 @@ const VALUES: { slot: string; title: string; text: string; tilt: number; offset:
   { slot: "Home · About · Personal growth", title: "Personal growth", text: "Guest sessions, revision sessions and the chance to lead a team or run an event.", tilt: 2, offset: "lg:mt-32", ground: "#0f5e48" },
 ];
 
-export function TheLand() {
-  const { images, ready } = useSiteImageState();
+export function TheLand({ images }: { images: SiteImages }) {
   const textRef = useRef<HTMLParagraphElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress: fill } = useScroll({ target: textRef, offset: ["start 0.85", "end 0.5"] });
   const words = STATEMENT.split(" ");
 
   return (
-    <section id="land" className="kz-font relative scroll-mt-[var(--kz-header-h)] overflow-hidden bg-[#f5e9cf] pb-24 pt-20 text-[#1c130c] md:pb-32 md:pt-28">
+    <section id="land" className="kz-font relative scroll-mt-[var(--kz-header-h)] overflow-hidden bg-[#f5e9cf] pb-16 pt-16 text-[#1c130c] md:pb-28 md:pt-24">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
         <ChapterTitle>Named for a floodplain</ChapterTitle>
 
@@ -62,14 +61,13 @@ export function TheLand() {
             >
               <figure className="w-24 shrink-0 sm:w-auto" style={{ rotate: `${v.tilt}deg` }}>
                 <div className="kz-folio overflow-hidden bg-[#f5e9cf]">
-                  {/* The uploaded picture only; the frame stays plain until it arrives. */}
-                  {ready && images[v.slot] ? (
+                  {images[v.slot] ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img
                       src={cdnImage(images[v.slot].url, 700)}
-                      alt={images[v.slot].alt ?? ""}
+                      alt={images[v.slot].alt}
                       loading="lazy"
-                      className="kz-fade-in aspect-[4/5] w-full object-cover object-top"
+                      className="aspect-[4/5] w-full bg-[#ebd9b2] object-cover object-top"
                     />
                   ) : (
                     <span aria-hidden="true" className="block aspect-[4/5] w-full bg-[#ebd9b2]" />

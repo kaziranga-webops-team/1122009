@@ -9,7 +9,6 @@ import { BottomNav } from './BottomNav';
 import { DemoRoleSwitcher } from './DemoRoleSwitcher';
 import { ViewAsBanner } from './ViewAs';
 import { PageTransition } from '@/components/portal/ui/Motion';
-import { WelcomeDetails } from './WelcomeDetails';
 import { createActions } from './createActions';
 import { cn } from '@/lib/core/utils';
 import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
@@ -34,7 +33,6 @@ export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) 
       <AnnouncementBar place="portal" />
       <DemoRoleSwitcher />
       <ViewAsBanner />
-      <WelcomeDetails />
 
       <div data-portal-row className="flex-1 w-full flex items-start">
         <Sidebar />

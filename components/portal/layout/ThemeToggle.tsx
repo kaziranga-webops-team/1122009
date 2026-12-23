@@ -1,66 +1,25 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import { Sun, Moon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
-import { THEME_STORAGE_KEY, resolveDarkTheme } from '@/lib/core/theme';
+import { useThemeSwitch } from './useThemeSwitch';
 
+/** The theme switch as an icon button, for the top bar. */
 export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => {
-  const [isDark, setIsDark] = useState(false);
-  const [mounted, setMounted] = useState(false);
+  const { isDark, ready, toggle } = useThemeSwitch();
 
-  useEffect(() => {
-    setMounted(true);
-    const initialDark = resolveDarkTheme();
-    setIsDark(initialDark);
-    document.documentElement.classList.toggle('dark', initialDark);
+  if (!ready) return <div className={cn('w-11 h-11 rounded-[10px]', className)} />;
 
-    // The command palette flips the theme too; follow the class so the icon
-    // never shows the wrong mode.
-    const root = document.documentElement;
-    const observer = new MutationObserver(() => setIsDark(root.classList.contains('dark')));
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  const toggleTheme = () => {
-    if (typeof document === 'undefined') return;
-
-    const next = !isDark;
-    const applyTheme = () => {
-      setIsDark(next);
-      document.documentElement.classList.toggle('dark', next);
-      localStorage.setItem(THEME_STORAGE_KEY, next ? 'dark' : 'light');
-    };
-
-    const doc = document as any;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (typeof doc.startViewTransition === 'function' && !reduceMotion) {
-      doc.startViewTransition(applyTheme);
-    } else {
-      document.documentElement.classList.add('theme-transitioning');
-      applyTheme();
-      window.setTimeout(() => {
-        document.documentElement.classList.remove('theme-transitioning');
-      }, 350);
-    }
-  };
-
-  if (!mounted) {
-    return <div className={cn('w-11 h-11 rounded-xl', className)} />;
-  }
-
+  const label = isDark ? 'Switch to light theme' : 'Switch to dark theme';
   return (
     <button
-      onClick={toggleTheme}
-      title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-      className={cn(
-        'relative w-11 h-11 grid place-items-center rounded-xl overflow-hidden',
-        'text-ink hover:bg-surface-sunken transition-colors',
-        className
-      )}
+      type="button"
+      onClick={toggle}
+      title={label}
+      aria-label={label}
+      className={cn('relative w-11 h-11 grid place-items-center rounded-[10px] overflow-hidden text-ink hover:bg-surface-sunken transition-colors', className)}
     >
       <AnimatePresence mode="wait" initial={false}>
         <motion.span
@@ -71,11 +30,7 @@ export const ThemeToggle: React.FC<{ className?: string }> = ({ className }) => 
           transition={{ duration: 0.22 }}
           className="absolute inset-0 grid place-items-center"
         >
-          {isDark ? (
-            <Sun className="w-5 h-5" />
-          ) : (
-            <Moon className="w-5 h-5" />
-          )}
+          {isDark ? <Sun className="w-5 h-5" /> : <Moon className="w-5 h-5" />}
         </motion.span>
       </AnimatePresence>
     </button>

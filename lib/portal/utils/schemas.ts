@@ -1,13 +1,15 @@
 import { z } from 'zod';
 import { isValidUrl } from '@/lib/portal/utils/urlValidation';
+import { cleanPhone, PHONE_RE } from '@/lib/portal/utils/phone';
+
+/** Spaces, dashes, a leading 0: tidied first, then checked. */
+const phoneNumber = z
+  .string()
+  .transform(cleanPhone)
+  .pipe(z.string().regex(PHONE_RE, { message: 'Enter a 10-digit WhatsApp number, like 98765 43210.' }));
 
 export const userProfileSchema = z.object({
-  phone: z
-    .string()
-    .trim()
-    .regex(/^(\+\d{1,3}[- ]?)?\d{10}$/, {
-      message: 'Please enter a valid 10-digit phone number (e.g. 9876543210 or +919876543210)',
-    }),
+  phone: phoneNumber,
   region: z.string().optional(),
   level: z.string().min(1, 'Academic Level is required'),
   programme: z.string().min(1, 'Programme is required'),
@@ -99,10 +101,7 @@ export const eventSchema = z.object({
 
 export const registrationSchema = z.object({
   eventId: z.string().min(1, 'Event ID is required'),
-  phone: z
-    .string()
-    .trim()
-    .regex(/^(\+\d{1,3}[- ]?)?\d{10}$/, { message: 'A valid 10-digit phone number is required for registration' }),
+  phone: phoneNumber,
   region: z.string().min(1, 'Region is required'),
   level: z.string().min(1, 'Level is required'),
   programme: z.string().min(1, 'Programme is required'),

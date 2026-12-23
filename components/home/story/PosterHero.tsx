@@ -6,18 +6,14 @@ import { ArrowRight } from "lucide-react";
 import { JOIN_URL } from "@/components/kz/header/constants";
 import HeroPostcard from "@/components/home/HeroPostcard";
 import { Gamosa } from "@/components/kz/Motifs";
-import { useContent } from "@/lib/content/useContent";
 import Greeting from "@/components/home/story/Greeting";
 
-const DEFAULT_SUBTITLE =
-  "A student house of the IIT Madras BS degree — 5,000+ members meeting up, learning and building things together, from every corner of India.";
+const SUBTITLE = "A student house of the IIT Madras BS Degree — 5,000+ members meeting up, learning, and building things together.";
 
 /* ═══ I. Arrival — the poster ═══════════════════════════════════════ */
 
 export function PosterHero() {
   preload("/images/hero/kaziranga-day-1200.webp", { as: "image", fetchPriority: "high" });
-  const { data: content } = useContent();
-  const subtitle = content?.hero?.subtitle || DEFAULT_SUBTITLE;
 
   return (
     <section id="top" className="kz-font kz-cloth relative overflow-hidden bg-[#c8102e] pt-[var(--kz-header-h)] text-[#f5e9cf]">
@@ -33,7 +29,7 @@ export function PosterHero() {
             </span>
           </h1>
           <Greeting />
-          <p className="kz-lead mt-7 max-w-[34rem] text-[#f5e9cf]/90">{subtitle}</p>
+          <p className="kz-lead mt-7 max-w-[34rem] text-[#f5e9cf]/90">{SUBTITLE}</p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a href={JOIN_URL} target="_blank" rel="noopener noreferrer" className="kz-btn kz-focus group bg-[#f6b51e] text-[#1c130c] hover:brightness-105">
               Join the house <ArrowRight size={16} className="transition-transform duration-300 group-hover:translate-x-1" />

@@ -11,7 +11,7 @@ import { useStepsTaken } from "@/components/home/story/three-steps/useStepsTaken
 
 /**
  * Comes after "What the house does": first what's inside, then the way in.
- * All three steps show at once, as stamps worth ₹0. Taking a step postmarks
+ * All three steps show at once in one short band, as stamps worth ₹0. Taking a step postmarks
  * its stamp with the date, and the browser remembers, so a visitor who comes
  * back sees how far they have got.
  */
@@ -23,21 +23,26 @@ export function ThreeSteps() {
   return (
     <section
       id="steps"
-      className="kz-font kz-halftone relative scroll-mt-[var(--kz-header-h)] overflow-x-clip bg-[#2343b8] py-20 text-[#f5e9cf] md:py-28"
+      className="kz-font kz-halftone relative scroll-mt-[var(--kz-header-h)] overflow-x-clip bg-[#2343b8] py-14 text-[#f5e9cf] md:py-16"
       style={{ ["--dot" as string]: "rgba(10,20,80,0.55)" }}
     >
-      <div className="mx-auto grid max-w-[90rem] gap-12 px-5 sm:px-8 md:px-12 lg:grid-cols-[minmax(0,24rem)_1fr] lg:items-center lg:gap-16">
-        <div>
+      <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
+        <div className="gap-10 lg:flex lg:items-end lg:justify-between">
           <ChapterTitle className="text-[#f6b51e]" offset="#e2387a">
             Three steps into the house
           </ChapterTitle>
-          <p className="kz-lead mt-6 max-w-md text-[#f5e9cf]/85">No application and no fee. Each step is a stamp: take it and it gets postmarked.</p>
-          <p aria-live="polite" className="mt-4 min-h-[1.5rem] text-[1rem] font-semibold text-[#f6b51e]">
-            {done === STEPS.length ? "All three stamped. Welcome home." : done > 0 ? `${done} of ${STEPS.length} stamped.` : ""}
+          <p aria-live="polite" className="kz-lead mt-4 max-w-md text-[#f5e9cf]/85 lg:mt-0 lg:shrink-0 lg:basis-[24rem]">
+            {done === STEPS.length ? (
+              "All three stamped. Welcome home."
+            ) : done > 0 ? (
+              `${done} of ${STEPS.length} stamped. Take a step and it gets postmarked.`
+            ) : (
+              "No application and no fee. Take a step and its stamp gets postmarked."
+            )}
           </p>
         </div>
 
-        <ol className="grid gap-7 sm:grid-cols-3 sm:gap-8 lg:gap-10">
+        <ol className="mt-9 grid gap-7 lg:mt-11 lg:grid-cols-3 lg:gap-8 xl:gap-12">
           {STEPS.map((s, i) => (
             <motion.li
               key={s.title}

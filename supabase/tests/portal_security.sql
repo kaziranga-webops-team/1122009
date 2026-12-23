@@ -6,6 +6,7 @@
 --  Run:  npx supabase db query --linked -f supabase/tests/portal_security.sql
 --        (or paste into the SQL editor). It ends with "ALL CHECKS PASSED",
 --        or stops at the first failed check with its message.
+--  It runs beside real data: anything counted is limited to the test's own rows.
 -- ════════════════════════════════════════════════════════════════════
 begin;
 
@@ -65,9 +66,11 @@ select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.
 
 do $$ begin
   assert (select count(*) from public.profiles) = 1, 'A member should see only their own profile';
-  assert (select count(*) from public.house_events) = 1, 'A member should see only the published event';
+  assert (select count(*) from public.house_events where tenure_id = 'test-tenure') = 1, 'A member should see only the published event';
+  assert not exists (select 1 from public.house_events where status = 'DRAFT'), 'A member should see no draft at all';
   assert (select count(*) from public.registrations) = 0, 'A member should not see someone else''s registration';
-  assert (select count(*) from public.notifications) = 2, 'A member should see their own and the house-wide notification';
+  assert (select count(*) from public.notifications where id in ('n-m1', 'n-m2', 'n-all', 'n-super')) = 2, 'A member should see their own and the house-wide notification';
+  assert not exists (select 1 from public.notifications where audience = 'PERSON' and user_id is distinct from '00000000-0000-0000-0000-0000000000a1'), 'A member should see nobody else''s notifications';
   assert (select count(*) from public.audit_log) = 0, 'A member should not read the audit log';
 end $$;
 
@@ -170,7 +173,8 @@ reset role;
 -- ═══ Community head of codest ══════════════════════════════════════
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in');
 do $$ begin
-  assert (select count(*) from public.house_events) = 2, 'A head should see the published event and their own draft';
+  assert not exists (select 1 from public.house_events where status = 'DRAFT' and community_slug is distinct from 'codest'), 'A head should see no draft outside their community';
+  assert (select count(*) from public.house_events where tenure_id = 'test-tenure') = 2, 'A head should see the published event and their own draft';
   assert exists (select 1 from public.house_events where id = 'ev-codest-draft'), 'A head should see their draft';
   assert not exists (select 1 from public.house_events where id = 'ev-other-draft'), 'A head should not see another community''s draft';
 end $$;
@@ -194,8 +198,8 @@ end $$;
 -- ═══ RC ═══════════════════════════════════════════════════════════
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000c1', 'rc@ds.study.iitm.ac.in');
 do $$ begin
-  assert (select count(*) from public.house_events) = 3, 'An RC should see every event';
-  assert (select count(*) from public.registrations) = 2, 'An RC should see every registration';
+  assert (select count(*) from public.house_events where tenure_id = 'test-tenure') = 3, 'An RC should see every event';
+  assert (select count(*) from public.registrations where event_id = 'ev-published') = 2, 'An RC should see every registration';
   assert (select count(*) from public.profiles) = 1, 'An RC is not an admin: only their own profile';
   begin
     delete from public.house_events where id = 'ev-other-draft';
@@ -207,8 +211,8 @@ reset role;
 -- ═══ Super admin ═══════════════════════════════════════════════════
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000d1', 'super@ds.study.iitm.ac.in');
 do $$ begin
-  assert (select count(*) from public.profiles) = 7, 'A super admin should see every profile';
-  assert (select count(*) from public.notifications) = 2, 'A super admin sees house-wide and super-admin notes';
+  assert (select count(*) from public.profiles where id::text like '00000000-0000-0000-0000-0000000000%') = 7, 'A super admin should see every profile';
+  assert (select count(*) from public.notifications where id in ('n-m1', 'n-m2', 'n-all', 'n-super')) = 2, 'A super admin sees house-wide and super-admin notes';
 end $$;
 update public.profiles set role = 'RC' where id = '00000000-0000-0000-0000-0000000000a2';
 insert into public.audit_log (actor_id, actor_email, action, target)
@@ -249,9 +253,10 @@ end $$;
 reset role;
 
 -- ═══ Teammates see each other's registrations (0016) ═══════════════
+insert into public.house_events (id, tenure_id, name, status) values ('ev-team', 'test-tenure', 'Team event', 'PUBLISHED');
 insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role) values
-  ('reg-lead', 'ev-published', '00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'INITIATOR'),
-  ('reg-mate', 'ev-published', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'MEMBER');
+  ('reg-lead', 'ev-team', '00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'INITIATOR'),
+  ('reg-mate', 'ev-team', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED', 'team-1', 'MEMBER');
 select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
 do $$ begin
   assert exists (select 1 from public.registrations where id = 'reg-lead'), 'A teammate should see the team leader''s registration';
@@ -284,6 +289,60 @@ do $$ begin
   assert (select count(*) from public.notification_reads) = 0, 'A member should not see another member''s receipts';
 end $$;
 reset role;
+
+-- ═══ The last seat, and one registration a person (0019) ═══════════
+insert into public.house_events (id, tenure_id, name, status, maximum_participants) values
+  ('ev-one-seat', 'test-tenure', 'One seat', 'PUBLISHED', 1), ('ev-open', 'test-tenure', 'No limit', 'PUBLISHED', null);
+
+-- Each member as themselves: the first gets the seat, and can't take it twice.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+insert into public.registrations (id, event_id, user_id, email_snapshot, status) values ('seat-1', 'ev-one-seat', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED');
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('seat-2', 'ev-one-seat', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: one person registered twice';
+  exception when sqlstate 'KZ001' then null;
+  end;
+end $$;
+reset role;
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in');
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('seat-3', 'ev-one-seat', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: a full event took another person';
+  exception when sqlstate 'KZ002' then null;
+  end;
+end $$;
+-- An event without a limit still takes them, once.
+insert into public.registrations (id, event_id, user_id, email_snapshot, status) values ('open-1', 'ev-open', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('open-2', 'ev-open', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: one person registered twice for an open event';
+  exception when sqlstate 'KZ001' then null;
+  end;
+end $$;
+reset role;
+
+-- A seat given up is free again, and its owner may come back while one is left.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+update public.registrations set status = 'CANCELLED' where id = 'seat-1';
+insert into public.registrations (id, event_id, user_id, email_snapshot, status) values ('seat-4', 'ev-one-seat', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED');
+reset role;
+
+-- The server's own key (no signed-in person) keeps to the same rule.
+select set_config('request.jwt.claims', '', true);
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('seat-5', 'ev-one-seat', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: the server overfilled an event';
+  exception when sqlstate 'KZ002' then null;
+  end;
+end $$;
 
 select 'ALL CHECKS PASSED' as result;
 rollback;

@@ -78,13 +78,13 @@ export function ContributorPhoto() {
           type="button"
           disabled={busy}
           onClick={() => input.current?.click()}
-          className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-5 text-[0.9375rem] font-semibold text-white hover:opacity-90 disabled:opacity-60"
+          className="inline-flex h-11 items-center gap-2 rounded-[10px] bg-brand px-5 text-[0.9375rem] font-semibold text-white hover:opacity-90 disabled:opacity-60"
         >
           {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <ImagePlus className="h-4 w-4" aria-hidden />}
           {me.photo ? 'Change photo' : 'Add a photo'}
         </button>
         {me.photo && (
-          <button type="button" disabled={busy} onClick={removePhoto} className="h-11 rounded-full px-4 text-[0.9375rem] font-semibold text-ink-muted hover:bg-surface-sunken">
+          <button type="button" disabled={busy} onClick={removePhoto} className="h-11 rounded-[10px] px-4 text-[0.9375rem] font-semibold text-ink-muted hover:bg-surface-sunken">
             Remove photo
           </button>
         )}

@@ -6,7 +6,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { BellOff } from 'lucide-react';
 import { useNotifications } from '@/context/NotificationContext';
-import { BellButton } from '@/components/portal/fx';
+import { BellButton } from '@/components/portal/fx/BellButton';
 import { Sheet } from '@/components/portal/layout/Sheet';
 import type { NotificationItem } from '@/types/portal';
 import { NotificationRow } from './NotificationRow';

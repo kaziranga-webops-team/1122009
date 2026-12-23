@@ -1,5 +1,3 @@
-'use server';
-
 import { NextRequest, NextResponse } from 'next/server';
 import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { isIITMEmail } from '@/lib/portal/utils/emailValidation';
@@ -36,9 +34,7 @@ export async function POST(req: NextRequest) {
       eventId,
       mainEventId,
       tenureId,
-      eventName,
       teamRegistrationId,
-      inviterName,
     } = body;
 
     if (!teammateEmails || !Array.isArray(teammateEmails) || teammateEmails.length === 0) {
@@ -61,78 +57,48 @@ export async function POST(req: NextRequest) {
     }
 
     // Only a member of the house may invite, and only to a team they lead.
-    const { data: me } = await db.from('profiles').select('is_access_revoked').eq('id', initiatorUid).maybeSingle();
+    // Names come from the database, never from the request: they are printed in
+    // a notification to someone else, which must not say whatever a sender likes.
+    const [{ data: me }, { data: team }, { data: event }] = await Promise.all([
+      db.from('profiles').select('name, is_access_revoked').eq('id', initiatorUid).maybeSingle(),
+      db.from('registrations').select('user_id, event_id').eq('id', teamRegistrationId).maybeSingle(),
+      db.from('house_events').select('name').eq('id', eventId).maybeSingle(),
+    ]);
     if (!me || me.is_access_revoked) {
       return NextResponse.json({ error: 'Only members of the house can invite teammates.' }, { status: 403 });
     }
-    const { data: team } = await db.from('registrations').select('user_id, event_id').eq('id', teamRegistrationId).maybeSingle();
+    // Only the person who holds the team's registration may invite to it.
     if (!team || team.user_id !== initiatorUid || team.event_id !== eventId) {
       return NextResponse.json({ error: 'Only the team leader can invite teammates.' }, { status: 403 });
     }
+    const inviterName = String(me.name || '').trim() || initiatorEmail;
+    const eventName = String(event?.name || '').trim() || 'your event';
 
-    const errors: string[] = [];
-    const created: string[] = [];
+    /** Invites one teammate; returns why not, or null when it was sent. */
+    const invite = async (cleanEmail: string): Promise<string | null> => {
+      if (cleanEmail === initiatorEmail.toLowerCase()) return 'You cannot invite yourself.';
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) return 'Not a valid email address.';
+      if (!isIITMEmail(cleanEmail)) return 'Must be an IITM study email (@...study.iitm.ac.in).';
 
-    for (const email of teammateEmails) {
-      const cleanEmail = email.trim().toLowerCase();
+      const [allocation, invites, regs, profile] = await Promise.all([
+        lookupAllocation(cleanEmail),
+        db
+          .from('team_invitations')
+          .select('id')
+          .eq('event_id', eventId)
+          .eq('invitee_email', cleanEmail)
+          .eq('team_registration_id', teamRegistrationId)
+          .in('status', ['PENDING', 'ACCEPTED']),
+        db.from('registrations').select('id').eq('event_id', eventId).ilike('email_snapshot', cleanEmail.replace(/[\\%_]/g, '\\$&')).eq('status', 'CONFIRMED'),
+        db.from('profiles').select('id').eq('email', cleanEmail).maybeSingle(),
+      ]);
+      if (allocation.status === 'UNCONFIGURED' || allocation.status === 'ERROR') return allocation.message;
+      if (allocation.status !== 'APPROVED') return 'Not listed under Kaziranga House in the allocation sheet.';
+      if (invites.error || regs.error) return 'Could not be checked. Try again.';
+      if (invites.data?.length) return 'Already invited to this team.';
+      if (regs.data?.length) return 'Already registered for this event.';
 
-      // Validation: Cannot invite self
-      if (cleanEmail === initiatorEmail.toLowerCase()) {
-        errors.push(`${cleanEmail}: You cannot invite yourself.`);
-        continue;
-      }
-
-      // Teammates must be IITM study accounts allocated to Kaziranga House in the Google Sheet.
-      if (typeof email !== 'string' || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
-        errors.push(`${email}: Not a valid email address.`);
-        continue;
-      }
-      if (!isIITMEmail(cleanEmail)) {
-        errors.push(`${cleanEmail}: Must be an IITM study email (@...study.iitm.ac.in).`);
-        continue;
-      }
-      const allocation = await lookupAllocation(cleanEmail);
-      if (allocation.status === 'UNCONFIGURED' || allocation.status === 'ERROR') {
-        errors.push(`${cleanEmail}: ${allocation.message}`);
-        continue;
-      }
-      if (allocation.status !== 'APPROVED') {
-        errors.push(`${cleanEmail}: Not listed under Kaziranga House in the allocation sheet.`);
-        continue;
-      }
-
-      // Validation: Check for duplicate invitation
-      const { data: existingInvites } = await db
-        .from('team_invitations')
-        .select('id')
-        .eq('event_id', eventId)
-        .eq('invitee_email', cleanEmail)
-        .eq('team_registration_id', teamRegistrationId)
-        .in('status', ['PENDING', 'ACCEPTED']);
-
-      if (existingInvites?.length) {
-        errors.push(`${cleanEmail}: Already invited to this team.`);
-        continue;
-      }
-
-      // Validation: Check if already registered for this event (individual or another team)
-      const { data: existingRegs } = await db
-        .from('registrations')
-        .select('id')
-        .eq('event_id', eventId)
-        .ilike('email_snapshot', cleanEmail)
-        .eq('status', 'CONFIRMED');
-
-      if (existingRegs?.length) {
-        errors.push(`${cleanEmail}: Already registered for this event.`);
-        continue;
-      }
-
-      // Look up invitee userId (might not exist if they haven't signed in yet)
-      const { data: invitee } = await db.from('profiles').select('id').eq('email', cleanEmail).maybeSingle();
-      const inviteeUserId = (invitee?.id as string | undefined) ?? null;
-
-      // Create the team invitation
+      const inviteeUserId = (profile.data?.id as string | undefined) ?? null;
       const { data: invitation, error: inviteError } = await db
         .from('team_invitations')
         .insert({
@@ -141,32 +107,40 @@ export async function POST(req: NextRequest) {
           main_event_id: main,
           tenure_id: tenure,
           inviter_user_id: initiatorUid,
-          inviter_name: inviterName || 'Team Initiator',
+          inviter_name: inviterName,
           inviter_email: initiatorEmail.toLowerCase(),
           invitee_email: cleanEmail,
           invitee_user_id: inviteeUserId,
           status: 'PENDING',
-          event_name: eventName || 'Event',
+          event_name: eventName,
         })
         .select('id')
         .single();
-      if (inviteError) throw inviteError;
+      if (inviteError) {
+        console.error('[API /team/invite] invitation not saved', inviteError);
+        return 'The invitation could not be saved. Try again.';
+      }
 
-      // Create notification for the invitee
       const { error: noticeError } = await db.from('notifications').insert({
         audience: 'PERSON',
         ...(inviteeUserId ? { user_id: inviteeUserId } : { email: cleanEmail }),
-        title: `Team Invitation: ${eventName || 'Event'}`,
-        message: `${inviterName || initiatorEmail} has invited you to join their team for "${eventName || 'an event'}". Open to accept or decline.`,
+        title: `Team Invitation: ${eventName}`,
+        message: `${inviterName} has invited you to join their team for "${eventName}". Open to accept or decline.`,
         type: 'TEAM_INVITE',
         link_url: `/team-invitation/${invitation.id}`,
         read: false,
         team_invitation_id: invitation.id,
       });
-      if (noticeError) throw noticeError;
+      // The invitation itself is saved and shows on their event; only the notice is missing.
+      if (noticeError) console.error('[API /team/invite] notice not sent', noticeError);
+      return null;
+    };
 
-      created.push(cleanEmail);
-    }
+    // All teammates at once (ten at most), each address once.
+    const emails = Array.from(new Set<string>(teammateEmails.map((e: unknown) => String(e ?? '').trim().toLowerCase())));
+    const outcomes = await Promise.all(emails.map(async (email) => ({ email, problem: await invite(email) })));
+    const errors = outcomes.filter((o) => o.problem).map((o) => `${o.email}: ${o.problem}`);
+    const created = outcomes.filter((o) => !o.problem).map((o) => o.email);
 
     return NextResponse.json({
       success: true,
@@ -176,10 +150,10 @@ export async function POST(req: NextRequest) {
         ? `Invitations sent to ${created.length} teammate(s).${errors.length > 0 ? ` ${errors.length} failed.` : ''}`
         : 'No invitations were sent.',
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error('[API /team/invite] Error:', err);
     return NextResponse.json(
-      { error: err.message || 'Internal server error' },
+      { error: 'Could not send the invitations. Try again.' },
       { status: 500 }
     );
   }

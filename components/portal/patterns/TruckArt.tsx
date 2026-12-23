@@ -87,5 +87,3 @@ export function TruckArtPanel({
     </Tag>
   );
 }
-
-export type { PanelTone as TruckArtTone };

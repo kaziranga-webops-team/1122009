@@ -5,6 +5,7 @@
 
 import type { AuditLog, NotificationItem, Tenure, UserProfile } from "@/types/portal";
 import type { Announcement } from "@/lib/portal/announcements";
+import { RECENT_ROWS } from "@/lib/core/everyRow";
 import { supabase } from "@/lib/supabase/browser";
 import {
   ANNOUNCEMENT, AUDIT, PROFILE, TENURE, fromRow, notificationFromRow, notificationToRow, toRow,
@@ -25,10 +26,39 @@ export async function getProfile(uid: string): Promise<UserProfile | null> {
   return data ? fromRow<UserProfile>(PROFILE, data) : null;
 }
 
+/**
+ * People for the People screens: everyone who runs something, and the latest
+ * RECENT_ROWS to join. The rest are looked after in Supabase itself, so the
+ * portal never loads thousands of people to show a table.
+ */
 export async function listProfiles(): Promise<UserProfile[]> {
-  const { data, error } = await supabase().from("profiles").select("*").order("name");
+  const table = () => supabase().from("profiles").select("*");
+  const [leads, latest] = await Promise.all([
+    table().neq("role", "USER"),
+    table().order("created_at", { ascending: false }).limit(RECENT_ROWS),
+  ]);
+  const error = leads.error ?? latest.error;
   if (error) fail("Could not load members", error);
+  const byId = new Map([...(leads.data ?? []), ...(latest.data ?? [])].map((r) => [String(r.id), r]));
+  return Array.from(byId.values())
+    .map((r) => fromRow<UserProfile>(PROFILE, r))
+    .sort((a, b) => (a.name || "").localeCompare(b.name || ""));
+}
+
+/** The latest people whose access has ended. */
+export async function listPastProfiles(max = 100): Promise<UserProfile[]> {
+  const { data, error } = await supabase().from("profiles").select("*").eq("is_access_revoked", true).order("updated_at", { ascending: false }).limit(max);
+  if (error) fail("Could not load past members", error);
   return (data ?? []).map((r) => fromRow<UserProfile>(PROFILE, r));
+}
+
+/** How many people have access, in all or in some roles: counted by the database, not by loading them. */
+export async function countMembers(roles?: UserProfile["role"][]): Promise<number> {
+  let q = supabase().from("profiles").select("id", { count: "exact", head: true }).eq("is_access_revoked", false);
+  if (roles) q = q.in("role", roles);
+  const { count, error } = await q;
+  if (error) fail("Could not count members", error);
+  return count ?? 0;
 }
 
 /** A member's own edit: only the editable fields are sent. */
@@ -59,13 +89,39 @@ export function watchProfile(uid: string, onChange: (p: UserProfile) => void): (
 
 /** Calls back with every profile whenever any changes (role manager). */
 export function watchProfiles(onChange: (all: UserProfile[]) => void, onError?: (e: Error) => void): () => void {
-  const reload = () => listProfiles().then(onChange).catch((e) => onError?.(e));
-  reload();
+  // Loaded once; after that only the changed profile is swapped in. Every
+  // sign-in touches a profile, so loading the list again each time would keep
+  // this screen (and the database) busy all day.
+  let all: Map<string, UserProfile> | null = null;
+  const early: UserProfile[] = [];
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const show = () => {
+    if (timer) clearTimeout(timer);
+    timer = setTimeout(() => all && onChange(Array.from(all.values()).sort((a, b) => (a.name || "").localeCompare(b.name || ""))), 250);
+  };
+  listProfiles()
+    .then((list) => {
+      all = new Map(list.map((p) => [p.uid, p]));
+      for (const p of early) all.set(p.uid, p);
+      onChange(Array.from(all.values()));
+    })
+    .catch((e) => onError?.(e));
   const channel = supabase()
     .channel("profiles:all")
-    .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, reload)
+    .on("postgres_changes", { event: "*", schema: "public", table: "profiles" }, (payload) => {
+      if (payload.eventType === "DELETE") all?.delete(String((payload.old as { id?: string }).id));
+      else {
+        const p = fromRow<UserProfile>(PROFILE, payload.new as Record<string, unknown>);
+        if (all) all.set(p.uid, p);
+        else early.push(p);
+      }
+      show();
+    })
     .subscribe();
-  return () => void supabase().removeChannel(channel);
+  return () => {
+    if (timer) clearTimeout(timer);
+    void supabase().removeChannel(channel);
+  };
 }
 
 // ─── Notifications ───────────────────────────────────────────────────────────
@@ -89,7 +145,7 @@ export async function listNotifications(): Promise<NotificationItem[]> {
 
 /** The house-wide notices this person has read (on any device). */
 export async function listReadReceipts(): Promise<Set<string>> {
-  const { data, error } = await supabase().from("notification_reads").select("notification_id");
+  const { data, error } = await supabase().from("notification_reads").select("notification_id").order("read_at", { ascending: false }).limit(1000);
   if (error) fail("Could not load read notices", error);
   return new Set((data ?? []).map((r) => r.notification_id as string));
 }
@@ -109,20 +165,23 @@ export async function addReadReceipts(uid: string, ids: string[]): Promise<void>
  */
 export function watchNotifications(onChange: (all: NotificationItem[]) => void, onError?: (e: Error) => void): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null;
-  const reload = () => {
+  const reload = (wait = 120) => {
     // Several changes in a burst (mark all as read) load once.
     if (timer) clearTimeout(timer);
     timer = setTimeout(() => {
       Promise.all([listNotifications(), listReadReceipts()])
         .then(([all, reads]) => onChange(all.map((n) => (n.userId === "GLOBAL" ? { ...n, read: reads.has(n.id) } : n))))
         .catch((e) => onError?.(e));
-    }, 120);
+    }, wait);
   };
+  // A notice to the whole house reaches every open portal in the same instant:
+  // each waits its own moment, so they don't all ask the database at once.
+  const onNotice = () => reload(300 + Math.random() * 2700);
   reload();
   const channel = supabase()
     .channel("notifications:mine")
-    .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, reload)
-    .on("postgres_changes", { event: "*", schema: "public", table: "notification_reads" }, reload)
+    .on("postgres_changes", { event: "*", schema: "public", table: "notifications" }, onNotice)
+    .on("postgres_changes", { event: "*", schema: "public", table: "notification_reads" }, () => reload())
     .subscribe();
   return () => {
     if (timer) clearTimeout(timer);

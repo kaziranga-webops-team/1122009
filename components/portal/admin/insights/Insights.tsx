@@ -3,34 +3,27 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
-import { EventItem, Registration, MainEvent } from '@/types/portal';
+import { EventItem, Registration } from '@/types/portal';
 import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
-import { Card } from '@/components/portal/ui/Card';
-import { Button } from '@/components/portal/ui/Button';
-import { Badge } from '@/components/portal/ui/Badge';
-import { Stat } from '@/components/portal/ui/Stat';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
-import { AnimatedNumber } from '@/components/portal/ui/AnimatedNumber';
-import { Reveal } from '@/components/portal/ui/Motion';
 import { CSVExportButton } from '@/components/portal/admin/CSVExportButton';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 import { eventStatusLabel } from '@/lib/portal/eventStatus';
-import { Calendar, ClipboardCheck, PlusCircle, CalendarX2, ArrowUpRight, LayoutList } from 'lucide-react';
+import { CalendarX2, ArrowUpRight } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { listEvents, listMainEvents } from '@/lib/portal/db/events';
-import { listRegistrations } from '@/lib/portal/db/registrations';
-import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
+import { listEvents } from '@/lib/portal/db/events';
+import { countRegistrations, listRegistrations } from '@/lib/portal/db/registrations';
 
 export function Insights() {
   const { user } = useAuth();
   const router = useRouter();
 
   const [events, setEvents] = useState<EventItem[]>([]);
-  const [mainEvents, setMainEvents] = useState<MainEvent[]>([]);
   const [registrations, setRegistrations] = useState<Registration[]>([]);
+  const [totals, setTotals] = useState({ confirmed: 0, waiting: 0 });
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -47,32 +40,23 @@ export function Insights() {
           (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
         );
         setRegistrations(sortedMockRegs);
-        setMainEvents([
-          {
-            id: 'communityDayAug26',
-            name: 'Community Day',
-            tenureId: '2026-2027',
-            description: '',
-            status: 'PUBLISHED',
-            createdAt: '',
-            updatedAt: '',
-          },
-        ]);
+        const having = (s: Registration['status']) => sortedMockRegs.filter((r) => r.status === s).length;
+        setTotals({ confirmed: having('CONFIRMED'), waiting: having('WAITLISTED') });
         setLoading(false);
       } else {
         try {
-          const [evs, regs, mains] = await Promise.all([
+          const [evs, regs, confirmed, waiting] = await Promise.all([
             listEvents(),
             listRegistrations(),
-            listMainEvents(DEFAULT_TENURE_ID),
+            countRegistrations('CONFIRMED'),
+            countRegistrations('WAITLISTED'),
           ]);
+          setTotals({ confirmed, waiting });
 
           evs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
           setEvents(evs);
           regs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
           setRegistrations(regs);
-          mains.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-          setMainEvents(mains);
         } catch (err) {
           console.error('Admin dashboard fetch error:', err);
         } finally {
@@ -92,27 +76,20 @@ export function Insights() {
   const draftEvents = events.filter((e) => e.status === 'DRAFT');
 
   /** Sub-events bucketed under their parent festival, empty buckets dropped. */
-  const eventGroups = mainEvents
-    .map((main) => ({
-      id: main.id,
-      name: main.name,
-      items: events.filter((e) => e.mainEventId === main.id),
-    }))
-    .filter((g) => g.items.length > 0);
-
-  // Sign-ups by event: the statistic organisers ask for most, ranked.
+  // Sign-ups by event, from the database's own count: the statistic organisers
+  // ask for most, ranked. `registrations` holds only the latest few hundred.
   const byEvent = events
-    .map((e) => ({ e, n: confirmedRegistrations.filter((r) => r.eventId === e.id).length }))
+    .map((e) => ({ e, n: Number(e.currentRegistrationCount) || 0 }))
     .filter((x) => x.n > 0 || x.e.status === 'PUBLISHED')
     .sort((a, b) => b.n - a.n)
     .slice(0, 8);
   const topCount = Math.max(1, ...byEvent.map((x) => x.n));
-  const waitlisted = registrations.filter((r) => r.status === 'WAITLISTED').length;
+  const waitlisted = totals.waiting;
 
   const tiles = [
     { label: 'Events', value: events.length, line: `${publishedEvents.length} open · ${draftEvents.length} draft` },
     { label: 'Open now', value: publishedEvents.length, line: 'Taking registrations' },
-    { label: 'Registered', value: confirmedRegistrations.length, line: 'Confirmed, across all events' },
+    { label: 'Registered', value: totals.confirmed, line: 'Confirmed, across all events' },
     { label: 'Waitlist', value: waitlisted, line: waitlisted ? 'Waiting for a seat' : 'Nobody waiting' },
   ];
 
@@ -125,7 +102,7 @@ export function Insights() {
           title="Numbers"
           size="lg"
           as="h1"
-          actions={<CSVExportButton registrations={confirmedRegistrations} filename="all_kaziranga_registrations.csv" variant="secondary" />}
+          actions={<CSVExportButton registrations={confirmedRegistrations} filename="latest_kaziranga_registrations.csv" variant="secondary" />}
         />
 
         {/* Four flat tiles: the count, in words anyone would use. Radii 16px. */}

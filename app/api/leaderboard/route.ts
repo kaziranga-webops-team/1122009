@@ -1,3 +1,4 @@
+import { everyRow } from '@/lib/core/everyRow';
 import { NextResponse } from 'next/server';
 import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { EVENT, fromRow } from '@/lib/portal/db/map';
@@ -52,9 +53,14 @@ async function readDatabase(): Promise<Snapshot> {
   const [tenures, events, regs] = await Promise.all([
     db.from('tenures').select('id').eq('active', true).limit(1),
     db.from('house_events').select('*'),
-    db
-      .from('registrations')
-      .select('id, tenure_id, counted_event_id, user_id, name_snapshot, email_snapshot, region_snapshot, status, team_id, team_name, extra'),
+    // Every registration, however many: a cut-off list would lose people points.
+    everyRow((from, to) =>
+      db
+        .from('registrations')
+        .select('id, tenure_id, counted_event_id, user_id, name_snapshot, email_snapshot, region_snapshot, status, team_id, team_name, extra')
+        .order('id')
+        .range(from, to)
+    ),
   ]);
   if (events.error) throw events.error;
   if (regs.error) throw regs.error;

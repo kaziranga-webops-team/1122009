@@ -4,7 +4,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { useSiteImageState } from "@/lib/content/siteImages";
+import type { SiteImages } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
 import { SOFT } from "@/components/home/story/constants";
 
@@ -17,20 +17,18 @@ const DOORS: { slot: string; title: string; line: string; href: string; ground: 
   { slot: "Home · What the house does · Kaziranga Tak", title: "Kaziranga Tak", line: "Short videos and stories about what's happening in the house.", href: "/tak", ground: "#0f5e48", ink: "#f5e9cf", offset: "#c8102e", texture: "kz-cloth" },
 ];
 
-export function Gatherings() {
+export function Gatherings({ images }: { images: SiteImages }) {
   const reduce = useReducedMotion();
-  const { images, ready } = useSiteImageState();
-  // The uploaded picture only (Website → Site images). Until it arrives the
-  // frame stays plain: no stand-in painting shows and is then swapped out.
+  // The uploaded picture (Website → Site images); a plain frame without one.
   const art = (d: (typeof DOORS)[number]) =>
-    ready && images[d.slot] ? (
+    images[d.slot] ? (
       // eslint-disable-next-line @next/next/no-img-element
-      <img src={cdnImage(images[d.slot].url, 600)} alt="" loading="lazy" className="kz-fade-in aspect-square w-full object-cover" />
+      <img src={cdnImage(images[d.slot].url, 600)} alt="" loading="lazy" className="aspect-square w-full object-cover" />
     ) : (
       <span aria-hidden="true" className="block aspect-square w-full bg-black/10" />
     );
   return (
-    <section id="doors" className="kz-font relative scroll-mt-[var(--kz-header-h)] bg-[#ebd9b2] pb-24 pt-20 text-[#1c130c] md:pb-32 md:pt-28">
+    <section id="doors" className="kz-font relative scroll-mt-[var(--kz-header-h)] bg-[#ebd9b2] pb-16 pt-16 text-[#1c130c] md:pb-28 md:pt-24">
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
         <ChapterTitle>What the house does</ChapterTitle>
 
@@ -38,6 +36,7 @@ export function Gatherings() {
           {DOORS.map((d, i) => (
             <motion.li
               key={d.title}
+              className="@container"
               initial={reduce ? false : { opacity: 0, y: 30 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
@@ -51,26 +50,26 @@ export function Gatherings() {
               >
                 <span className="kz-cutout w-[4.5rem] shrink-0 rotate-[3deg] p-1">{art(d)}</span>
                 <span className="min-w-0 flex-1">
-                  <span className="kz-display kz-offset block text-[1.7rem] leading-none" style={{ ["--offset" as string]: d.offset }}>
+                  <span className="kz-display kz-offset block text-[1.45rem] leading-[1.05]" style={{ ["--offset" as string]: d.offset }}>
                     {d.title}
                   </span>
-                  <span className="mt-1.5 line-clamp-2 block text-[0.85rem] leading-snug opacity-90">{d.line}</span>
+                  <span className="mt-1.5 block text-[0.85rem] leading-snug opacity-90">{d.line}</span>
                 </span>
                 <ArrowUpRight size={20} className="shrink-0" aria-hidden="true" />
               </Link>
               <Link
                 href={d.href}
-                className={`kz-focus group relative hidden aspect-[3/4.2] flex-col justify-between overflow-hidden p-6 shadow-[0_26px_40px_-28px_rgba(28,19,12,0.8)] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:rotate-[-1deg] sm:flex ${d.texture}`}
+                className={`kz-focus group relative hidden h-full flex-col overflow-hidden px-5 pb-6 pt-5 shadow-[0_26px_40px_-28px_rgba(28,19,12,0.8)] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:rotate-[-1deg] sm:flex ${d.texture}`}
                 style={{ background: d.ground, color: d.ink, ["--dot" as string]: "rgba(0,0,0,0.18)" }}
               >
-                <figure className="kz-cutout absolute left-1/2 top-[30%] w-[66%] -translate-x-1/2 -translate-y-1/2 rotate-[4deg] transition-transform duration-500 group-hover:rotate-[-2deg] group-hover:scale-105">
+                <ArrowUpRight size={22} aria-hidden="true" className="shrink-0 self-end transition-transform duration-500 group-hover:rotate-45" />
+                {/* The picture takes its own space, so the words can never climb onto it. */}
+                <figure className="kz-cutout mx-auto mt-1 w-[62%] rotate-[4deg] transition-transform duration-500 group-hover:rotate-[-2deg] group-hover:scale-105">
                   {art(d)}
                 </figure>
-                <span className="relative self-end">
-                  <ArrowUpRight size={22} className="transition-transform duration-500 group-hover:rotate-45" />
-                </span>
-                <span className="relative">
-                  <h3 className="kz-display kz-offset text-[clamp(2.6rem,3.6vw,3.4rem)] leading-[0.9]" style={{ ["--offset" as string]: d.offset }}>
+                <span className="mt-9 block">
+                  {/* Sized by the card, not the window: the longest name stays on one line. */}
+                  <h3 className="kz-display kz-offset whitespace-nowrap text-[clamp(1.4rem,11cqw,2.7rem)] leading-none" style={{ ["--offset" as string]: d.offset }}>
                     {d.title}
                   </h3>
                   <p className="mt-3 text-[0.95rem] leading-snug opacity-90">{d.line}</p>

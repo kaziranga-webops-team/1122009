@@ -51,7 +51,7 @@ export function RegistrationToolbar({
       <span className="flex items-center gap-1 pl-1 text-[0.85rem] text-ink-muted" aria-live="polite">
         <span className="nums">{shown === total ? `${total} ${total === 1 ? 'person' : 'people'}` : `${shown} of ${total}`}</span>
         {f.hasActiveFilters && (
-          <button type="button" onClick={f.resetFilters} className="ml-1 inline-flex h-9 items-center gap-1 rounded-full px-3 font-semibold text-ink hover:bg-surface-sunken">
+          <button type="button" onClick={f.resetFilters} className="ml-1 inline-flex h-9 items-center gap-1 rounded-[8px] px-3 font-semibold text-ink hover:bg-surface-sunken">
             <X className="h-3.5 w-3.5" aria-hidden /> Clear
           </button>
         )}

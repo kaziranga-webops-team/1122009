@@ -133,7 +133,7 @@ export function InlineSearch() {
   return (
     <div ref={boxRef} className="flex-1 min-w-0 sm:relative sm:max-w-[420px]">
       <label
-        className={`flex h-10 items-center gap-2.5 rounded-full border bg-surface-raised pl-3.5 pr-1.5 text-ink-muted transition-colors
+        className={`flex h-10 items-center gap-2.5 rounded-[10px] border bg-surface-raised pl-3.5 pr-1.5 text-ink-muted transition-colors
           ${open ? 'border-hairline-strong ring-2 ring-brand/15' : 'border-hairline hover:border-hairline-strong'}`}
       >
         <Search className="h-4 w-4 shrink-0" aria-hidden />

@@ -12,7 +12,7 @@ import { SectionHeading } from '@/components/portal/ui/Section';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { SuperAdminNavTabs } from '@/components/portal/super-admin/SuperAdminNavTabs';
 import { TenureManager } from '@/components/portal/super-admin/TenureManager';
-import { listAudit, listProfiles } from '@/lib/portal/db/people';
+import { countMembers, listAudit } from '@/lib/portal/db/people';
 
 const ago = (iso?: string) => {
   const t = iso ? new Date(iso).getTime() : NaN;
@@ -29,6 +29,9 @@ const readable = (action: string) => {
   return s.charAt(0).toUpperCase() + s.slice(1);
 };
 
+/** Who each number counts: everyone, RCs, community heads, admins. */
+const GROUPS: (UserProfile['role'][] | undefined)[] = [undefined, ['RC'], ['COMMUNITY_HEAD'], ['ADMIN', 'SUPER_ADMIN']];
+
 /**
  * The super admin's start page (People → Overview): the house in numbers,
  * latest changes and active tenure. Access is verified automatically from
@@ -38,7 +41,7 @@ export function HouseOverview() {
   const { user } = useAuth();
   const router = useRouter();
 
-  const [members, setMembers] = useState<UserProfile[]>([]);
+  const [counts, setCounts] = useState([0, 0, 0, 0]);
   const [logs, setLogs] = useState<AuditLog[]>([]);
   const [loading, setLoading] = useState(true);
 
@@ -52,15 +55,13 @@ export function HouseOverview() {
       setLoading(true);
       try {
         if (isMockMode) {
-          setMembers(mockStore.getUsers());
+          const on = mockStore.getUsers().filter((m) => !m.isAccessRevoked);
+          setCounts(GROUPS.map((roles) => on.filter((m) => !roles || roles.includes(m.role)).length));
           setLogs(mockStore.getAuditLogs().slice(0, 6));
           return;
         }
-        const [people, recent] = await Promise.all([
-          listProfiles(),
-          listAudit(6),
-        ]);
-        setMembers(people);
+        const [recent, ...found] = await Promise.all([listAudit(6), ...GROUPS.map((roles) => countMembers(roles))]);
+        setCounts(found);
         setLogs(recent);
       } catch (err) {
         console.error('House overview: could not load', err);
@@ -72,12 +73,11 @@ export function HouseOverview() {
 
   if (!user || user.role !== 'SUPER_ADMIN') return null;
 
-  const count = (role: UserProfile['role']) => members.filter((m) => m.role === role && !m.isAccessRevoked).length;
   const numbers = [
-    { label: 'Members signed up', value: members.filter((m) => !m.isAccessRevoked).length, href: '/super-admin/roles' },
-    { label: 'RCs', value: count('RC'), href: '/super-admin/roles' },
-    { label: 'Community heads', value: count('COMMUNITY_HEAD'), href: '/super-admin/roles' },
-    { label: 'Admins', value: count('ADMIN') + count('SUPER_ADMIN'), href: '/super-admin/roles' },
+    { label: 'Members signed up', value: counts[0], href: '/super-admin/roles' },
+    { label: 'RCs', value: counts[1], href: '/super-admin/roles' },
+    { label: 'Community heads', value: counts[2], href: '/super-admin/roles' },
+    { label: 'Admins', value: counts[3], href: '/super-admin/roles' },
   ];
 
   return (

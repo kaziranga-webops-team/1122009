@@ -8,7 +8,7 @@ The website and member portal of **Kaziranga House**, a student house of the IIT
 ## Stack
 
 Next.js 16 (App Router), React 19, TypeScript, Tailwind CSS v4, framer-motion, Lenis.
-Data: Firebase (sign-in, members, events, registrations), Supabase (public website content), Cloudinary (images), Google Sheets through Apps Script (house allocation and the community heads' workspace).
+Data: Supabase (sign-in, members, events, registrations and the website content), Cloudinary (images), Google Sheets through Apps Script (house allocation and the community heads' workspace).
 
 ## Getting started
 

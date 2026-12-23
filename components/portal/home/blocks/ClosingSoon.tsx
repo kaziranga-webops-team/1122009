@@ -6,13 +6,12 @@ import { ArrowRight } from 'lucide-react';
 import type { EventItem } from '@/types/portal';
 import { cn } from '@/lib/core/utils';
 import { Button } from '@/components/portal/ui/Button';
-import { formatDateWith, toDate } from '@/lib/portal/utils/safeDate';
+import { toDate } from '@/lib/portal/utils/safeDate';
+import { PosterImage } from '@/components/portal/events/PosterImage';
 import { eventHref, whenLabel } from './utils';
 
 /** Three rows is a glance; the rest wait in Events. */
 const MAX_ROWS = 3;
-
-const monthFmt = new Intl.DateTimeFormat('en-IN', { month: 'short' });
 
 /**
  * The open events this member has not joined, soonest deadline first: the
@@ -27,37 +26,32 @@ export function closingSoon(open: EventItem[], joined: Set<string>, now = Date.n
 }
 
 /**
- * Rows share the Needs you grammar (date tile, title and one line, the
+ * Rows share the Needs you grammar (picture, title and one line, the
  * action on the right), so the two cards read as one family; the card fills
  * its row beside Next up with "All events" on its bottom edge.
  *
- * Radii: card 16px; rows 8px in, so 8px; the date tile 8px.
+ * Radii: card 16px; rows 8px in, so 8px; the poster 6px.
  */
 export const ClosingSoon: React.FC<{ events: EventItem[]; onRegister: (e: EventItem) => void }> = ({ events, onRegister }) => (
-  <section aria-labelledby="closing-soon" className="flex flex-col rounded-[16px] border border-hairline bg-surface-raised">
-    <div className="px-4 pt-4 sm:px-5">
-      <h2 id="closing-soon" className="font-display text-[1.0625rem] font-bold text-ink">
-        Closing soon
-      </h2>
-      <p className="mt-0.5 text-[0.8125rem] text-ink-muted">Open events you have not joined yet</p>
-    </div>
-
+  <section aria-labelledby="closing-soon" className="flex flex-col">
+    <h2 id="closing-soon" className="mb-3 font-display text-[1.0625rem] font-bold text-ink">
+      Closing soon
+    </h2>
+    <div className="flex flex-1 flex-col rounded-[16px] border border-hairline bg-surface-raised">
     <ul className="flex-1 p-2">
       {events.map((e) => {
-        const deadline = toDate(e.registrationDeadline);
         const when = whenLabel(e.registrationDeadline);
         const urgent = /^(Today|Tomorrow)$/.test(when);
         const signed = Number(e.currentRegistrationCount) || 0;
         const cap = e.maximumParticipants || 0;
         return (
-          <li key={e.id} className="grid grid-cols-[2.75rem_minmax(0,1fr)_auto] items-center gap-3 rounded-[8px] px-2 py-2.5 hover:bg-surface-sunken">
-            {/* The deadline, as a small calendar leaf. */}
-            <span className="grid h-11 w-11 place-items-center rounded-[8px] bg-surface-sunken text-center leading-none" aria-hidden>
-              <span className="text-[0.625rem] font-semibold text-ink-muted">{formatDateWith(monthFmt, deadline, '–')}</span>
-              <span className="font-display text-[1.125rem] font-bold text-ink nums">{deadline ? deadline.getDate() : ''}</span>
+          <li key={e.id} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-3 rounded-[8px] px-2 py-2.5 hover:bg-surface-sunken">
+            {/* Its poster, small: people know an event by its poster first. */}
+            <span className="relative block h-[3.75rem] w-12 overflow-hidden rounded-[6px]">
+              <PosterImage src={e.coverImageUrl} width={120} />
             </span>
             <span className="min-w-0">
-              <Link href={eventHref(e)} className="block truncate text-[0.875rem] font-semibold text-ink hover:underline underline-offset-4">
+              <Link href={eventHref(e)} className="clamp-2 text-[0.875rem] font-semibold text-ink hover:underline underline-offset-4">
                 {e.name}
               </Link>
               <span className="block truncate text-[0.8125rem] text-ink-muted nums">
@@ -82,5 +76,6 @@ export const ClosingSoon: React.FC<{ events: EventItem[]; onRegister: (e: EventI
     >
       All events <ArrowRight className="h-3.5 w-3.5" aria-hidden />
     </Link>
+    </div>
   </section>
 );

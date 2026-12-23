@@ -455,7 +455,7 @@ export const INITIAL_AUDIT_LOGS: AuditLog[] = [
   },
 ];
 
-export const INITIAL_EVENT_GROUPS: import('@/types').EventGroup[] = [
+export const INITIAL_EVENT_GROUPS: import('@/types/portal').EventGroup[] = [
   {
     id: 'communityDayAug26',
     name: "Community Day Aug'26",
@@ -469,7 +469,7 @@ export const INITIAL_EVENT_GROUPS: import('@/types').EventGroup[] = [
   ...SEED_GROUPS,
 ];
 
-export const INITIAL_TENURES: import('@/types').Tenure[] = [
+export const INITIAL_TENURES: import('@/types/portal').Tenure[] = [
   {
     id: '2026-2027',
     name: '2026-2027',

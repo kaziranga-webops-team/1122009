@@ -130,8 +130,8 @@
   --chart-4: 43 74% 66%;
   --chart-5: 27 87% 67%;
 
-  --app-font-sans: 'Inter', sans-serif;
-  --app-font-serif: 'Playfair Display', serif;
+  --app-font-sans: var(--font-mukta), 'Mukta', ui-sans-serif, system-ui, sans-serif;
+  --app-font-serif: var(--font-yatra), 'Yatra One', ui-serif, Georgia, serif;
   --app-font-mono: Menlo, monospace;
   --radius: .625rem;
 

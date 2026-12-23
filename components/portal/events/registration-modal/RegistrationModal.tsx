@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Modal } from '@/components/portal/ui/Modal';
 import { AlertCircle } from 'lucide-react';
@@ -34,6 +34,13 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     joinInvitationId,
   });
   const { error, isReviewing, isTeamEvent, isJoiningTeam } = form;
+
+  // The message sits above the form and the button below it: on a phone the
+  // two are a screen apart, so bring the message to the person.
+  const errorRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error) errorRef.current?.scrollIntoView({ block: 'center' });
+  }, [error]);
 
   if (!event || !user) return null;
 
@@ -72,7 +79,7 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
 
       {error && (
-        <div className="p-3.5 mb-4 rounded-xl bg-signal-danger/10 border border-signal-danger/25 text-signal-danger text-caption flex items-center gap-2">
+        <div ref={errorRef} role="alert" className="p-3.5 mb-4 rounded-xl bg-signal-danger/10 border border-signal-danger/25 text-signal-danger text-caption flex items-center gap-2">
           <AlertCircle className="w-4 h-4 shrink-0" />
           <span>{error}</span>
         </div>

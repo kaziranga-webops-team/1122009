@@ -30,17 +30,25 @@ for (const role of ['USER', 'RC', 'ADMIN', 'SUPER_ADMIN'] as UserRole[]) {
 }
 check('a signed-out caller may not read', can(undefined, 'events', 'read'), false);
 
-console.log('\nAdmins may write everything');
-for (const role of ['ADMIN', 'SUPER_ADMIN'] as UserRole[]) {
-  check(`${role} creates events`, can(role, 'events', 'create'), true);
-  check(`${role} deletes gallery`, can(role, 'gallery_items', 'delete'), true);
-  check(`${role} edits any council row`, can(role, 'council_members', 'update', OTHER), true);
-}
+console.log('\nThe super admin writes everything');
+check('SUPER_ADMIN creates events', can('SUPER_ADMIN', 'events', 'create'), true);
+check('SUPER_ADMIN deletes gallery', can('SUPER_ADMIN', 'gallery_items', 'delete'), true);
+check('SUPER_ADMIN edits any council row', can('SUPER_ADMIN', 'council_members', 'update', OTHER), true);
 
-console.log('\nRC: events yes, own council row yes, nothing else');
+console.log('\nHouse admins: what changes week to week, not the council or the gallery');
+check('ADMIN creates events', can('ADMIN', 'events', 'create'), true);
+check('ADMIN deletes events', can('ADMIN', 'events', 'delete'), true);
+check('ADMIN edits meetups', can('ADMIN', 'meetups', 'update'), true);
+check('ADMIN cannot delete gallery', can('ADMIN', 'gallery_items', 'delete'), false);
+check('ADMIN cannot edit council rows', can('ADMIN', 'council_members', 'update', OTHER), false);
+check('ADMIN cannot edit site images', can('ADMIN', 'site_images', 'update'), false);
+
+console.log('\nRCs and community heads: add and edit events, nothing else');
 check('RC creates events', can('RC', 'events', 'create'), true);
-check('RC deletes events', can('RC', 'events', 'delete'), true);
-check('RC edits own council row', can('RC', 'council_members', 'update', OWN), true);
+check('RC cannot delete events', can('RC', 'events', 'delete'), false);
+check('COMMUNITY_HEAD edits events', can('COMMUNITY_HEAD', 'events', 'update'), true);
+check('COMMUNITY_HEAD cannot delete events', can('COMMUNITY_HEAD', 'events', 'delete'), false);
+check('RC cannot edit their own council row', can('RC', 'council_members', 'update', OWN), false);
 check('RC cannot edit another row', can('RC', 'council_members', 'update', OTHER), false);
 check('RC cannot edit an unlinked row', can('RC', 'council_members', 'update', { rowId: 'x', ownRowId: null }), false);
 check('RC cannot create council rows', can('RC', 'council_members', 'create', OWN), false);
@@ -57,8 +65,10 @@ for (const r of ['events', 'council_members', 'gallery_items', 'meetups'] as con
 
 console.log('\nWhich sections each role is offered');
 check('USER sees none', writableResources('USER'), []);
-check('RC sees events + council', writableResources('RC'), ['events', 'council_members']);
-check('ADMIN sees all seven', writableResources('ADMIN').length, 7);
+check('RC sees events', writableResources('RC'), ['events']);
+check('ADMIN sees events and the weekly sections', writableResources('ADMIN').sort(), [
+  'academic_dates', 'course_channels', 'events', 'iitm_links', 'meetups', 'revision_sessions', 'study_links', 'study_resources',
+]);
 
 console.log('\nRole-gated areas');
 check('only SUPER_ADMIN manages roles', ['USER', 'RC', 'ADMIN', 'SUPER_ADMIN'].map((r) => canManageRoles(r as UserRole)), [false, false, false, true]);

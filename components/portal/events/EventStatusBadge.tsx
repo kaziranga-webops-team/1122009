@@ -1,6 +1,5 @@
 import React from 'react';
 import { CheckCircle2, Lock, FileEdit } from 'lucide-react';
-import { Badge } from '@/components/portal/ui/Badge';
 import { EventStatus } from '@/types/portal';
 
 interface EventStatusBadgeProps {

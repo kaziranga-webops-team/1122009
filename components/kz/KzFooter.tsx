@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { FaDiscord, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import { SiLinktree } from "react-icons/si";
 import { DISCORD_URL, JOIN_URL } from "@/components/kz/header/constants";
+import AskTheHouse from "@/components/kz/AskTheHouse";
 import { Postmark } from "@/components/kz/Motifs";
 
 const INSTAGRAM = "https://www.instagram.com/kaziranga_iitm/";
@@ -59,7 +60,7 @@ const isOutside = (href: string) => /^https?:/.test(href);
 /**
  * The close of every page: a rounded sheet with the house's name set huge and
  * hanging from its bar, the site's three groups and the ways to reach us.
- * The home page also opens it with the question most first-time visitors
+ * The home page also opens it with the questions first-time visitors
  * still have (`ask`); other pages go straight to the footer.
  */
 export default function KzFooter({ ask = false, under }: { ask?: boolean; under?: string }) {
@@ -68,26 +69,7 @@ export default function KzFooter({ ask = false, under }: { ask?: boolean; under?
   return (
     <div style={under ? { background: under } : undefined}>
     <footer className="kz-font relative overflow-hidden rounded-t-[2rem] bg-[#1c130c] text-[#f5e9cf] md:rounded-t-[3rem]">
-      {ask && (
-      <div className="kz-halftone bg-[#2343b8]" style={{ ["--dot" as string]: "rgba(10,20,80,0.55)" }}>
-        <div className="mx-auto flex max-w-[90rem] flex-col items-start gap-7 px-5 py-14 sm:px-8 md:flex-row md:items-end md:justify-between md:px-12 md:py-16">
-          <div>
-            <h2 className="kz-h2 kz-offset text-[clamp(2.2rem,4.6vw,3.8rem)] text-[#f6b51e]" style={{ ["--offset" as string]: "#e2387a" }}>
-              Still have questions?
-            </h2>
-            <p className="kz-lead mt-4 max-w-md text-[#f5e9cf]/85">Message the house on Instagram, or reach any council member directly from their card.</p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <a href={INSTAGRAM} target="_blank" rel="noopener noreferrer" className="kz-btn kz-focus bg-[#f6b51e] text-[#1c130c]">
-              Message us on Instagram <ArrowRight size={16} />
-            </a>
-            <Link href="/council" className="kz-btn kz-btn--outline kz-focus">
-              Meet the council
-            </Link>
-          </div>
-        </div>
-      </div>
-      )}
+      {ask && <AskTheHouse />}
 
       <div className="mx-auto max-w-[90rem] px-5 pt-16 sm:px-8 md:px-12 md:pt-20">
         <div className="flex items-start gap-6">

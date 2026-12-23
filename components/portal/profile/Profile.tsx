@@ -51,7 +51,7 @@ export function Profile() {
       await updateProfile({ ...userProfileSchema.parse({ phone, level, programme }), levelConfirmedAt: new Date().toISOString() });
       toast.success('Details saved', 'Event registrations will use them.');
     } catch (err: any) {
-      toast.error('Not saved', err?.errors?.[0]?.message || err?.message || 'Check the details and try again.');
+      toast.error('Not saved', err?.issues?.[0]?.message || err?.message || 'Check the details and try again.');
     } finally {
       setSaving(false);
     }

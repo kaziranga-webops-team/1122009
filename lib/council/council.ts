@@ -73,10 +73,18 @@ export function tierOf(row: Pick<CouncilRow, "Role" | "Council Type">): Tier {
   return "teams";
 }
 
+/**
+ * Whether a team member heads their team, from their role: "Design Head",
+ * "Head, Content", "PR lead". A deputy or assistant head is not the head.
+ */
+export const isTeamHead = (role: string) => /\b(co-?)?(head|lead|leader|in-?charge)\b/i.test(role) && !/\b(deputy|vice|assistant|asst)\b/i.test(role);
+
 /** Free-text team names folded into the house's teams. */
 export function teamOf(rawType: string): string {
   const t = rawType.toLowerCase().trim();
   if (t.includes("web")) return "Web";
+  if (t.includes("social")) return "Social media";
+  if (t.includes("multimedia") || t.includes("multi media")) return "Multimedia";
   if (t.includes("graphic") || t.includes("design")) return "Design";
   if (t.includes("pr") || t.includes("outreach") || t.includes("public relations")) return "PR & outreach";
   if (t.includes("content")) return "Content";
@@ -85,7 +93,8 @@ export function teamOf(rawType: string): string {
   return rawType.trim() ? rawType.trim().replace(/\b\w/g, (c) => c.toUpperCase()) : "Other";
 }
 
-export const TEAM_ORDER = ["Events", "Design", "Content", "PR & outreach", "Video", "Web"];
+/** The order the house shows its teams in. Any team not named here comes just before Events, which is always last. */
+export const TEAM_ORDER = ["Design", "PR & outreach", "Content", "Multimedia", "Video", "Web", "Social media", "Events"];
 
 /** A person's address on the site: /council/<slug>, from their name. */
 export const personSlug = (name: string) =>

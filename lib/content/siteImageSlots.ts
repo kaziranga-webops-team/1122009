@@ -18,5 +18,3 @@ export const SITE_IMAGE_SLOTS = [
   "Home · Poster wall · Meetups across India",
   "Home · Join the house",
 ] as const;
-
-export type SiteImageSlot = (typeof SITE_IMAGE_SLOTS)[number];

@@ -49,13 +49,3 @@ export const SectionHeading: React.FC<SectionHeadingProps> = ({
     {ornate && <OrnateDivider motif="lotus" className="max-w-[16rem] opacity-80" />}
   </div>
 );
-
-/** A band of the page. `divided` opens it with an ornate lotus divider. */
-export const Section: React.FC<
-  React.HTMLAttributes<HTMLElement> & { divided?: boolean }
-> = ({ className, divided = false, children, ...props }) => (
-  <section className={cn('space-y-5', divided && 'pt-8 mt-8', className)} {...props}>
-    {divided && <OrnateDivider motif="diamond" className="-mt-2 mb-6 opacity-70" />}
-    {children}
-  </section>
-);

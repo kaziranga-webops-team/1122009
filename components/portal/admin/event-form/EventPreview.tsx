@@ -50,14 +50,14 @@ export function EventPreview({ form, isLoading, isEditing, onConfirm }: EventPre
 
   if (typeof document === 'undefined') return null;
   return createPortal(
-    <div role="dialog" aria-modal="true" aria-label="Preview of the event" className="fixed inset-0 z-[80] flex flex-col bg-surface">
+    <div role="dialog" aria-modal="true" aria-label="Preview of the event" className="ed-layer fixed inset-0 z-[80] flex flex-col bg-surface">
       {/* the header: back, what this is, and the status it will have */}
       <header className="flex shrink-0 items-center gap-2 border-b border-hairline bg-surface-raised px-2 pb-2 pt-[max(env(safe-area-inset-top),0.5rem)] sm:px-4">
         <button
           type="button"
           onClick={close}
           aria-label="Back to editing"
-          className="grid h-11 w-11 shrink-0 place-items-center rounded-full text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
+          className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] text-ink hover:bg-surface-sunken focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand"
         >
           <ArrowLeft className="h-5 w-5" aria-hidden />
         </button>

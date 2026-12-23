@@ -74,6 +74,7 @@ async function lookupViaAppsScript(rawUrl: string, cleanEmail: string): Promise<
     body: JSON.stringify({ secret, email: cleanEmail }),
     redirect: 'follow',
     cache: 'no-store',
+    signal: AbortSignal.timeout(12_000),
   });
 
   if (!res.ok) {
@@ -111,18 +112,18 @@ function evaluateAllocation(cleanEmail: string, match: AllocationRecord | null |
   if (!match) {
     return {
       status: 'DECLINED_NOT_FOUND',
-      message: `${cleanEmail} is not listed in the Kaziranga House allocation sheet.`,
+      message: `${cleanEmail} is not on the Kaziranga House list.`,
     };
   }
 
   if (!isKazirangaHouse(match.allocatedHouse)) {
     const houseNote = match.allocatedHouse
-      ? `Your allocation sheet entry is for ${match.allocatedHouse}.`
-      : 'Your allocation sheet entry does not assign you to Kaziranga House.';
+      ? `The house list has ${cleanEmail} in ${match.allocatedHouse}.`
+      : `The house list has no house for ${cleanEmail} yet.`;
     return {
       status: 'DECLINED_WRONG_HOUSE',
       record: match,
-      message: `Access declined. ${houseNote} This portal is only for Kaziranga House members.`,
+      message: houseNote,
     };
   }
 
@@ -155,7 +156,13 @@ export async function lookupAllocation(email: string): Promise<AllocationCheckRe
         message: 'House allocation sheet must be the Apps Script /exec URL (scripts/allocations-sheet.gs).',
       };
     }
-    const match = await lookupViaAppsScript(rawUrl, cleanEmail);
+    // The script answers about 30 people at once and turns the rest away for a
+    // moment, so a crowd signing in together is asked again after a short wait.
+    const match = await lookupViaAppsScript(rawUrl, cleanEmail).catch(async (err) => {
+      if (err?.name === 'TimeoutError') throw err;
+      await new Promise((done) => setTimeout(done, 600 + Math.random() * 1400));
+      return lookupViaAppsScript(rawUrl, cleanEmail);
+    });
     return evaluateAllocation(cleanEmail, match);
   } catch (err: any) {
     console.error('[allocations] failed to read sheet:', err);

@@ -1,181 +1,166 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import Link from 'next/link';
+import { CalendarPlus, CalendarX2, WifiOff } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { Registration } from '@/types/portal';
 import { Button } from '@/components/portal/ui/Button';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
-import { EventCardSkeleton } from '@/components/portal/ui/Skeleton';
+import { Modal } from '@/components/portal/ui/Modal';
+import { generateGoogleCalendarUrl } from '@/components/portal/events/activity-page/calendar';
 import { RegistrationModal } from '@/components/portal/events/registration-modal/RegistrationModal';
 import { SubmissionModal } from '@/components/portal/events/SubmissionModal';
-import { CalendarX2, ArrowRight } from 'lucide-react';
-import type { TicketStatusFilter, TicketViewMode } from './types';
-import { useMyRegistrations } from './useMyRegistrations';
-import { useSubmissionModal } from './useSubmissionModal';
+import { TeamStatusPanel } from '@/components/portal/events/TeamStatusPanel';
+import type { Registration } from '@/types/portal';
+import { EventPass } from './EventPass';
+import { FinishedList } from './FinishedList';
+import { PASS_LINK, PassScreen } from './PassScreen';
+import { splitTickets } from './ticketInfo';
+import { TicketStub, type TicketAction } from './TicketStub';
 import { useCancelRegistration } from './useCancelRegistration';
-import { useFilteredTickets } from './useFilteredTickets';
-import { TicketsHeader } from './TicketsHeader';
-import { TicketFilterToolbar } from './TicketFilterToolbar';
-import { TicketTimeline } from './TicketTimeline';
-import { TicketGroups } from './TicketGroups';
+import { useMyRegistrations } from './useMyRegistrations';
 
-/** "My tickets": the member's registrations as cards by festival or as a timeline. */
+const GRID = 'grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3';
+
+/**
+ * My registrations: what is ahead of you as small tickets, soonest first, and
+ * what is over as a short list under them. Everything a ticket can do opens over
+ * the page, so nobody loses their place.
+ */
 export function MyTickets() {
   const { user } = useAuth();
-  const { registrations, mainEvents, eventsMap, loading, fetchMyRegs } = useMyRegistrations(user);
-  const [viewMode, setViewMode] = useState<TicketViewMode>('cards');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [statusFilter, setStatusFilter] = useState<TicketStatusFilter>('ALL');
-  const [festivalFilter, setFestivalFilter] = useState('ALL');
-  /** Groups start expanded; ids land here only once explicitly collapsed. */
-  const [collapsedGroups, setCollapsedGroups] = useState<Set<string>>(new Set());
-
-  const { isSubmissionModalOpen, setIsSubmissionModalOpen, activeRegForSubmission, openSubmissionModal } =
-    useSubmissionModal();
-
-  const { cancelRegId, setCancelRegId, isCancelling, handleCancelRegistration, executeCancelRegistration } =
-    useCancelRegistration(user, registrations, fetchMyRegs);
-
-  // Edit Registration state
-  const [activeRegForEdit, setActiveRegForEdit] = useState<Registration | null>(null);
-
-  const toggleGroup = (groupId: string) => {
-    setCollapsedGroups((prev) => {
-      const next = new Set(prev);
-      if (next.has(groupId)) {
-        next.delete(groupId);
-      } else {
-        next.add(groupId);
-      }
-      return next;
-    });
-  };
+  const { tickets, loading, failed, reload } = useMyRegistrations(user);
+  const { ahead, finished } = useMemo(() => splitTickets(tickets), [tickets]);
+  const cancel = useCancelRegistration(user, reload);
+  const [open, setOpen] = useState<{ show: Exclude<TicketAction, 'cancel'>; reg: Registration } | null>(null);
 
   if (!user) return null;
 
-  const {
-    activeRegistrations,
-    filteredRegistrations,
-    hasActiveFilters,
-    groups,
-    chronologicalRegs,
-    confirmedCount,
-    pendingCount,
-  } = useFilteredTickets({ registrations, mainEvents, eventsMap, searchQuery, statusFilter, festivalFilter });
-
-  const resetFilters = () => {
-    setFestivalFilter('ALL');
-    setStatusFilter('ALL');
-    setSearchQuery('');
-  };
+  const close = () => setOpen(null);
+  const act = (action: TicketAction, reg: Registration) => (action === 'cancel' ? cancel.ask(reg) : setOpen({ show: action, reg }));
+  const openEvent = open && tickets.find((t) => t.reg.id === open.reg.id)?.event;
 
   return (
-    <div className="space-y-8">
-      <TicketsHeader viewMode={viewMode} setViewMode={setViewMode} />
-
-      {/* ─── Filter Toolbar ─── */}
-      {activeRegistrations.length > 0 && (
-        <TicketFilterToolbar
-          activeCount={activeRegistrations.length}
-          filteredCount={filteredRegistrations.length}
-          confirmedCount={confirmedCount}
-          pendingCount={pendingCount}
-          mainEvents={mainEvents}
-          searchQuery={searchQuery}
-          setSearchQuery={setSearchQuery}
-          statusFilter={statusFilter}
-          setStatusFilter={setStatusFilter}
-          festivalFilter={festivalFilter}
-          setFestivalFilter={setFestivalFilter}
-          hasActiveFilters={hasActiveFilters}
-          resetFilters={resetFilters}
-        />
-      )}
+    <div className="space-y-7">
+      <header className="flex items-center justify-between gap-3">
+        <h1 className="font-display text-[1.375rem] font-extrabold leading-tight text-ink sm:text-[1.625rem]">My registrations</h1>
+        {tickets.length > 0 && (
+          <Link href="/dashboard/events" className="inline-flex h-11 shrink-0 items-center text-[0.875rem] font-semibold text-brand hover:underline underline-offset-4">
+            Find events
+          </Link>
+        )}
+      </header>
 
       {loading ? (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          <EventCardSkeleton />
-          <EventCardSkeleton />
-          <EventCardSkeleton />
+        <div className={GRID} role="status" aria-label="Loading your registrations">
+          {[0, 1, 2].map((i) => (
+            <div key={i} className="h-[11.5rem] animate-pulse rounded-[16px] border border-hairline bg-surface-raised motion-reduce:animate-none" />
+          ))}
         </div>
-      ) : groups.length === 0 ? (
+      ) : failed ? (
+        <EmptyState
+          icon={<WifiOff />}
+          title="Your registrations did not load"
+          description="They are safe. Check your internet and try again."
+          action={
+            <Button variant="primary" onClick={() => void reload()}>
+              Try again
+            </Button>
+          }
+        />
+      ) : !tickets.length ? (
         <EmptyState
           icon={<CalendarX2 />}
-          title={hasActiveFilters ? 'No matching registrations' : 'No registrations yet'}
-          description={
-            hasActiveFilters
-              ? 'Try adjusting your search query or filters to find what you need.'
-              : "You haven't entered any Kaziranga House events. Browse what's open and claim your seat."
-          }
+          title="Nothing here yet"
+          description="When you register for an event, your ticket is kept here."
           action={
-            hasActiveFilters ? (
-              <Button variant="secondary" size="md" onClick={resetFilters}>
-                Clear filters
-              </Button>
-            ) : (
-              <Link href="/dashboard/events">
-                <Button variant="primary" size="lg" rightIcon={<ArrowRight className="w-4 h-4" />}>
-                  Explore events
-                </Button>
-              </Link>
-            )
+            <Link href="/dashboard/events">
+              <Button variant="primary">See events</Button>
+            </Link>
           }
-        />
-      ) : viewMode === 'agenda' ? (
-        <TicketTimeline
-          chronologicalRegs={chronologicalRegs}
-          eventsMap={eventsMap}
-          openSubmissionModal={openSubmissionModal}
-          handleCancelRegistration={handleCancelRegistration}
         />
       ) : (
-        <TicketGroups
-          groups={groups}
-          collapsedGroups={collapsedGroups}
-          toggleGroup={toggleGroup}
-          eventsMap={eventsMap}
-          onEdit={setActiveRegForEdit}
-          handleCancelRegistration={handleCancelRegistration}
-          openSubmissionModal={openSubmissionModal}
-        />
+        <>
+          <section aria-labelledby="ahead">
+            <h2 id="ahead" className="mb-3 text-[0.9375rem] font-bold text-ink">
+              Coming up
+            </h2>
+            {ahead.length ? (
+              <ul className={GRID}>
+                {ahead.map(({ reg, event }) => event && (
+                  <li key={reg.id}>
+                    <TicketStub reg={reg} event={event} onAction={act} />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-[0.9375rem] text-ink-muted">
+                Nothing coming up.{' '}
+                <Link href="/dashboard/events" className="font-semibold text-brand hover:underline underline-offset-4">
+                  See what&rsquo;s open
+                </Link>
+              </p>
+            )}
+          </section>
+
+          {finished.length > 0 && (
+            <section aria-labelledby="finished">
+              <h2 id="finished" className="mb-3 text-[1rem] font-bold text-ink">
+                Finished
+              </h2>
+              <FinishedList tickets={finished} />
+            </section>
+          )}
+        </>
       )}
 
-      {isSubmissionModalOpen && activeRegForSubmission && (
-        <SubmissionModal
-          isOpen={isSubmissionModalOpen}
-          onClose={() => setIsSubmissionModalOpen(false)}
-          event={eventsMap[activeRegForSubmission.eventId]}
-          registration={activeRegForSubmission}
-          onSuccess={fetchMyRegs}
-        />
+      {open && openEvent && (
+        <>
+          {open.show === 'ticket' && (
+            <PassScreen
+              label={`Your ticket for ${openEvent.name}`}
+              ticket={<EventPass event={openEvent} name={open.reg.nameSnapshot || user.name} teamName={open.reg.teamName} registrationId={open.reg.id} />}
+              doneLabel="Close"
+              onClose={close}
+            >
+              <a href={generateGoogleCalendarUrl(openEvent)} target="_blank" rel="noopener noreferrer" className={PASS_LINK}>
+                <CalendarPlus className="h-4 w-4" aria-hidden /> Add to Google Calendar
+              </a>
+            </PassScreen>
+          )}
+          {open.show === 'team' && (
+            <Modal isOpen onClose={close} title={open.reg.teamName ? `Team ${open.reg.teamName}` : 'Your team'}>
+              <TeamStatusPanel registration={open.reg} event={openEvent} />
+            </Modal>
+          )}
+          {open.show === 'work' && <SubmissionModal isOpen onClose={close} event={openEvent} registration={open.reg} onSuccess={reload} />}
+          {open.show === 'edit' && (
+            <RegistrationModal
+              event={openEvent}
+              existingRegistration={open.reg}
+              isOpen
+              onClose={close}
+              onSuccess={() => {
+                close();
+                void reload();
+              }}
+            />
+          )}
+        </>
       )}
 
       <ConfirmModal
-        isOpen={!!cancelRegId}
-        onClose={() => setCancelRegId(null)}
-        onConfirm={executeCancelRegistration}
+        isOpen={!!cancel.asking}
+        onClose={() => cancel.ask(null)}
+        onConfirm={cancel.confirm}
         title="Cancel this registration?"
-        message="Your reserved spot is released immediately. You can register again later while open seats remain."
+        message={`You'll give up your seat for ${cancel.asking?.eventTitle || 'this event'}. You can register again while seats remain.`}
         confirmText="Yes, cancel it"
-        cancelText="Keep my spot"
+        cancelText="Keep my seat"
         variant="danger"
-        isLoading={isCancelling}
+        isLoading={cancel.cancelling}
       />
-
-      {activeRegForEdit && eventsMap[activeRegForEdit.eventId] && (
-        <RegistrationModal
-          event={eventsMap[activeRegForEdit.eventId]}
-          existingRegistration={activeRegForEdit}
-          isOpen={!!activeRegForEdit}
-          onClose={() => setActiveRegForEdit(null)}
-          onSuccess={() => {
-            setActiveRegForEdit(null);
-            fetchMyRegs();
-          }}
-        />
-      )}
     </div>
   );
 }

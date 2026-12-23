@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { AlertCircle, ArrowRight, Clock, ListChecks, RotateCcw, Sparkles, UserRound } from 'lucide-react';
 import type { Answers, FormDoc } from '@/lib/forms/types';
 import { answerable, problemsIn, visibleFields } from '@/lib/forms/logic';
-import { GamosaBorder } from '@/components/portal/patterns';
+import { GamosaBorder } from '@/components/portal/patterns/Bands';
 import { cn } from '@/lib/core/utils';
 import { FieldInput } from './FieldInput';
 import { FormButton } from '@/components/forms/ui/FormButton';

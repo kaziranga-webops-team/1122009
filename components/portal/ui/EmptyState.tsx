@@ -46,7 +46,7 @@ export const EmptyState: React.FC<EmptyStateProps> = ({
         <span className={cn('relative grid place-items-center', sm ? 'h-20 w-20' : 'h-28 w-28')} aria-hidden>
           <RangoliMedallion size="100%" className="absolute inset-0 opacity-30" />
           {icon ? (
-            <span className="relative grid place-items-center h-12 w-12 rounded-full bg-surface-raised text-ink-muted ring-1 ring-hairline-strong [&>svg]:w-6 [&>svg]:h-6">
+            <span className="relative grid place-items-center h-12 w-12 rounded-[10px] bg-surface-raised text-ink-muted ring-1 ring-hairline-strong [&>svg]:w-6 [&>svg]:h-6">
               {icon}
             </span>
           ) : (

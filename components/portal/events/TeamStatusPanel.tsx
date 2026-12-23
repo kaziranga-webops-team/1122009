@@ -127,9 +127,7 @@ export const TeamStatusPanel: React.FC<TeamStatusPanelProps> = ({ registration, 
             eventId: event.id,
             mainEventId: event.mainEventId || DEFAULT_MAIN_EVENT_ID,
             tenureId: event.tenureId || DEFAULT_TENURE_ID,
-            eventName: event.name,
             teamRegistrationId: teamId,
-            inviterName: user.name,
           }),
         });
         

@@ -3,6 +3,7 @@
 import type React from 'react';
 import type { EventItem } from '@/types/portal';
 import { isValidUrl } from '@/lib/portal/utils/urlValidation';
+import { cleanPhone, PHONE_RE } from '@/lib/portal/utils/phone';
 import type { RegistrationFormState } from './types';
 
 /**
@@ -28,14 +29,13 @@ export function createProceedToReview(
     e.preventDefault();
     setError(null);
 
-    const phoneRegex = /^(\+\d{1,3}[- ]?)?\d{10}$/;
-    if (!phone.trim() || !phoneRegex.test(phone.trim())) {
-      setError('A valid 10-digit WhatsApp number is required.');
+    if (!PHONE_RE.test(cleanPhone(phone))) {
+      setError('Enter a 10-digit WhatsApp number, like 98765 43210.');
       return;
     }
 
     if (!region.trim()) {
-      setError('Your region is missing from your synced house record. Please contact the house council.');
+      setError('Your region is missing from the house list. Message your regional coordinator to fix it.');
       return;
     }
     if (!level.trim()) {

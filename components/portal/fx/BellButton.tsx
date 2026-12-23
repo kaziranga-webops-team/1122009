@@ -57,7 +57,7 @@ export const BellButton = forwardRef<HTMLButtonElement, BellButtonProps>(functio
       aria-haspopup="dialog"
       aria-expanded={active}
       className={cn(
-        'relative grid h-10 w-10 place-items-center rounded-full text-ink transition-colors hover:bg-surface-sunken',
+        'relative grid h-10 w-10 place-items-center rounded-[10px] text-ink transition-colors hover:bg-surface-sunken',
         'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[rgb(var(--brand))]',
         active && 'bg-surface-sunken',
         className

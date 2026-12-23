@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { AlertTriangle, Search, X } from "lucide-react";
 import KzHeader from "@/components/kz/header/KzHeader";
@@ -7,17 +8,24 @@ import KzFooter from "@/components/kz/KzFooter";
 import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
+import type { BarItem } from "@/lib/content/announcementBar";
 import { communityBySlug } from "@/lib/communities/communities";
 import { EventCard } from "@/components/events/events-page/EventCard";
 import { EventModal } from "@/components/events/events-page/EventModal";
 import { useEventsPage } from "@/components/events/events-page/useEventsPage";
 
-export default function EventsPage() {
+/** Three rows on a laptop. The archive is long; nobody should scroll past all of it to reach the footer. */
+const PAGE = 9;
+
+export default function EventsPage({ news }: { news?: BarItem[] }) {
   const { events, loading, error, tab, setTab, onlyCommunity, setOnlyCommunity, query, setQuery, selected, setSelected, close, soon, counts, sections } = useEventsPage();
 
   const shownCount = sections.reduce((n, s) => n + s.items.length, 0);
   const focused = onlyCommunity ? communityBySlug(onlyCommunity) : undefined;
   let tile = 0;
+  // A new tab, community or search starts from its first rows again.
+  const [limit, setLimit] = useState(PAGE);
+  useEffect(() => setLimit(PAGE), [tab, onlyCommunity, query]);
 
   return (
     <div className="kz-font kz-paper min-h-screen bg-[#f5e9cf] text-[#1c130c] selection:bg-[#c8102e]/20">
@@ -54,7 +62,7 @@ export default function EventsPage() {
         {/* ── big news from the announcement bar, as a card ── */}
         {!query && (
           <div className="mx-auto max-w-[90rem] px-5 pt-6 sm:px-8 md:px-12">
-            <AnnouncementBar place="events" variant="card" />
+            <AnnouncementBar place="events" variant="card" initial={news} />
           </div>
         )}
 
@@ -123,11 +131,18 @@ export default function EventsPage() {
                   )}
                   <motion.div layout className="grid grid-cols-1 gap-x-7 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
                     <AnimatePresence mode="popLayout">
-                      {s.items.map((e) => (
+                      {s.items.slice(0, limit).map((e) => (
                         <EventCard key={e.id} event={e} index={tile++} onOpen={setSelected} />
                       ))}
                     </AnimatePresence>
                   </motion.div>
+                  {s.items.length > limit && (
+                    <div className="mt-12 flex justify-center">
+                      <button type="button" onClick={() => setLimit((n) => n + PAGE)} className="kz-btn kz-btn--outline kz-focus">
+                        Show {Math.min(PAGE, s.items.length - limit)} more
+                      </button>
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

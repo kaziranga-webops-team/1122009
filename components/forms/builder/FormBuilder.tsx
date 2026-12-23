@@ -8,7 +8,7 @@ import { isLayout, newField, newId } from '@/lib/forms/logic';
 import { cn } from '@/lib/core/utils';
 import { useToast } from '@/components/portal/ui/Toast';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
-import { GamosaBorder } from '@/components/portal/patterns';
+import { GamosaBorder } from '@/components/portal/patterns/Bands';
 import { FormButton, FormButtonLink } from '@/components/forms/ui/FormButton';
 import { FieldInput } from '@/components/forms/fill/FieldInput';
 import { FormResponses } from '@/components/forms/responses/FormResponses';

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { useSafeHtml } from '@/lib/core/safeHtml';
 
 /** An event's description, cleaned of anything but formatting before it is shown. */

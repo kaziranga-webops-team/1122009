@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { Button } from '@/components/portal/ui/Button';
 import { Badge } from '@/components/portal/ui/Badge';
 import { CheckCircle2, User, AlertCircle, Users, Plus, X, Mail, Loader2 } from 'lucide-react';

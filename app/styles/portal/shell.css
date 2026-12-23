@@ -136,3 +136,7 @@ html:has(.ed-app) {
 @media (prefers-reduced-motion: reduce) {
   .kz-island-action, .kz-island-action:active { transition: none; transform: none; }
 }
+
+/* The profile icon (ProfileIcon.tsx): the letter scales with its box. */
+.kz-profile-icon { container-type: inline-size; }
+.kz-profile-letter { font-size: 44cqw; }

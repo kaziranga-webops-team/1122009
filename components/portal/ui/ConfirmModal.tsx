@@ -70,7 +70,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         <span
           // a rubber-stamp roundel: inked double ring, set a little askew
           className={cn(
-            'grid place-items-center w-12 h-12 rounded-full border-2 border-current shrink-0 -rotate-6',
+            'grid place-items-center w-12 h-12 rounded-[10px] border-2 border-current shrink-0 -rotate-6',
             'shadow-[inset_0_0_0_2px_rgb(var(--surface-overlay)),inset_0_0_0_3px_currentColor]',
             tone
           )}

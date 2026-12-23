@@ -1,6 +1,8 @@
 'use client';
 
+import { useRef } from 'react';
 import { ArrowRight } from 'lucide-react';
+import RailArrows from '@/components/kz/RailArrows';
 import { cn } from '@/lib/core/utils';
 import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
 
@@ -41,7 +43,7 @@ export function FestivalBanner({ festival, onOpen }: { festival: FestivalSummary
       </span>
       <span className="flex items-center gap-3 px-3.5 py-3">
         <span className="kz-serif min-w-0 flex-1 truncate text-[1.08rem] leading-tight text-ink">{festival.name}</span>
-        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#e3a936] text-[#1c130c]" aria-hidden>
+        <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[8px] bg-[#e3a936] text-[#1c130c]" aria-hidden>
           <ArrowRight className="h-4 w-4" />
         </span>
       </span>
@@ -55,8 +57,11 @@ export function FestivalBanner({ festival, onOpen }: { festival: FestivalSummary
  */
 export function FestivalRow({ festivals, onOpen }: { festivals: FestivalSummary[]; onOpen: (id: string) => void }) {
   const one = festivals.length === 1;
+  const rail = useRef<HTMLUListElement>(null);
   return (
+    <div>
     <ul
+      ref={rail}
       aria-label="Festivals on now"
       className={cn(
         one
@@ -70,5 +75,7 @@ export function FestivalRow({ festivals, onOpen }: { festivals: FestivalSummary[
         </li>
       ))}
     </ul>
+    <RailArrows rail={rail} tone="portal" className="mt-3" />
+    </div>
   );
 }

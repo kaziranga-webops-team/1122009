@@ -48,26 +48,25 @@ export const RouteGuard: React.FC<{ children: React.ReactNode }> = ({ children }
 
   useEffect(() => {
     if (!loading && !user && !isPublicRoute) {
-      const redirectUrl =
-        pathname && pathname !== '/'
-          ? `/login?redirect=${encodeURIComponent(pathname)}`
-          : '/login';
-      router.replace(redirectUrl);
+      // The whole address, filters and all, so a shared link opens after
+      // sign-in exactly as it was sent.
+      const asked = `${pathname}${window.location.search}${window.location.hash}`;
+      router.replace(`/login?redirect=${encodeURIComponent(asked)}`);
       return;
     }
     if (!loading && outOfReach) router.replace('/dashboard');
   }, [user, loading, isPublicRoute, outOfReach, pathname, router]);
 
   if (loading && !user) {
-    return isPublicRoute ? <>{children}</> : <AuthSplash message="Authenticating session…" />;
+    return isPublicRoute ? <>{children}</> : <AuthSplash message="Opening your portal…" />;
   }
 
   if (!user && !isPublicRoute) {
-    return <AuthSplash message="Redirecting to sign in…" />;
+    return <AuthSplash message="Taking you to sign in…" />;
   }
 
   if (outOfReach) {
-    return <AuthSplash message="That area is not open to your role…" />;
+    return <AuthSplash message="That page is for organisers. Taking you home…" />;
   }
 
   return <>{children}</>;

@@ -3,12 +3,13 @@
 Indian and Assamese ornament for the member portal. Everything is decorative (`aria-hidden`), drawn as inline SVG or CSS data-URI backgrounds (no image files), and uses no hooks, so it works in server and client components.
 
 ```ts
-import { OrnateHeader, OrnateDivider, getRegionArt, Rhino } from '@/components/portal/patterns';
+import { OrnateDivider } from '@/components/portal/patterns/Ornate';
+import { Rhino } from '@/components/portal/patterns/SpotMotifs';
 ```
 
 ## Restraint rules (read first)
 
-- **One strong pattern moment per screen**: the page header (`OrnateHeader`) or a hero. Everything else gets quiet trims.
+- **One strong pattern moment per screen**: one heading or a hero. Everything else gets quiet trims.
 - **Cards are flat by default.** `Card ornament` defaults to `'none'`. Use a trim on a few cards, not all of them.
 - **The offset-print shadow is a signature.** `Button variant="primary"` has it. Beyond that, use `Card signature` / `.ed-signature` on at most one featured item per screen (the member pass, the next event).
 - **Never set body text on a busy tile.** Tiles fade (`fade="left"`) toward the text side, or the text sits on a solid plate (`TruckArtPanel`).
@@ -26,7 +27,6 @@ import { OrnateHeader, OrnateDivider, getRegionArt, Rhino } from '@/components/p
 
 | Export | Props | Where to use it |
 |---|---|---|
-| `OrnateHeader` | `title`, `subtitle?`, `eyebrow?` (truck-art plate), `eyebrowTone?`, `actions?`, `motif?: SpotMotifName \| ReactNode \| false` (default `'rhino'`), `band?: 'mekhela' \| 'gamosa' \| 'truckart' \| 'none'`, `pattern?: 'jaali' \| 'paisley' \| 'lotus' \| 'blockprint' \| 'kolam' \| 'none'`, `medallion?`, `size?: 'md' \| 'lg'`, `as?: 'h1' \| 'h2'`, `children?` | The top of every portal page. It is the screen's one strong pattern moment. Pick a motif per page. |
 | `OrnateDivider` | `motif?: 'lotus' \| 'diamond' \| 'rangoli' \| 'dots' \| ReactNode`, `label?`, `tone?` | Between page sections. With `label` it becomes a `role="separator"` with text ("Past events"). |
 
 ## Woven and painted bands (one div each; same colours in both themes)
@@ -36,7 +36,6 @@ import { OrnateHeader, OrnateDivider, getRegionArt, Rhino } from '@/components/p
 | `GamosaBorder` | `orientation?: 'horizontal' \| 'vertical'`, `size?: 'sm' \| 'lg'` | `.ed-gamosa` (17px), `+ .ed-gamosa-lg` (34px), `.ed-gamosa-v` | The house frame: sidebar edge, modal top edge, login card. Horizontal reuses kz `Gamosa`. |
 | `MekhelaBand` | same | `.ed-mekhela` (18px), `.ed-mekhela-lg` (24px), `.ed-mekhela-v` | Page header band, sheet tops, the member pass. |
 | `TruckArtBorder` | same | `.ed-truckart` (18px), `.ed-truckart-lg`, `.ed-truckart-v` | Playful places: leaderboard, results, Tak, notifications. |
-| `WavesBorder` | — | `.ed-waves` | The foot of a panel, or a water edge under a hero. |
 | — | — | `.ed-gamosa-stripe` | A plain 7px red stripe. |
 
 ## Textures (mono, re-inked at night, very faint)
@@ -46,11 +45,10 @@ Components render an absolute `inset-0` layer, so give the parent `relative` (pl
 | Export | CSS class | Where to use it |
 |---|---|---|
 | `JaaliLattice` | `.ed-jaali` (the faint jaali tile is drawn on `.ed-app`) | Sidebar, header panels, hero banners. |
-| `PaisleyTile` / `ButaTile` | `.ed-paisley` | Profile and welcome areas, the empty side of a split panel. |
+| `PaisleyTile` | `.ed-paisley` | Profile and welcome areas, the empty side of a split panel. |
 | `LotusTile` | `.ed-lotus` | Calm grounds: settings and the member pass back. |
 | `BlockPrintTile` | `.ed-blockprint` | Gallery and event detail grounds. |
 | `KolamTile` | `.ed-kolam` | Empty wells and empty states (used by `EmptyState`). |
-| `PatternPanel` | — | `pattern`, `fade`, `opacity`, `children`: a panel whose content sits above a texture. |
 
 Helpers: `.ed-fade-mask` (uses `--fade-to`, default `to left`) and `.ed-fade-radial`.
 
@@ -67,7 +65,6 @@ Helpers: `.ed-fade-mask` (uses `--fade-to`, default `to left`) and `.ed-fade-rad
 
 | Export | Props | Where to use it |
 |---|---|---|
-| `JharokhaFrame` | `children`, `width?`, `ratio?` (4/5), `tone?`, `finial?`, `ledge?`, `innerClassName?` | An arched window for avatars, a featured picture or the pass photo. The shape is the `.ed-arch` CSS mask. |
 | `TruckArtPanel` | `children`, `tone?: 'night' \| 'marigold' \| 'forest' \| 'rani' \| 'cream'`, `size?: 'sm' \| 'md' \| 'lg'`, `flourish?`, `as?`, `tilt?` | "Horn OK Please" lettering plates: eyebrows, section kickers, status signs. Solid backing, AA text. |
 | `TruckFlower` | `size?`, `petal?`, `heart?` | The painter's six-petal full stop. |
 
@@ -102,13 +99,9 @@ art.tradition, art.origin, art.blurb, art.palette // { ground, ink, accent, acce
 | Delhi | Mughal jaali: 8-point star screen in sandstone, parchin kari flower | `.ed-folk-jaali` | `.ed-folk-tile-jaali` |
 | Other | Bandhani and mandana: tie-dye dot clusters, chalk on geru | `.ed-folk-bandhani` | `.ed-folk-tile-bandhani` |
 
-Also exported: `getFolkArt(key)`, `FOLK_KEYS`, `REGION_FOLK`, and the types `RegionArt`, `FolkKey`, `MedallionProps`, `BandPatternProps`. Bands and medallions keep their own painted ground in both themes. Tiles re-ink at night (cream at about 7%).
+Also exported: `getFolkArt(key)`, `REGION_FOLK`, and the types `RegionArt`, `FolkKey`, `MedallionProps`, `BandPatternProps`. Bands and medallions keep their own painted ground in both themes. Tiles re-ink at night (cream at about 7%).
 
 The drawings follow each tradition's visual grammar. The research sketches in the session scratchpad arrived after the drawings were made: they were cross-checked, and the phulkari was changed to horizontal darning floats to match them.
-
-## Re-exported from the public site
-
-`Gamosa`, `Burst` (film-hoarding sunburst), `Postmark`, `Stamp`, `ChapterTitle` (components/kz/Motifs) and `TicketCard`, `DateStamp`, `TICKET_STOCK` (components/kz/TicketCard).
 
 ## Other CSS in app/styles/portal/
 

@@ -32,7 +32,7 @@ export function SectionHead({
   dark?: boolean;
 }) {
   return (
-    <div className="mx-auto max-w-[90rem] px-5 pb-10 pt-20 sm:px-8 md:px-12 md:pb-14 md:pt-28">
+    <div className="mx-auto max-w-[90rem] px-5 pb-8 pt-16 sm:px-8 md:px-12 md:pb-12 md:pt-24">
       <Reveal>
         <ChapterTitle className={dark ? "text-[#f6b51e]" : ""} offset={dark ? "#c8102e" : undefined}>
           {Array.isArray(title) ? (title as string[]).join(" ") : title}

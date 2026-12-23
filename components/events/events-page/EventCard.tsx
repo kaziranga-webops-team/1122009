@@ -80,7 +80,7 @@ export function EventCard({ event, index, onOpen }: { event: EventItem; index: n
           </p>
         )}
         {event.description && (
-          <p className="mt-1.5 line-clamp-4 text-[0.85rem] leading-snug text-[#1c130c]/65">{event.description.replace(/<[^>]+>/g, " ")}</p>
+          <p className="mt-1.5 line-clamp-4 max-sm:hidden text-[0.85rem] leading-snug text-[#1c130c]/65">{event.description.replace(/<[^>]+>/g, " ")}</p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           {isSoon(event) ? (

@@ -81,7 +81,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
             {/* Header */}
             <div className="flex items-center justify-between px-5 py-4 border-b border-hairline">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full border-[1.5px] border-current text-brand grid place-items-center">
+                <div className="w-9 h-9 rounded-[8px] border-[1.5px] border-current text-brand grid place-items-center">
                   <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
                 </div>
                 <div>
@@ -108,7 +108,7 @@ export const FilterModal: React.FC<FilterModalProps> = ({
                   type="button"
                   onClick={onClose}
                   aria-label="Close filters"
-                  className="grid place-items-center h-10 w-10 -mr-2 rounded-full text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
+                  className="grid place-items-center h-10 w-10 -mr-2 rounded-[10px] text-ink-muted hover:text-ink hover:bg-surface-sunken transition-colors"
                 >
                   <X className="w-5 h-5" />
                 </button>

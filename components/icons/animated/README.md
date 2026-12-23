@@ -36,10 +36,10 @@ Nav item hover:
 ```
 Loading:
 ```tsx
-<LoaderCircle size={20} animate loop />
+<RefreshCw size={20} animate loop />
 ```
 
-## Available (16)
-ArrowRight, Bell, Check, CircleCheckBig, CircleX, Info, LoaderCircle, PartyPopper, RefreshCw, RotateCcw, Search, TriangleAlert, Undo2, plus `AnimateIcon` in `icon.tsx`.
+## Available
+Bell, CircleCheckBig, CircleX, Info, RefreshCw, TriangleAlert, plus `AnimateIcon` in `icon.tsx`.
 
 Only the icons the app uses are kept. To add another, port it from Animate UI (https://animate-ui.com/docs/icons) into its own file here, following `bell.tsx`. For anything else use plain `lucide-react`.

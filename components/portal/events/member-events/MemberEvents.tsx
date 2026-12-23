@@ -19,6 +19,7 @@ import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { usePageSearch } from '@/lib/portal/pageSearch';
 import { CategorySwitch } from './CategorySwitch';
 import { PosterSkeleton, PosterTile } from './PosterTile';
+import { PosterRail } from './PosterRail';
 import { FestivalRow, type FestivalSummary } from './FestivalBanner';
 
 /** A festival as this page needs it: its id, name and cover. */
@@ -58,7 +59,8 @@ function SectionTitle({ id, children, count }: { id: string; children: React.Rea
  *   5. for members, Waiting for results (ended, results not out yet); for
  *      organisers, Past events. Once results are out an event leaves the
  *      members' list; organisers always see everything.
- * Each event is a card: its poster, then a box with its name and date. Festivals are a label,
+ * Each event is a card: its poster, then a box with its name and date. On a
+ * phone each section is a carousel (PosterRail), so nobody scrolls far. Festivals are a label,
  * not a page: `?festival=<id>` narrows this same page (lib/portal/festivals.ts).
  */
 export function MemberEvents() {
@@ -174,18 +176,18 @@ export function MemberEvents() {
     return { groups: { open: rankForYou(open, favourites), upcoming, past }, onNow };
   }, [events, filters, search, favourites, registered, festivals, festivalName, festivalId, organiser]);
 
-  const card = (e: EventItem) => (
-    <li key={e.id} className="min-w-0 h-full">
-      <PosterTile
-        event={e}
-        isRegistered={registered.has(e.id)}
-        festival={!festivalId && isFestival(e.mainEventId) ? festivalName.get(e.mainEventId) : undefined}
-      />
-    </li>
+  const card = (e: EventItem, phoneOnly = false) => (
+    <PosterTile
+      key={e.id}
+      event={e}
+      phoneOnly={phoneOnly}
+      isRegistered={registered.has(e.id)}
+      festival={!festivalId && isFestival(e.mainEventId) ? festivalName.get(e.mainEventId) : undefined}
+    />
   );
 
-  // Every card has the same tall poster frame, so the rows line up.
-  const grid = 'grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5';
+  // A new filter starts each carousel from its first card again.
+  const railKey = `${filters.category}-${filters.when}-${festivalId}`;
   const onlyCategory = filters.category !== 'All' && !search.trim() && filters.when === 'all' && !filters.notJoined && !festivalId;
   const nothing = !loading && !groups.open.length && !groups.upcoming.length && !groups.past.length;
   // The festival shortcut only on the plain page: never beside a filter the member chose.
@@ -212,7 +214,7 @@ export function MemberEvents() {
                 type="button"
                 onClick={() => pickFestival('')}
                 aria-label={`Showing ${activeFestival?.name ?? 'one festival'} only. Show every event`}
-                className="kz-focus inline-flex h-10 items-center gap-1.5 rounded-full bg-ink pl-4 pr-3 text-[0.875rem] font-semibold text-ink-invert hover:bg-ink/85"
+                className="kz-focus inline-flex h-10 items-center gap-1.5 rounded-[10px] bg-ink pl-4 pr-3 text-[0.875rem] font-semibold text-ink-invert hover:bg-ink/85"
               >
                 {activeFestival?.name ?? 'Festival'}
                 <X className="h-4 w-4" aria-hidden />
@@ -223,13 +225,11 @@ export function MemberEvents() {
       </div>
 
       {loading ? (
-        <ul className={grid}>
+        <PosterRail label="Loading events">
           {Array.from({ length: 4 }, (_, i) => (
-            <li key={i}>
-              <PosterSkeleton />
-            </li>
+            <PosterSkeleton key={i} />
           ))}
-        </ul>
+        </PosterRail>
       ) : nothing ? (
         <>
           <EmptyState
@@ -266,7 +266,7 @@ export function MemberEvents() {
               <SectionTitle id="ev-open" count={groups.open.length}>
                 Open for registration
               </SectionTitle>
-              <ul className={grid}>{groups.open.map(card)}</ul>
+              <PosterRail key={railKey} label="Open for registration">{groups.open.map((e) => card(e))}</PosterRail>
             </section>
           )}
 
@@ -282,7 +282,7 @@ export function MemberEvents() {
               <SectionTitle id="ev-soon" count={groups.upcoming.length}>
                 Coming up
               </SectionTitle>
-              <ul className={grid}>{groups.upcoming.map(card)}</ul>
+              <PosterRail key={railKey} label="Coming up">{groups.upcoming.map((e) => card(e))}</PosterRail>
             </section>
           )}
 
@@ -291,9 +291,11 @@ export function MemberEvents() {
               <SectionTitle id="ev-past" count={groups.past.length}>
                 {organiser ? 'Past events' : 'Waiting for results'}
               </SectionTitle>
-              <ul className={grid}>{groups.past.slice(0, pastShown).map(card)}</ul>
+              <PosterRail key={railKey} label={organiser ? 'Past events' : 'Waiting for results'}>
+                {groups.past.map((e, i) => card(e, i >= pastShown))}
+              </PosterRail>
               {groups.past.length > pastShown && (
-                <button type="button" onClick={() => setPastShown((n) => n + 10)} className="kz-btn kz-btn--sm kz-btn--outline kz-focus text-ink">
+                <button type="button" onClick={() => setPastShown((n) => n + 10)} className="kz-btn kz-btn--sm kz-btn--outline kz-focus text-ink max-sm:hidden">
                   Show more past events
                 </button>
               )}

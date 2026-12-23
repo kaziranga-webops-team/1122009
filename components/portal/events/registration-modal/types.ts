@@ -7,6 +7,8 @@ export interface RegistrationResult {
   region: string;
   teamName?: string;
   teammates: string[];
+  /** One line per teammate who could not be invited, with why. */
+  inviteProblems?: string[];
 }
 
 export interface RegistrationModalProps {

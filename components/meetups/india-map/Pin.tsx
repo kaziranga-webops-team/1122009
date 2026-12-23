@@ -43,7 +43,7 @@ export default function Pin({
           className="transition-[fill] duration-200"
         />
         {count > 1 ? (
-          <text x="12" y="16.6" textAnchor="middle" fontSize={count > 9 ? 9.5 : 11} fontWeight={800} fill="#fff" fontFamily="Montserrat, sans-serif">
+          <text x="12" y="16.6" textAnchor="middle" fontSize={count > 9 ? 9.5 : 11} fontWeight={800} fill="#fff" fontFamily="var(--font-mukta), sans-serif">
             {count}
           </text>
         ) : (

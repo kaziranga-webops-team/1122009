@@ -1,12 +1,16 @@
 'use client';
 
-import { Suspense, useEffect } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { detectInAppBrowser, type InAppBrowser } from '@/lib/auth/inAppBrowser';
+import { ProblemNote } from './ProblemNote';
+import { OpenInBrowser } from './OpenInBrowser';
+import { GamosaBorder } from '@/components/portal/patterns/Bands';
 import { REGION_THEMES, regionImage } from '@/components/portal/home/RegionArt';
 import { REGIONS, type Region } from '@/lib/portal/regions';
 
@@ -23,17 +27,17 @@ function GoogleMark() {
   );
 }
 
-/** The one action on the page: a plain Google button. */
-function GoogleButton({ onClick, busy }: { onClick: () => void; busy: boolean }) {
+/** The one action on the page: a plain Google button, which says what it is doing. */
+function GoogleButton({ onClick, busy, label, plain }: { onClick: () => void; busy: boolean; label: string; plain?: boolean }) {
   return (
     <button
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="kz-focus flex h-14 w-full items-center justify-center gap-3 rounded-full border-2 border-[#1c130c] bg-white px-6 text-[1.05rem] font-semibold text-[#1c130c] shadow-[0_6px_14px_-8px_rgba(28,19,12,0.55)] transition-colors hover:bg-[#fffaf0] disabled:cursor-wait"
+      className="kz-focus flex h-14 w-full items-center justify-center gap-2.5 rounded-[10px] border-2 border-[#1c130c] bg-white px-4 text-[1rem] font-semibold sm:gap-3 sm:text-[1.05rem] text-[#1c130c] shadow-[0_6px_14px_-8px_rgba(28,19,12,0.55)] transition-colors hover:bg-[#fffaf0] disabled:cursor-wait"
     >
-      {busy ? <Loader2 size={22} className="animate-spin text-[#0f5e48]" aria-hidden /> : <GoogleMark />}
-      {busy ? 'Opening Google…' : 'Continue with Google'}
+      {busy ? <Loader2 size={22} className="animate-spin text-[#0f5e48]" aria-hidden /> : plain ? null : <GoogleMark />}
+      <span aria-live="polite">{label}</span>
     </button>
   );
 }
@@ -52,7 +56,7 @@ function Poster({ region, className = '' }: { region: Region; className?: string
 }
 
 function LoginContent() {
-  const { loginWithGoogle, loginError, clearLoginError, loading, user } = useAuth();
+  const { loginWithGoogle, retryAccess, signInStep, loginError, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
   const reduce = useReducedMotion();
@@ -64,9 +68,24 @@ function LoginContent() {
     if (user) router.replace(redirectTarget);
   }, [user, redirectTarget, router]);
 
-  useEffect(() => () => clearLoginError(), [clearLoginError]);
+  // Read after mounting: the server does not know which app opened the page.
+  const [inApp, setInApp] = useState<InAppBrowser | null>(null);
+  useEffect(() => setInApp(detectInAppBrowser(navigator.userAgent, window.location.href)), []);
 
-  if (user) return null;
+  // Signed in: the same cream page while the portal opens, never a white flash.
+  if (user) return <div className="min-h-screen w-full bg-[#f5e9cf]" />;
+
+  const retry = loginError?.kind === 'check-failed';
+  const buttonLabel =
+    signInStep === 'google'
+      ? 'Opening Google…'
+      : signInStep === 'checking'
+        ? 'Checking the house list…'
+        : retry
+          ? 'Try again'
+          : loginError?.kind === 'wrong-account' || loginError?.kind === 'not-member'
+            ? 'Choose another account'
+            : 'Continue with Google';
 
   return (
     <div className="kz-font grid min-h-[100svh] w-full bg-[#f5e9cf] text-[#1c130c] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
@@ -100,7 +119,11 @@ function LoginContent() {
 
       {/* ── The pass ── */}
       <section className="relative flex flex-col px-5 pb-10 sm:px-10 lg:min-h-[100svh] lg:px-14">
-        <header className="flex items-center justify-between py-5">
+        {/* The gamosa, the cloth Assam greets every guest with, hangs where
+            the posters end and the way in begins. */}
+        <GamosaBorder className="absolute inset-x-0 top-0 lg:hidden" />
+        <GamosaBorder orientation="vertical" className="absolute inset-y-0 left-0 hidden lg:block" />
+        <header className="flex items-center justify-between pb-5 pt-9 lg:pt-5">
           <Link href="/" className="kz-focus flex items-center gap-3 rounded-full">
             <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
             <span className="kz-wordmark text-[1.15rem]">Kaziranga House</span>
@@ -122,20 +145,17 @@ function LoginContent() {
               <h1 className="kz-display kz-offset text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]" style={{ ['--offset' as string]: '#f6b51e' }}>
                 Sign in
               </h1>
-              <p className="kz-body mt-3 text-[#5e4a35]">Use your IIT Madras study account.</p>
+              <p className="kz-body mt-3 text-[#5e4a35]">Use your IIT Madras study account, the one ending in study.iitm.ac.in. No new password.</p>
 
-              {loginError && (
-                <div
-                  role="alert"
-                  className="mt-6 rounded-xl border-2 border-[#c8102e]/35 bg-[#c8102e]/10 px-4 py-3 text-[0.9rem] font-medium leading-snug text-[#8f0b20]"
-                >
-                  {loginError}
+              {loginError && <ProblemNote problem={loginError} />}
+
+              {inApp && !signInStep ? (
+                <OpenInBrowser inApp={inApp} onContinue={() => setInApp(null)} />
+              ) : (
+                <div className="mt-7">
+                  <GoogleButton onClick={() => void (retry ? retryAccess() : loginWithGoogle())} busy={signInStep !== null} label={buttonLabel} plain={retry} />
                 </div>
               )}
-
-              <div className="mt-7">
-                <GoogleButton onClick={loginWithGoogle} busy={loading} />
-              </div>
 
               <p className="mt-5 text-[0.85rem] leading-relaxed text-[#5e4a35]">
                 Only Kaziranga House members can enter. By continuing, you agree to our{' '}

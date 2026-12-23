@@ -1,5 +1,12 @@
 import type { Metadata } from "next";
 import KzHome from "@/components/home/KzHome";
+import { latelyInTheHouse } from "@/components/home/lately/feed";
+import { currentLeaders } from "@/components/council/council-page/utils";
+import { getCouncil, getEvents, getSiteImages, getSiteSections } from "@/lib/content/server";
+import { getHouseEvents } from "@/lib/events/houseEvents";
+
+/** Made again at most every five minutes, or as soon as the portal changes what it shows. */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: { absolute: "Kaziranga House — IIT Madras BS Degree" },
@@ -24,14 +31,23 @@ const organizationJsonLd = {
   ],
 };
 
-export default function Page() {
+/** A part that cannot be read right now is left out; the page itself always opens. */
+const orNone = <T,>(rows: Promise<T[]>) => rows.catch((): T[] => []);
+
+export default async function Page() {
+  const [images, sections, council, events, house] = await Promise.all([orNone(getSiteImages()), orNone(getSiteSections()), orNone(getCouncil()), orNone(getEvents()), orNone(getHouseEvents())]);
   return (
     <>
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
       />
-      <KzHome />
+      <KzHome
+        images={Object.fromEntries(images.filter((i) => i.url).map((i) => [i.slot, { url: i.url, alt: i.alt }]))}
+        hidden={sections.filter((s) => !s.visible).map((s) => s.section)}
+        lately={latelyInTheHouse(house, events)}
+        leaders={currentLeaders(council)}
+      />
     </>
   );
 }

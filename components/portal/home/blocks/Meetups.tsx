@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import React, { useRef } from 'react';
+import RailArrows from '@/components/kz/RailArrows';
 import { MapPin } from 'lucide-react';
 import { BlockHeader } from './BlockHeader';
 import { dayFmt } from './utils';
@@ -23,10 +24,12 @@ export function parseSheetDate(s: string): number | null {
   return Number.isFinite(t) ? t : null;
 }
 
-export const Meetups: React.FC<{ title: string; items: MeetupCardData[] }> = ({ title, items }) => (
+export const Meetups: React.FC<{ title: string; items: MeetupCardData[] }> = ({ title, items }) => {
+  const rail = useRef<HTMLUListElement>(null);
+  return (
   <section aria-label={title}>
     <BlockHeader title={title} href="/meetups" />
-    <ul className="flex lg:grid lg:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
+    <ul ref={rail} className="flex lg:grid lg:grid-cols-3 gap-3 overflow-x-auto no-scrollbar snap-x snap-mandatory -mx-1 px-1 pb-1">
       {items.map((m) => (
         <li key={m.key} className="snap-start shrink-0 w-[78%] sm:w-[46%] lg:w-auto">
           <a
@@ -50,5 +53,7 @@ export const Meetups: React.FC<{ title: string; items: MeetupCardData[] }> = ({ 
         </li>
       ))}
     </ul>
+    <RailArrows rail={rail} tone="portal" className="mt-3" />
   </section>
-);
+  );
+};

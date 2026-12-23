@@ -18,16 +18,6 @@ export const EASE_EDITORIAL = [0.22, 1, 0.36, 1] as const;
 
 type Box = { children: React.ReactNode; className?: string };
 
-/** A block. (It used to fade and lift in.) */
-export const Reveal: React.FC<Box & { delay?: number; y?: number; onScroll?: boolean }> = ({ children, className }) => (
-  <div className={className}>{children}</div>
-);
-
-/** A grid or list. (Its items used to enter one after another.) */
-export const Stagger: React.FC<Box> = ({ children, className }) => <div className={className}>{children}</div>;
-
-export const StaggerItem: React.FC<Box> = ({ children, className }) => <div className={className}>{children}</div>;
-
 /** Page-level entrance used by the app shell: a 0.16s fade in CSS. */
 export const PageTransition: React.FC<Box> = ({ children, className }) => (
   <div className={cn('ed-page-in', className)}>{children}</div>

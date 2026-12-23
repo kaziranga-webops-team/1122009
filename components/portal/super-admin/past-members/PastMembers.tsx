@@ -14,7 +14,7 @@ import { CalendarCheck, FolderArchive } from 'lucide-react';
 import { DataTable } from '@/components/portal/ui/DataTable';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
-import { listProfiles } from '@/lib/portal/db/people';
+import { listPastProfiles } from '@/lib/portal/db/people';
 import { listRegistrations } from '@/lib/portal/db/registrations';
 import { DataSheet } from '@/components/portal/ui/DataSheet';
 import { FilterDropdown } from '@/components/portal/ui/FilterDropdown';
@@ -61,7 +61,8 @@ export function PastMembers() {
       setLoading(false);
     } else {
       try {
-        const [people, allRegs] = await Promise.all([listProfiles(), listRegistrations()]);
+        const people = await listPastProfiles();
+        const allRegs = people.length ? await listRegistrations({ userIds: people.map((u) => u.uid) }) : [];
 
         const entries: ArchivedUserEntry[] = [];
 
@@ -190,7 +191,7 @@ export function PastMembers() {
             cell: (item) => (
               <div className="flex items-center gap-3 min-w-0">
                 <span
-                  className="grid place-items-center w-8 h-8 rounded-full shrink-0
+                  className="grid place-items-center w-8 h-8 rounded-[8px] shrink-0
                     bg-brand-soft text-brand font-display font-bold text-micro uppercase"
                   aria-hidden
                 >

@@ -4,11 +4,11 @@ import { useEffect, useMemo, useState } from "react";
 import { fetchCouncil, getCachedCouncil, type CouncilRow } from "@/lib/content/api";
 import { TEAM_ORDER, tenures, type Tier } from "@/lib/council/council";
 import type { Person } from "@/components/council/council-page/types";
-import { toPeople } from "@/components/council/council-page/utils";
+import { councilOf, toPeople } from "@/components/council/council-page/utils";
 
 /** The council sheet, loaded once, and the chosen year's council sorted into its tiers and teams. */
-export function useCouncil() {
-  const [rows, setRows] = useState<CouncilRow[]>(() => getCachedCouncil() || []);
+export function useCouncil(initial: CouncilRow[] = []) {
+  const [rows, setRows] = useState<CouncilRow[]>(() => getCachedCouncil() || initial);
   const [loading, setLoading] = useState(rows.length === 0);
   const [error, setError] = useState(false);
 
@@ -27,14 +27,7 @@ export function useCouncil() {
   const people = useMemo(() => toPeople(rows), [rows]);
   const [picked, setPicked] = useState<string | null>(null);
   const edition = picked ?? years[0] ?? "";
-  // A year's council; someone with no poster this year shows their latest earlier one.
-  const council = useMemo(
-    () =>
-      people
-        .filter((p) => p.tenure === edition)
-        .map((p) => (p.image ? p : { ...p, image: people.filter((q) => q.name === p.name && q.image).sort((a, b) => b.tenure.localeCompare(a.tenure))[0]?.image ?? "" })),
-    [people, edition]
-  );
+  const council = useMemo(() => councilOf(people, edition), [people, edition]);
 
   const byTier = useMemo(() => {
     const m: Record<Tier, Person[]> = { leadership: [], rc: [], heads: [], teams: [] };
@@ -43,7 +36,8 @@ export function useCouncil() {
   }, [council]);
 
   const teams = useMemo(() => {
-    const names = [...TEAM_ORDER, ...Array.from(new Set(byTier.teams.map((p) => p.team))).filter((t) => !TEAM_ORDER.includes(t))];
+    const others = Array.from(new Set(byTier.teams.map((p) => p.team))).filter((t) => !TEAM_ORDER.includes(t));
+    const names = [...TEAM_ORDER.slice(0, -1), ...others, ...TEAM_ORDER.slice(-1)];
     return names.map((t) => ({ name: t, people: byTier.teams.filter((p) => p.team === t) })).filter((t) => t.people.length);
   }, [byTier.teams]);
 

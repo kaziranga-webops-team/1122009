@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import type { UserProfile } from '@/types/portal';
 import { Lock } from 'lucide-react';
 import type { RegistrationFormState } from './types';
@@ -30,10 +29,12 @@ export function ProfileFields({ form, user }: ProfileFieldsProps) {
         </label>
         <input
           type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           required
           value={phone}
           onChange={(e) => setPhone(e.target.value)}
-          placeholder="e.g. 9876543210"
+          placeholder="98765 43210"
           className="ed-field"
         />
       </div>
@@ -46,7 +47,7 @@ export function ProfileFields({ form, user }: ProfileFieldsProps) {
         </label>
         <div className="ed-field flex items-center justify-between gap-2 bg-surface-sunken text-ink-muted cursor-not-allowed">
           <span className="truncate font-medium text-ink">{user.allocatedRegion || region || '—'}</span>
-          <span className="text-micro text-ink-faint shrink-0">Synced from house sheet</span>
+          <span className="text-micro text-ink-faint shrink-0">From the house list</span>
         </div>
       </div>
 

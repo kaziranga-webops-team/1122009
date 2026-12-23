@@ -77,7 +77,7 @@ export function FilterDropdown<T extends string>({
         aria-expanded={open}
         aria-controls={id}
         className={cn(
-          'inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-[0.875rem] font-semibold transition-colors',
+          'inline-flex h-10 items-center gap-1.5 rounded-[10px] border px-4 text-[0.875rem] font-semibold transition-colors',
           'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand',
           active ? 'border-brand/50 bg-brand/10 text-brand' : 'border-hairline bg-surface-raised text-ink hover:border-hairline-strong'
         )}

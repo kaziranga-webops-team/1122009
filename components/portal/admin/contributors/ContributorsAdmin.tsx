@@ -129,9 +129,9 @@ export function ContributorsAdmin() {
                   <li key={c.id} className="flex items-center gap-3 p-3">
                     {c.photo ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={c.photo} alt="" className="h-11 w-11 shrink-0 rounded-full object-cover" />
+                      <img src={c.photo} alt="" className="h-11 w-11 shrink-0 rounded-[10px] object-cover" />
                     ) : (
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full bg-surface-sunken font-semibold text-ink">{c.name.charAt(0)}</span>
+                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px] bg-surface-sunken font-semibold text-ink">{c.name.charAt(0)}</span>
                     )}
                     <span className="min-w-0 flex-1">
                       <span className="block truncate font-semibold text-ink">{c.name}</span>

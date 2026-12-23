@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import CouncilPage from "@/components/council/council-page/CouncilPage";
+import { getCouncil } from "@/lib/content/server";
+
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "House Council — Student Leadership Team",
@@ -8,6 +11,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/council" },
 };
 
-export default function Page() {
-  return <CouncilPage />;
+/** The council comes with the page, so the first screen is there at once; the browser refreshes it after. */
+export default async function Page() {
+  const council = await getCouncil().catch(() => []);
+  return <CouncilPage initial={council} />;
 }

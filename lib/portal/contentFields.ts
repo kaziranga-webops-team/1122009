@@ -40,7 +40,9 @@ export const COUNCIL_TYPES = [
   'Event Management',
   'Design',
   'Content',
+  'Social Media',
   'PR & outreach',
+  'Multimedia',
   'Video Editing',
   'Webops',
 ] as const;
@@ -125,7 +127,8 @@ export const CONTENT_FIELDS: Record<ContentResource, ResourceConfig> = {
     ],
     fields: [
       { name: 'name', label: 'Name', type: 'text' },
-      { name: 'role', label: 'Role', type: 'text', placeholder: 'House Secretary' },
+      { name: 'role', label: 'Role', type: 'text', placeholder: 'House Secretary',
+        hint: 'For whoever runs a team, include the word Head ("Design Head"). They then get the large card at the top of their team.' },
       { name: 'council_type', label: 'Council type', type: 'select', options: COUNCIL_TYPES,
         hint: 'Upper is the house leadership, Lower the regional coordinators, Community the community heads; the rest are teams.' },
       { name: 'tenure', label: 'Tenure', type: 'text', placeholder: '2026-27',

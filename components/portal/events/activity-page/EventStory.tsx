@@ -84,11 +84,11 @@ export function EventStory({ event }: { event: EventItem }) {
                   <img
                     src={getOptimizedImageUrl(guest.photoUrl) || guest.photoUrl}
                     alt=""
-                    className="h-14 w-14 shrink-0 rounded-full object-cover ring-2 ring-[rgb(var(--brass-light))] ring-offset-2 ring-offset-surface"
+                    className="h-14 w-14 shrink-0 rounded-[10px] object-cover ring-2 ring-[rgb(var(--brass-light))] ring-offset-2 ring-offset-surface"
                   />
                 ) : (
                   <span
-                    className="kz-serif grid h-14 w-14 shrink-0 place-items-center rounded-full bg-event-accent/15 text-[1.3rem] text-event-accent ring-2 ring-[rgb(var(--brass-light))] ring-offset-2 ring-offset-surface"
+                    className="kz-serif grid h-14 w-14 shrink-0 place-items-center rounded-[10px] bg-event-accent/15 text-[1.3rem] text-event-accent ring-2 ring-[rgb(var(--brass-light))] ring-offset-2 ring-offset-surface"
                     aria-hidden
                   >
                     {guest.name.charAt(0).toUpperCase()}

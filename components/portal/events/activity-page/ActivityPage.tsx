@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useParams, useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { RegistrationModal, type RegistrationResult } from '@/components/portal/events/registration-modal/RegistrationModal';
@@ -9,10 +9,9 @@ import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { Button } from '@/components/portal/ui/Button';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { useToast } from '@/components/portal/ui/Toast';
-import { LazyRegistrationReceipt } from '@/components/portal/fx/lazy';
+import { RegisteredCelebration } from '@/components/portal/events/RegisteredCelebration';
 import { ArrowLeft, CalendarX2 } from 'lucide-react';
 import { getOptimizedImageUrl } from '@/lib/portal/utils/imageFormatter';
-import { formatDate } from '@/lib/portal/utils/formatDate';
 import { useActivityDetail } from '@/components/portal/events/activity-page/useActivityDetail';
 import { useCancelRegistration } from '@/components/portal/events/activity-page/useCancelRegistration';
 import { getActivityStatus } from '@/components/portal/events/activity-page/utils';
@@ -90,6 +89,17 @@ export function ActivityPage() {
       setIsRegisterModalOpen(true);
     }
   }, [isTeamJoin, event, loading, isRegistered]);
+
+  // "Register" on an event's card comes here with ?register=1: open the form
+  // once, then drop it from the address so a refresh or going back doesn't.
+  const wantsForm = searchParams.get('register') === '1';
+  const formOpened = useRef(false);
+  useEffect(() => {
+    if (!wantsForm || !event || loading || formOpened.current) return;
+    formOpened.current = true;
+    window.history.replaceState(null, '', window.location.pathname);
+    if (getActivityStatus(event, isRegistered, null).canRegister) setIsRegisterModalOpen(true);
+  }, [wantsForm, event, loading, isRegistered]);
 
   if (loading || authLoading) {
     return <ActivitySkeleton />;
@@ -260,19 +270,7 @@ export function ActivityPage() {
         joinInvitationId={joinInvitationId}
       />
 
-      {receipt && user && (
-        <LazyRegistrationReceipt
-          open
-          event={{ name: event.name, date: formatDate(event.startDateTime), venue: venueHref ? 'Online' : event.venue || 'To be announced', category }}
-          member={{ name: user.name, email: user.email, region: receipt.region }}
-          team={receipt.teamName ? { name: receipt.teamName, members: [user.email, ...receipt.teammates] } : undefined}
-          registrationId={receipt.registrationId}
-          onDone={() => {
-            setReceipt(null);
-            toast.success("You're registered", `See it any time under My registrations.`);
-          }}
-        />
-      )}
+      {receipt && user && <RegisteredCelebration event={event} result={receipt} user={user} onDone={() => setReceipt(null)} />}
 
       <SubmissionModal
         isOpen={isSubmissionModalOpen}

@@ -16,7 +16,8 @@ function Row({ items, reverse = false, d }: { items: Community[]; reverse?: bool
         {loop.map((c, i) => (
           <li key={`${c.slug}-${i}`} aria-hidden={i >= items.length} className="shrink-0">
             <Link
-              href="/communities"
+              href={`/communities/${c.slug}`}
+              prefetch={false}
               tabIndex={i >= items.length ? -1 : 0}
               className="kz-focus group flex items-center gap-3 py-2 pl-2 pr-6 outline-2 -outline-offset-[5px] outline-current transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-1.5deg]"
               style={{ background: c.bg, color: c.ink, outlineStyle: "solid" }}
@@ -43,7 +44,7 @@ function Row({ items, reverse = false, d }: { items: Community[]; reverse?: bool
 export default function KzCommunities() {
   const half = Math.ceil(COMMUNITIES.length / 2);
   return (
-    <section id="communities" className="kz-font bg-[#f5e9cf] pb-20 text-[#1c130c] md:pb-28">
+    <section id="communities" className="kz-font bg-[#f5e9cf] pb-6 text-[#1c130c] md:pb-8">
       <SectionHead
         title={["Find your", "people"]}
         intro={`${COMMUNITIES.length} communities inside the house — from chess and cybersecurity to dance, debate and robotics.`}

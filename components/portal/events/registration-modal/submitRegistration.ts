@@ -13,6 +13,13 @@ import { DEFAULT_TENURE_ID, DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
 import type { RegistrationFormState, RegistrationResult } from './types';
 
+/**
+ * What follows a saved registration (its notice, the profile copy) must not
+ * undo it: if one of these fails, the member is still registered, so the
+ * failure is noted and the ticket shows.
+ */
+const quietly = (work: Promise<unknown>) => work.catch((e) => console.warn('After registering:', e));
+
 interface FinalSubmitContext {
   form: RegistrationFormState;
   event: EventItem;
@@ -45,7 +52,7 @@ export function createFinalSubmit({
   const {
     phone, region, level, programme,
     customAnswers, submissionAnswers,
-    setLoading, setError, setInviteResults,
+    setLoading, setError,
     teamName, teammateEmails,
     isJoiningTeam, isInitiator,
   } = form;
@@ -54,8 +61,8 @@ export function createFinalSubmit({
     if (e) e.preventDefault();
     setError(null);
     setLoading(true);
-    setInviteResults(null);
     let createdId: string | null = null;
+    let inviteProblems: string[] = [];
 
     try {
       if (isInitiator && teammateEmails.length > 0) {
@@ -172,7 +179,7 @@ export function createFinalSubmit({
                 created.push(email);
               }
             }
-            setInviteResults({ created, errors });
+            inviteProblems = errors;
           }
         }
       } else {
@@ -187,7 +194,8 @@ export function createFinalSubmit({
             submittedAt,
           });
         } else {
-          const regId = 'reg_' + Date.now();
+          // Random, never the clock: two people can register in the same millisecond.
+          const regId = `reg_${crypto.randomUUID()}`;
           createdId = regId;
 
           const newRegistration: Record<string, any> = {
@@ -230,7 +238,7 @@ export function createFinalSubmit({
           await insertRegistration(newRegistration as Registration);
 
           // 1. Add Registration Successful notification
-          await addNotification({
+          await quietly(addNotification({
             userId: user.uid,
             title: 'Registration Successful',
             message: `You have successfully registered for "${event.name}".`,
@@ -238,11 +246,11 @@ export function createFinalSubmit({
             linkUrl: `/dashboard/events/${event.id}`,
             read: false,
             createdAt: new Date().toISOString(),
-          });
+          }));
 
           // 2. Joining a team: the server tells the leader once it is complete.
           if (isJoiningTeam && joinTeamId) {
-            await sendNotice({
+            await quietly(sendNotice({
               kind: 'TEAM_READY',
               event: {
                 tenureId: event.tenureId || DEFAULT_TENURE_ID,
@@ -250,7 +258,7 @@ export function createFinalSubmit({
                 eventId: event.id,
               },
               teamId: joinTeamId,
-            });
+            }));
           }
 
           // The database counts the seat itself.
@@ -271,29 +279,27 @@ export function createFinalSubmit({
                   eventId: event.id,
                   mainEventId: event.mainEventId || DEFAULT_MAIN_EVENT_ID,
                   tenureId: event.tenureId || DEFAULT_TENURE_ID,
-                  eventName: event.name,
                   teamRegistrationId: regId,
-                  inviterName: user.name,
                 }),
               });
               
               const data = await res.json();
-              if (data.created || data.errors) {
-                setInviteResults({ created: data.created || [], errors: data.errors || [] });
-              }
+              inviteProblems = data.errors?.length ? data.errors : res.ok ? [] : [data.error || 'The invitations were not sent. Send them again from My registrations.'];
             } catch (inviteErr: any) {
               console.error('Team invite error:', inviteErr);
-              setInviteResults({ created: [], errors: ['Failed to send team invitations. You can invite teammates later from My Registrations.'] });
+              inviteProblems = ['The invitations were not sent. Send them again from My registrations.'];
             }
           }
         }
 
         // Update editable user profile fields (region is synced from the house sheet)
-        await updateProfile({
+        // and the level they just confirmed counts for this term.
+        await quietly(updateProfile({
           phone: validated.phone,
           level: validated.level,
           programme: validated.programme,
-        });
+          levelConfirmedAt: new Date().toISOString(),
+        }));
       }
 
       setLoading(false);
@@ -306,13 +312,14 @@ export function createFinalSubmit({
               region: validated.region,
               teamName: isInitiator && teamName.trim() ? teamName.trim() : undefined,
               teammates: isInitiator ? teammateEmails : [],
+              inviteProblems,
             }
           : undefined
       );
     } catch (err: any) {
       setLoading(false);
-      if (err.errors && err.errors[0]?.message) {
-        setError(err.errors[0].message);
+      if (err.issues?.[0]?.message) {
+        setError(err.issues[0].message);
       } else {
         setError(err.message || 'Failed to submit registration');
       }

@@ -79,5 +79,3 @@ export function getRegionArt(region: Region | string | null | undefined): Region
 export function getFolkArt(key: FolkKey): Omit<RegionArt, 'region'> {
   return build(key);
 }
-
-export const FOLK_KEYS = Object.keys(SPECS) as FolkKey[];

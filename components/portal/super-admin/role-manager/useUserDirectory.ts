@@ -113,5 +113,3 @@ export function useUserDirectory(users: UserProfile[]) {
     processedUsers,
   };
 }
-
-export type UserDirectory = ReturnType<typeof useUserDirectory>;

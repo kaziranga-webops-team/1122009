@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import type { EventCustomQuestion } from '@/types/portal';
 import type { RegistrationFormState } from './types';
 

@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import { formatDate } from '@/lib/portal/utils/formatDate';
 import { cn } from '@/lib/core/utils';
 

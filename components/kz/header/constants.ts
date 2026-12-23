@@ -1,5 +1,5 @@
 import { BookOpen, Crown, HeartHandshake, Landmark, MapPin, Tv, Users } from "lucide-react";
-import { FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
+import { FaDiscord, FaInstagram, FaLinkedinIn, FaWhatsapp, FaYoutube } from "react-icons/fa";
 import type { NavItem } from "./types";
 
 export const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/meetups": MapPin, "/communities": Users, "/tak": Tv };
@@ -9,8 +9,8 @@ export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 
 /**
  * The house's Discord invite. Empty while the server is being set up: the
- * footer then shows Discord as "coming soon" (not a link). Paste the invite
- * link here when it is ready and it becomes a link everywhere it is shown.
+ * menu and the footer then show Discord as "coming soon" (not a link). Paste the
+ * invite link here when it is ready and it becomes a link everywhere it is shown.
  */
 export const DISCORD_URL = "";
 
@@ -39,6 +39,8 @@ export const SOCIALS = [
   { Icon: FaWhatsapp, href: JOIN_URL, label: "WhatsApp" },
   { Icon: FaYoutube, href: "http://www.youtube.com/@KazirangaHouse", label: "YouTube" },
   { Icon: FaLinkedinIn, href: "https://www.linkedin.com/company/kaziranga-iitm", label: "LinkedIn" },
+  // Shown as "soon" until DISCORD_URL is filled in.
+  { Icon: FaDiscord, href: DISCORD_URL, label: "Discord" },
 ];
 
 export const SOFT = [0.22, 1, 0.36, 1] as const;

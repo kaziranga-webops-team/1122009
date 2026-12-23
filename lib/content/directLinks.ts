@@ -38,8 +38,3 @@ export async function directLink(url: string): Promise<string> {
     return url;
   }
 }
-
-/** The same for every link in a list, all at once. */
-export function directLinks(urls: string[]): Promise<string[]> {
-  return Promise.all(urls.map(directLink));
-}
