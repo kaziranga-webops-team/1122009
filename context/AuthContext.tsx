@@ -13,6 +13,7 @@ import { readViewAs, writeViewAs, type ViewAs } from '@/lib/portal/viewAs';
 import { checkAccess, cleanGoogleReturn, NOT_FINISHED, readGoogleReturn, type SignInProblem, type SignInStep } from '@/lib/auth/signIn';
 import { clearLastActive, isIdleTooLong, markActive } from '@/lib/auth/idleSession';
 import { hasSignInAnswer, hasStoredSession, isSessionKey } from '@/lib/auth/storedSession';
+import { canSignInDirectly, finishGoogleReturn, goToGoogle } from '@/lib/auth/googleDirect';
 
 /** Supabase and the profile queries, fetched once somebody is (or is about to be) signed in. */
 async function loadBackend() {
@@ -246,6 +247,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         starting = true;
         try {
           const { auth } = await loadBackend();
+          // First, so the listener starts with whoever just came back.
+          await finishGoogleReturn(auth);
           if (!live) return;
           // Supabase asks that the listener itself does no database work, so
           // each event is handled on the next tick.
@@ -304,6 +307,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     setSignInStep('google');
+
+    // Straight to Google and back to our own address, so its page names this
+    // site; through Supabase below when that is not set up.
+    if (canSignInDirectly()) {
+      const left = await goToGoogle().then(() => true, () => false);
+      if (left) return;
+    }
 
     // Off to Google and back to this page (which keeps ?redirect=), where
     // the session is picked up and checked against the house sheet.

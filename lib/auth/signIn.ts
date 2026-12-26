@@ -94,7 +94,7 @@ export function readGoogleReturn(): 'code' | 'error' | null {
   const query = new URLSearchParams(window.location.search);
   const hash = new URLSearchParams(window.location.hash.slice(1));
   if (query.has('error') || hash.has('error')) return 'error';
-  return query.has('code') ? 'code' : null;
+  return query.has('code') || hash.has('id_token') ? 'code' : null;
 }
 
 /** Takes Google's leftovers out of the address, keeping ?redirect= for the next try. */

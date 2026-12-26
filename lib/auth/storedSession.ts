@@ -18,5 +18,5 @@ export function hasStoredSession(): boolean {
 
 /** Google's answer can land on any page if the sign-in address was not on the allowed list. */
 export function hasSignInAnswer(): boolean {
-  return /[?&#](code|error|access_token)=/.test(window.location.search + window.location.hash);
+  return /[?&#](code|error|access_token|id_token)=/.test(window.location.search + window.location.hash);
 }
