@@ -7,13 +7,17 @@
 // ID token), and Supabase checks that note and opens the session. The accounts
 // are the same ones either way.
 //
-// On only when NEXT_PUBLIC_GOOGLE_CLIENT_ID is set, and `<site>/login` must be
-// in that client's "Authorised redirect URIs" in Google Cloud. Without the
-// variable, sign-in goes through Supabase's own address as before.
+// Used only on the addresses in SITES: `<site>/login` must be in the client's
+// "Authorised redirect URIs" in Google Cloud, or Google refuses. Anywhere else
+// (a preview deployment, say) sign-in goes through Supabase's own address.
 // ─────────────────────────────────────────────────────────────────────────────
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-const CLIENT_ID = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || '';
+/** Public, not a secret: Google shows it in the address of every sign-in. */
+const CLIENT_ID = '977760722540-sp03boegrdl1cijmrpbk3g8asbht8mh9.apps.googleusercontent.com';
+
+/** The addresses registered for that client in Google Cloud. */
+const SITES = ['https://1122009.vercel.app', 'https://kaziranga.iitmbs.org', 'http://localhost:3000'];
 
 /** What this tab remembers while its owner is on Google's page. */
 const KEY = 'kazi_google_signin';
@@ -28,7 +32,7 @@ interface Attempt {
 }
 
 /** Hashing needs a secure page (https or localhost). */
-export const canSignInDirectly = () => Boolean(CLIENT_ID && globalThis.crypto?.subtle);
+export const canSignInDirectly = () => SITES.includes(window.location.origin) && Boolean(globalThis.crypto?.subtle);
 
 const hex = (bytes: Uint8Array) => Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
 const randomHex = () => hex(crypto.getRandomValues(new Uint8Array(32)));
