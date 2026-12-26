@@ -80,8 +80,9 @@ export function EventCard({ event, index, onOpen }: { event: EventItem; index: n
             <Mic size={14} className="shrink-0" /> <span className="truncate">{event.speaker}</span>
           </p>
         )}
+        {/* A few lines only; the card opens the full text (EventModal). */}
         {event.description && (
-          <p className="mt-1.5 line-clamp-4 max-sm:hidden text-[0.85rem] leading-snug text-[#1c130c]/65">{event.description.replace(/<[^>]+>/g, " ")}</p>
+          <p className="mt-1.5 line-clamp-2 sm:line-clamp-3 text-[0.85rem] leading-snug text-[#1c130c]/65">{event.description.replace(/<[^>]+>/g, " ")}</p>
         )}
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           {isSoon(event) ? (
