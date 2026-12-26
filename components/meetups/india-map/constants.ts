@@ -12,6 +12,8 @@ export const MAX_ZOOM = 14;
 export const CLUSTER_PX = 36;
 
 export const EASE = [0.65, 0, 0.35, 1] as const;
+/** One zoom, in or out. */
+export const FLIGHT_MS = 900;
 
 export const INK = "#1c130c";
 export const CREAM = "#f5e9cf";
@@ -24,14 +26,13 @@ export const HOT = "#f6b51e";
 export const PALE = "#e7dfc8";
 /** The state in focus, under its districts. */
 export const FOCUS_LAND = "#fbf4e2";
-const FEATHER_MASK =
-  "linear-gradient(to right, transparent, #000 9%, #000 91%, transparent), linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent)";
-export const FEATHER: React.CSSProperties = {
-  maskImage: FEATHER_MASK,
-  WebkitMaskImage: FEATHER_MASK,
-  maskComposite: "intersect",
-  WebkitMaskComposite: "source-in",
+const feather = (x: number, y: number): React.CSSProperties => {
+  const mask = `linear-gradient(to right, transparent, #000 ${x}%, #000 ${100 - x}%, transparent), linear-gradient(to bottom, transparent, #000 ${y}%, #000 ${100 - y}%, transparent)`;
+  return { maskImage: mask, WebkitMaskImage: mask, maskComposite: "intersect", WebkitMaskComposite: "source-in" };
 };
+export const FEATHER = feather(9, 8);
+/** The same fade on the larger frame around the map, while a zoom is under way. */
+export const FLIGHT_FEATHER = feather(6, 5);
 
 /**
  * India as a slab of earth on the sea: the green land on top, a wall of soil

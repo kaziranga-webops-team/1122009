@@ -28,6 +28,7 @@ import RangoliLayer from "@/components/home/rangoli/RangoliLayer";
  */
 
 const PAINTING = "/images/hero/kaziranga-day-1200.webp";
+const PAINTING_SMALL = "/images/hero/kaziranga-day-760.webp";
 const RHINO = "/images/hero/rhino.webp";
 /** The rhino before a red sun: the house's own stamp. The owner chose it. */
 const STAMP = { region: "other", value: "₹5" };
@@ -121,6 +122,8 @@ export default function HeroPostcard({ className = "" }: { className?: string })
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={PAINTING}
+                  srcSet={`${PAINTING_SMALL} 760w, ${PAINTING} 1200w`}
+                  sizes="(max-width: 640px) 70vw, 540px"
                   alt="A painting of Kaziranga's grassland: one-horned rhinos grazing by a pool under a big tree, hills beyond"
                   className="block aspect-[8/5] w-full object-cover"
                   fetchPriority="high"

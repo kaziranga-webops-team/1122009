@@ -98,6 +98,27 @@ export function cdnImage(url: string, width = 1200): string {
   return `https://res.cloudinary.com/${CLOUDINARY}/image/fetch/${t}/${encodeURIComponent(url)}`;
 }
 
+/**
+ * Smaller copies of a picture for smaller screens: spread it on an <img> next
+ * to its `src`, with how wide the picture shows (`sizes`). A phone then takes
+ * a copy its own size instead of the laptop's. For pictures made by cdnImage
+ * and YouTube covers; anything else keeps its one size.
+ */
+export function smallerCopies(src: string | null | undefined, sizes: string): { srcSet?: string; sizes?: string } {
+  const full = Number(src?.match(/res\.cloudinary\.com\/.*?\bc_limit,w_(\d+)/)?.[1]);
+  if (src && full) {
+    const widths = [480, 640, 800].filter((w) => w < full).concat(full);
+    return { srcSet: widths.map((w) => `${src.replace(/\bc_limit,w_\d+/, `c_limit,w_${w}`)} ${w}w`).join(", "), sizes };
+  }
+  if (src && /ytimg\.com\/.*\/maxresdefault\.jpg/.test(src)) {
+    return { srcSet: `${src.replace("maxresdefault", "sddefault")} 640w, ${src} 1280w`, sizes };
+  }
+  return {};
+}
+
+/** A picture as wide as the phone's screen: about twice as sharp as the screen's own points, which is all the eye can tell. */
+export const PHONE_WIDE = "(max-width: 640px) 66vw";
+
 // ─── Convert Google Drive share links to direct image URLs ───────────
 /** A direct, CDN-served URL for an image link stored in the content tables. */
 export function toDirectImageUrl(url: string, width = 1200): string {

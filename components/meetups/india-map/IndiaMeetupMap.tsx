@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Loader2 } from "lucide-react";
 import { stateKey, type MeetupPin } from "@/lib/meetups/meetups";
-import { H, W } from "@/components/meetups/india-map/constants";
+import { FLIGHT_FEATHER, H, HOME, W } from "@/components/meetups/india-map/constants";
 import MapChrome from "@/components/meetups/india-map/MapChrome";
-import MapLand from "@/components/meetups/india-map/MapLand";
 import MapMarkers from "@/components/meetups/india-map/MapMarkers";
+import MapPicture, { LiftedState } from "@/components/meetups/india-map/MapPicture";
 import type { MapSelection, Spotlight } from "@/components/meetups/india-map/types";
-import { useMapCamera } from "@/components/meetups/india-map/useMapCamera";
+import { useDistricts } from "@/components/meetups/india-map/useDistricts";
+import { useMapFlight } from "@/components/meetups/india-map/useMapFlight";
 import { useMapGeometry } from "@/components/meetups/india-map/useMapGeometry";
 import { useMapLayers } from "@/components/meetups/india-map/useMapLayers";
 import { useStageWidth } from "@/components/meetups/india-map/useStageWidth";
-import { clusterTitle } from "@/components/meetups/india-map/utils";
+import { clusterTitle, viewFor } from "@/components/meetups/india-map/utils";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // India, then one state. Two levels on purpose: past a state the districts
@@ -29,6 +30,11 @@ import { clusterTitle } from "@/components/meetups/india-map/utils";
 // zoomed-in state, so a chosen marker is handed to the page (onOpen), which
 // shows the meetup beside the map on a laptop and under it on a phone.
 // ─────────────────────────────────────────────────────────────────────────────
+
+/** One drawn picture on its own sheet, so a zoom can move it without redrawing it. */
+const LAYER = "absolute inset-0 will-change-transform";
+const HIDDEN = { visibility: "hidden", opacity: 0 } as const;
+const NO_HOVER = () => {};
 
 export default function IndiaMeetupMap({
   pins,
@@ -57,16 +63,29 @@ export default function IndiaMeetupMap({
   const reduce = useReducedMotion();
   const stageRef = useRef<HTMLDivElement>(null);
 
-  const { geo, districtsByState, failed } = useMapGeometry(focus);
+  const { geo, failed } = useMapGeometry();
   const stageW = useStageWidth(stageRef);
-  const { countByState, focusShape, target, clusters, newestKey, focusDistricts } = useMapLayers({
+  const { countByState, focusShape, target, clusters, newestKey } = useMapLayers({
     pins,
     focus,
     geo,
-    districtsByState,
     stageW,
   });
-  const { view, moving } = useMapCamera(target, reduce);
+  const { layer, leaving, moving } = useMapFlight({ focus, target, ready: !!geo, reduce });
+  const focusDistricts = useDistricts({ focus, settled: !moving, geo, pins });
+  const flown = useRef(false);
+  if (focus) flown.current = true;
+
+  const indiaRef = useMemo(() => layer("", HOME), [layer]);
+  /** The states with a picture of their own: the one in view, and the one just left. */
+  const pictures = useMemo(
+    () =>
+      [leaving, focus]
+        .filter((k, i, all): k is string => !!k && all.indexOf(k) === i)
+        .flatMap((k) => geo?.states.find((s) => s.key === k) ?? [])
+        .map((shape) => ({ shape, view: viewFor(shape.bounds) })),
+    [leaving, focus, geo],
+  );
 
   const [hoverState, setHoverState] = useState<string | null>(null);
   const [hoverDistrict, setHoverDistrict] = useState<string | null>(null);
@@ -97,6 +116,8 @@ export default function IndiaMeetupMap({
     if (!key || moving) return;
     const g = clusters.find((c) => c.pins.some((p) => p.key === key));
     if (!g) return;
+    // Not until its own state is in view: arriving there puts any open card away.
+    if (stateKey(g.pins.find((p) => p.key === key)!.state) !== focus) return;
     pendingOpen.current = null;
     onOpenRef.current({
       title: clusterTitle(g, !focus),
@@ -116,6 +137,20 @@ export default function IndiaMeetupMap({
     return () => window.removeEventListener("keydown", onKey);
   }, [activeKey, focus, onFocus, onOpen]);
 
+  // ─── Presses and hovers, steady between renders so the pictures stay as drawn ───
+
+  const now = useRef({ activeKey, focus, onFocus });
+  now.current = { activeKey, focus, onFocus };
+  const pick = useCallback((key: string) => now.current.onFocus(key), []);
+  /** Open sea: put the card away, then step back out to India. */
+  const toSea = useCallback(() => {
+    if (now.current.activeKey) onOpenRef.current(null);
+    else if (now.current.focus) now.current.onFocus(null);
+  }, []);
+  const putAway = useCallback(() => onOpenRef.current(null), []);
+  const hoverOver = useCallback((key: string, over: boolean) => setHoverState((h) => (over ? key : h === key ? null : h)), []);
+  const overDistrict = useCallback((name: string, over: boolean) => setHoverDistrict((h) => (over ? name : h === name ? null : h)), []);
+
   // ─── Render ────────────────────────────────────────────────────────
 
   return (
@@ -132,32 +167,61 @@ export default function IndiaMeetupMap({
         aria-hidden="true"
         className="pointer-events-none absolute inset-[-6%] bg-[radial-gradient(closest-side,rgba(150,175,255,0.26),rgba(150,175,255,0.08)_60%,transparent)]"
       />
+      {/* The land: India and the chosen state, each drawn once. A zoom slides
+          and cross-fades the two pictures (useMapFlight); the
+          frame around them is a little larger than the map and fades at its
+          edges, so land sliding past sinks into the sea, and India at rest,
+          which never reaches that far, looks the same with it or without. */}
       {geo && (
-        <MapLand
-          geo={geo}
-          view={view}
-          stageW={stageW}
-          moving={moving}
-          focus={focus}
-          focusShape={focusShape}
-          focusDistricts={focusDistricts}
-          countByState={countByState}
-          hoverState={hoverState}
-          setHoverState={setHoverState}
-          hoverDistrict={hoverDistrict}
-          setHoverDistrict={setHoverDistrict}
-          activeKey={activeKey}
-          onFocus={onFocus}
-          onOpen={onOpen}
-        />
+        <div className="pointer-events-none absolute inset-x-[-5%] inset-y-[-4%] overflow-hidden" style={moving ? FLIGHT_FEATHER : undefined}>
+          <div className="pointer-events-auto absolute inset-x-[4.545%] inset-y-[3.704%]">
+            <div ref={indiaRef} className={LAYER} style={focus && !moving ? HIDDEN : undefined}>
+              <div className={focus || moving ? "pointer-events-none" : undefined}>
+                <MapPicture
+                  geo={geo}
+                  view={HOME}
+                  stageW={stageW}
+                  state={null}
+                  hot={focus ?? leaving ?? hoverState}
+                  still={moving}
+                  countByState={countByState}
+                  onHover={hoverOver}
+                  onPick={pick}
+                  onSea={toSea}
+                />
+              </div>
+            </div>
+            {pictures.map(({ shape, view }) => (
+              <div key={shape.key} ref={layer(shape.key, view)} className={`${LAYER} ${moving ? "pointer-events-none" : ""}`}>
+                <MapPicture
+                  geo={geo}
+                  view={view}
+                  stageW={stageW}
+                  state={shape.key}
+                  hollow={shape.key === focus && !moving}
+                  hot={null}
+                  still={moving}
+                  countByState={countByState}
+                  onHover={NO_HOVER}
+                  onPick={pick}
+                  onSea={toSea}
+                />
+                {shape.key === focus && !moving && (
+                  <LiftedState view={view} stageW={stageW} shape={shape} districts={focusDistricts} hover={hoverDistrict} onHover={overDistrict} onPick={putAway} onSea={toSea} />
+                )}
+              </div>
+            ))}
+          </div>
+        </div>
       )}
 
       {/* ─── Markers, labels and the card: HTML over the SVG ─── */}
       <MapMarkers
         ready={!!geo}
         clusters={clusters}
-        view={view}
+        view={target}
         moving={moving}
+        flown={flown.current}
         focus={focus}
         highlight={highlight}
         activeKey={activeKey}

@@ -442,20 +442,8 @@
     from { opacity: 0; transform: translateY(-6px); }
   }
 
-  /* The page behind the IITM corner's "You're leaving" note. */
-  .kz-leaving::backdrop {
-    background: rgb(28 19 12 / 0.35);
-    backdrop-filter: blur(6px);
-    animation: kz-leaving-in 0.2s ease-out;
-  }
-  @keyframes kz-leaving-in {
-    from { opacity: 0; }
-  }
-  /* The strip of news stands still meanwhile, or the blur is redrawn every frame. */
-  :root:has(.kz-leaving) .kz-bar-track { animation-play-state: paused !important; }
 
   @media (prefers-reduced-motion: reduce) {
-    .kz-leaving::backdrop { animation: none; }
     .kz-pop { animation: none; }
   }
 }

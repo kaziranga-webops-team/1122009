@@ -1,4 +1,6 @@
 export const SRC = "/images/hero/rangoli.webp";
+/** The same powder, 720 px wide: less than half the download on a phone. */
+export const SRC_PHONE = "/images/hero/rangoli-720.webp";
 /** The rendered rangoli is this many pixels square (scripts/draw-rangoli.cjs). */
 export const SIZE = 960;
 /** One grain of powder: a 2 px cell of the rendering, drawn as one screen pixel. */

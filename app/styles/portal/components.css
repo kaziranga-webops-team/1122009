@@ -140,15 +140,17 @@
 
 /* Portal density. The portal is a working tool, so it runs one step smaller
    than the public site: text, controls, cards and spacing are all in rem and
-   scale together from here. Applies only while a portal page is on screen. */
-html:has(.ed-app) {
+   scale together from here. Applies only while a portal page is on screen:
+   AppShell puts `ed-page` on <html>. A class, not :has(.ed-app), which made the
+   browser recheck the whole page whenever anything on it changed. */
+html.ed-page {
   font-size: 100%;
 }
 
 /* Phones keep the full 16px base so every control is a comfortable tap; the
    compact size starts where there is a mouse and room for it. */
 @media (min-width: 768px) {
-  html:has(.ed-app) {
+  html.ed-page {
     font-size: 87.5%;
   }
 }

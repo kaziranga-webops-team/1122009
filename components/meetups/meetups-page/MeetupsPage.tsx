@@ -17,6 +17,7 @@ import { panelSwap } from "./constants";
 import Credits from "./Credits";
 import HostBand from "./HostBand";
 import IndiaHead from "./IndiaHead";
+import LatestScreen from "./LatestScreen";
 import StateChips from "./StateChips";
 import StateHead from "./StateHead";
 import { slug } from "./utils";
@@ -30,7 +31,7 @@ import { slug } from "./utils";
  * every meetup filed by region as a deck of tickets (this used to be the
  * gallery's Meetups tab).
  */
-export default function MeetupsPage() {
+export default function MeetupsPage({ initial = [] }: { initial?: MeetupRow[] }) {
   const [allRows, setRows] = useState<MeetupRow[]>(() => getCachedMeetups() || []);
   const [loading, setLoading] = useState(allRows.length === 0);
   /** One council's year, or null for every meetup. */
@@ -44,13 +45,22 @@ export default function MeetupsPage() {
 
   useEffect(() => {
     let alive = true;
+    // The rows that came with the page show first; the ones fetched after only
+    // if they differ, for new rows rebuild the map and every ticket.
+    const shown = getCachedMeetups() || initial;
+    if (shown.length) {
+      setRows(shown);
+      setLoading(false);
+    }
     fetchMeetups()
-      .then((r) => alive && setRows(r))
+      .then((r) => alive && JSON.stringify(r) !== JSON.stringify(shown) && setRows(r))
       .catch(() => {})
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
+    // Once: `initial` is what this page load brought.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const tenureOptions = useMemo(() => {
@@ -91,19 +101,26 @@ export default function MeetupsPage() {
     [states],
   );
 
+  // Read when a year is picked, so the pickers below the map stay as they are while it is used.
+  const focusRef = useRef({ focus, changeFocus });
+  focusRef.current = { focus, changeFocus };
   const changeTenure = useCallback(
     (t: string | null) => {
       setTenure(t);
       setSelected(null);
       setHighlight(null);
       // A state this council never met in has nothing to show: back to all of India.
+      const { focus, changeFocus } = focusRef.current;
       if (t && focus && !allRows.some((r) => meetupTenure(r.Date) === t && stateKey(r.State || "") === focus)) changeFocus(null);
     },
-    [allRows, focus, changeFocus],
+    [allRows],
   );
   const picker = (ground: "sea" | "paper", className?: string) => (
     <TenurePicker options={tenureOptions} total={allRows.length} value={tenure} onChange={changeTenure} ground={ground} className={className} />
   );
+
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  const paperPicker = useMemo(() => picker("paper"), [tenureOptions, allRows.length, tenure, changeTenure]);
 
   const show = useCallback((key: string) => setSpotlight({ key, nonce: Date.now() }), []);
   const pinKeys = useMemo(() => new Set(pins.map((p) => p.key)), [pins]);
@@ -233,12 +250,13 @@ export default function MeetupsPage() {
           </div>
 
           {/* The shoreline: the sea ends in a wave, not a ruled edge. */}
-          <svg aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" className="relative block h-6 w-full sm:h-10">
-            <path d="M0 40V24c120-16 240-16 360 0s240 16 360 0 240-16 360 0 240 16 360 0V40z" fill="#f5e9cf" />
+          <svg aria-hidden="true" viewBox="0 0 1440 40" preserveAspectRatio="none" className="relative -mb-px block h-6 w-full sm:h-10">
+            <path d="M0 40V24c120-16 240-16 360 0s240 16 360 0 240-16 360 0 240 16 360 0V40z" fill="#1c130c" />
           </svg>
         </section>
 
-        <RegionShelf rows={rows} tenure={tenure} picker={picker("paper")} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
+        <LatestScreen key={tenure ?? "all"} pins={pins} onShowOnMap={showOnMap} />
+        <RegionShelf rows={rows} tenure={tenure} picker={paperPicker} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
         <HostBand />
       </main>
       <KzFooter under="#c8102e" />

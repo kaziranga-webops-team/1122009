@@ -2,7 +2,7 @@ import { ArrowRight } from "lucide-react";
 import type { BarItem } from "@/lib/content/announcementBar";
 import { CardFlight, Star } from "./Art";
 import { Go } from "./Go";
-import { SKY_FALLBACK, lilita, skyPhoto } from "./looks";
+import { SKY, SKY_FALLBACK, lilita } from "./looks";
 
 /*
  * The "sky" announcement as a card (Events page): a window into Margazhi's
@@ -16,7 +16,7 @@ export function SkyCard({ item }: { item: BarItem }) {
     <section
       aria-label={item.title}
       className="relative isolate overflow-hidden rounded-[22px] shadow-[0_18px_40px_-28px_rgba(11,61,99,0.55)]"
-      style={{ background: `${skyPhoto(1800)} 50% 42% / cover, ${SKY_FALLBACK}` }}
+      style={{ background: `${SKY} 50% 42% / cover, ${SKY_FALLBACK}` }}
     >
       <style>{`
         @keyframes kz-plane-drift { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(-4px, 5px); } }

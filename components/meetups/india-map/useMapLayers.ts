@@ -1,27 +1,24 @@
 "use client";
 
 import { useMemo } from "react";
-import { geoContains } from "d3-geo";
 import { newestFirst, placeKey, stateKey, type MeetupPin } from "@/lib/meetups/meetups";
 import { CLUSTER_PX, HOME, W } from "@/components/meetups/india-map/constants";
-import type { City, DistrictShape, MapGeometry, View } from "@/components/meetups/india-map/types";
+import type { City, MapGeometry, View } from "@/components/meetups/india-map/types";
 import { cluster, viewFor } from "@/components/meetups/india-map/utils";
 
 /**
- * What the map draws for the meetups: counts per state, towns, the markers
- * for the camera's destination and the districts of the state in focus.
+ * What the map draws for the meetups: counts per state, towns and the markers
+ * for the camera's destination.
  */
 export function useMapLayers({
   pins,
   focus,
   geo,
-  districtsByState,
   stageW,
 }: {
   pins: MeetupPin[];
   focus: string | null;
   geo: MapGeometry | null;
-  districtsByState: Map<string, DistrictShape[]> | null;
   stageW: number;
 }) {
   const countByState = useMemo(() => {
@@ -73,14 +70,5 @@ export function useMapLayers({
 
   const newestKey = useMemo(() => [...pins].sort(newestFirst)[0]?.key, [pins]);
 
-  const focusDistricts = useMemo(() => {
-    if (!focus || !districtsByState) return [];
-    const inState = pins.filter((p) => stateKey(p.state) === focus);
-    return (districtsByState.get(focus) ?? []).map((d) => ({
-      ...d,
-      meetups: inState.filter((p) => geoContains(d.feature, [p.lon, p.lat])).length,
-    }));
-  }, [focus, districtsByState, pins]);
-
-  return { countByState, focusShape, target, clusters, newestKey, focusDistricts };
+  return { countByState, focusShape, target, clusters, newestKey };
 }

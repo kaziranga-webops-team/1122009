@@ -7,7 +7,6 @@ import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import { groupLinks, useIitmLinks, type IitmLink } from "@/lib/study/iitm";
 import GroupCard from "@/components/iitm/GroupCard";
-import { useLeavingNote } from "@/components/iitm/LeavingNote";
 import OfficialChannels from "@/components/iitm/OfficialChannels";
 import SectionHead from "@/components/iitm/SectionHead";
 import StudentLife from "@/components/iitm/StudentLife";
@@ -62,7 +61,6 @@ export default function IitmCorner({ links: first }: { links: IitmLink[] }) {
   // The FAQ stays off this page: the portal's link is only the Data Science one, and each degree has its own.
   const links = useMemo(() => all.filter((l) => !/\/faq\.html$/.test(l.url)), [all]);
   const [q, setQ] = useState("");
-  const leaving = useLeavingNote();
 
   const query = q.trim().toLowerCase();
   const matches = (l: IitmLink) => `${l.title} ${l.description ?? ""} ${l.group}`.toLowerCase().includes(query);
@@ -80,7 +78,7 @@ export default function IitmCorner({ links: first }: { links: IitmLink[] }) {
   return (
     <div className="kz-font relative min-h-screen bg-[#f5e9cf] text-[#1c130c] selection:bg-[#c8102e]/20">
       <KzHeader />
-      <main className="relative" onClickCapture={leaving.onClickCapture}>
+      <main className="relative">
         <PageHero
           ground="cobalt"
           title={["IITM corner"]}
@@ -106,10 +104,10 @@ export default function IitmCorner({ links: first }: { links: IitmLink[] }) {
                 <section aria-labelledby="official-pages" className="space-y-5">
                   <SectionHead id="official-pages" title="Official pages" line="Exams, your documents, help and the programme&rsquo;s rules." />
                   {/* With the form open, the card beside it keeps its own height instead of stretching to match. */}
-                  <div className="grid gap-4 md:grid-cols-2 [&:has([data-report=open])>:not(:has([data-report]))]:self-start">
+                  <div className="grid gap-4 md:grid-cols-2 [&:has([data-report=open])>*]:self-start">
                     {official.map((g) =>
                       g.title === "Help" ? (
-                        <div key={g.title} className="flex min-w-0 flex-col gap-4">
+                        <div key={g.title} className="flex min-w-0 flex-col gap-4 !self-stretch">
                           <GroupCard {...g} />
                           <ReportLink page="iitm" links={reportable} beside />
                         </div>
@@ -128,7 +126,6 @@ export default function IitmCorner({ links: first }: { links: IitmLink[] }) {
           {!inHelp && <ReportLink page="iitm" links={reportable} />}
         </div>
       </main>
-      {leaving.note}
       <KzFooter />
     </div>
   );

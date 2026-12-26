@@ -65,6 +65,8 @@ export default function RootLayout({
     // <html> before React loads (one adds crxemulator=""), which would report
     // a mismatch. It covers this one tag's attributes only, nothing inside it.
     <html lang="en" data-scroll-behavior="smooth" className={`${yatra.variable} ${mukta.variable}`} suppressHydrationWarning>
+      {/* Posters and covers come from here: the connection is ready before the first is asked for. */}
+      <link rel="preconnect" href="https://res.cloudinary.com" />
       <body>
         <Providers>{children}</Providers>
 

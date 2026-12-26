@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
 import { barItems } from "@/lib/content/announcementBarServer";
 import EventsPage from "@/components/events/events-page/EventsPage";
+import { keepLastGood } from "@/lib/content/lastGood";
+import { getEvents } from "@/lib/content/server";
 
-/** The page is remade once a minute, so its announcement card is there from the first paint. */
+/** The page is remade once a minute, so its announcement card is there from the first paint, and its events come with it. */
 export const revalidate = 60;
 
 export const metadata: Metadata = {
@@ -13,5 +15,6 @@ export const metadata: Metadata = {
 };
 
 export default async function Page() {
-  return <EventsPage news={await barItems("events")} />;
+  const [news, events] = await Promise.all([barItems("events"), keepLastGood(getEvents(), [])]);
+  return <EventsPage news={news} initial={events} />;
 }

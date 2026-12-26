@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { preload } from "react-dom";
 import { ArrowRight } from "lucide-react";
 import { JOIN_URL } from "@/components/kz/header/constants";
 import HeroPostcard from "@/components/home/HeroPostcard";
@@ -13,8 +12,6 @@ const SUBTITLE = "A student house of the IIT Madras BS Degree — 5,000+ members
 /* ═══ I. Arrival — the poster ═══════════════════════════════════════ */
 
 export function PosterHero() {
-  preload("/images/hero/kaziranga-day-1200.webp", { as: "image", fetchPriority: "high" });
-
   return (
     <section id="top" className="kz-font kz-cloth relative overflow-hidden bg-[#c8102e] pt-[var(--kz-header-h)] text-[#f5e9cf]">
       <div className="relative mx-auto grid max-w-[90rem] gap-10 px-5 pb-16 pt-10 sm:px-8 md:px-12 lg:grid-cols-[1.02fr_1fr] lg:items-center lg:pb-24 lg:pt-14">

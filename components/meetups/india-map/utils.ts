@@ -35,14 +35,22 @@ export function landFill(count: number): string {
 /** The legend's bar: the same ramp, end to end. */
 export const LAND_GRADIENT = `linear-gradient(to right, ${[1, 2, 4, 8, 15, LAND_CAP].map((n) => landFill(n)).join(", ")})`;
 
+type Bounds = [[number, number], [number, number]];
+
 export function toScreen(v: View, x: number, y: number): [number, number] {
   return [W / 2 + v.k * (x - v.cx), H / 2 + v.k * (y - v.cy)];
 }
 
-export function viewFor(bounds: [[number, number], [number, number]]): View {
+const views = new WeakMap<Bounds, View>();
+/** The view that frames a state: the same object every time, so what is drawn for it is drawn once. */
+export function viewFor(bounds: Bounds): View {
+  const known = views.get(bounds);
+  if (known) return known;
   const [[x0, y0], [x1, y1]] = bounds;
   const k = Math.min(MAX_ZOOM, 0.84 * Math.min(W / Math.max(x1 - x0, 1), H / Math.max(y1 - y0, 1)));
-  return { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.max(1, k) };
+  const view = { cx: (x0 + x1) / 2, cy: (y0 + y1) / 2, k: Math.max(1, k) };
+  views.set(bounds, view);
+  return view;
 }
 
 /** A point in map units as CSS percentages of the stage. */

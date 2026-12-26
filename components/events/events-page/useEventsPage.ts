@@ -1,14 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { fetchEvents, getCachedEvents } from "@/lib/content/api";
+import { fetchEvents, getCachedEvents, type EventRow } from "@/lib/content/api";
 import { communityBySlug } from "@/lib/communities/communities";
 import { byWebsiteOrder, isSoon, seriesLabel, toEvents, type EventItem } from "@/lib/events/events";
 import type { Tab } from "@/components/events/events-page/types";
 import { inTab, newestFirst, organiserKey } from "@/components/events/events-page/utils";
 
 /** The events feed, the open tab, community filter and search, and the sections they leave on show. */
-export function useEventsPage() {
+export function useEventsPage(initial: EventRow[] = []) {
   const [events, setEvents] = useState<EventItem[]>(() => toEvents(getCachedEvents() || []));
   const [loading, setLoading] = useState(() => !getCachedEvents());
   const [error, setError] = useState<string | null>(null);
@@ -20,13 +20,21 @@ export function useEventsPage() {
 
   useEffect(() => {
     let alive = true;
+    // The rows that came with the page show first; the ones fetched after only if they differ.
+    const shown = getCachedEvents() || initial;
+    if (shown.length) {
+      setEvents(toEvents(shown));
+      setLoading(false);
+    }
     fetchEvents()
-      .then((rows) => alive && setEvents(toEvents(rows)))
-      .catch((err) => alive && setError(err instanceof Error ? err.message : "Couldn't load events. Refresh to try again."))
+      .then((rows) => alive && JSON.stringify(rows) !== JSON.stringify(shown) && setEvents(toEvents(rows)))
+      .catch((err) => alive && !shown.length && setError(err instanceof Error ? err.message : "Couldn't load events. Refresh to try again."))
       .finally(() => alive && setLoading(false));
     return () => {
       alive = false;
     };
+    // Once: `initial` is what this page load brought.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   // /events?community=binary-minds opens straight onto that community's events

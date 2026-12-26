@@ -1,5 +1,6 @@
 "use client";
 
+import { PHONE_WIDE, smallerCopies } from "@/lib/content/api";
 import Link from "next/link";
 import { ArrowRight, MapPin, Mic, Trophy } from "lucide-react";
 import { FaYoutube } from "react-icons/fa";
@@ -27,7 +28,7 @@ const PLAIN = [
 function Poster({ item }: { item: Item }) {
   return item.image ? (
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={item.image} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
+    <img src={item.image} {...smallerCopies(item.image, `${PHONE_WIDE}, 33vw`)} alt="" loading="lazy" decoding="async" className="aspect-video w-full object-cover" />
   ) : (
     <span
       className="kz-halftone grid aspect-video w-full place-items-center px-6 text-center font-[family-name:var(--kz-f-display)] text-[1.5rem] leading-tight"

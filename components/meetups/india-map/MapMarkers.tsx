@@ -14,6 +14,7 @@ export default function MapMarkers({
   clusters,
   view,
   moving,
+  flown,
   focus,
   highlight,
   activeKey,
@@ -23,8 +24,11 @@ export default function MapMarkers({
   /** The geography has loaded. */
   ready: boolean;
   clusters: Cluster[];
+  /** Where the camera is going: the markers wait there and drop in as it lands. */
   view: View;
   moving: boolean;
+  /** The camera has flown at least once, so a new set of markers waits for a landing. */
+  flown: boolean;
   focus: string | null;
   highlight?: string | null;
   activeKey: string | null;
@@ -68,7 +72,7 @@ export default function MapMarkers({
                   opacity: dimmed ? 0.45 : 1,
                   zIndex: isOpen ? 30 : lifted ? 20 : 10,
                   marginTop: -rise,
-                  ["--delay" as string]: `${0.35 + i * 0.012}s`,
+                  ["--delay" as string]: `${(flown ? 0.7 : 0.35) + i * 0.012}s`,
                 }}
               >
                 <button

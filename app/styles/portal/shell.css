@@ -74,7 +74,7 @@
 }
 
 /* Keep the scrollbar space when a pop-up locks scrolling, so the page never shifts sideways. */
-html:has(.ed-app) {
+html.ed-page {
   scrollbar-gutter: stable;
 }
 
@@ -110,7 +110,9 @@ html:has(.ed-app) {
   padding-top: 1rem;
   padding-bottom: 0;
 }
-:root.ed-full-sheet #main :has([data-sheet-manager]),
+/* :is() first, so the :has() is only ever tried inside the open sheet; a bare
+   :has() at the end is tried on every element of every page. */
+:is(:root.ed-full-sheet #main *):has([data-sheet-manager]),
 :root.ed-full-sheet [data-sheet-manager] {
   display: flex;
   flex: 1 1 auto;

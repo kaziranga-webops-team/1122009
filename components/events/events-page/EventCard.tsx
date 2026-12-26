@@ -1,7 +1,7 @@
 "use client";
 
+import { PHONE_WIDE, smallerCopies } from "@/lib/content/api";
 import { useState } from "react";
-import Image from "next/image";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, CalendarDays, Mic, Trophy } from "lucide-react";
 import { FaYoutube } from "react-icons/fa";
@@ -33,13 +33,14 @@ export function EventCard({ event, index, onOpen }: { event: EventItem; index: n
         poster={
           <div className="relative aspect-[16/9]" style={{ background: c?.bg ?? "#ebd9b2" }}>
             {event.imageUrl && !broken ? (
-              <Image
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
                 src={event.imageUrl}
+                {...smallerCopies(event.imageUrl, `${PHONE_WIDE}, (max-width: 1024px) 46vw, 30vw`)}
                 alt=""
-                fill
-                sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 30vw"
-                className="object-cover"
-                unoptimized
+                loading={index < 2 ? "eager" : "lazy"}
+                decoding="async"
+                className="absolute inset-0 h-full w-full object-cover"
                 onError={() => setBroken(true)}
               />
             ) : c ? (

@@ -11,6 +11,7 @@ import { ViewAsBanner } from './ViewAs';
 import { PageTransition } from '@/components/portal/ui/Motion';
 import { createActions } from './createActions';
 import { cn } from '@/lib/core/utils';
+import { useRootClass } from '@/lib/core/useRootClass';
 import AnnouncementBar from '@/components/kz/announcement/AnnouncementBar';
 
 const AUTH_PAGES = ['/login'];
@@ -23,6 +24,7 @@ const AUTH_PAGES = ['/login'];
 export const AppShell: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const { user } = useAuth();
+  useRootClass('ed-page');
 
   if (AUTH_PAGES.includes(pathname) || !user) {
     return <div className="ed-app relative z-[1] min-h-screen flex flex-col bg-surface">{children}</div>;

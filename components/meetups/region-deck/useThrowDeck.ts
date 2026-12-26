@@ -143,6 +143,8 @@ export function useThrowDeck(meetups: unknown[], reduceMotion: boolean | null) {
       const distance = clearance(node?.offsetWidth ?? 272, node?.offsetHeight ?? 400, ux, uy) + Math.min(speed * 50, 90);
       const launch = Math.max(speed, 0.9) * 1000;
       body.phase = "out";
+      // Said at once, not at the next frame: a ticket at the bottom of the pile only shows in flight.
+      if (node) node.dataset.state = cardState(body.phase);
       body.dx = ux;
       body.dy = uy;
       body.out = { x: ux * distance, y: uy * distance, r: Math.max(-40, Math.min(40, body.r + ux * 26)), s: 1 };
@@ -169,6 +171,7 @@ export function useThrowDeck(meetups: unknown[], reduceMotion: boolean | null) {
     const uy = -0.24;
     const distance = clearance(node?.offsetWidth ?? 272, node?.offsetHeight ?? 400, ux, uy) + 20;
     body.phase = "out";
+    if (node) node.dataset.state = cardState(body.phase);
     body.dx = ux;
     body.dy = uy;
     body.out = { x: ux * distance, y: uy * distance, r: -16, s: 1 };

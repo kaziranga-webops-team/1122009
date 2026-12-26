@@ -110,7 +110,7 @@ export default function PostSide({
   }, []);
 
   const iconButton =
-    "kz-focus grid h-11 w-11 shrink-0 place-items-center rounded-full transition-colors hover:bg-black/10";
+    "kz-focus grid h-11 w-11 shrink-0 place-items-center rounded-[8px] transition-colors hover:bg-black/10";
 
   return (
     <motion.div

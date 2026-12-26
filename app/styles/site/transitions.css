@@ -9,7 +9,7 @@
   animation: kz-nav-line 0.55s cubic-bezier(0.32, 0.08, 0.24, 1) 0.3s backwards;
 }
 /* The council's film covers the header: the line waits, then draws. */
-:root:has(.kz-film) .kz-nav-line {
+:root.kz-film-on .kz-nav-line {
   animation-play-state: paused;
 }
 @keyframes kz-nav-line {

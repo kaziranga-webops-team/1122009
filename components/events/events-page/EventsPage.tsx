@@ -9,6 +9,7 @@ import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
 import PageHero, { Segmented } from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import type { BarItem } from "@/lib/content/announcementBar";
+import type { EventRow } from "@/lib/content/api";
 import { communityBySlug } from "@/lib/communities/communities";
 import { EventCard } from "@/components/events/events-page/EventCard";
 import { EventModal } from "@/components/events/events-page/EventModal";
@@ -17,8 +18,8 @@ import { useEventsPage } from "@/components/events/events-page/useEventsPage";
 /** Three rows on a laptop. The archive is long; nobody should scroll past all of it to reach the footer. */
 const PAGE = 9;
 
-export default function EventsPage({ news }: { news?: BarItem[] }) {
-  const { events, loading, error, tab, setTab, onlyCommunity, setOnlyCommunity, query, setQuery, selected, setSelected, close, soon, counts, sections } = useEventsPage();
+export default function EventsPage({ news, initial }: { news?: BarItem[]; initial?: EventRow[] }) {
+  const { events, loading, error, tab, setTab, onlyCommunity, setOnlyCommunity, query, setQuery, selected, setSelected, close, soon, counts, sections } = useEventsPage(initial);
 
   const shownCount = sections.reduce((n, s) => n + s.items.length, 0);
   const focused = onlyCommunity ? communityBySlug(onlyCommunity) : undefined;

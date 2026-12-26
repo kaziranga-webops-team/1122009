@@ -20,13 +20,12 @@
  * same spot used to add up to a dark smudge. A ticket in the hand or in
  * flight is a floating layer and gets the lifted shadow.
  *
- * Restyled for the kz system (one colour per region, a poster window and a
- * single perforation) and
+ * Restyled for the kz system (a poster and a stub in the region's colour) and
  * wired to framer-motion's reduced-motion preference, under which cards jump
  * straight to their places with no flight.
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { AnimatePresence, useReducedMotion } from "framer-motion";
 import type { MeetupRow } from "@/lib/content/api";
 import { formatMeetupDate } from "@/lib/meetups/meetups";
@@ -88,6 +87,14 @@ export default function RegionDeck({
     cycle,
   });
 
+  // Only tickets in reach are built: the ones that show, the next one down and
+  // the bottom one (the previous button deals it). A pile of a hundred then
+  // opens as fast as a pile of five. Once built, a ticket stays.
+  const built = useRef(new Set<MeetupRow>());
+  order.forEach((index, depth) => {
+    if (depth <= MAX_SLOT + 1 || depth === count - 1) built.current.add(meetups[index]);
+  });
+
   if (!count) return null;
   const topIndex = order[0] ?? 0;
   const top = meetups[topIndex];
@@ -120,7 +127,8 @@ export default function RegionDeck({
         // follows its own poster's shape. They line up along the bottom, so a
         // taller ticket underneath shows a strip of poster above the pile
         // rather than its text below it.
-        className="relative grid w-[min(15rem,calc(100%-7rem))]"
+        // grid-cols-1: otherwise a long name widens the ticket over the arrow.
+        className="relative grid w-[min(15rem,calc(100%-7rem))] grid-cols-1"
       >
         {/* The pile's one shadow, under its bottom ticket. */}
         <span
@@ -157,8 +165,12 @@ export default function RegionDeck({
               onPointerCancel={(e) => onPointerUp(e, true)}
               onLostPointerCapture={(e) => onPointerUp(e, true)}
               style={{ transform: poseTransform(slotPose(index)), zIndex: count - index }}
-              className={`relative col-start-1 row-start-1 self-end origin-bottom touch-pan-y select-none rounded-[10px] text-left outline-none will-change-transform [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e3a936] data-[state=drag]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] data-[state=fly]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] ${
+              className={`relative col-start-1 row-start-1 self-end origin-bottom touch-pan-y select-none rounded-[10px] text-left outline-none [-webkit-tap-highlight-color:transparent] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#e3a936] data-[state=drag]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] data-[state=fly]:shadow-[0_24px_40px_-16px_rgba(28,19,12,0.5)] ${
                 isTop ? "shadow-[0_1px_2px_rgba(28,19,12,0.12)]" : ""
+              } ${
+                // Below the four that show, a ticket is not drawn at all unless it is in flight: 132 of
+                // them, each on a sheet of its own, weighed on every scroll and zoom of the page.
+                depth <= MAX_SLOT ? "will-change-transform" : "invisible data-[state=fly]:visible"
               } ${isTop && many ? "cursor-grab data-[state=drag]:cursor-grabbing" : ""}`}
             >
               {/* Turns edge-on while its post turns face-up over it. */}
@@ -172,7 +184,7 @@ export default function RegionDeck({
                     : undefined
                 }
               >
-                <TicketFace meetup={m} palette={palette} showImage={depth >= 0 && depth <= MAX_SLOT} />
+                {built.current.has(m) && <TicketFace meetup={m} palette={palette} showImage={depth >= 0 && depth <= MAX_SLOT} />}
               </span>
             </button>
           );

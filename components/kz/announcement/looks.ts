@@ -11,7 +11,8 @@ export const lilita = Lilita_One({ weight: "400", subsets: ["latin"], display: "
  * look holds if the photo is ever missing.
  */
 const SKY_PHOTO = "https://margazhi.iitmparadox.org/assets/sky.webp";
-export const skyPhoto = (width: number) => `url("${cdnImage(SKY_PHOTO, width)}")`;
+/** One copy for the strip and the card, so it is fetched once. Soft clouds: 1000 wide is plenty. */
+export const SKY = `url("${cdnImage(SKY_PHOTO, 1000)}")`;
 export const SKY_FALLBACK = "linear-gradient(180deg, #5db7ee 0%, #a9dcfa 100%)";
 
 export interface Look {
@@ -29,7 +30,7 @@ export interface Look {
 export const LOOK: Record<BarTheme, Look> = {
   // Margazhi's site: sky and clouds, a pale yellow ribbon with blue letters, yellow and pink stars.
   sky: {
-    ground: `linear-gradient(180deg, rgba(120,196,240,0.35), rgba(160,218,250,0.2)), ${skyPhoto(1600)} 50% 38% / cover, ${SKY_FALLBACK}`,
+    ground: `linear-gradient(180deg, rgba(120,196,240,0.35), rgba(160,218,250,0.2)), ${SKY} 50% 38% / cover, ${SKY_FALLBACK}`,
     ink: "#0b3d63",
     ribbon: "#fdec94",
     ribbonInk: "#0e6ab4",

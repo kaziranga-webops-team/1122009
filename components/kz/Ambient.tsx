@@ -28,9 +28,10 @@ export default function Ambient({ birds = 3, specks = 10, seed = 1, sky = [10, 5
       {Array.from({ length: birds }, (_, i) => {
         const scale = 0.7 + r() * 0.8;
         return (
-          <svg
+          // The crossing and the wings are each a box of their own: moving a
+          // path inside an <svg> redraws the page on every frame, moving a box does not.
+          <span
             key={`b${i}`}
-            viewBox="0 0 24 10"
             className="kz-bird"
             style={vars({
               top: `${top + r() * span}%`,
@@ -41,14 +42,18 @@ export default function Ambient({ birds = 3, specks = 10, seed = 1, sky = [10, 5
               "--flap": `${0.5 + r() * 0.45}s`,
             })}
           >
-            <path
-              d="M1 7C4.5 7 6 1.6 9.2 1.6c2.2 0 2.6 3.1 2.8 3.1s.6-3.1 2.8-3.1C18 1.6 19.5 7 23 7"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="1.5"
-              strokeLinecap="round"
-            />
-          </svg>
+            <span className="kz-wings">
+              <svg viewBox="0 0 24 10" className="block w-full">
+                <path
+                  d="M1 7C4.5 7 6 1.6 9.2 1.6c2.2 0 2.6 3.1 2.8 3.1s.6-3.1 2.8-3.1C18 1.6 19.5 7 23 7"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="1.5"
+                  strokeLinecap="round"
+                />
+              </svg>
+            </span>
+          </span>
         );
       })}
 

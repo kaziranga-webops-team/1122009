@@ -248,8 +248,9 @@
     animation-delay: var(--delay, 0s);
   }
 
-  /* The wings keep flapping while the bird crosses — two animations, one element. */
-  .kz-bird > path {
+  /* The wings keep flapping while the bird crosses. */
+  .kz-wings {
+    display: block;
     animation: kz-flap var(--flap, 0.7s) ease-in-out infinite alternate;
     transform-origin: 50% 70%;
   }
@@ -284,7 +285,7 @@
     .kz-spin,
     .kz-speck,
     .kz-bird,
-    .kz-bird > path {
+    .kz-wings {
       animation: none;
     }
     .kz-bird,

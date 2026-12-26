@@ -13,7 +13,7 @@ import type {
 import { peekFeed } from "@/lib/core/feeds";
 import { stateKey } from "@/lib/meetups/meetups";
 import { H, ISLANDS, PAD, W } from "@/components/meetups/india-map/constants";
-import type { DistrictShape, MapGeometry, StateShape } from "@/components/meetups/india-map/types";
+import type { MapGeometry, StateShape } from "@/components/meetups/india-map/types";
 import { isIsland, loadTopo } from "@/components/meetups/india-map/utils";
 
 const STATES = "/geo/india-states.json";
@@ -56,13 +56,9 @@ function projectIndia(statesTopo: Topology): MapGeometry {
   return geo;
 }
 
-/**
- * The boundary files, fetched and projected once: India's states always, its
- * districts only once a state is in focus.
- */
-export function useMapGeometry(focus: string | null) {
+/** India's states, fetched and projected once. Districts: useDistricts. */
+export function useMapGeometry() {
   const [statesTopo, setStatesTopo] = useState<Topology | null>(() => peekFeed<Topology>(STATES) ?? null);
-  const [districtsTopo, setDistrictsTopo] = useState<Topology | null>(null);
   const [failed, setFailed] = useState(false);
 
   // ─── Data ──────────────────────────────────────────────────────────
@@ -77,38 +73,9 @@ export function useMapGeometry(focus: string | null) {
     };
   }, []);
 
-  // Districts are only ever seen one state at a time, so they wait for the
-  // first zoom rather than weighing down the India view.
-  useEffect(() => {
-    if (!focus || districtsTopo) return;
-    let alive = true;
-    loadTopo("/geo/india-districts.json")
-      .then((t) => alive && setDistrictsTopo(t))
-      .catch(() => {});
-    return () => {
-      alive = false;
-    };
-  }, [focus, districtsTopo]);
-
   // ─── Geometry, projected once ──────────────────────────────────────
 
   const geo = useMemo(() => (statesTopo ? projectIndia(statesTopo) : null), [statesTopo]);
 
-  const districtsByState = useMemo(() => {
-    if (!districtsTopo || !geo) return null;
-    const fc = feature(
-      districtsTopo,
-      districtsTopo.objects.districts as GeometryCollection<{ name: string; state: string }>,
-    ) as FeatureCollection<Geometry, { name: string; state: string }>;
-    const out = new Map<string, DistrictShape[]>();
-    fc.features.forEach((f, i) => {
-      const k = stateKey(f.properties.state || "");
-      const list = out.get(k) ?? [];
-      list.push({ id: `${k}-${i}`, name: f.properties.name, d: geo.path(f) ?? "", feature: f });
-      out.set(k, list);
-    });
-    return out;
-  }, [districtsTopo, geo]);
-
-  return { geo, districtsByState, failed };
+  return { geo, failed };
 }

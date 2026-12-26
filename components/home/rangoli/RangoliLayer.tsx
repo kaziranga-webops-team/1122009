@@ -1,6 +1,6 @@
 "use client";
 
-import { SIZE, SRC } from "./constants";
+import { SIZE, SRC, SRC_PHONE } from "./constants";
 import { useRangoliPowder } from "./useRangoliPowder";
 
 /*
@@ -40,8 +40,12 @@ export default function RangoliLayer() {
       style={{ ["--d" as string]: "120s" }}
     >
       <div ref={turnRef} className="kz-burst-in relative">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={imgRef} src={SRC} alt="" width={SIZE} height={SIZE} decoding="async" fetchPriority="low" className="block h-auto w-full" />
+        {/* <picture>, not srcset: the powder is cut from the image by its own pixels, which srcset would rescale. */}
+        <picture>
+          <source media="(max-width: 640px)" srcSet={SRC_PHONE} />
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img ref={imgRef} src={SRC} alt="" width={SIZE} height={SIZE} decoding="async" fetchPriority="low" className="block h-auto w-full" />
+        </picture>
         <canvas ref={canvasRef} width={SIZE} height={SIZE} className="absolute inset-0 h-full w-full opacity-0" />
       </div>
     </div>

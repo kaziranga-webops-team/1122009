@@ -1,8 +1,11 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useRootClass } from "@/lib/core/useRootClass";
 import { preload } from "react-dom";
 import { SkipForward } from "lucide-react";
+import { smallerCopies } from "@/lib/content/api";
+import { POSTER_SIZES } from "@/components/council/council-page/Poster";
 import { CoverTitle } from "@/components/council/council-page/Cover";
 import { smallPoster } from "@/components/council/council-page/film/posters";
 import { cardAt, cast, layRing, type Scene } from "@/components/council/council-page/film/ring";
@@ -34,7 +37,12 @@ export default function CouncilFilm({ people, title, onLand, onDone }: { people:
   const [scene, setScene] = useState<Scene | null>(null);
   const actors = useMemo(() => cast(people), [people]);
   const face = (p: Person) => (p.tier === "leadership" ? p.image : smallPoster(p.image));
-  actors.forEach((p) => preload(face(p), { as: "image" }));
+  // The leaders ask for the same copy as their posters on the page, so each is fetched once.
+  const copies = (p: Person) => (p.tier === "leadership" ? smallerCopies(p.image, POSTER_SIZES) : {});
+  actors.forEach((p) => {
+    const { srcSet, sizes } = copies(p);
+    preload(face(p), { as: "image", imageSrcSet: srcSet, imageSizes: sizes });
+  });
   const calls = useRef({ onLand, onDone });
   useLayoutEffect(() => {
     calls.current = { onLand, onDone };
@@ -168,6 +176,8 @@ export default function CouncilFilm({ people, title, onLand, onDone }: { people:
     };
   }, [scene]);
 
+  useRootClass("kz-film-on");
+
   const solid = "absolute left-1/2 top-1/2 h-0 w-0 will-change-transform [transform-style:preserve-3d]";
   return (
     <div ref={root} data-live={scene ? "" : undefined} className="kz-film kz-font fixed inset-0 z-[60] overflow-hidden text-[#f5e9cf]">
@@ -191,7 +201,7 @@ export default function CouncilFilm({ people, title, onLand, onDone }: { people:
                     style={{ width: base, height: base * 1.25, left: -base / 2, top: (-base * 1.25) / 2, transform: cardAt({ angle, scale: 0.001 }) }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={face(p)} alt="" className={`absolute inset-0 h-full w-full object-cover [backface-visibility:hidden] ${leader ? "rounded-[14px] shadow-[0_26px_44px_-20px_rgba(20,4,8,0.75)]" : "rounded-[9px]"}`} />
+                    <img src={face(p)} {...copies(p)} alt="" className={`absolute inset-0 h-full w-full object-cover [backface-visibility:hidden] ${leader ? "rounded-[14px] shadow-[0_26px_44px_-20px_rgba(20,4,8,0.75)]" : "rounded-[9px]"}`} />
                     {/* From behind, across the ring: the same poster, pale with distance. */}
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={smallPoster(p.image)} alt="" className="absolute inset-0 h-full w-full rounded-[9px] object-cover opacity-35 [backface-visibility:hidden] [transform:rotateY(180deg)]" />

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { memo, useEffect, useMemo, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
 import { fetchCouncil, getCachedCouncil, type CouncilRow, type MeetupRow } from "@/lib/content/api";
 import { stateKey } from "@/lib/meetups/meetups";
@@ -26,7 +26,7 @@ import { byDate, citiesOf, matches, meetupKey, rcsFor, regionName, regionOf, tid
  * there is no pop-up.
  */
 
-export default function RegionShelf({
+function RegionShelf({
   rows,
   tenure,
   picker,
@@ -186,3 +186,6 @@ export default function RegionShelf({
     </>
   );
 }
+
+/** Memoised: a press on the map must not rebuild 130 tickets. */
+export default memo(RegionShelf);
