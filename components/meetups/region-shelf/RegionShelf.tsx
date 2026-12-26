@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Search, X } from "lucide-react";
-import { fetchCouncil, getCachedCouncil, type MeetupRow } from "@/lib/content/api";
+import { fetchCouncil, getCachedCouncil, type CouncilRow, type MeetupRow } from "@/lib/content/api";
 import { stateKey } from "@/lib/meetups/meetups";
 import { REGIONS, type Region } from "@/lib/portal/regions";
 import { Gamosa } from "@/components/kz/Motifs";
@@ -28,11 +28,17 @@ import { byDate, citiesOf, matches, meetupKey, rcsFor, regionName, regionOf, tid
 
 export default function RegionShelf({
   rows,
+  tenure,
+  picker,
   loading,
   pinKeys,
   onShowOnMap,
 }: {
   rows: MeetupRow[];
+  /** The council year `rows` is narrowed to, or null for every meetup. */
+  tenure: string | null;
+  /** The council-year choice, set beside the search. */
+  picker: ReactNode;
   loading: boolean;
   /** Keys of the meetups the map can show; only those get "Show on the map". */
   pinKeys: Set<string>;
@@ -41,12 +47,13 @@ export default function RegionShelf({
   const [query, setQuery] = useState("");
   /** The region unfolded on a phone: null until the visitor picks (the first is open), "none" once they fold it away. */
   const [picked, setPicked] = useState<Region | "none" | null>(null);
-  const [rcs, setRcs] = useState(() => rcsFor(getCachedCouncil() || []));
+  const [council, setCouncil] = useState<CouncilRow[]>(() => getCachedCouncil() || []);
+  const rcs = useMemo(() => rcsFor(council, tenure), [council, tenure]);
 
   useEffect(() => {
     let alive = true;
     fetchCouncil()
-      .then((r) => alive && setRcs(rcsFor(r)))
+      .then((r) => alive && setCouncil(r))
       .catch(() => {});
     return () => {
       alive = false;
@@ -119,8 +126,8 @@ export default function RegionShelf({
 
           <RouteStrip stats={stats} loading={waiting} />
 
-          {/* One search, for the decks below */}
-          <div className="mt-14 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          {/* One search and one council-year choice, for the decks below */}
+          <div className="mt-12 flex flex-col items-start gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
             <label className="relative block w-full sm:max-w-[24rem]">
               <span className="sr-only">Search meetups by city, venue, host or region</span>
               <Search size={17} aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-[#5e4a35]" />
@@ -137,6 +144,7 @@ export default function RegionShelf({
                 </button>
               )}
             </label>
+            {picker}
             <p aria-live="polite" className={q ? "text-[0.92rem] text-[#5e4a35]" : "sr-only"}>
               {q ? `${total} ${total === 1 ? "meetup" : "meetups"} in ${shown.length} ${shown.length === 1 ? "region" : "regions"}` : ""}
             </p>

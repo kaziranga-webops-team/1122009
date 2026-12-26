@@ -7,10 +7,10 @@
  */
 export default function RouteStrip({ stats, loading }: { stats: { meetups: number; cities: number; states: number; regions: number }; loading: boolean }) {
   const facts = [
-    { n: stats.meetups, label: "Meetups" },
-    { n: stats.cities, label: "Cities" },
-    { n: stats.states, label: "States" },
-    { n: stats.regions, label: "Regions" },
+    { n: stats.meetups, label: stats.meetups === 1 ? "Meetup" : "Meetups" },
+    { n: stats.cities, label: stats.cities === 1 ? "City" : "Cities" },
+    { n: stats.states, label: stats.states === 1 ? "State" : "States" },
+    { n: stats.regions, label: stats.regions === 1 ? "Region" : "Regions" },
   ];
   return (
     <dl className="mt-9 grid grid-cols-4 border-y border-[#1c130c]/20 py-5 sm:mt-11 sm:py-7">

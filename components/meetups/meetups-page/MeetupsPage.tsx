@@ -8,9 +8,10 @@ import Ambient from "@/components/kz/Ambient";
 import IndiaMeetupMap from "@/components/meetups/india-map/IndiaMeetupMap";
 import type { MapSelection, Spotlight } from "@/components/meetups/india-map/types";
 import MeetupCard from "@/components/meetups/MeetupCard";
+import TenurePicker from "@/components/meetups/TenurePicker";
 import RegionShelf from "@/components/meetups/region-shelf/RegionShelf";
 import { fetchMeetups, getCachedMeetups, type MeetupRow } from "@/lib/content/api";
-import { byState, isUpcoming, newestFirst, placeKey, stateKey, toMeetupPins, unplaced } from "@/lib/meetups/meetups";
+import { byState, isUpcoming, meetupTenure, newestFirst, placeKey, stateKey, toMeetupPins, unplaced } from "@/lib/meetups/meetups";
 import CityList from "./CityList";
 import { panelSwap } from "./constants";
 import Credits from "./Credits";
@@ -30,8 +31,10 @@ import { slug } from "./utils";
  * gallery's Meetups tab).
  */
 export default function MeetupsPage() {
-  const [rows, setRows] = useState<MeetupRow[]>(() => getCachedMeetups() || []);
-  const [loading, setLoading] = useState(rows.length === 0);
+  const [allRows, setRows] = useState<MeetupRow[]>(() => getCachedMeetups() || []);
+  const [loading, setLoading] = useState(allRows.length === 0);
+  /** One council's year, or null for every meetup. */
+  const [tenure, setTenure] = useState<string | null>(null);
   const [focus, setFocus] = useState<string | null>(null);
   const [highlight, setHighlight] = useState<string | null>(null);
   const [spotlight, setSpotlight] = useState<Spotlight>(null);
@@ -49,6 +52,16 @@ export default function MeetupsPage() {
       alive = false;
     };
   }, []);
+
+  const tenureOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const r of allRows) {
+      const t = meetupTenure(r.Date);
+      if (t) counts.set(t, (counts.get(t) ?? 0) + 1);
+    }
+    return [...counts].map(([t, count]) => ({ tenure: t, count })).sort((a, b) => b.tenure.localeCompare(a.tenure));
+  }, [allRows]);
+  const rows = useMemo(() => (tenure ? allRows.filter((r) => meetupTenure(r.Date) === tenure) : allRows), [allRows, tenure]);
 
   const pins = useMemo(() => toMeetupPins(rows).sort(newestFirst), [rows]);
   const missing = useMemo(() => unplaced(rows).length, [rows]);
@@ -76,6 +89,20 @@ export default function MeetupsPage() {
       window.history.replaceState(window.history.state, "", url);
     },
     [states],
+  );
+
+  const changeTenure = useCallback(
+    (t: string | null) => {
+      setTenure(t);
+      setSelected(null);
+      setHighlight(null);
+      // A state this council never met in has nothing to show: back to all of India.
+      if (t && focus && !allRows.some((r) => meetupTenure(r.Date) === t && stateKey(r.State || "") === focus)) changeFocus(null);
+    },
+    [allRows, focus, changeFocus],
+  );
+  const picker = (ground: "sea" | "paper", className?: string) => (
+    <TenurePicker options={tenureOptions} total={allRows.length} value={tenure} onChange={changeTenure} ground={ground} className={className} />
   );
 
   const show = useCallback((key: string) => setSpotlight({ key, nonce: Date.now() }), []);
@@ -174,6 +201,8 @@ export default function MeetupsPage() {
                 )}
               </AnimatePresence>
 
+              {picker("sea", "mt-7 self-start")}
+
               <div className="mt-8 hidden min-h-0 flex-1 lg:block">{below}</div>
               <Credits className="mt-8 hidden lg:block" missing={missing} />
             </div>
@@ -209,7 +238,7 @@ export default function MeetupsPage() {
           </svg>
         </section>
 
-        <RegionShelf rows={rows} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
+        <RegionShelf rows={rows} tenure={tenure} picker={picker("paper")} loading={loading} pinKeys={pinKeys} onShowOnMap={showOnMap} />
         <HostBand />
       </main>
       <KzFooter under="#c8102e" />

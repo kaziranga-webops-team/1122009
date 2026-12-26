@@ -22,8 +22,10 @@ export function joinNames(names: string[] = []): string {
  * Each region's RCs from the newest council that has one for it. A new
  * council often names its RCs late; until then the last ones are shown with
  * their year, which beats a board of "to be announced".
+ *
+ * With a `tenure`, only that council's RCs: its meetups are theirs.
  */
-export function rcsFor(rows: CouncilRow[]): Partial<Record<Region, RcEntry>> {
+export function rcsFor(rows: CouncilRow[], tenure: string | null = null): Partial<Record<Region, RcEntry>> {
   const current = tenures(rows)[0] ?? null;
   const best = new Map<Region, { tenure: string; names: string[] }>();
   for (const row of rows) {
@@ -31,12 +33,13 @@ export function rcsFor(rows: CouncilRow[]): Partial<Record<Region, RcEntry>> {
     const name = (row.Name || "").trim();
     if (!region || !name) continue;
     const t = tenureOf(row);
+    if (tenure && t !== tenure) continue;
     const hit = best.get(region);
     if (!hit || t > hit.tenure) best.set(region, { tenure: t, names: [name] });
     else if (t === hit.tenure && !hit.names.includes(name)) hit.names.push(name);
   }
   const out: Partial<Record<Region, RcEntry>> = {};
-  for (const [region, v] of best) out[region] = { names: v.names, tenure: v.tenure === current ? null : v.tenure };
+  for (const [region, v] of best) out[region] = { names: v.names, tenure: tenure || v.tenure === current ? null : v.tenure };
   return out;
 }
 

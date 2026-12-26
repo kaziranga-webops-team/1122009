@@ -7,9 +7,10 @@
 // a half-parsed coordinate is worse than a missing one, since it silently
 // puts a meetup in the wrong state. All of that parsing lives here, once.
 //
-// Safe in a client component: it imports nothing but the row type.
+// Safe in a client component: no server code is imported.
 // ─────────────────────────────────────────────────────────────────────────────
 import type { MeetupRow } from "@/lib/content/api";
+import { FIRST_TENURE } from "@/lib/council/council";
 
 /**
  * Mainland + islands. Anything outside is a bad row rather than a meetup
@@ -93,6 +94,19 @@ export function parseMeetupDate(raw: string | undefined): Date | null {
   const d = new Date(Date.UTC(year, month - 1, day));
   // Rejects 31/02 and friends, which Date would quietly roll into March.
   return d.getUTCMonth() === month - 1 && d.getUTCDate() === day ? d : null;
+}
+
+/**
+ * The council year a meetup belongs to, worked out from its date so nobody
+ * has to fill it in: a council takes over in July. Anything before the first
+ * council on record counts as that council's. Null when the date is not known.
+ */
+export function meetupTenure(raw: string | undefined): string | null {
+  const d = parseMeetupDate(raw);
+  if (!d) return null;
+  const start = d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0);
+  const tenure = `${start}-${String((start + 1) % 100).padStart(2, "0")}`;
+  return tenure < FIRST_TENURE ? FIRST_TENURE : tenure;
 }
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
