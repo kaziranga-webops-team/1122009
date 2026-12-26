@@ -75,6 +75,8 @@ export interface FormSettings {
   thankYouLink: { label: string; url: string } | null;
   /** Ties the form to a portal event, so it shows on that event's page. */
   eventId: string | null;
+  /** Opening the form goes to this Google Form instead of our questions (lib/forms/google.ts). */
+  googleForm?: string | null;
 }
 
 export interface FormDoc {

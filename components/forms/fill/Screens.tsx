@@ -93,6 +93,19 @@ export const ThankYouScreen: React.FC<{ form: FormDoc }> = ({ form }) => {
   );
 };
 
+/** On the way to a Google Form (the button is there if the browser holds the jump back), or an organiser's look at it before it opens. */
+export const GoogleFormScreen: React.FC<{ link: string; going: boolean }> = ({ link, going }) => (
+  <div className="space-y-4">
+    <h1 className={`${FORM_TITLE} text-[2rem] sm:text-[2.5rem]`}>{going ? 'Taking you to the form' : 'This opens a Google Form'}</h1>
+    <p className="max-w-lg text-[1.0625rem] leading-relaxed text-ink-muted">
+      {going ? 'It opens in Google Forms. If nothing happens, use the button.' : 'Once you publish it, people who open this link go straight there.'}
+    </p>
+    <FormButtonLink href={link} external={!going} trailing={ArrowRight}>
+      Open the form
+    </FormButtonLink>
+  </div>
+);
+
 /** Closed, full, past the deadline, already answered, or not found: say so plainly, and what to do next. */
 export const MessageScreen: React.FC<{ title: string; body: string }> = ({ title, body }) => (
   <div className="space-y-4">

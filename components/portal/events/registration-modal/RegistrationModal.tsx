@@ -1,8 +1,12 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useId } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { Modal } from '@/components/portal/ui/Modal';
+import { Button } from '@/components/portal/ui/Button';
+import { PosterImage } from '@/components/portal/events/PosterImage';
+import { placeOf } from '@/components/portal/tickets/ticketInfo';
+import { formatDateWith } from '@/lib/portal/utils/safeDate';
 import { AlertCircle } from 'lucide-react';
 import type { RegistrationModalProps } from './types';
 import { useRegistrationForm } from './useRegistrationForm';
@@ -13,6 +17,8 @@ import { ReviewView } from './ReviewView';
 import { EditForm } from './EditForm';
 
 export type { RegistrationResult } from './types';
+
+const WHEN = new Intl.DateTimeFormat('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 export const RegistrationModal: React.FC<RegistrationModalProps> = ({
   event,
@@ -33,14 +39,9 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
     joinTeamId,
     joinInvitationId,
   });
-  const { error, isReviewing, isTeamEvent, isJoiningTeam } = form;
-
-  // The message sits above the form and the button below it: on a phone the
-  // two are a screen apart, so bring the message to the person.
-  const errorRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (error) errorRef.current?.scrollIntoView({ block: 'center' });
-  }, [error]);
+  const { error, loading, isReviewing, isJoiningTeam, isInitiator, teammateEmails } = form;
+  // The button stays in view under the form, so it names the form it sends.
+  const formId = useId();
 
   if (!event || !user) return null;
 
@@ -62,28 +63,55 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
 
   const getModalTitle = () => {
     if (isReviewing) return "Review Registration";
-    if (existingRegistration) return "Edit Registration";
-    if (isJoiningTeam) return "Join Team — Complete Registration";
-    if (isTeamEvent) return "Team Registration";
-    return "Event Registration";
+    if (existingRegistration) return "Edit your registration";
+    if (isJoiningTeam) return "Join the team";
+    return `Register for ${event.name}`;
   };
+  const named = !isReviewing && !existingRegistration && !isJoiningTeam;
+  const when = formatDateWith(WHEN, event.startDateTime);
+
+  const errorNote = error && (
+    <p role="alert" className="flex items-start gap-2 text-[0.9375rem] leading-snug text-signal-danger">
+      <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
+      <span>{error}</span>
+    </p>
+  );
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
       title={getModalTitle()}
-      subtitle={event.name}
+      subtitle={named ? [when, placeOf(event)].filter(Boolean).join(' · ') : event.name}
+      lead={
+        <span className="relative block h-[4.5rem] w-[3.6rem] shrink-0 overflow-hidden rounded-[8px]">
+          <PosterImage src={event.coverImageUrl} width={160} />
+        </span>
+      }
       maxWidth="lg"
+      footer={
+        !isReviewing && (
+          <div className="w-full space-y-3">
+            {errorNote}
+            <div className="flex items-center justify-end gap-3">
+              <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
+                Not now
+              </Button>
+              <Button type="submit" form={formId} size="lg" isLoading={loading} className="max-sm:flex-1">
+                {existingRegistration
+                  ? 'Save changes'
+                  : isJoiningTeam
+                    ? 'Join the team'
+                    : isInitiator && teammateEmails.length > 0
+                      ? 'Register and invite'
+                      : 'Register'}
+              </Button>
+            </div>
+          </div>
+        )
+      }
     >
-
-
-      {error && (
-        <div ref={errorRef} role="alert" className="p-3.5 mb-4 rounded-xl bg-signal-danger/10 border border-signal-danger/25 text-signal-danger text-caption flex items-center gap-2">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>{error}</span>
-        </div>
-      )}
+      {isReviewing && errorNote && <div className="mb-4">{errorNote}</div>}
 
       {isReviewing ? (
         /* ======== REVIEW VIEW ======== */
@@ -97,11 +125,11 @@ export const RegistrationModal: React.FC<RegistrationModalProps> = ({
       ) : (
         /* ======== EDIT FORM ======== */
         <EditForm
+          id={formId}
           form={form}
           event={event}
           user={user}
           existingRegistration={existingRegistration}
-          onClose={onClose}
           handleProceedToReview={handleProceedToReview}
           handleAddTeammate={handleAddTeammate}
           handleRemoveTeammate={handleRemoveTeammate}

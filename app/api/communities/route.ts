@@ -3,6 +3,7 @@
 // the head and links the sheet wins when it has a value, since it is where
 // heads manage their community. Public: it is what the pages show anyone.
 import { NextResponse } from 'next/server';
+import { keepLastGood } from '@/lib/content/lastGood';
 import { getWorkspace } from '@/lib/communities/communitySheet';
 import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import { PUBLIC_PAGE_FIELDS, type CommunityPage } from '@/lib/portal/communityPages';
@@ -21,7 +22,7 @@ export async function GET() {
     return NextResponse.json(pages);
   };
   if (adminConfigError()) return merge();
-  try {
+  const fromDatabase = async () => {
     const db = supabaseAdmin();
     const { data: rows, error } = await db.from('community_pages').select('*');
     if (error) throw error;
@@ -40,6 +41,7 @@ export async function GET() {
       db.from('profiles').select('id, name, avatar_url, community_slugs, is_access_revoked').eq('role', 'COMMUNITY_HEAD'),
       db.from('public_profiles').select('user_id, headline'),
     ]);
+    if (heads.error) throw heads.error;
     const lineOf = new Map((profiles.data ?? []).map((p) => [p.user_id as string, String(p.headline || '')]));
     (heads.data ?? []).forEach((u) => {
       if (u.is_access_revoked || !u.name) return;
@@ -48,9 +50,7 @@ export async function GET() {
         (p.heads ??= []).push({ name: u.name, photo: u.avatar_url || undefined, line: lineOf.get(u.id) || undefined });
       }
     });
-    return merge();
-  } catch (e) {
-    console.error('[communities]', e);
-    return merge();
-  }
+  };
+  await keepLastGood(fromDatabase(), undefined);
+  return merge();
 }

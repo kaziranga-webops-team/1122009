@@ -16,6 +16,8 @@ interface ConfirmModalProps {
   cancelText?: string;
   variant?: 'danger' | 'warning' | 'primary';
   isLoading?: boolean;
+  /** Under the message: another way out. */
+  children?: React.ReactNode;
 }
 
 const variantMeta = {
@@ -46,6 +48,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
   cancelText = 'Cancel',
   variant = 'danger',
   isLoading = false,
+  children,
 }) => {
   const { Icon, tone, button } = variantMeta[variant];
 
@@ -80,6 +83,7 @@ export const ConfirmModal: React.FC<ConfirmModalProps> = ({
         </span>
         <p className="text-body text-ink-muted leading-relaxed pt-1.5">{message}</p>
       </div>
+      {children}
     </Modal>
   );
 };

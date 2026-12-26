@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import CouncilPage from "@/components/council/council-page/CouncilPage";
+import { keepLastGood } from "@/lib/content/lastGood";
 import { getCouncil } from "@/lib/content/server";
 
 export const revalidate = 300;
@@ -13,6 +14,6 @@ export const metadata: Metadata = {
 
 /** The council comes with the page, so the first screen is there at once; the browser refreshes it after. */
 export default async function Page() {
-  const council = await getCouncil().catch(() => []);
+  const council = await keepLastGood(getCouncil(), []);
   return <CouncilPage initial={council} />;
 }

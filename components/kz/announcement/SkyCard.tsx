@@ -55,7 +55,7 @@ export function SkyCard({ item }: { item: BarItem }) {
         {item.linkUrl && (
           <Go
             item={item}
-            className={`${lilita.className} group inline-flex h-12 items-center gap-2 justify-self-start px-6 text-[1.05rem] uppercase tracking-[0.06em] text-[#1683d8] shadow-[0_3px_0_rgba(11,61,99,0.22)] transition-transform duration-200 [transform:rotate(-2deg)] hover:[transform:rotate(0deg)_translateY(-2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b3d63] md:mb-1`}
+            className={`${lilita.className} group inline-flex h-12 items-center gap-2 justify-self-start px-6 text-[1.05rem] uppercase tracking-[0.06em] text-[#0e6ab4] shadow-[0_3px_0_rgba(11,61,99,0.22)] transition-transform duration-200 [transform:rotate(-2deg)] hover:[transform:rotate(0deg)_translateY(-2px)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#0b3d63] md:mb-1`}
             style={{ background: "#fdec94" }}
           >
             {item.linkLabel || "Find out more"}

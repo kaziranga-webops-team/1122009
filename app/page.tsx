@@ -3,6 +3,7 @@ import KzHome from "@/components/home/KzHome";
 import { latelyInTheHouse } from "@/components/home/lately/feed";
 import { currentLeaders } from "@/components/council/council-page/utils";
 import { getCouncil, getEvents, getSiteImages, getSiteSections } from "@/lib/content/server";
+import { keepLastGood } from "@/lib/content/lastGood";
 import { getHouseEvents } from "@/lib/events/houseEvents";
 
 /** Made again at most every five minutes, or as soon as the portal changes what it shows. */
@@ -31,11 +32,10 @@ const organizationJsonLd = {
   ],
 };
 
-/** A part that cannot be read right now is left out; the page itself always opens. */
-const orNone = <T,>(rows: Promise<T[]>) => rows.catch((): T[] => []);
+const rows = <T,>(read: Promise<T[]>) => keepLastGood<T[]>(read, []);
 
 export default async function Page() {
-  const [images, sections, council, events, house] = await Promise.all([orNone(getSiteImages()), orNone(getSiteSections()), orNone(getCouncil()), orNone(getEvents()), orNone(getHouseEvents())]);
+  const [images, sections, council, events, house] = await Promise.all([rows(getSiteImages()), rows(getSiteSections()), rows(getCouncil()), rows(getEvents()), rows(getHouseEvents())]);
   return (
     <>
       <script

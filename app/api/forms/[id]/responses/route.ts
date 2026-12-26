@@ -3,9 +3,9 @@
 //
 // A response is checked here with the same rules the form page uses: the
 // form must be open, required answers present, formats right. One response
-// per member is enforced by the response's id being the member's uid, and
-// the count and limit are kept in a transaction, so a double tap or two
-// tabs can never sneak a second response or pass the limit.
+// per member is enforced by the response's id carrying the member's uid, and
+// the database keeps the count and the limit (migration 0021), so a double tap
+// or two tabs can never sneak a second response or pass the limit.
 import { everyRow } from '@/lib/core/everyRow';
 import { NextResponse } from 'next/server';
 import { ApiError } from '@/lib/portal/apiAuth';
@@ -85,6 +85,7 @@ export async function POST(req: Request, { params }: Ctx) {
       .single();
     if (error) {
       if (error.code === '23505') throw new ApiError(409, 'You have already filled this in.');
+      if (error.code === 'KZ005') throw new ApiError(409, CLOSED.full);
       throw error;
     }
     const result = { id: saved.id as string };

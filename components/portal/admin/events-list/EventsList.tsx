@@ -2,7 +2,6 @@
 
 import { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
 import { SectionHeading } from '@/components/portal/ui/Section';
 import { AdminNavTabs } from '@/components/portal/admin/AdminNavTabs';
 import { useAdminEvents } from './useAdminEvents';
@@ -10,6 +9,7 @@ import { useEventActions } from './useEventActions';
 import { filterEvents, groupEvents } from './utils';
 import { EventFilters } from './EventFilters';
 import { EventGroupList } from './EventGroupList';
+import { DeleteEventWindow } from './DeleteEventWindow';
 
 /** Events: every event this organiser runs, grouped by festival, with search and filters. */
 export function EventsList() {
@@ -20,12 +20,13 @@ export function EventsList() {
   const [selectedStatus, setSelectedStatus] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
   const {
-    deleteEventId,
     setDeleteEventId,
     isDeleting,
     handleStatusChange,
     handleDeleteEvent,
     executeDeleteEvent,
+    deleting,
+    executeHideEvent,
   } = useEventActions({ user, events, fetchEvents });
 
   const filteredEvents = filterEvents(events, selectedStatus, searchQuery);
@@ -80,16 +81,12 @@ export function EventsList() {
         />
       </div>
 
-      <ConfirmModal
-        isOpen={!!deleteEventId}
+      <DeleteEventWindow
+        event={deleting}
+        busy={isDeleting}
         onClose={() => setDeleteEventId(null)}
-        onConfirm={executeDeleteEvent}
-        title="Delete this event?"
-        message="The event and every registration for it are removed permanently. This cannot be undone."
-        confirmText="Delete event"
-        cancelText="Keep it"
-        variant="danger"
-        isLoading={isDeleting}
+        onDelete={executeDeleteEvent}
+        onHide={executeHideEvent}
       />
     </div>
   );

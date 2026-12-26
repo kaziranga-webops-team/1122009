@@ -92,10 +92,17 @@ export function layRing(people: Person[], vw: number, vh: number, measure: Measu
       return { p, leader, base, scale: width / base, angle: (i * 360) / list.length, drift: driftOf(people.indexOf(p) + 1, vw, vh, eye) };
     }),
   });
-  // The leaders' ring is the lower one: the last person and the first few, so they stay neighbours.
-  const half = Math.ceil(people.length / 2);
-  const upper = people.slice(half - 1, -1);
-  const tiers = one || !upper.length ? [lay(people, 0, 1)] : [lay(upper, -vh * 0.23, -1), lay([...people.slice(0, half - 1), people[people.length - 1]], vh * 0.24, 1)];
+  // The upper ring is the upper council and the heads, the lower one the regional coordinators.
+  // `cast` puts the Secretary first and the Deputy last, so in a ring they stay neighbours.
+  let upper = people.filter((p) => p.tier !== "rc");
+  let lower = people.filter((p) => p.tier === "rc");
+  // A year with only one of the two is shared out evenly, the leaders still on top.
+  if (!upper.length || !lower.length) {
+    const half = Math.ceil(people.length / 2);
+    upper = [...people.slice(0, half - 1), people[people.length - 1]];
+    lower = people.slice(half - 1, -1);
+  }
+  const tiers = one || !lower.length ? [lay(people, 0, 1)] : [lay(upper, -vh * 0.23, -1), lay(lower, vh * 0.24, 1)];
   const inside = Math.min(...tiers.map((t) => t.radius)) * 1.5;
   return { tiers, tilt: one ? -14 : 0, title: Math.min(0.86, inside / (measure("title") || inside)) };
 }

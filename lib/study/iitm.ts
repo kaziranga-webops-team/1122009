@@ -38,7 +38,8 @@ function useLive<T>(path: string, fallback: T[]): T[] {
   return Array.isArray(rows) && rows.length > 0 ? rows : fallback;
 }
 
-export const useIitmLinks = () => useLive<IitmLink>("/api/iitm-links", IITM_LINKS);
+/** The official links. `first` is the list the server put in the page, so the current links are there from the first frame. */
+export const useIitmLinks = (first: IitmLink[] = []) => useLive<IitmLink>("/api/iitm-links", first.length ? first : IITM_LINKS);
 export const useCourseChannels = () => useLive<CourseChannel>("/api/course-channels", COURSE_CHANNELS);
 
 /** Links grouped in display order; an unknown group goes last. */

@@ -5,7 +5,6 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { cn } from '@/lib/core/utils';
-import { AlpanaCorner } from '@/components/portal/patterns/FloorArt';
 import { useScrollLock } from '@/lib/core/scrollLock';
 
 interface ModalProps {
@@ -13,6 +12,8 @@ interface ModalProps {
   onClose: () => void;
   title: string;
   subtitle?: string;
+  /** A small picture before the title. */
+  lead?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
   maxWidth?: 'sm' | 'md' | 'lg' | 'xl' | '2xl' | '3xl';
@@ -32,6 +33,7 @@ export const Modal: React.FC<ModalProps> = ({
   onClose,
   title,
   subtitle,
+  lead,
   children,
   footer,
   maxWidth = 'md',
@@ -125,19 +127,16 @@ export const Modal: React.FC<ModalProps> = ({
               }
               className={cn(
                 'relative isolate w-full text-left z-10',
-                'bg-surface-overlay border border-hairline-strong shadow-e-4',
-                'rounded-t-[1.1rem] sm:rounded-[0.9rem] overflow-hidden',
+                // The gamosa weave runs round the whole sheet, never along one edge.
+                'ed-woven bg-surface-overlay shadow-e-4',
+                'overflow-hidden',
                 'max-h-[92vh] sm:max-h-[88vh] flex flex-col',
                 widths[maxWidth]
               )}
             >
-              {/* the woven gamosa edge along the top of the sheet */}
-              <div className="ed-gamosa shrink-0" aria-hidden />
-              <AlpanaCorner corner="bl" size={34} className="pointer-events-none absolute bottom-2 left-2 -z-10 opacity-40" />
-              <AlpanaCorner corner="br" size={34} className="pointer-events-none absolute bottom-2 right-2 -z-10 opacity-40" />
-
-              <div className="relative shrink-0 px-6 pt-4 pb-4 flex items-start justify-between gap-4 border-b border-hairline">
-                <div className="min-w-0 space-y-1">
+              <div className="relative shrink-0 px-4 sm:px-6 pt-4 pb-4 flex items-start justify-between gap-4 border-b border-hairline">
+                {lead}
+                <div className="min-w-0 flex-1 space-y-1">
                   <h3 className="font-display text-title text-ink leading-tight">{title}</h3>
                   {subtitle && (
                     <p className="text-caption text-ink-muted leading-snug">{subtitle}</p>
@@ -152,10 +151,10 @@ export const Modal: React.FC<ModalProps> = ({
                 </button>
               </div>
 
-              <div className="px-6 py-5 overflow-y-auto grow">{children}</div>
+              <div className="px-4 sm:px-6 py-5 overflow-y-auto grow">{children}</div>
 
               {footer && (
-                <div className="shrink-0 px-6 py-4 border-t border-dashed border-hairline-strong bg-surface-sunken/70 flex items-center justify-end gap-3">
+                <div className="shrink-0 px-4 sm:px-6 py-4 border-t border-hairline bg-surface-overlay flex items-center justify-end gap-3">
                   {footer}
                 </div>
               )}

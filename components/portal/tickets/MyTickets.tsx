@@ -121,6 +121,7 @@ export function MyTickets() {
             <PassScreen
               label={`Your ticket for ${openEvent.name}`}
               ticket={<EventPass event={openEvent} name={open.reg.nameSnapshot || user.name} teamName={open.reg.teamName} registrationId={open.reg.id} />}
+              event={openEvent}
               doneLabel="Close"
               onClose={close}
             >

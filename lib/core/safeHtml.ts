@@ -21,7 +21,8 @@ export function sanitizeHtml(html: string): string {
 
   const clean = (node: Element) => {
     for (const child of Array.from(node.children)) {
-      if (DROP.has(child.tagName)) {
+      // SVG and MathML elements keep their name in lower case, so compare in capitals.
+      if (DROP.has(child.tagName.toUpperCase())) {
         child.remove();
         continue;
       }

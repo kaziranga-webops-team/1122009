@@ -5,14 +5,22 @@ import { usePathname, useRouter } from 'next/navigation';
 import { UserProfile, UserRole } from '@/types/portal';
 import type { Session } from '@supabase/supabase-js';
 import { isMockMode } from '@/lib/core/mode';
-import { accessToken, supabase } from '@/lib/supabase/browser';
-import { getProfile, updateOwnProfile, watchProfile } from '@/lib/portal/db/people';
+import { accessToken } from '@/lib/supabase/token';
 import { clearPageCache } from '@/lib/portal/pageCache';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { canViewAs, effectiveScope } from '@/lib/portal/roles';
 import { readViewAs, writeViewAs, type ViewAs } from '@/lib/portal/viewAs';
 import { checkAccess, cleanGoogleReturn, NOT_FINISHED, readGoogleReturn, type SignInProblem, type SignInStep } from '@/lib/auth/signIn';
 import { clearLastActive, isIdleTooLong, markActive } from '@/lib/auth/idleSession';
+import { hasSignInAnswer, hasStoredSession, isSessionKey } from '@/lib/auth/storedSession';
+
+/** Supabase and the profile queries, fetched once somebody is (or is about to be) signed in. */
+async function loadBackend() {
+  const load = () => Promise.all([import('@/lib/supabase/browser'), import('@/lib/portal/db/people')]);
+  // A dropped connection gets one more go before anyone is told.
+  const [{ supabase }, people] = await load().catch(() => new Promise((r) => setTimeout(r, 1500)).then(load));
+  return { auth: supabase().auth, ...people };
+}
 
 interface AuthContextType {
   /**
@@ -57,6 +65,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const router = useRouter();
   const googleReturn = useRef<'code' | 'error' | null>(null);
   const openSession = useRef<((session: Session | null) => Promise<void>) | null>(null);
+  const startBackend = useRef<(() => Promise<void>) | null>(null);
 
   // The reason stays for as long as the sign-in page is open, and goes when
   // they leave it. (Following the address, not the page's own unmounting,
@@ -81,7 +90,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signOutQuietly = () => supabase().auth.signOut().catch(() => {});
+  const signOutQuietly = () => loadBackend().then(({ auth }) => auth.signOut()).catch(() => {});
 
   useEffect(() => {
     if (isMockMode) {
@@ -172,6 +181,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           // The database decides what they may read either way.
           let settled = false;
           let known: UserProfile | null = null;
+          const { getProfile, watchProfile } = await loadBackend();
           const knownProfile = getProfile(uid)
             .then((p) => {
               if (!live || settled || !p || p.isAccessRevoked) return;
@@ -228,16 +238,47 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       };
       openSession.current = onSession;
 
-      // Supabase asks that the listener itself does no database work, so
-      // each event is handled on the next tick.
-      const { data: listener } = supabase().auth.onAuthStateChange((_event, session) => {
-        setTimeout(() => void onSession(session), 0);
-      });
+      let stopListening: (() => void) | null = null;
+      let starting = false;
+      /** Opens Supabase, which reports the session it finds and every change after. */
+      const start = async () => {
+        if (starting) return;
+        starting = true;
+        try {
+          const { auth } = await loadBackend();
+          if (!live) return;
+          // Supabase asks that the listener itself does no database work, so
+          // each event is handled on the next tick.
+          const { data } = auth.onAuthStateChange((_event, session) => {
+            setTimeout(() => void onSession(session), 0);
+          });
+          stopListening = () => data.subscription.unsubscribe();
+        } catch {
+          starting = false;
+          if (!live) return;
+          setLoginError({ kind: 'check-failed', message: 'The page did not load fully. Check your connection and try again.' });
+          setLoading(false);
+          setSignInStep(null);
+        }
+      };
+
+      startBackend.current = start;
+
+      // Nobody signed in and nobody on the way back: a visitor, who needs none of it.
+      if (hasStoredSession() || hasSignInAnswer()) void start();
+      else setLoading(false);
+
+      // Signing in on another tab signs this one in too.
+      const onStorage = (e: StorageEvent) => {
+        if (e.newValue && isSessionKey(e.key)) void start();
+      };
+      window.addEventListener('storage', onStorage);
 
       return () => {
         live = false;
         stopWatching?.();
-        listener.subscription.unsubscribe();
+        stopListening?.();
+        window.removeEventListener('storage', onStorage);
       };
     }
   }, []);
@@ -266,15 +307,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
     // Off to Google and back to this page (which keeps ?redirect=), where
     // the session is picked up and checked against the house sheet.
-    const { error } = await supabase().auth.signInWithOAuth({
-      provider: 'google',
-      options: {
-        redirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-        // `hd: '*'` hides consumer @gmail.com accounts in Google's picker;
-        // the server still checks the address and the house sheet.
-        queryParams: { prompt: 'select_account', hd: '*' },
-      },
-    });
+    const { error } = await loadBackend()
+      .then(({ auth }) =>
+        auth.signInWithOAuth({
+          provider: 'google',
+          options: {
+            redirectTo: `${window.location.origin}${window.location.pathname}${window.location.search}`,
+            // `hd: '*'` hides consumer @gmail.com accounts in Google's picker;
+            // the server still checks the address and the house sheet.
+            queryParams: { prompt: 'select_account', hd: '*' },
+          },
+        })
+      )
+      .catch((e: unknown) => ({ error: e }));
     if (error) {
       console.error('Google Sign In Error:', error);
       setLoginError({ kind: 'not-finished', message: 'Google did not open. Check your connection and try again.' });
@@ -285,10 +330,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const retryAccess = async () => {
     if (isMockMode) return loginWithGoogle();
     setLoginError(null);
-    const { data } = await supabase().auth.getSession();
+    const session = await loadBackend()
+      .then(({ auth }) => auth.getSession())
+      .then(({ data }) => data.session)
+      .catch(() => null);
     // The session ran out while they waited: start from Google after all.
-    if (!data.session) return loginWithGoogle();
-    await openSession.current?.(data.session);
+    if (!session) return loginWithGoogle();
+    // Listening from here on, if the connection had dropped before it could begin.
+    await startBackend.current?.();
+    await openSession.current?.(session);
   };
 
   const logout = async () => {
@@ -351,7 +401,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    await updateOwnProfile(account.uid, updates);
+    await (await loadBackend()).updateOwnProfile(account.uid, updates);
     setAccount((prev) => (prev ? { ...prev, ...updates } : null));
   };
 
@@ -370,7 +420,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
 
-    const { data } = await supabase().auth.getSession();
+    const { auth, getProfile } = await loadBackend();
+    const { data } = await auth.getSession();
     const uid = data.session?.user.id;
     if (!uid) {
       setAccount(null);

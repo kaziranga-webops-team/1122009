@@ -4,6 +4,14 @@ import type { NavItem } from "./types";
 
 export const LINK_ICONS: Record<string, typeof BookOpen> = { "/study": BookOpen, "/iitm": Landmark, "/council": Crown, "/contributors": HeartHandshake, "/achievers": Medal, "/meetups": MapPin, "/communities": Users, "/tak": Tv };
 
+/** Each page under "The House" has a tile of its own colour in the menu, so it is found by colour as well as name. */
+export const LINK_TILES: Record<string, string> = {
+  "/communities": "bg-[#2343b8] text-[#f5e9cf]",
+  "/tak": "bg-[#e2387a] text-[#1c130c]",
+  "/contributors": "bg-[#0f5e48] text-[#f5e9cf]",
+  "/achievers": "bg-[#f6b51e] text-[#1c130c]",
+};
+
 /** The house's WhatsApp sign-up form — the one CTA that repeats across the site. */
 export const JOIN_URL = "https://forms.gle/Ac5Zxwn21cRMeEcy8";
 
@@ -24,7 +32,7 @@ export const NAV: NavItem[] = [
   { label: "Council", href: "/council" },
   { label: "Meetups", href: "/meetups" },
   {
-    label: "The house",
+    label: "The House",
     id: "house",
     links: [
       { label: "Internal communities", href: "/communities", line: "Code, chess, music, debate and more." },

@@ -40,6 +40,7 @@ export const DEFAULT_SETTINGS: FormSettings = {
   thankYouMessage: 'Your response is in. We will be in touch.',
   thankYouLink: null,
   eventId: null,
+  googleForm: null,
 };
 
 /** Sections and notes shape the form; they take no answer. */
@@ -144,7 +145,8 @@ export function availability(form: Pick<FormDoc, 'status' | 'settings' | 'respon
   if (form.status === 'DRAFT') return 'draft';
   if (form.status === 'CLOSED') return 'closed';
   if (form.settings.closesAt && new Date(form.settings.closesAt).getTime() <= now) return 'past-deadline';
-  if (form.settings.responseLimit && form.responseCount >= form.settings.responseLimit) return 'full';
+  // Google keeps the answers to its own forms, so our count says nothing about them.
+  if (!form.settings.googleForm && form.settings.responseLimit && form.responseCount >= form.settings.responseLimit) return 'full';
   return 'open';
 }
 

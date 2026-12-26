@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import AchieversPage from "@/components/achievers/AchieversPage";
+import { keepLastGood } from "@/lib/content/lastGood";
 import { getAchievements } from "@/lib/content/server";
 
 export const revalidate = 300;
@@ -12,6 +13,6 @@ export const metadata: Metadata = {
 
 /** The winners come with the page, so nothing moves while it loads. */
 export default async function Page() {
-  const wins = await getAchievements().catch(() => []);
+  const wins = await keepLastGood(getAchievements(), []);
   return <AchieversPage wins={wins} />;
 }

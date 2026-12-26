@@ -6,7 +6,7 @@ import { Eye, Pencil } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { FormProblems, openForm, submitResponse, type OpenedForm } from '@/lib/forms/client';
 import { useFormAnswers } from './useFormAnswers';
-import { IntroScreen, MessageScreen, ThankYouScreen } from './Screens';
+import { GoogleFormScreen, IntroScreen, MessageScreen, ThankYouScreen } from './Screens';
 import { StepFlow } from './StepFlow';
 import { PageFlow } from './PageFlow';
 
@@ -43,6 +43,14 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
   }, [formId, authLoading, user?.uid]);
 
   const form = opened?.form ?? null;
+  // A form that points to a Google Form: straight there, once it is open.
+  // `replace`, so the back button returns to where the person came from.
+  const google = form?.settings.googleForm ?? null;
+  const goingToGoogle = google && opened?.availability === 'open' ? google : null;
+  useEffect(() => {
+    if (goingToGoogle) window.location.replace(goingToGoogle);
+  }, [goingToGoogle]);
+
   const { answers, set, clear, reset, restored, prefilled } = useFormAnswers(form, user);
   const onProgress = useCallback((f: number) => setProgress(f), []);
 
@@ -68,7 +76,8 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
   if (error) body = <MessageScreen title="We could not open this form" body={error} />;
   else if (!opened || !form) body = <div className="h-40 animate-pulse rounded-[16px] bg-surface-sunken" aria-label="Loading the form" />;
   else if (stage === 'done') body = <ThankYouScreen form={form} />;
-  else if (opened.alreadyAnswered) body = <MessageScreen {...STATE_COPY.answered} />;
+  else if (google && (goingToGoogle || opened.availability === 'draft')) body = <GoogleFormScreen link={google} going={Boolean(goingToGoogle)} />;
+  else if (!google && opened.alreadyAnswered) body = <MessageScreen {...STATE_COPY.answered} />;
   else if (opened.availability !== 'open' && opened.availability !== 'draft') body = <MessageScreen {...STATE_COPY[opened.availability]} />;
   else if (stage === 'intro' && form.settings.layout === 'steps')
     body = <IntroScreen form={form} needsSignIn={form.settings.requireSignIn && !user} restored={restored} onStart={() => setStage('filling')} />;
@@ -92,7 +101,7 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
     );
   }
 
-  const centred = form?.settings.layout !== 'page' || stage === 'done' || !opened;
+  const centred = form?.settings.layout !== 'page' || stage === 'done' || !opened || Boolean(google);
 
   return (
     <div className="min-h-dvh bg-surface text-ink">

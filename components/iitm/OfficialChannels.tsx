@@ -3,6 +3,7 @@
 import { ArrowUpRight, Youtube } from "lucide-react";
 import { useFeed } from "@/lib/core/feeds";
 import CdnImage from "@/components/shared/CdnImage";
+import SectionHead from "./SectionHead";
 import type { OfficialChannel } from "@/lib/study/officialChannels";
 import type { ChannelPreview } from "@/lib/media/youtubePreview";
 
@@ -20,19 +21,14 @@ export default function OfficialChannels() {
   const rows = useFeed<Row[]>("/api/official-channels");
 
   return (
-    <section aria-labelledby="official-youtube" className="space-y-4">
-      <div>
-        <h2 id="official-youtube" className="kz-serif text-[1.7rem] leading-tight">
-          Official YouTube
-        </h2>
-        <p className="mt-1 max-w-2xl text-[0.98rem] text-[#5e4a35]">IIT Madras&apos;s own channels for each programme: live sessions, lectures, orientations and student stories.</p>
-      </div>
+    <section aria-labelledby="official-youtube" className="space-y-5">
+      <SectionHead id="official-youtube" title="Official YouTube" line="IIT Madras&rsquo;s own channels: live sessions, lectures, orientations and student stories." />
 
       {/* Six channels: three to a row on laptops, two on tablets, one on phones. */}
       <ul className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {(rows ?? Array.from({ length: 6 }, () => null)).map((row, i) => (
           <li key={row?.url ?? i}>
-            {row ? <ChannelHeader row={row} /> : <div aria-hidden="true" className="h-60 animate-pulse rounded-[1.5rem] bg-[#ebd9b2]" />}
+            {row ? <ChannelHeader row={row} /> : <div aria-hidden="true" className="h-60 animate-pulse rounded-[14px] bg-[#ebd9b2]" />}
           </li>
         ))}
       </ul>
@@ -60,7 +56,7 @@ function ChannelHeader({ row }: { row: Row }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`${name}, ${row.programme}, on YouTube (opens a new tab)`}
-      className="kz-focus group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] shadow-[0_14px_30px_-26px_rgba(28,19,12,0.55)] transition-[border-color,transform] duration-300 hover:-translate-y-0.5 hover:border-[#2343b8]/40"
+      className="kz-focus group flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[#1c130c]/10 bg-[#fffaf0] transition-colors duration-300 hover:border-[#2343b8]/40"
     >
       {/* The channel's banner, as on its YouTube page; the house's cobalt where it has none. */}
       <div aria-hidden="true" className="relative aspect-[4/1] overflow-hidden bg-[#2343b8]">
@@ -85,8 +81,8 @@ function ChannelHeader({ row }: { row: Row }) {
         <div className="min-w-0 flex-1 pt-2.5">
           <h3 className="kz-serif text-[1.2rem] leading-tight text-[#1c130c]">{name}</h3>
           {facts && <p className="mt-1 truncate text-[0.84rem] text-[#5e4a35]">{facts}</p>}
-          <p className="mt-1.5 line-clamp-2 text-[0.9rem] leading-snug text-[#1c130c]/80">{p?.description || row.programme}</p>
-          <span className="mt-3 inline-flex items-center gap-1 text-[0.88rem] font-bold text-[#2343b8] group-hover:underline">
+          <p className="mt-1.5 hidden text-[0.9rem] sm:line-clamp-2 leading-snug text-[#1c130c]/80">{p?.description || row.programme}</p>
+          <span className="mt-2 inline-flex items-center gap-1 sm:mt-3 text-[0.88rem] font-bold text-[#2343b8] group-hover:underline">
             Open channel <ArrowUpRight size={15} className="kz-whoosh" aria-hidden="true" />
           </span>
         </div>

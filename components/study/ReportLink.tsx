@@ -13,8 +13,9 @@ const field =
  * "Link out of date?": anyone, signed in or not, can say which link is wrong
  * and, if they know it, where it should point now. The report goes to the
  * house's admins (POST /api/link-reports), who fix it in the portal.
+ * With `beside`, the box fills the space under a card in a column of cards.
  */
-export default function ReportLink({ page, links }: { page: "iitm" | "study"; links: Link[] }) {
+export default function ReportLink({ page, links, beside = false }: { page: "iitm" | "study"; links: Link[]; beside?: boolean }) {
   const [open, setOpen] = useState(false);
   const [which, setWhich] = useState("");
   const [newUrl, setNewUrl] = useState("");
@@ -59,10 +60,10 @@ export default function ReportLink({ page, links }: { page: "iitm" | "study"; li
   }
 
   return (
-    <div className="rounded-[16px] border border-[#1c130c]/10 bg-[#fffaf0]">
-      <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
+    <div data-report={open ? "open" : "closed"} className={`border bg-[#fffaf0] ${beside ? "flex grow flex-col rounded-[1.5rem] border-[#1c130c]/15 sm:px-2" : "rounded-[16px] border-[#1c130c]/10"}`}>
+      <div className={`flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${beside ? "grow" : ""}`}>
         <p className="flex items-center gap-2 text-[0.9rem] text-[#5e4a35]">
-          <Flag size={15} className="text-[#c8102e]" aria-hidden="true" />
+          <Flag size={15} className="shrink-0 text-[#c8102e]" aria-hidden="true" />
           Link out of date? Links change between terms; tell us and we&apos;ll fix it.
         </p>
         <button
@@ -98,7 +99,7 @@ export default function ReportLink({ page, links }: { page: "iitm" | "study"; li
                   </p>
                 </div>
               ) : (
-                <form onSubmit={send} className="grid gap-4 sm:grid-cols-2">
+                <form onSubmit={send} className={`grid gap-4 sm:grid-cols-2 ${beside ? "md:grid-cols-1 lg:grid-cols-2" : ""}`}>
                   <label className="block space-y-1.5">
                     <span className="text-[0.85rem] font-semibold">Which link?</span>
                     <select ref={first} value={which} onChange={(e) => setWhich(e.target.value)} className={field} required>
@@ -135,7 +136,7 @@ export default function ReportLink({ page, links }: { page: "iitm" | "study"; li
                     <input type="email" value={contact} onChange={(e) => setContact(e.target.value)} placeholder="you@ds.study.iitm.ac.in" className={field} />
                   </label>
 
-                  <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-full">
                     {error && <p className="mr-auto text-[0.88rem] font-semibold text-[#c8102e]">{error}</p>}
                     <button type="button" onClick={close} className="kz-focus rounded-full px-4 py-2.5 text-[0.9rem] font-semibold text-[#5e4a35] hover:bg-[#1c130c]/5">
                       Cancel

@@ -6,7 +6,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { useScrollLock } from "@/lib/core/scrollLock";
-import { ArrowLeft, ArrowUpRight, Compass, Landmark, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { ArrowLeft, Compass, Landmark, Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import PageTransition from "@/components/shared/PageTransition";
 import { PanelLink } from "@/components/study/hub/parts";
 import { HUB_GROUPS, HUB_ITEMS, HUB_PATH, getHubItem, hasHubSidebar, type HubItem } from "@/lib/study/hub";
 
@@ -34,10 +35,7 @@ function HubNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; co
         <span className={name}>{item.title}</span>
         {item.opens === "panel" && <span className="sr-only">(opens a panel)</span>}
         {item.opens === "link" && (
-          <>
-            {!collapsed && <ArrowUpRight size={14} className="shrink-0 opacity-50" aria-hidden="true" />}
-            <span className="sr-only">(leaves the Study zone)</span>
-          </>
+          <span className="sr-only">(leaves the Study zone)</span>
         )}
       </>
     );
@@ -94,7 +92,6 @@ function HubNav({ onNavigate, collapsed = false }: { onNavigate?: () => void; co
       >
         <Landmark size={collapsed ? 18 : 16} className="shrink-0" aria-hidden="true" />
         <span className={name}>IITM corner</span>
-        {!collapsed && <ArrowUpRight size={14} className="shrink-0 opacity-60" aria-hidden="true" />}
       </Link>
     </nav>
   );
@@ -143,9 +140,16 @@ export default function HubShell({ children }: { children: ReactNode }) {
     };
   }, [drawer]);
 
-  if (!hasHubSidebar(pathname)) return <>{children}</>;
+  // Between the overview and a tool the whole frame changes, so the frame itself takes the transition.
+  if (!hasHubSidebar(pathname))
+    return (
+      <PageTransition key="overview" part>
+        {children}
+      </PageTransition>
+    );
 
   return (
+    <PageTransition key="tool" part>
     <div className="flex w-full items-start">
       {/* Like the portal's sidebar: a white panel flush to the left edge, the
           window's height under the header, in place while the page scrolls.
@@ -249,6 +253,7 @@ export default function HubShell({ children }: { children: ReactNode }) {
           document.body,
         )}
     </div>
+    </PageTransition>
   );
 }
 

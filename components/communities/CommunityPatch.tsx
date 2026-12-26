@@ -7,10 +7,11 @@ import { logoFor, type Community } from "@/lib/communities/communities";
  * A community's badge, made like a sew-on patch: a coloured disc with a
  * stitched ring inside the edge. The icon is always drawn; the logo (from
  * /public/images/communities/<slug>.png, or `logo` in lib/communities/communities.ts) is
- * laid on top once it has loaded, so a missing logo simply leaves the icon.
+ * laid on top once it has loaded, so without one the icon simply stays.
  */
 export default function CommunityPatch({ c, size = 88, className = "" }: { c: Community; size?: number; className?: string }) {
-  const [state, setState] = useState<"loading" | "ok" | "missing">("loading");
+  const logo = logoFor(c);
+  const [state, setState] = useState<"loading" | "ok" | "missing">(logo ? "loading" : "missing");
   return (
     <span
       className={`relative inline-grid shrink-0 place-items-center overflow-hidden rounded-full shadow-[0_10px_18px_-12px_rgba(28,19,12,0.6),inset_0_-3px_0_rgba(0,0,0,0.12)] ${className}`}
@@ -20,11 +21,10 @@ export default function CommunityPatch({ c, size = 88, className = "" }: { c: Co
       <span aria-hidden="true" className="absolute inset-[7%] rounded-full border-[1.5px] border-dashed border-current opacity-45" />
       {state !== "ok" && <c.Icon aria-hidden="true" strokeWidth={1.7} className="relative" style={{ width: size * 0.4, height: size * 0.4 }} />}
       {state !== "missing" && (
-        // A plain <img>: a logo that is not uploaded yet should fail quietly,
-        // not go through the image optimiser.
+        // A plain <img>: a small file that needs no image optimiser.
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={logoFor(c)}
+          src={logo}
           alt={state === "ok" ? `${c.name} logo` : ""}
           width={size}
           height={size}

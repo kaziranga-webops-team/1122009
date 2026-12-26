@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowUpRight } from "lucide-react";
 import { getResourceKind, type Resource } from "@/lib/study/resources";
 import { formatSubjectTitle, getSubjectShortName } from "@/lib/study/subjects";
 import type { ViewMode } from "./types";
@@ -49,12 +48,7 @@ export default function ResourceCard({ resource, view, showSubject }: { resource
           <p className="mt-0.5 truncate text-[0.78rem] text-[#5e4a35]">{meta}</p>
         </div>
         {tags.length > 0 && <p className="hidden shrink-0 text-[0.75rem] text-[#5e4a35]/75 lg:block">{tags.slice(0, 2).join(" · ")}</p>}
-        <span className="inline-flex shrink-0 items-center gap-1 text-[0.8rem] font-semibold text-[#1c130c]">
-          <span className="hidden sm:inline">{style.verb}</span>
-          <span className="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-[#1c130c]/[0.05] transition-colors group-hover:bg-[#1c130c] group-hover:text-[#f5e9cf]">
-            <ArrowUpRight size={14} className="kz-whoosh" aria-hidden="true" />
-          </span>
-        </span>
+        <span className="shrink-0 text-[0.8rem] font-semibold text-[#1c130c] group-hover:underline">{style.verb}</span>
       </a>
     );
   }
@@ -75,12 +69,7 @@ export default function ResourceCard({ resource, view, showSubject }: { resource
 
       <div className="min-h-3 flex-1" aria-hidden="true" />
 
-      <div className="mt-3 flex items-center justify-between gap-2 border-t border-[#1c130c]/[0.08] pt-3">
-        <span className="text-[0.85rem] font-semibold text-[#1c130c]">{style.verb}</span>
-        <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1c130c]/[0.05] text-[#1c130c] transition-colors group-hover:bg-[#1c130c] group-hover:text-[#f5e9cf]">
-          <ArrowUpRight size={15} aria-hidden="true" className="kz-whoosh" />
-        </span>
-      </div>
+      <span className="mt-3 border-t border-[#1c130c]/[0.08] pt-3 text-[0.85rem] font-semibold text-[#1c130c] group-hover:underline">{style.verb}</span>
     </a>
   );
 }

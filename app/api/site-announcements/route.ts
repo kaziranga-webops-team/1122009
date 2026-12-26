@@ -34,6 +34,11 @@ export async function GET(req: Request) {
     return NextResponse.json(showing(config, place), { headers: { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" } });
   } catch (e) {
     if (e instanceof ApiError) return e.response;
+    // The editor must know, or it would open on the built-in bar and save it over the house's.
+    if (url.searchParams.get("all")) {
+      console.error("[site-announcements]", e);
+      return NextResponse.json({ error: "Could not load the announcement bar. Try again in a minute." }, { status: 503 });
+    }
     // The bar is never worth breaking a page for.
     return NextResponse.json([]);
   }

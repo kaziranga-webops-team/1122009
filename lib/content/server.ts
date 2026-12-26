@@ -32,9 +32,13 @@ const REVALIDATE_SECONDS = 300;
 /** Whether Supabase is configured; without it every getter returns []. */
 const usingSupabase = Boolean(SUPABASE_URL && SERVICE_KEY);
 
+/** Long enough for a slow day, short enough that a stuck database never holds a page. */
+const READ_TIMEOUT_MS = 8000;
+
 async function pg<T>(table: string, query = ""): Promise<T[]> {
   const res = await fetch(`${SUPABASE_URL}/rest/v1/${table}?${query}`, {
     headers: serverApiHeaders(SERVICE_KEY),
+    signal: AbortSignal.timeout(READ_TIMEOUT_MS),
     // Tagged per table so an admin edit can drop just that table's cache
     // (see revalidateTag in the content API) instead of waiting out the
     // five minutes or clearing everything.
@@ -164,7 +168,7 @@ function youtubeCover(url: string): Promise<string> {
   if (!id) return Promise.resolve("");
   let found = thumbCache.get(id);
   if (!found) {
-    found = fetch(youtubeThumb(id, "maxres"), { method: "HEAD", next: { revalidate: 86400 } })
+    found = fetch(youtubeThumb(id, "maxres"), { method: "HEAD", next: { revalidate: 86400 }, signal: AbortSignal.timeout(4000) })
       .then((res) => (res.ok ? youtubeThumb(id, "maxres") : youtubeThumb(id, "hq")))
       .catch(() => youtubeThumb(id, "hq"));
     thumbCache.set(id, found);

@@ -344,5 +344,94 @@ do $$ begin
   end;
 end $$;
 
+-- ═══ Registration rules the page alone used to keep (0021) ═════════
+insert into public.house_events (id, tenure_id, name, status, registration_deadline, community_slug) values
+  ('ev-late', 'test-tenure', 'Deadline passed', 'PUBLISHED', now() - interval '1 hour', null),
+  ('ev-soon', 'test-tenure', 'Still open', 'PUBLISHED', now() + interval '1 hour', 'codest'),
+  ('ev-done', 'test-tenure', 'Completed', 'COMPLETED', null, null),
+  ('ev-teams', 'test-tenure', 'Teams', 'PUBLISHED', now() + interval '1 day', null);
+insert into public.registrations (id, event_id, user_id, email_snapshot, phone_snapshot, status, team_id, team_role) values
+  ('lead-reg', 'ev-teams', '00000000-0000-0000-0000-0000000000b1', 'head@ds.study.iitm.ac.in', '9000000001', 'CONFIRMED', 'lead-reg', 'INITIATOR');
+insert into public.team_invitations (id, team_registration_id, event_id, inviter_user_id, invitee_email, status) values
+  ('inv-yes', 'lead-reg', 'ev-teams', '00000000-0000-0000-0000-0000000000b1', 'member1@ds.study.iitm.ac.in', 'PENDING'),
+  ('inv-no', 'lead-reg', 'ev-teams', '00000000-0000-0000-0000-0000000000b1', 'member2@ds.study.iitm.ac.in', 'REJECTED');
+
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in');
+do $$ begin
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('late-1', 'ev-late', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: a member registered after the deadline';
+  exception when sqlstate 'KZ003' then null;
+  end;
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status)
+    values ('late-2', 'ev-done', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED');
+    raise exception 'FAILED: a member registered for a finished event';
+  exception when sqlstate 'KZ003' then null;
+  end;
+  -- Naming a team would show that team's phone numbers, so it takes an accepted invitation.
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role)
+    values ('crash-1', 'ev-teams', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED', 'lead-reg', 'MEMBER');
+    raise exception 'FAILED: a member put themselves on a team';
+  exception when sqlstate 'KZ004' then null;
+  end;
+  begin
+    insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role, team_invitation_id)
+    values ('crash-2', 'ev-teams', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED', 'lead-reg', 'MEMBER', 'inv-no');
+    raise exception 'FAILED: a member joined on an invitation they declined';
+  exception when sqlstate 'KZ004' then null;
+  end;
+  begin
+    update public.team_invitations set status = 'ACCEPTED', invitee_user_id = '00000000-0000-0000-0000-0000000000a2' where id = 'inv-no';
+    raise exception 'FAILED: a withdrawn invitation was accepted';
+  exception when sqlstate 'KZ004' then null;
+  end;
+  -- Invitations are written by the server, which checks the team and the house list.
+  begin
+    insert into public.team_invitations (id, team_registration_id, event_id, inviter_user_id, inviter_name, invitee_email, status)
+    values ('inv-fake', 'lead-reg', 'ev-teams', '00000000-0000-0000-0000-0000000000a2', 'The Secretary', 'member1@ds.study.iitm.ac.in', 'PENDING');
+    raise exception 'FAILED: a member wrote an invitation themselves';
+  exception when insufficient_privilege then null;
+  end;
+end $$;
+-- An open event takes them, filed under the event's own community whatever was sent.
+insert into public.registrations (id, event_id, user_id, email_snapshot, status, community_slug)
+values ('soon-1', 'ev-soon', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED', 'srijan');
+do $$ begin
+  assert (select community_slug from public.registrations where id = 'soon-1') = 'codest', 'A registration should carry its event''s community';
+end $$;
+-- Starting a team of their own still works: the team is their own registration.
+insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role)
+values ('own-team', 'ev-teams', '00000000-0000-0000-0000-0000000000a2', 'member2@ds.study.iitm.ac.in', 'CONFIRMED', 'own-team', 'INITIATOR');
+reset role;
+
+-- Accepting an invitation, then registering, joins the team.
+select pg_temp.act_as('00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in');
+do $$ begin
+  assert not exists (select 1 from public.registrations where id = 'lead-reg'), 'Someone invited but not on the team yet should not see its registrations';
+end $$;
+update public.team_invitations set status = 'ACCEPTED', invitee_user_id = '00000000-0000-0000-0000-0000000000a1' where id = 'inv-yes';
+insert into public.registrations (id, event_id, user_id, email_snapshot, status, team_id, team_role, team_invitation_id)
+values ('mate-1', 'ev-teams', '00000000-0000-0000-0000-0000000000a1', 'member1@ds.study.iitm.ac.in', 'CONFIRMED', 'lead-reg', 'MEMBER', 'inv-yes');
+do $$ begin
+  assert exists (select 1 from public.registrations where id = 'lead-reg'), 'A teammate should see their leader''s registration';
+end $$;
+reset role;
+
+-- A form's response limit holds even when answers arrive together.
+select set_config('request.jwt.claims', '', true);
+insert into public.forms (id, title, status, settings) values
+  ('form-two', 'Two answers', 'OPEN', '{"responseLimit": 2}'), ('form-any', 'No limit', 'OPEN', '{"responseLimit": null}');
+insert into public.form_responses (id, form_id) values ('two-1', 'form-two'), ('two-2', 'form-two'), ('any-1', 'form-any');
+do $$ begin
+  begin
+    insert into public.form_responses (id, form_id) values ('two-3', 'form-two');
+    raise exception 'FAILED: a form took more responses than its limit';
+  exception when sqlstate 'KZ005' then null;
+  end;
+end $$;
+
 select 'ALL CHECKS PASSED' as result;
 rollback;

@@ -4,7 +4,7 @@ import LevelPicker from "@/components/study/resources-page/LevelPicker";
 
 import { useState, type ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
-import { ArrowUpRight, BookOpenText, FileText, Library, ListVideo, Play, Search, X, Youtube } from "lucide-react";
+import { BookOpenText, FileText, Library, ListVideo, Play, Search, X, Youtube } from "lucide-react";
 import { Segmented } from "@/components/kz/PageHero";
 import { ToolLink, card } from "@/components/study/hub/parts";
 import { RECOMMENDED_BOOKS } from "@/lib/study/hub";
@@ -204,10 +204,6 @@ function ChannelCard({ channel, preview, loading }: { channel: CourseChannel; pr
               </>
             )}
           </span>
-        </span>
-
-        <span className="grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-[#1c130c]/[0.05] text-[#1c130c] transition-colors group-hover:bg-[#1c130c] group-hover:text-[#f5e9cf]">
-          <ArrowUpRight size={15} className="kz-whoosh" aria-hidden="true" />
         </span>
       </a>
     </li>

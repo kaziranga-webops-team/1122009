@@ -24,7 +24,7 @@ export interface CouncilPerson {
 }
 
 export async function getCouncilPerson(slug: string): Promise<CouncilPerson | null> {
-  const all = await getCouncil().catch(() => []);
+  const all = await getCouncil();
   const currentTenure = tenures(all)[0] ?? "";
   const rows = all.filter((r) => personSlug(String(r.Name || "")) === slug);
   if (!rows.length) return null;

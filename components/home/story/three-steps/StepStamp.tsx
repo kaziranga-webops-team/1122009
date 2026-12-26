@@ -58,7 +58,7 @@ export function StepStamp({ step: s, n, taken, thump, onTake }: { step: Step; n:
         <span className="kz-body block text-[#f5e9cf]/90">{s.text}</span>
         <span className="kz-sign mt-2.5 inline-flex items-center gap-1.5 text-[0.84rem] uppercase tracking-[0.1em] text-[#f6b51e] underline-offset-4 group-hover:underline">
           {s.cta}
-          <ArrowUpRight size={15} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-45" />
+          <ArrowUpRight size={15} aria-hidden="true" />
         </span>
       </span>
     </Tag>

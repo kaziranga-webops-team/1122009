@@ -14,6 +14,7 @@ const PAGES: { path: string; priority: number; changeFrequency: MetadataRoute.Si
   { path: "/iitm", priority: 0.6, changeFrequency: "monthly" },
   { path: "/meetups", priority: 0.8, changeFrequency: "weekly" },
   { path: "/council", priority: 0.7, changeFrequency: "monthly" },
+  { path: "/kaziranga", priority: 0.6, changeFrequency: "yearly" },
   { path: "/achievers", priority: 0.6, changeFrequency: "monthly" },
   { path: "/contributors", priority: 0.5, changeFrequency: "monthly" },
   { path: "/communities", priority: 0.7, changeFrequency: "monthly" },

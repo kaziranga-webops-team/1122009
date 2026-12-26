@@ -1,21 +1,26 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { X } from "lucide-react";
+import AskKaz from "@/components/home/AskKaz";
 import RangoliLayer from "@/components/home/rangoli/RangoliLayer";
 
 /*
  * The hero's picture: a postcard from the house, addressed to whoever is
  * reading.
  *
- *   - The picture side: the painting of Kaziranga's grassland as a photo
- *     print, held to the cloth by a strip of gamosa tape, captioned by hand.
- *   - The message side, laid over its corner: an Indian inland postcard —
- *     buff paper with its printing in postal red-brown (header, stamp box,
- *     address lines, PIN boxes) and everything written on it in fountain-pen
- *     blue. Two stamps from cities the house meets in, and today's postmark
- *     struck over the first one's corner: a round date stamp as an Indian post
- *     office prints it, double ring and date, in slightly worn ink.
+ *   - The picture side: the painting of Kaziranga's grassland as an old
+ *     travel card, filling it to a narrow cream edge, with the place's name
+ *     lettered on the picture itself. It opens the page about the forest.
+ *   - The message side, laid over its corner: an old postcard, its paper
+ *     yellowed and browner towards worn edges, with a slim airmail edge in
+ *     the house's red and blue, and everything on it written in fountain-pen
+ *     blue. No printed heading: the message is the first thing
+ *     read. The house's rhino on the stamp, and today's
+ *     postmark struck over its corner, in slightly worn ink.
+ *
+ * Kaz, who signs the card, has a secret: AskKaz.
  *
  * It arrives once (the two cards land, then the postmark is struck) and then
  * keeps still. Each card is its own size container and sizes its type in cqw,
@@ -24,22 +29,47 @@ import RangoliLayer from "@/components/home/rangoli/RangoliLayer";
 
 const PAINTING = "/images/hero/kaziranga-day-1200.webp";
 const RHINO = "/images/hero/rhino.webp";
-const STAMPS = [
-  { region: "chennai", value: "₹5", tilt: -3 },
-  { region: "kolkata", value: "₹3", tilt: 2.5 },
-] as const;
+/** The rhino before a red sun: the house's own stamp. The owner chose it. */
+const STAMP = { region: "other", value: "₹5" };
 /** Kaziranga's post office, Bokakhat. */
 const PIN = "785609";
 
-/** The postcard's paper and its two inks. */
-const BUFF = "#f1dda4";
-const PRINT = "#9b3a1e";
+/** The postcard's inks. */
+const RED = "#c8102e";
 const INK = "#1f3a8a";
+/** The airmail edge: slanted red and blue dashes with paper between them. */
+const AIRMAIL = `repeating-linear-gradient(-45deg, ${RED} 0 2.2cqw, transparent 2.2cqw 3.6cqw, ${INK} 3.6cqw 5.8cqw, transparent 5.8cqw 7.2cqw)`;
 const POSTMARK = "#3a2a52";
 
 /** Paper grain: fractal noise, tinted brown, laid over both cards. */
 const GRAIN =
   "url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .3 0 0 0 0 .14 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E\")";
+
+/** Years in a drawer: a few brown age spots, then paper that is palest in the middle and tea-brown at the rim. */
+const OLD_PAPER = [
+  "radial-gradient(circle at 91% 58%, rgba(134,84,30,0.3) 0 0.35cqw, transparent 0.75cqw)",
+  "radial-gradient(circle at 5% 38%, rgba(134,84,30,0.32) 0 0.45cqw, transparent 0.95cqw)",
+  "radial-gradient(circle at 47% 95%, rgba(134,84,30,0.28) 0 0.4cqw, transparent 0.85cqw)",
+  "radial-gradient(circle at 57% 4%, rgba(134,84,30,0.24) 0 0.3cqw, transparent 0.7cqw)",
+  "radial-gradient(18cqw 13cqw at 0% 100%, rgba(126,78,26,0.34), transparent)",
+  "radial-gradient(22cqw 12cqw at 100% 0%, rgba(126,78,26,0.26), transparent)",
+  "radial-gradient(75% 78% at 48% 46%, #f6e7c1 45%, #ecd5a0 80%, #d5b071 100%)",
+].join(", ");
+
+/** The card's outline, rubbed a little uneven by handling. Fixed numbers, so server and browser agree. */
+const WORN_EDGE = (() => {
+  const bite = [0, 3, 1, 5, 2, 0, 4, 1, 6, 2, 3, 0, 5, 1, 2, 4, 0, 3, 7, 1, 2, 5, 0, 2];
+  const n = bite.length;
+  const across = (i: number) => (i / n) * 100;
+  const d = (i: number, k: number) => bite[(i * k) % n] * 0.075;
+  const pts: [number, number][] = [
+    ...bite.map((_, i): [number, number] => [i ? across(i) : 0.5, i ? d(i, 1) : 0.6]),
+    ...bite.map((_, i): [number, number] => [i ? 100 - d(i, 5) : 99.4, i ? across(i) : 0.4]),
+    ...bite.map((_, i): [number, number] => [i ? 100 - across(i) : 98.9, i ? 100 - d(i, 7) : 98.6]),
+    ...bite.map((_, i): [number, number] => [i ? d(i, 11) : 0.4, i ? 100 - across(i) : 99.3]),
+  ];
+  return `polygon(${pts.map(([x, y]) => `${x.toFixed(2)}% ${y.toFixed(2)}%`).join(", ")})`;
+})();
 
 /** Shadows tinted with the cloth's own red, not grey: a near one and a far one. */
 const LIFT = "0 1px 1px rgba(70,8,14,0.28), 0 22px 36px -18px rgba(70,8,14,0.7)";
@@ -69,7 +99,7 @@ export default function HeroPostcard({ className = "" }: { className?: string })
 
   return (
     <div className={`relative ${className}`}>
-      <div className="relative mx-auto aspect-[1/1.24] w-full max-w-[42rem] sm:aspect-[1/0.98]">
+      <div className="relative mx-auto aspect-[1/1.34] w-full max-w-[42rem] sm:aspect-[1/1.03]">
         {/* Behind the cards: the powder rangoli, which scatters under a hand. */}
         <RangoliLayer />
 
@@ -84,120 +114,113 @@ export default function HeroPostcard({ className = "" }: { className?: string })
           }`}
         >
           {/* ── The picture side ── */}
-          <div data-postcard className="kz-paste pointer-events-auto absolute left-0 top-[3%] w-[84%] sm:w-[80%]" style={{ ["--rot" as string]: "-4deg", ["--delay" as string]: "0.05s" }}>
-            <figure className="relative bg-[#fffaf0] [container-type:inline-size]" style={{ padding: "2.8cqw 2.8cqw 0", boxShadow: LIFT }}>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={PAINTING}
-                alt="A painting of Kaziranga's grassland: one-horned rhinos grazing by a pool under a big tree, hills beyond"
-                className="block aspect-[16/9] w-full object-cover"
-                fetchPriority="high"
-              />
-              <figcaption className={hand} style={{ color: INK, padding: "1.9cqw 0.6cqw 2.4cqw", fontSize: "4cqw", lineHeight: 1 }}>
-                Kaziranga, Assam
-              </figcaption>
-              <Grain />
-              <GamosaTape />
+          <div data-postcard className="kz-paste pointer-events-auto absolute left-0 top-[3%] w-[84%] sm:w-[80%]" style={{ ["--rot" as string]: "-3deg", ["--delay" as string]: "0.05s" }}>
+            <Link href="/kaziranga" aria-label="Kaziranga, Assam: about the forest our house is named after" className="kz-focus block transition-transform duration-300 ease-out hover:-translate-y-1 motion-reduce:transition-none">
+              <figure className="relative bg-[#fff8e8] [container-type:inline-size]" style={{ padding: "2.2%", boxShadow: LIFT }}>
+              <div className="relative overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={PAINTING}
+                  alt="A painting of Kaziranga's grassland: one-horned rhinos grazing by a pool under a big tree, hills beyond"
+                  className="block aspect-[8/5] w-full object-cover"
+                  fetchPriority="high"
+                />
+                {/* Dusk in the lower corner, for the name to be read on. */}
+                <span aria-hidden="true" className="absolute inset-0" style={{ background: "radial-gradient(75% 90% at 0% 100%, rgba(8,34,24,0.88), rgba(8,34,24,0.45) 45%, rgba(8,34,24,0) 75%)" }} />
+                {/* the printer's fine line, just inside the picture */}
+                <span aria-hidden="true" className="absolute" style={{ inset: "1.6cqw", border: "1px solid rgba(255,248,232,0.7)" }} />
+                <figcaption className={`${hand} absolute leading-none text-[#fff8e8]`} style={{ left: "5cqw", bottom: "5cqw" }}>
+                  <span className="block" style={{ fontSize: "7cqw" }}>
+                    Kaziranga
+                  </span>
+                  <span className="block text-[#f6b51e]" style={{ fontSize: "4.4cqw", marginTop: "1.4cqw" }}>
+                    Assam
+                  </span>
+                </figcaption>
+              </div>
             </figure>
+            </Link>
           </div>
 
           {/* ── The message side: an inland postcard ── */}
-          <div data-postcard className="kz-paste pointer-events-auto absolute bottom-[1%] right-0 w-[90%] sm:w-[70%]" style={{ ["--rot" as string]: "3deg", ["--delay" as string]: "0.22s" }}>
+          <div data-postcard className="kz-paste pointer-events-auto absolute bottom-[1%] right-0 w-[94%] sm:w-[72%]" style={{ ["--rot" as string]: "3deg", ["--delay" as string]: "0.22s" }}>
             <div
-              className="relative aspect-[3/2] overflow-hidden rounded-[3px] [container-type:inline-size]"
-              style={{ background: `radial-gradient(120% 90% at 35% 30%, #f6e7bc, ${BUFF} 70%)`, boxShadow: LIFT }}
+              className="relative aspect-[7/5] [container-type:inline-size]"
             >
-              <div
-                className="absolute inset-0 grid grid-cols-[1.08fr_auto_1fr] grid-rows-[auto_1fr]"
-                style={{ padding: "4.4cqw 4.6cqw 4cqw", columnGap: "4cqw" }}
-              >
-                {/* printed header */}
-                <p className="col-span-3 flex items-baseline" style={{ color: PRINT, gap: "2.2cqw" }}>
-                  <span lang="hi" className="font-semibold" style={{ fontSize: "3.4cqw" }}>
-                    पोस्ट कार्ड
-                  </span>
-                  <span className={printed} style={{ fontSize: "2.9cqw", letterSpacing: "0.08em" }}>
-                    Post card
-                  </span>
-                </p>
-
+              <span aria-hidden="true" className="absolute inset-[0.8%]" style={{ boxShadow: LIFT }} />
+              {/* The sheet, under the writing and the stamp, so their colours stay clean. */}
+              <span aria-hidden="true" className="absolute inset-0" style={{ background: OLD_PAPER, clipPath: WORN_EDGE }}>
+                <Grain />
+                {/* a corner once bent and pressed flat again */}
+                <span
+                  className="absolute bottom-0 right-0"
+                  style={{
+                    width: "8cqw",
+                    height: "7cqw",
+                    background: "linear-gradient(to bottom right, transparent 49.4%, rgba(104,62,18,0.5) 50%, rgba(255,247,224,0.75) 52%, rgba(120,74,24,0.16) 55%)",
+                  }}
+                />
+              </span>
+              {/* the airmail edge: the stripes, with all but a slim band masked away; a little faded */}
+              <span
+                aria-hidden="true"
+                className="absolute opacity-85"
+                style={{
+                  inset: "1.5cqw",
+                  padding: "1.5cqw",
+                  background: AIRMAIL,
+                  mask: "linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0)",
+                }}
+              />
+              <div className="absolute inset-0 grid grid-cols-[1.9fr_auto_1fr]" style={{ padding: "7.4cqw 7.2cqw 6.6cqw", columnGap: "3cqw" }}>
                 {/* the message, by hand */}
-                <div className="col-start-1 row-start-2 flex min-w-0 flex-col" style={{ color: INK, paddingTop: "2.6cqw" }}>
-                  <p className={`${hand} leading-[0.98]`} style={{ fontSize: "7.6cqw" }}>
-                    Wish you were here!
+                <div className="flex min-w-0 flex-col" style={{ color: INK }}>
+                  <p className={`${hand} leading-[0.98]`} style={{ fontSize: "8.4cqw" }}>
+                    One student
+                    <br />
+                    community
                   </p>
-                  <p className={`${hand} leading-[1.3]`} style={{ fontSize: "3.3cqw", marginTop: "2.4cqw", opacity: 0.92 }}>
-                    5,000 of us now, in every corner of India. Come and say hi at the next meetup.
+                  <p className={`${hand} leading-[1.32]`} style={{ fontSize: "3.9cqw", marginTop: "3cqw" }}>
+                    We learn, make things and have a lot of fun together. Come and grow with us.
                   </p>
-                  <div className="mt-auto flex items-end" style={{ gap: "1.4cqw" }}>
-                    <p className={hand} style={{ fontSize: "3.6cqw" }}>
+                  <AskKaz>
+                    <span className={hand} style={{ fontSize: "4.4cqw" }}>
                       — Kaz
-                    </p>
+                    </span>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={RHINO} alt="" aria-hidden="true" className="h-auto" style={{ width: "14cqw", marginBottom: "-0.8cqw" }} />
-                  </div>
+                    <img src={RHINO} alt="" aria-hidden="true" className="h-auto" style={{ width: "20cqw", marginBottom: "-1cqw" }} />
+                  </AskKaz>
                 </div>
 
                 {/* the printed fold */}
-                <span aria-hidden="true" className="col-start-2 row-start-2 w-px" style={{ background: PRINT, opacity: 0.55, marginTop: "2cqw" }} />
+                <span aria-hidden="true" className="w-px" style={{ background: INK, opacity: 0.22 }} />
 
-                {/* stamp box, address, PIN */}
-                <div className="relative col-start-3 row-start-2 flex min-w-0 flex-col" style={{ paddingTop: "1.2cqw" }}>
-                  <div className="flex justify-end">
-                    <div className="relative flex justify-end border border-dashed" style={{ borderColor: `${PRINT}80`, padding: "1.1cqw", gap: "1cqw" }}>
-                      {STAMPS.map((s) => (
-                        <div
-                          key={s.region}
-                          className="kz-stamp shrink-0"
-                          style={{ ["--perf" as string]: "4px", width: "11.5cqw", filter: "drop-shadow(0 1px 2px rgba(60,20,10,0.3))", rotate: `${s.tilt}deg` }}
-                        >
-                          <div className="relative overflow-hidden">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={`/images/regions/${s.region}-640.webp`} alt="" className="block aspect-[4/5] w-full object-cover" loading="lazy" />
-                            <span
-                              className={`${printed} pointer-events-none absolute text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75)]`}
-                              style={{ fontSize: "2.4cqw", right: "0.8cqw", bottom: "0.4cqw" }}
-                            >
-                              {s.value}
-                            </span>
-                          </div>
-                        </div>
-                      ))}
-                      {/* The postmark, struck after the cards land: half on the
-                      first stamp, half on the card, as a clerk's hand lands. */}
-                      <div className="kz-strike pointer-events-none absolute" style={{ left: "-10cqw", top: "4.5cqw", width: "19.5cqw", rotate: "-12deg" }}>
-                        <Ring today={today} />
+                {/* stamp and address */}
+                <div className="relative flex min-w-0 flex-col">
+                  <div className="relative ml-auto" style={{ width: "21cqw" }}>
+                    <div className="kz-stamp" style={{ ["--perf" as string]: "3px", ["--stamp-bg" as string]: "#ffffff", filter: "drop-shadow(0 1px 2px rgba(60,20,10,0.35))", rotate: "2.5deg" }}>
+                      <div className="relative overflow-hidden">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={`/images/regions/${STAMP.region}-640.webp`} alt="" className="block aspect-[4/5] w-full object-cover" />
+                        <span className={`${printed} pointer-events-none absolute text-white [text-shadow:0_1px_2px_rgba(0,0,0,0.75)]`} style={{ fontSize: "3.4cqw", right: "1cqw", bottom: "0.6cqw" }}>
+                          {STAMP.value}
+                        </span>
                       </div>
+                    </div>
+                    {/* The postmark, struck after the cards land: half on the
+                        stamp, half on the card, as a clerk's hand lands. */}
+                    <div className="kz-strike pointer-events-none absolute" style={{ left: "-8cqw", bottom: "-6.5cqw", width: "17cqw", rotate: "-12deg" }}>
+                      <Ring today={today} />
                     </div>
                   </div>
 
                   <div className="mt-auto">
-                    <p className={printed} style={{ color: PRINT, fontSize: "2.8cqw" }}>
-                      To,
-                    </p>
-                    <Line>You</Line>
-                    <Line>Anywhere in India</Line>
-                    <div className="flex items-center" style={{ gap: "1.4cqw", marginTop: "2.4cqw" }}>
-                      <span className={printed} style={{ color: PRINT, fontSize: "2.6cqw" }}>
-                        PIN
-                      </span>
-                      <span aria-label={`PIN ${PIN}`} className="flex" style={{ gap: "0.8cqw" }}>
-                        {PIN.split("").map((d, i) => (
-                          <span
-                            key={i}
-                            aria-hidden="true"
-                            className={`${hand} grid place-items-center border`}
-                            style={{ borderColor: `${PRINT}99`, color: INK, width: "4.6cqw", height: "5.4cqw", fontSize: "3.6cqw" }}
-                          >
-                            {d}
-                          </span>
-                        ))}
-                      </span>
-                    </div>
+                    <Line>To,</Line>
+                    <Line>BS students,</Line>
+                    <Line>all over India</Line>
                   </div>
                 </div>
               </div>
-              <Grain />
             </div>
             <button
               type="button"
@@ -218,12 +241,12 @@ export default function HeroPostcard({ className = "" }: { className?: string })
   );
 }
 
-/** A printed address line with words written on it by hand. */
+/** A ruled address line with words written on it by hand. */
 function Line({ children }: { children: React.ReactNode }) {
   return (
     <p
       className={`${hand} border-b leading-none`}
-      style={{ borderColor: `${PRINT}70`, color: INK, fontSize: "4.2cqw", paddingTop: "2.2cqw", paddingBottom: "0.8cqw" }}
+      style={{ borderColor: `${INK}38`, color: INK, fontSize: "3.9cqw", paddingTop: "2.2cqw", paddingBottom: "0.8cqw" }}
     >
       {children}
     </p>
@@ -233,37 +256,6 @@ function Line({ children }: { children: React.ReactNode }) {
 /** Paper grain over a card; multiply, so it darkens the paper and leaves the picture almost alone. */
 function Grain() {
   return <span aria-hidden="true" className="pointer-events-none absolute inset-0 opacity-40 mix-blend-multiply" style={{ backgroundImage: GRAIN }} />;
-}
-
-/**
- * A strip of gamosa — the white Assamese cloth with its red woven borders —
- * used as tape across the print's corner, with torn ends.
- */
-function GamosaTape() {
-  // Zigzag ends: points down the left edge, then back up the right.
-  const left = Array.from({ length: 7 }, (_, i) => `${i % 2 ? 4 : 0}% ${(i / 6) * 100}%`);
-  const right = Array.from({ length: 7 }, (_, i) => `${i % 2 ? 96 : 100}% ${100 - (i / 6) * 100}%`);
-  return (
-    <span
-      aria-hidden="true"
-      className="pointer-events-none absolute"
-      style={{
-        width: "24cqw",
-        height: "6.8cqw",
-        left: "-6cqw",
-        top: "1.4cqw",
-        rotate: "-36deg",
-        clipPath: `polygon(${[...left, ...right].join(", ")})`,
-        background: [
-          "linear-gradient(#c8102e,#c8102e) 0 20% / 100% 13% no-repeat",
-          "linear-gradient(#c8102e,#c8102e) 0 80% / 100% 13% no-repeat",
-          "repeating-linear-gradient(90deg, rgba(200,16,46,0.5) 0 2px, transparent 2px 9px) 0 50% / 100% 18% no-repeat",
-          "#f5eddd",
-        ].join(", "),
-        opacity: 0.95,
-      }}
-    />
-  );
 }
 
 /**

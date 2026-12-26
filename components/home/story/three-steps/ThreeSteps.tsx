@@ -1,8 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
 import { ChapterTitle } from "@/components/kz/Motifs";
-import { SOFT } from "@/components/home/story/constants";
 import { STEPS } from "@/components/home/story/three-steps/constants";
 import { StepStamp } from "@/components/home/story/three-steps/StepStamp";
 import { useStepsTaken } from "@/components/home/story/three-steps/useStepsTaken";
@@ -16,7 +14,6 @@ import { useStepsTaken } from "@/components/home/story/three-steps/useStepsTaken
  * back sees how far they have got.
  */
 export function ThreeSteps() {
-  const reduce = useReducedMotion();
   const { taken, fresh, take } = useStepsTaken();
   const done = STEPS.filter((_, i) => taken[i]).length;
 
@@ -44,15 +41,9 @@ export function ThreeSteps() {
 
         <ol className="mt-9 grid gap-7 lg:mt-11 lg:grid-cols-3 lg:gap-8 xl:gap-12">
           {STEPS.map((s, i) => (
-            <motion.li
-              key={s.title}
-              initial={reduce ? false : { opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: i * 0.08, ease: SOFT }}
-            >
+            <li key={s.title}>
               <StepStamp step={s} n={i + 1} taken={taken[i]} thump={fresh === i} onTake={() => take(i)} />
-            </motion.li>
+            </li>
           ))}
         </ol>
       </div>

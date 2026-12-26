@@ -409,6 +409,7 @@ class MockStore {
     const eventName = event.name;
     const wasPublished = event.status === 'PUBLISHED';
     this.events.splice(index, 1);
+    this.registrations = this.registrations.filter((r) => r.eventId !== id);
     
     this.addAuditLog({
       actorUserId: actorUser.uid,

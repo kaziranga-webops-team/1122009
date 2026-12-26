@@ -14,7 +14,7 @@ import { EventModal } from "@/components/events/events-page/EventModal";
 import { fetchCouncil, fetchEvents, getCachedEvents, toDirectImageUrl, type CouncilRow, type EventRow } from "@/lib/content/api";
 import { communityFromRole, currentCouncil, personSlug, tierOf } from "@/lib/council/council";
 import CommunityMotif from "@/components/communities/CommunityMotif";
-import { COMMUNITIES, communityBySlug, GROUPS } from "@/lib/communities/communities";
+import { COMMUNITIES, communityBySlug, GROUPS, INK } from "@/lib/communities/communities";
 import { byWebsiteOrder, isSoon, toEvents, type EventItem } from "@/lib/events/events";
 import { loadFeed } from "@/lib/core/feeds";
 import { contrastCta } from "@/lib/core/contrastCta";
@@ -192,7 +192,8 @@ export default function CommunityDetailPage({ slug }: { slug: string }) {
 
   return (
     <div className="kz-font kz-paper min-h-screen bg-[#f5e9cf] text-[#1c130c] selection:bg-[#c8102e]/20">
-      <KzHeader />
+      {/* the menu follows the community's colour: light text wherever the page's own text is light */}
+      <KzHeader ground={c.ink === INK ? "paper" : "color"} />
       <main>
         {/* ── the community's own colour, like the matchbox label on its card ── */}
         <section className="kz-halftone relative pt-[var(--kz-header-h)]" style={{ background: c.bg, color: c.ink, ["--dot" as string]: "rgba(0,0,0,0.14)" }}>
@@ -322,7 +323,7 @@ export default function CommunityDetailPage({ slug }: { slug: string }) {
                       <span className="kz-serif block truncate text-[1.15rem] leading-tight">{o.name}</span>
                       <span className="block truncate text-[0.88rem] text-[#5e4a35]">{o.focus}</span>
                     </span>
-                    <ArrowUpRight size={18} className="ml-auto shrink-0 text-[#1c130c]/40 transition-transform duration-300 group-hover:rotate-45 group-hover:text-[#1c130c]" />
+                    <ArrowUpRight size={18} className="ml-auto shrink-0 text-[#1c130c]/40 group-hover:text-[#1c130c]" />
                   </Link>
                 </li>
               ))}

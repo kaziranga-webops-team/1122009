@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import type { EventItem, Registration, UserProfile } from '@/types/portal';
-import { DEFAULT_LEVELS, DEFAULT_PROGRAMMES } from './constants';
+import { currentProgramme, PROGRAMMES } from '@/lib/portal/programmes';
+import { DEFAULT_LEVELS } from './constants';
 
 interface UseRegistrationFormArgs {
   event: EventItem | null;
@@ -115,13 +116,9 @@ export function useRegistrationForm({
   }, [user?.level, existingRegistration?.levelSnapshot, level]);
 
   const availableProgrammes = useMemo(() => {
-    const list = [...DEFAULT_PROGRAMMES];
-    if (user?.programme && !list.includes(user.programme)) list.push(user.programme);
-    if (existingRegistration?.programmeSnapshot && !list.includes(existingRegistration.programmeSnapshot)) {
-      list.push(existingRegistration.programmeSnapshot);
-    }
-    if (programme && !list.includes(programme)) list.push(programme);
-    return Array.from(new Set(list));
+    // A degree we do not list yet stays available to whoever is in it.
+    const own = [user?.programme, existingRegistration?.programmeSnapshot, programme].map(currentProgramme);
+    return Array.from(new Set([...PROGRAMMES, ...own.filter(Boolean)]));
   }, [user?.programme, existingRegistration?.programmeSnapshot, programme]);
 
   useEffect(() => {
@@ -129,7 +126,7 @@ export function useRegistrationForm({
       setPhone(existingRegistration.phoneSnapshot || user?.phone || '');
       setRegion(existingRegistration.regionSnapshot || user?.region || user?.allocatedRegion || '');
       setLevel(existingRegistration.levelSnapshot || user?.level || '');
-      setProgramme(existingRegistration.programmeSnapshot || user?.programme || '');
+      setProgramme(currentProgramme(existingRegistration.programmeSnapshot) || currentProgramme(user?.programme));
       if (existingRegistration.customAnswers) {
         setCustomAnswers(existingRegistration.customAnswers);
       }
@@ -142,7 +139,7 @@ export function useRegistrationForm({
       setPhone(user.phone || '');
       setRegion(user.region || user.allocatedRegion || '');
       setLevel(user.level || '');
-      setProgramme(user.programme || '');
+      setProgramme(currentProgramme(user.programme));
       setSubmissionAnswers({});
     }
     // Reset team state when modal opens

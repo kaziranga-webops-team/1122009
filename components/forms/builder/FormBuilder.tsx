@@ -16,6 +16,7 @@ import { useFormEditor, type SaveState } from './useFormEditor';
 import { FieldEditor } from './FieldEditor';
 import { AddQuestion } from './AddQuestion';
 import { FormSettingsPanel } from './FormSettingsPanel';
+import { GoogleFormLink } from './GoogleFormLink';
 
 type Tab = 'questions' | 'settings' | 'responses';
 
@@ -78,8 +79,12 @@ export const FormBuilder: React.FC<{ formId: string }> = ({ formId }) => {
       toast.error('Could not copy', link);
     }
   };
+  const google = form.settings.googleForm ?? null;
+  const setGoogle = (link: string | null) => update({ settings: { ...form.settings, googleForm: link } }, true);
+  // Only a Google Form was ever added: there are no questions to show.
+  const onlyGoogle = Boolean(google) && fields.length === 0;
   const publish = () => {
-    if (!fields.some((f) => !isLayout(f.type))) {
+    if (!google && !fields.some((f) => !isLayout(f.type))) {
       toast.error('Add a question first', 'A form needs at least one question to open.');
       return;
     }
@@ -139,18 +144,22 @@ export const FormBuilder: React.FC<{ formId: string }> = ({ formId }) => {
             placeholder="Untitled form"
             className="kz-serif w-full rounded-[8px] border-0 bg-transparent p-0 text-[2rem] leading-[1.15] text-ink placeholder:text-ink-faint hover:bg-surface-sunken/60 focus:bg-transparent focus:outline-none focus:ring-0 sm:text-[2.5rem]"
           />
-          <textarea
-            value={form.description}
-            onChange={(e) => update({ description: e.target.value })}
-            aria-label="Form intro"
-            rows={2}
-            placeholder="A line or two people read before they start (optional)"
-            className="w-full resize-none rounded-[8px] border-0 bg-transparent p-0 text-[1.0625rem] leading-relaxed text-ink-muted placeholder:text-ink-faint hover:bg-surface-sunken/60 focus:bg-transparent focus:outline-none focus:ring-0"
-          />
+          {!onlyGoogle && (
+            <textarea
+              value={form.description}
+              onChange={(e) => update({ description: e.target.value })}
+              aria-label="Form intro"
+              rows={2}
+              placeholder="A line or two people read before they start (optional)"
+              className="w-full resize-none rounded-[8px] border-0 bg-transparent p-0 text-[1.0625rem] leading-relaxed text-ink-muted placeholder:text-ink-faint hover:bg-surface-sunken/60 focus:bg-transparent focus:outline-none focus:ring-0"
+            />
+          )}
         </div>
       </div>
 
-      <div role="tablist" aria-label="Form" className="flex gap-1 border-b border-hairline">
+      {google && <GoogleFormLink link={google} canSwitchBack={fields.length > 0} onChange={setGoogle} />}
+
+      {!onlyGoogle && <div role="tablist" aria-label="Form" className="flex gap-1 border-b border-hairline">
         {(['questions', 'settings', 'responses'] as Tab[]).map((t) => (
           <button
             key={t}
@@ -165,9 +174,9 @@ export const FormBuilder: React.FC<{ formId: string }> = ({ formId }) => {
             {tab === t && <span className="absolute inset-x-3 -bottom-px h-0.5 rounded-full bg-brand" aria-hidden />}
           </button>
         ))}
-      </div>
+      </div>}
 
-      {tab === 'questions' && (
+      {!onlyGoogle && tab === 'questions' && (
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:items-start">
           <div className="space-y-2">
             {/* How members see it: one switch, in plain sight (also in Settings). */}
@@ -248,8 +257,13 @@ export const FormBuilder: React.FC<{ formId: string }> = ({ formId }) => {
         </div>
       )}
 
-      {tab === 'settings' && <FormSettingsPanel settings={form.settings} onChange={(s) => update({ settings: s })} />}
-      {tab === 'responses' && <FormResponses form={form} />}
+      {!onlyGoogle && tab === 'settings' && (
+        <div className="space-y-5">
+          <FormSettingsPanel settings={form.settings} onChange={(s) => update({ settings: s })} />
+          {!google && <GoogleFormLink link={null} canSwitchBack onChange={setGoogle} />}
+        </div>
+      )}
+      {!onlyGoogle && tab === 'responses' && <FormResponses form={form} />}
     </div>
   );
 };

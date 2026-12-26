@@ -1,13 +1,7 @@
-import { NextResponse } from "next/server";
+import { feed } from "@/lib/content/lastGood";
 import { getIitmLinks } from "@/lib/content/server";
 
 export const revalidate = 300;
 
-/** An empty list until the table exists; the site then uses the links built into the code. */
-export async function GET() {
-  try {
-    return NextResponse.json(await getIitmLinks());
-  } catch {
-    return NextResponse.json([]);
-  }
-}
+/** While this cannot be read, the site uses the links built into the code. */
+export const GET = feed(getIitmLinks);

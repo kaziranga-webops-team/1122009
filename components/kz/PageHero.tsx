@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 
 /** Each page keeps a colour of its own; it marks the title, not a band. */
 const ACCENTS = {
@@ -34,7 +34,6 @@ export default function PageHero({
   /** `ink` for the dark pages. */
   tone?: "paper" | "ink";
 }) {
-  const reduce = useReducedMotion();
   const accent = ACCENTS[ground];
   const ink = tone === "ink" ? "#f5e9cf" : "#1c130c";
 
@@ -43,25 +42,23 @@ export default function PageHero({
       <div className="mx-auto max-w-[90rem] px-5 sm:px-8 md:px-12">
         <div className="grid items-end gap-6 pb-7 pt-8 md:grid-cols-[minmax(0,1fr)_auto] md:gap-10 md:pb-9 md:pt-12">
           <div className="min-w-0">
-            <motion.h1
+            {/* Still: the page itself fades in (PageTransition), and a second motion on top made arriving feel jumpy. */}
+            <h1
               className="kz-display kz-offset text-[clamp(2.6rem,6vw,5.2rem)]"
               style={{ ["--offset" as string]: accent }}
-              initial={reduce ? false : { opacity: 0, y: 18 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
             >
               {title.map((line, i) => (
                 <span key={i} className="block">
                   {line}
                 </span>
               ))}
-            </motion.h1>
+            </h1>
             {intro && <p className="kz-lead mt-4 max-w-2xl opacity-80">{intro}</p>}
           </div>
           {aside && <div className="min-w-0 md:max-w-md md:justify-self-end">{aside}</div>}
         </div>
         <div aria-hidden="true" className="relative h-[3px]" style={{ background: ink, opacity: tone === "ink" ? 0.85 : 1 }}>
-          <span className="absolute inset-y-[-2px] left-0 w-24 md:w-40" style={{ background: accent }} />
+          <span className="kz-stroke absolute inset-y-[-2px] left-0 w-24 md:w-40" style={{ background: accent }} />
         </div>
       </div>
     </section>

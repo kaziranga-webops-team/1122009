@@ -106,7 +106,8 @@ export default function RegionShelf({
   return (
     <>
       {/* isolate: a thrown ticket flies over the neighbouring panels but stays under the site header. */}
-      <section id="regions" aria-labelledby="regions-title" className="relative isolate scroll-mt-20 overflow-x-clip bg-[#f5e9cf]">
+      {/* content-visibility: it is far below the map, so the browser leaves drawing it until you scroll near. */}
+      <section id="regions" aria-labelledby="regions-title" className="[content-visibility:auto] [contain-intrinsic-size:auto_1000px] relative isolate scroll-mt-20 overflow-x-clip bg-[#f5e9cf]">
         <Gamosa thin />
         <div className="mx-auto max-w-[90rem] px-4 pb-20 pt-14 sm:px-8 md:px-12 md:pb-28 md:pt-20">
           <div className="max-w-2xl">

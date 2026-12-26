@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { isMockMode } from "@/lib/core/mode";
-import { accessToken } from "@/lib/supabase/browser";
+import { accessToken } from "@/lib/supabase/token";
 import { ALL_QUESTIONS, checkAnswers, DECLARATIONS, INTEREST_GROUPS, JOIN_REGIONS, type JoinAnswers } from "@/lib/communities/communityJoin";
 import type { CommunityPage, ShownCommunity } from "@/lib/portal/communityPages";
 import { loadFeed } from "@/lib/core/feeds";

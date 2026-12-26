@@ -117,12 +117,6 @@ export async function POST(req: Request) {
         break;
       }
 
-      case 'EVENT_DELETED': {
-        // As with taking an event down: no notice for members.
-        if (!canUsePortalAdmin(user.role)) throw new ApiError(403, 'Only admins can delete events.');
-        break;
-      }
-
       case 'EVENT_UPDATED': {
         const { id, data } = await loadEvent(db, n.event);
         assertOrganiser(user, data);

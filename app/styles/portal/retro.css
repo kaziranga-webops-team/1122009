@@ -24,6 +24,13 @@
   background-position: center;
   background-size: 24px 17px;
 }
+/* The gamosa weave as a slim border on all four sides (sheets, the ticket):
+   cream threads on gamosa red, one woven diamond linked to the next.
+   Never a strip along one edge only: the owner finds that unfinished. */
+.ed-woven {
+  border: 13px solid #b80f2a;
+  border-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='50' height='50'><path fill='%23b80f2a' fill-rule='evenodd' d='M0 0h50v50H0zM13 13v24h24v-24z'/><g fill='none' stroke='%23fbeecb'><rect x='1.5' y='1.5' width='47' height='47'/><rect x='11.5' y='11.5' width='27' height='27'/></g><path fill='%23fbeecb' fill-rule='evenodd' d='M6 3h1v1h-1zM5 4h3v1h-3zM4 5h5v1h-5zM3 6h7v1h-7zM4 7h5v1h-5zM5 8h3v1h-3zM6 9h1v1h-1zM6 5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM43 3h1v1h-1zM42 4h3v1h-3zM41 5h5v1h-5zM40 6h7v1h-7zM41 7h5v1h-5zM42 8h3v1h-3zM43 9h1v1h-1zM43 5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM6 40h1v1h-1zM5 41h3v1h-3zM4 42h5v1h-5zM3 43h7v1h-7zM4 44h5v1h-5zM5 45h3v1h-3zM6 46h1v1h-1zM6 42v1h-1v1h1v1h1v-1h1v-1h-1v-1zM43 40h1v1h-1zM42 41h3v1h-3zM41 42h5v1h-5zM40 43h7v1h-7zM41 44h5v1h-5zM42 45h3v1h-3zM43 46h1v1h-1zM43 42v1h-1v1h1v1h1v-1h1v-1h-1v-1zM24.5 3h1v1h-1zM23.5 4h3v1h-3zM22.5 5h5v1h-5zM21.5 6h7v1h-7zM22.5 7h5v1h-5zM23.5 8h3v1h-3zM24.5 9h1v1h-1zM24.5 5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM24.5 40h1v1h-1zM23.5 41h3v1h-3zM22.5 42h5v1h-5zM21.5 43h7v1h-7zM22.5 44h5v1h-5zM23.5 45h3v1h-3zM24.5 46h1v1h-1zM24.5 42v1h-1v1h1v1h1v-1h1v-1h-1v-1zM6 21.5h1v1h-1zM5 22.5h3v1h-3zM4 23.5h5v1h-5zM3 24.5h7v1h-7zM4 25.5h5v1h-5zM5 26.5h3v1h-3zM6 27.5h1v1h-1zM6 23.5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM43 21.5h1v1h-1zM42 22.5h3v1h-3zM41 23.5h5v1h-5zM40 24.5h7v1h-7zM41 25.5h5v1h-5zM42 26.5h3v1h-3zM43 27.5h1v1h-1zM43 23.5v1h-1v1h1v1h1v-1h1v-1h-1v-1zM13 6h5v1h-5zM32 6h5v1h-5zM13 43h5v1h-5zM32 43h5v1h-5zM6 13h1v5h-1zM6 32h1v5h-1zM43 13h1v5h-1zM43 32h1v5h-1z'/></svg>") 13 / 13px round;
+}
 /* A plain striped edge for tight spots: red, cream thread, red. */
 .ed-gamosa-stripe {
   height: 7px;

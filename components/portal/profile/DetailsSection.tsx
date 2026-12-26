@@ -5,7 +5,8 @@ import { Check, Lock } from 'lucide-react';
 import type { UserProfile } from '@/types/portal';
 import type { Region } from '@/lib/portal/regions';
 import { Button } from '@/components/portal/ui/Button';
-import { LEVELS, PROGRAMMES } from './constants';
+import { currentProgramme, PROGRAMMES } from '@/lib/portal/programmes';
+import { LEVELS } from './constants';
 import { withCurrent } from './utils';
 
 interface DetailsSectionProps {
@@ -122,7 +123,7 @@ export function DetailsSection({
           </label>
           <select id="pf-programme" value={programme} onChange={(e) => setProgramme(e.target.value)} className="ed-field ed-select">
             <option value="">Choose your programme</option>
-            {withCurrent(PROGRAMMES, user.programme || '', programme).map((p) => (
+            {withCurrent(PROGRAMMES, currentProgramme(user.programme), programme).map((p) => (
               <option key={p} value={p}>
                 {p}
               </option>

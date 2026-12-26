@@ -11,6 +11,7 @@ import { FORM_TEMPLATES, templateFields } from '@/lib/forms/templates';
 import { cn } from '@/lib/core/utils';
 import { useToast } from '@/components/portal/ui/Toast';
 import { ConfirmModal } from '@/components/portal/ui/ConfirmModal';
+import { AddGoogleForm } from './AddGoogleForm';
 
 const TEMPLATE_ICONS: Record<string, React.ElementType> = { blank: FilePlus2, registration: ClipboardList, member: UserRound, rsvp: PartyPopper, feedback: MessageSquareHeart, submission: Trophy };
 const STATUS = {
@@ -21,8 +22,8 @@ const STATUS = {
 const dayFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short' });
 
 /**
- * The house's forms, replacing Google Forms: start one from a template in a
- * tap (the most common jobs, ready), and every form you run as a row with
+ * The house's forms: start one from a template in a
+ * tap (the most common jobs, ready), add a Google Form by its link, and every form you run as a row with
  * its state and responses, one click into it.
  */
 export const FormsList: React.FC = () => {
@@ -67,7 +68,7 @@ export const FormsList: React.FC = () => {
     <div className="space-y-8">
       <div>
         <h1 className="font-display text-title-lg font-extrabold text-ink">Forms</h1>
-        <p className="mt-1 text-[0.9375rem] text-ink-muted">Registrations, RSVPs and feedback, made here instead of Google Forms. Answers stay in the portal.</p>
+        <p className="mt-1 text-[0.9375rem] text-ink-muted">Registrations, RSVPs and feedback, made here, with the answers in the portal.</p>
       </div>
 
       <section aria-labelledby="start-new" className={cn('space-y-3 rounded-[16px] p-1 transition-colors', highlight && 'bg-brand/5')}>
@@ -97,6 +98,8 @@ export const FormsList: React.FC = () => {
         </ul>
       </section>
 
+      <AddGoogleForm />
+
       <section aria-labelledby="your-forms" className="space-y-3">
         <h2 id="your-forms" className="font-display text-[1.0625rem] font-bold text-ink">Your forms</h2>
         {error ? (
@@ -119,8 +122,10 @@ export const FormsList: React.FC = () => {
                     <span className={cn('rounded-[6px] px-2 py-0.5 text-[0.75rem] font-semibold', STATUS[f.status].cls)}>{STATUS[f.status].text}</span>
                   </div>
                   <p className="mt-0.5 text-[0.8125rem] text-ink-muted nums">
-                    {f.responseCount} response{f.responseCount === 1 ? '' : 's'}
-                    {f.settings.responseLimit ? ` of ${f.settings.responseLimit}` : ''} · {f.fields.length} question{f.fields.length === 1 ? '' : 's'} · edited {dayFmt.format(new Date(f.updatedAt))}
+                    {f.settings.googleForm
+                      ? 'Opens a Google Form'
+                      : `${f.responseCount} response${f.responseCount === 1 ? '' : 's'}${f.settings.responseLimit ? ` of ${f.settings.responseLimit}` : ''} · ${f.fields.length} question${f.fields.length === 1 ? '' : 's'}`}
+                    {' '}· edited {dayFmt.format(new Date(f.updatedAt))}
                   </p>
                 </div>
                 <button
@@ -143,7 +148,7 @@ export const FormsList: React.FC = () => {
         onClose={() => setRemoving(null)}
         onConfirm={remove}
         title="Delete this form?"
-        message={`"${removing?.title}" and its ${removing?.responseCount ?? 0} responses are removed for good. Download the CSV first if you need them.`}
+        message={removing?.settings.googleForm && !removing.responseCount ? `"${removing.title}" is removed from the portal and its link stops working. The Google Form itself stays.` : `"${removing?.title}" and its ${removing?.responseCount ?? 0} responses are removed for good. Download the CSV first if you need them.`}
         confirmText="Delete form"
         cancelText="Keep it"
         variant="danger"

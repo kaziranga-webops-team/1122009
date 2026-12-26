@@ -40,6 +40,10 @@ export async function sendNotice(notice: Notice): Promise<void> {
   }
 }
 
+/** Deletes an event for good with everything tied to it (super admins). */
+export const deleteEvent = (id: string) =>
+  request<{ registrations: number }>(`/api/portal/events?id=${encodeURIComponent(id)}`, 'DELETE');
+
 export interface AnnouncementInput {
   title: string;
   body: string;

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import type { EventItem } from '@/types/portal';
+import { shareEvent } from '@/lib/portal/utils/shareEvent';
 import { Button } from '@/components/portal/ui/Button';
 import type { useToast } from '@/components/portal/ui/Toast';
 import { Share2, CalendarPlus } from 'lucide-react';
@@ -17,22 +18,9 @@ interface ShareAndCalendarProps {
 /** Share the activity, or add it to Google, Apple or Outlook calendars. */
 export function ShareAndCalendar({ event, toast, showCalendarMenu, setShowCalendarMenu }: ShareAndCalendarProps) {
   const handleShare = async () => {
-    if (!event) return;
-    const shareData = {
-      title: event.name,
-      text: `Check out ${event.name} on the Kaziranga House portal`,
-      url: window.location.href,
-    };
-    if (typeof navigator !== 'undefined' && navigator.share) {
-      try {
-        await navigator.share(shareData);
-      } catch {
-        // cancelled or dismissed
-      }
-    } else {
-      await navigator.clipboard.writeText(window.location.href);
-      toast.success('Link copied', 'Paste it anywhere to share this event.');
-    }
+    const how = await shareEvent(event, `Check out ${event.name} on the Kaziranga House portal`);
+    if (how === 'copied') toast.success('Link copied', 'Paste it anywhere to share this event.');
+    if (how === 'failed') toast.error('Could not copy the link', 'Copy it from the address bar instead.');
   };
 
   return (

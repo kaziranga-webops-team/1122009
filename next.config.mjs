@@ -1,9 +1,21 @@
+import { readdirSync } from "node:fs";
+
+// Demo mode, decided as lib/core/mode.ts decides it.
+const { NEXT_PUBLIC_USE_MOCK_FIREBASE: mock, NEXT_PUBLIC_SUPABASE_URL: url, NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: key } = process.env;
+const demoMode = mock === "true" || (mock !== "false" && !(url && key));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
   // A second dev server (the demo-mode preview in .claude/launch.json) builds
   // into its own folder, so it can run beside the usual one.
   distDir: process.env.NEXT_DIST_DIR || ".next",
+
+  // Which community logos exist; one added to the folder shows from the next build.
+  env: { COMMUNITY_LOGOS: readdirSync("public/images/communities").filter((f) => f.endsWith(".png")).join(",") },
+
+  // The live site leaves the demo data out of its code altogether.
+  turbopack: demoMode ? {} : { resolveAlias: { "@/lib/portal/firebase/mockStore": "./lib/portal/firebase/mockStoreOff.ts" } },
 
   // The app uses plain <img> tags (not next/image), but allow common remote
   // image hosts in case next/image is adopted later.

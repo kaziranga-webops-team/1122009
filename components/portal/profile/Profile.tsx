@@ -1,5 +1,6 @@
 'use client';
 
+import { currentProgramme } from '@/lib/portal/programmes';
 import React, { useState } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useToast } from '@/components/portal/ui/Toast';
@@ -39,7 +40,7 @@ export function Profile() {
   const changed =
     phone !== (user.phone || '') ||
     level !== (user.level || '') ||
-    programme !== (user.programme || '');
+    programme !== currentProgramme(user.programme);
 
   const regionName = toRegion(user.region);
 
@@ -60,7 +61,7 @@ export function Profile() {
   const undo = () => {
     setPhone(user.phone || '');
     setLevel(user.level || '');
-    setProgramme(user.programme || '');
+    setProgramme(currentProgramme(user.programme));
   };
 
   const signOut = async () => {

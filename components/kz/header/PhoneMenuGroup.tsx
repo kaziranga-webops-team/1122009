@@ -10,7 +10,7 @@ import type { NavLink } from "./types";
 const UNROLL = [0.32, 0.08, 0.24, 1] as const;
 
 /**
- * One family of pages in the phone menu ("The house"): tapped, a line draws
+ * One family of pages in the phone menu ("The House"): tapped, a line draws
  * itself under the name and its pages drop down in place. It starts open when you
  * are on one of them, so you can see where you are.
  */

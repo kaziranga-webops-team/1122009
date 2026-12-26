@@ -1,13 +1,7 @@
-import { NextResponse } from "next/server";
+import { feed } from "@/lib/content/lastGood";
 import { getSiteSections } from "@/lib/content/server";
 
 export const revalidate = 300;
 
-/** An empty list until the table exists: then everything shows. */
-export async function GET() {
-  try {
-    return NextResponse.json(await getSiteSections());
-  } catch {
-    return NextResponse.json([]);
-  }
-}
+/** The sections switched on and off in the portal. Until this loads, everything shows. */
+export const GET = feed(getSiteSections);

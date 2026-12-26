@@ -1,11 +1,12 @@
 "use client";
 
-import type { Dispatch, RefObject, SetStateAction } from "react";
+import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
 import Link from "next/link";
+import NavLine, { forgetNavLine } from "./NavLine";
 import NavMenu from "./NavMenu";
 import type { NavItem } from "./types";
 
-/** Every page in one row, laptop and up; "The house" is a menu (see NavMenu). */
+/** Every page in one row, laptop and up; "The House" is a menu (see NavMenu). */
 export default function DesktopNav({
   navRef,
   nav,
@@ -30,8 +31,13 @@ export default function DesktopNav({
   openedByHover: RefObject<boolean>;
   reduce: boolean | null;
 }) {
+  const anywhere = nav.some((item) => ("links" in item ? item.links.some((l) => isActive(l.href)) : isActive(item.href)));
+  useEffect(() => {
+    if (!anywhere) forgetNavLine();
+  }, [anywhere]);
+
   const topLink = (active: boolean) =>
-    `kz-focus relative inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.9rem] font-medium transition-colors xl:text-[0.95rem] 2xl:px-3 2xl:text-[1.02rem] ${
+    `kz-focus group relative inline-flex items-center gap-1.5 whitespace-nowrap px-2 py-2.5 text-[0.9rem] font-medium transition-colors xl:text-[0.95rem] 2xl:px-3 2xl:text-[1.02rem] ${
       active
         ? lightText
           ? "text-[#f6b51e]"
@@ -51,7 +57,7 @@ export default function DesktopNav({
               <li key={item.href}>
                 <Link href={item.href} aria-current={active ? "page" : undefined} className={topLink(active)}>
                   {item.label}
-                  {active && <span aria-hidden="true" className="absolute inset-x-3 bottom-1 h-[2px] bg-[#c8102e]" />}
+                  {active ? <NavLine key={item.href} page={item.href} /> : <span aria-hidden="true" className="kz-nav-dot" />}
                 </Link>
               </li>
             );

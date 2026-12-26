@@ -9,6 +9,7 @@
 @import "./styles/portal/shell.css";
 @import "./styles/site/kz.css";
 @import "./styles/site/kz-calm.css";
+@import "./styles/site/transitions.css";
 
 /* clamp-1, clamp-2, …: cut text to that many lines with an ellipsis. Used
    across the portal's cards and lists. */
@@ -333,9 +334,10 @@ html::-webkit-scrollbar-thumb:hover {
 
 /* ═══════════════════════════════════════════════════════════════
    PAGE ENTER
-   Used by app/template.tsx on every route. No fill-mode on purpose:
-   the element's resting state is visible, so a browser that never
-   runs the animation still shows the page.
+   For browsers without View Transitions; the rest get the fuller one in
+   styles/site/transitions.css. No fill-mode on purpose: the element's
+   resting state is visible, so a browser that never runs the animation
+   still shows the page.
    ═══════════════════════════════════════════════════════════════ */
 .page-enter {
   animation: page-enter 0.3s ease-out;
@@ -346,6 +348,11 @@ html::-webkit-scrollbar-thumb:hover {
 @keyframes page-enter {
   from {
     opacity: 0;
+  }
+}
+@supports (view-transition-name: none) {
+  .page-enter {
+    animation: none;
   }
 }
 

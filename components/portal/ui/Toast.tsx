@@ -23,9 +23,11 @@ import React, {
   useRef,
   useState,
 } from 'react';
-import { NotificationStack } from '@/components/portal/fx/notification-stack/NotificationStack';
+import dynamic from 'next/dynamic';
 import type { StackNotice } from '@/components/portal/fx/notification-stack/types';
-import { useMediaQuery } from '@/components/portal/fx/shared';
+
+const loadStack = () => import('@/components/portal/ui/ToastStack');
+const ToastStack = dynamic(loadStack, { ssr: false });
 
 type ToastTone = 'success' | 'error' | 'warning' | 'info';
 
@@ -63,7 +65,8 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
   const [toasts, setToasts] = useState<(Toast & { createdAt: number })[]>([]);
   const timers = useRef(new Map<string, Timer>());
   const paused = useRef(false);
-  const desktop = useMediaQuery('(min-width: 640px)');
+  /** The stack is drawn from the first toast on, and stays so the last one can leave properly. */
+  const [used, setUsed] = useState(false);
 
   const clearTimer = (id: string) => {
     const t = timers.current.get(id);
@@ -95,6 +98,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         remaining: t.tone === 'error' ? ERROR_DURATION_MS : DURATION_MS,
         startedAt: Date.now(),
       });
+      setUsed(true);
       setToasts((prev) => {
         const next = [{ ...t, id, createdAt: Date.now() }, ...prev];
         for (const dropped of next.slice(MAX_TOASTS)) clearTimer(dropped.id);
@@ -168,13 +172,7 @@ export const ToastProvider: React.FC<{ children: React.ReactNode }> = ({ childre
           sm:w-[23rem]"
       >
         <div className="pointer-events-auto">
-          <NotificationStack
-            notices={notices}
-            onDismiss={dismiss}
-            onActiveChange={onActiveChange}
-            anchor={desktop ? 'top' : 'bottom'}
-            label="Notifications"
-          />
+          {used && <ToastStack notices={notices} onDismiss={dismiss} onActiveChange={onActiveChange} />}
         </div>
       </div>
     </ToastContext.Provider>
@@ -190,6 +188,9 @@ const NO_OP_TOAST: ToastContextValue = {
 
 export function useToast(): ToastContextValue {
   const ctx = useContext(ToastContext);
+  // A screen that can show a toast fetches it early, so the first one is there
+  // at once, even if what it says is that the connection dropped.
+  useEffect(() => void loadStack().catch(() => {}), []);
   if (!ctx) return NO_OP_TOAST;
   return ctx;
 }

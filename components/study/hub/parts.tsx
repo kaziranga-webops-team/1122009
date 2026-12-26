@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useFeed } from "@/lib/core/feeds";
 import { type ComponentProps } from "react";
-import { ArrowUpRight, Clock, FileText, Info } from "lucide-react";
+import { Clock, FileText, Info } from "lucide-react";
 import {
   GRADE_SCALE,
   GRADING_DOCUMENTS,
@@ -56,7 +56,6 @@ export function ToolLink({ url, label, accessibleName }: { url: string; label: s
       className="kz-focus inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-[0.82rem] font-bold text-[#0f5e48] transition-colors hover:bg-[#0f5e48]/10"
     >
       {label}
-      <ArrowUpRight size={14} aria-hidden="true" />
     </a>
   );
 }

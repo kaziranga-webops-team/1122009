@@ -238,3 +238,91 @@ html:has(.ed-app) {
   opacity: 1;
   scale: 1.08;
 }
+
+/* ─── The ticket printer (components/portal/tickets/TicketPrinter.tsx) ───
+   The strip slides down out of the slot in one unbroken movement that slows
+   to a stop with the next ticket's foot showing. While it is still slowing,
+   the member's own ticket eases away from it, so there is no jolt between the
+   two. Only transforms move. */
+.ed-print-window {
+  /* Cut off at the slot; room on the other sides for the ticket's shadow. */
+  clip-path: inset(0 -2rem -4rem);
+}
+.ed-print {
+  transform: translateY(2.25rem);
+  animation: ed-print-feed 3.2s 0.4s cubic-bezier(0.4, 0, 0.15, 1) both;
+}
+.ed-print-own {
+  translate: 0 1rem;
+  animation: ed-print-free 1.3s 2.5s cubic-bezier(0.45, 0, 0.2, 1) both;
+}
+@keyframes ed-print-feed {
+  from {
+    transform: translateY(-101%);
+  }
+  to {
+    transform: translateY(2.25rem);
+  }
+}
+@keyframes ed-print-free {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 0 1rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ed-print,
+  .ed-print-own {
+    animation: none;
+  }
+}
+
+/* ─── The registration form's own controls ─── */
+.ed-field.ed-field--roomy {
+  min-height: 3rem;
+  border-radius: 0.625rem;
+}
+/* A tick box or round choice in the theme's colours, not the browser's grey. */
+.ed-tick {
+  appearance: none;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  border: 1.5px solid rgb(var(--ink) / 0.5);
+  border-radius: 0.3rem;
+  background: rgb(var(--surface-overlay)) center / 0.9rem no-repeat;
+  cursor: pointer;
+  outline: none;
+}
+.ed-tick:checked {
+  border-color: rgb(var(--brand));
+  background-color: rgb(var(--brand));
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='%23f5e9cf' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 5'/%3e%3c/svg%3e");
+}
+.dark .ed-tick:checked {
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='%231c130c' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 5'/%3e%3c/svg%3e");
+}
+.ed-tick[type='radio'] {
+  border-radius: 999px;
+}
+.ed-tick[type='radio']:checked {
+  border-width: 0.36rem;
+  background: rgb(var(--surface-overlay));
+}
+/* On the rulebook's marigold slip: ink on cream, day and night. */
+.ed-tick.ed-tick--slip,
+.dark .ed-tick.ed-tick--slip {
+  border-color: #1c130c;
+  background-color: #fffdf6;
+}
+.ed-tick.ed-tick--slip:checked,
+.dark .ed-tick.ed-tick--slip:checked {
+  background-color: #1c130c;
+  background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 16 16'%3e%3cpath stroke='%23f6c453' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M3 8.5l3.2 3.2L13 5'/%3e%3c/svg%3e");
+}
+.ed-tick--slip:focus-visible {
+  outline: 2px solid #1c130c;
+  outline-offset: 2px;
+}

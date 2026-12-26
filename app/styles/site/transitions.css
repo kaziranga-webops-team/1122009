@@ -1,0 +1,227 @@
+/* ═══════════════════════════════════════════════════════════════════
+   MOVING AROUND THE WEBSITE
+   Everything here is opacity and transform, drawn by the browser itself: no
+   script runs while it plays, and nothing repeats.
+   ═══════════════════════════════════════════════════════════════════ */
+
+/* ─── The line under the current page (components/kz/header/NavLine.tsx) ─── */
+.kz-nav-line {
+  animation: kz-nav-line 0.55s cubic-bezier(0.32, 0.08, 0.24, 1) 0.3s backwards;
+}
+/* The council's film covers the header: the line waits, then draws. */
+:root:has(.kz-film) .kz-nav-line {
+  animation-play-state: paused;
+}
+@keyframes kz-nav-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+/* ─── The diamond under a name ───
+   Pointing at a name in the bar sets a small diamond under it; choosing it
+   draws the line. */
+.kz-nav-dot {
+  position: absolute;
+  bottom: 1px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  background: currentColor;
+  transform: rotate(45deg) scale(0);
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.group:hover > .kz-nav-dot,
+.group:focus-visible > .kz-nav-dot,
+.group[aria-expanded="true"] > .kz-nav-dot {
+  transform: rotate(45deg) scale(1);
+}
+
+/* ─── The highlight that follows the pointer (components/kz/header/Glide.tsx) ───
+   One soft patch for all the rows of the menu. It fills its container and is cut
+   down to the row under the pointer, so moving it is a repaint of one patch
+   and never moves the layout. */
+.kz-glide {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, currentColor 11%, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.22s ease-out;
+}
+.kz-glide[data-on="true"] {
+  opacity: 1;
+}
+/* Its first appearance is a fade in place; only from one row to the next does it glide. */
+.kz-glide[data-moves="true"] {
+  transition:
+    opacity 0.22s ease-out,
+    clip-path 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The stroke of colour under a page's title draws the same way (PageHero). */
+.kz-stroke {
+  transform-origin: left;
+  animation: kz-nav-line 0.6s cubic-bezier(0.32, 0.08, 0.24, 1) 0.25s backwards;
+}
+
+/* ─── Section titles come up into place as you scroll to them ─── */
+
+/* Driven by the scroll itself, like .kz-settle; browsers without it show them in place. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main h2.kz-h2 {
+      animation: kz-title-up linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 16%;
+    }
+  }
+}
+@keyframes kz-title-up {
+  from {
+    opacity: 0.2;
+    transform: translateY(28px);
+  }
+}
+
+/* ─── A button gives a little under the finger ─── */
+.kz-btn:active {
+  transform: scale(0.97);
+  transition-duration: 0.08s;
+}
+
+/* ─── One page to the next (components/shared/PageTransition.tsx) ─── */
+
+/* One slow dissolve: the next page melts in over the last one, which stays
+   beneath it until it is covered, so the screen never empties or jumps. It
+   floats up a few pixels as it comes. It shows from the first moment (a curve
+   that starts gently feels like waiting) and settles softly. Laptops only. */
+::view-transition-old(.kz-page) {
+  animation: none;
+}
+::view-transition-new(.kz-page) {
+  animation:
+    kz-page-fade 0.6s cubic-bezier(0.25, 0.3, 0.3, 1) both,
+    kz-page-rise 0.8s cubic-bezier(0.2, 0.6, 0.2, 1) both;
+}
+
+/* Inside the Study zone the ground stays, so the old part has to fade too. */
+::view-transition-old(.kz-part) {
+  animation: kz-page-fade 0.3s ease-in-out reverse both;
+}
+::view-transition-new(.kz-part) {
+  animation:
+    kz-page-fade 0.5s cubic-bezier(0.25, 0.3, 0.3, 1) 0.05s both,
+    kz-page-rise 0.7s cubic-bezier(0.25, 0.6, 0.25, 1) 0.05s both;
+}
+@keyframes kz-page-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes kz-page-rise {
+  from {
+    transform: translateY(12px);
+  }
+}
+
+/* The header stays in place over the pages. The strip of news and the bar are
+   separate pieces, and neither moves from page to page. Only after scrolling,
+   when the strip is folded away, do they slide down together as one. */
+.kz-site-strip {
+  view-transition-name: kz-site-strip;
+}
+.kz-site-bar {
+  view-transition-name: kz-site-bar;
+}
+::view-transition-group(kz-site-strip),
+::view-transition-group(kz-site-bar) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  z-index: 3;
+}
+::view-transition-old(kz-site-bar) {
+  animation-duration: 0.2s;
+}
+::view-transition-new(kz-site-bar) {
+  animation-duration: 0.3s;
+}
+/* The next page's strip carries on from where the last one was, so it simply takes over. */
+::view-transition-old(kz-site-strip) {
+  display: none;
+}
+::view-transition-new(kz-site-strip) {
+  animation: none;
+}
+::view-transition-new(kz-site-strip):only-child {
+  animation: kz-strip-down 0.35s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes kz-strip-down {
+  from {
+    transform: translateY(-100%);
+  }
+}
+
+/* The line under the last page's name goes at once; the new one draws. */
+.kz-nav-line-place {
+  view-transition-name: kz-nav-line;
+}
+::view-transition-group(kz-nav-line) {
+  animation: none;
+  z-index: 3;
+}
+::view-transition-old(kz-nav-line) {
+  display: none;
+}
+::view-transition-new(kz-nav-line) {
+  animation: none;
+}
+
+/* A page chosen in the phone menu: the menu rolls up off the new page. */
+.kz-phone-menu {
+  view-transition-name: kz-phone-menu;
+}
+::view-transition-group(kz-phone-menu) {
+  z-index: 2;
+}
+::view-transition-old(kz-phone-menu):only-child {
+  animation: kz-menu-away 0.55s cubic-bezier(0.76, 0, 0.24, 1) both;
+}
+@keyframes kz-menu-away {
+  to {
+    transform: translateY(-100%);
+  }
+}
+
+/* The council's film plays over the header, so it arrives over it too. */
+.kz-film {
+  view-transition-name: kz-film;
+}
+::view-transition-group(kz-film) {
+  z-index: 4;
+}
+::view-transition-new(kz-film):only-child {
+  animation: kz-page-fade 0.6s cubic-bezier(0.45, 0, 0.25, 1) both;
+}
+
+/* Clicks reach the new page while it settles. */
+::view-transition {
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kz-nav-line,
+  .kz-stroke {
+    animation: none;
+  }
+  .kz-nav-dot,
+  .kz-glide {
+    transition: none !important;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}

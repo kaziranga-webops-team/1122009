@@ -2,7 +2,7 @@
 
 import type { EventItem } from '@/types/portal';
 import { UrlInput } from '@/components/portal/ui/UrlInput';
-import { Info } from 'lucide-react';
+import { FieldLabel } from './fields';
 import type { RegistrationFormState } from './types';
 
 interface DuringSubmissionFieldsProps {
@@ -13,42 +13,48 @@ interface DuringSubmissionFieldsProps {
 /** Entries the event asks for at registration: a link or a written answer each. */
 export function DuringSubmissionFields({ form, event }: DuringSubmissionFieldsProps) {
   const { submissionAnswers, setSubmissionAnswers, duringSubmissionReqs } = form;
+  const note = event.duringSubmissionInstructions || event.submissionInstructions;
 
   return (
-    <div className="space-y-4 pt-4 border-t border-hairline">
-      {(event.duringSubmissionInstructions || event.submissionInstructions) && (
-        <div className="p-2.5 rounded-xl bg-surface-sunken border border-hairline text-caption text-ink-muted leading-relaxed flex items-start gap-2">
-          <Info className="w-3.5 h-3.5 text-ink-faint shrink-0 mt-0.5" />
-          <span>{event.duringSubmissionInstructions || event.submissionInstructions}</span>
-        </div>
-      )}
+    <div className="space-y-5 border-t border-hairline pt-5">
+      <div>
+        <h4 className="font-display text-[1.125rem] font-bold leading-tight text-ink">Your entry</h4>
+        {note && <p className="mt-1.5 text-[0.9375rem] leading-relaxed text-ink-muted">{note}</p>}
+      </div>
 
-      {duringSubmissionReqs.map((req) => (
-        <div key={req.id} className="space-y-1">
-          <label className="block text-caption font-bold text-ink">
-            {req.label} {req.required !== false && <span className="text-signal-danger">*</span>}
-          </label>
-          {req.type === 'TEXT' ? (
-            <textarea
-              rows={3}
-              required={req.required !== false}
-              value={submissionAnswers[req.id] || ''}
-              onChange={(e) => setSubmissionAnswers({ ...submissionAnswers, [req.id]: e.target.value })}
-              className="ed-field text-caption"
-              placeholder="Your answer or submission details"
-            />
-          ) : (
-            <UrlInput
-              required={req.required !== false}
-              value={submissionAnswers[req.id] || ''}
-              onChange={(val) => setSubmissionAnswers({ ...submissionAnswers, [req.id]: val })}
-              placeholder="https://..."
-              className="text-caption"
-              errorMessage="Please enter a valid web link (e.g. https://drive.google.com/...)"
-            />
-          )}
-        </div>
-      ))}
+      {duringSubmissionReqs.map((req) => {
+        const id = `entry_${req.id}`;
+        const required = req.required !== false;
+        const set = (value: string) => setSubmissionAnswers({ ...submissionAnswers, [req.id]: value });
+        return (
+          <div key={req.id}>
+            <FieldLabel htmlFor={id} required={required}>
+              {req.label}
+            </FieldLabel>
+            {req.type === 'TEXT' ? (
+              <textarea
+                id={id}
+                rows={3}
+                required={required}
+                value={submissionAnswers[req.id] || ''}
+                onChange={(e) => set(e.target.value)}
+                className="ed-field ed-field--roomy"
+                placeholder="Your answer"
+              />
+            ) : (
+              <UrlInput
+                id={id}
+                required={required}
+                value={submissionAnswers[req.id] || ''}
+                onChange={set}
+                placeholder="https://..."
+                className="ed-field--roomy"
+                errorMessage="Please enter a valid web link (e.g. https://drive.google.com/...)"
+              />
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }

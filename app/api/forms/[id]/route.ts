@@ -31,7 +31,8 @@ export async function GET(req: Request, { params }: Ctx) {
       const { count } = await db().from('form_responses').select('id', { count: 'exact', head: true }).eq('form_id', id).eq('user_id', viewer.uid);
       alreadyAnswered = (count ?? 0) > 0;
     }
-    return NextResponse.json({ form, availability: availability(form), manager, alreadyAnswered });
+    // Whose form it is stays between the organisers.
+    return NextResponse.json({ form: manager ? form : { ...form, ownerUid: '' }, availability: availability(form), manager, alreadyAnswered });
   } catch (e) {
     return fail(e, 'open the form');
   }

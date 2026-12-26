@@ -1,12 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight } from "lucide-react";
 import { ChapterTitle } from "@/components/kz/Motifs";
 import type { SiteImages } from "@/lib/content/siteImages";
 import { cdnImage } from "@/lib/content/api";
-import { SOFT } from "@/components/home/story/constants";
 
 /* ═══ IV. What the house does — film hoardings ══════════════════════ */
 
@@ -18,7 +16,6 @@ const DOORS: { slot: string; title: string; line: string; href: string; ground: 
 ];
 
 export function Gatherings({ images }: { images: SiteImages }) {
-  const reduce = useReducedMotion();
   // The uploaded picture (Website → Site images); a plain frame without one.
   const art = (d: (typeof DOORS)[number]) =>
     images[d.slot] ? (
@@ -33,15 +30,8 @@ export function Gatherings({ images }: { images: SiteImages }) {
         <ChapterTitle>What the house does</ChapterTitle>
 
         <ul className="mt-10 grid grid-cols-1 gap-3 sm:mt-12 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4">
-          {DOORS.map((d, i) => (
-            <motion.li
-              key={d.title}
-              className="@container"
-              initial={reduce ? false : { opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: "-60px" }}
-              transition={{ duration: 0.7, delay: i * 0.08, ease: SOFT }}
-            >
+          {DOORS.map((d) => (
+            <li key={d.title} className="@container">
               {/* Phones: a row with a small picture. Wider screens: the full hoarding. */}
               <Link
                 href={d.href}
@@ -62,7 +52,7 @@ export function Gatherings({ images }: { images: SiteImages }) {
                 className={`kz-focus group relative hidden h-full flex-col overflow-hidden px-5 pb-6 pt-5 shadow-[0_26px_40px_-28px_rgba(28,19,12,0.8)] transition-transform duration-500 [transition-timing-function:cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-2 hover:rotate-[-1deg] sm:flex ${d.texture}`}
                 style={{ background: d.ground, color: d.ink, ["--dot" as string]: "rgba(0,0,0,0.18)" }}
               >
-                <ArrowUpRight size={22} aria-hidden="true" className="shrink-0 self-end transition-transform duration-500 group-hover:rotate-45" />
+                <ArrowUpRight size={22} aria-hidden="true" className="shrink-0 self-end" />
                 {/* The picture takes its own space, so the words can never climb onto it. */}
                 <figure className="kz-cutout mx-auto mt-1 w-[62%] rotate-[4deg] transition-transform duration-500 group-hover:rotate-[-2deg] group-hover:scale-105">
                   {art(d)}
@@ -75,7 +65,7 @@ export function Gatherings({ images }: { images: SiteImages }) {
                   <p className="mt-3 text-[0.95rem] leading-snug opacity-90">{d.line}</p>
                 </span>
               </Link>
-            </motion.li>
+            </li>
           ))}
         </ul>
       </div>

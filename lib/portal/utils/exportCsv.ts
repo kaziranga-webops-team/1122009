@@ -41,7 +41,8 @@ export function convertRegistrationsToCSV(registrations: Registration[], eventTi
   return csvContent;
 }
 
-function sanitizeCsvField(field: string | number | undefined | null): string {
+/** One CSV cell, quoted, with formulas kept as text: people type these answers. */
+export function sanitizeCsvField(field: string | number | undefined | null): string {
   if (field === undefined || field === null) return '""';
   const str = String(field);
 

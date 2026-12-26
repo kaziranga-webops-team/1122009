@@ -7,7 +7,7 @@ import { CURTAIN, SOCIALS, SOFT } from "./constants";
 import PhoneMenuGroup from "./PhoneMenuGroup";
 import type { NavItem, PortalLink } from "./types";
 
-/** The full-screen menu below laptop width: the same items as the bar in one plain list ("The house" opens in place), then the portal button and the house's socials. */
+/** The full-screen menu below laptop width: the same items as the bar in one plain list ("The House" opens in place), then the portal button and the house's socials. */
 export default function PhoneMenu({
   sheet,
   setSheet,
@@ -36,7 +36,7 @@ export default function PhoneMenu({
           animate={reduce ? { opacity: 1 } : { clipPath: "inset(0 0 0% 0)" }}
           exit={reduce ? { opacity: 0 } : { clipPath: "inset(0 0 100% 0)" }}
           transition={{ duration: reduce ? 0.2 : 0.55, ease: CURTAIN }}
-          className="kz-font kz-cloth fixed inset-0 z-40 overflow-y-auto bg-[#c8102e] text-[#f5e9cf]"
+          className="kz-phone-menu kz-font kz-cloth fixed inset-0 z-40 overflow-y-auto bg-[#c8102e] text-[#f5e9cf]"
           data-lenis-prevent
         >
           {/* On a short phone the list scrolls: the names fade out here, not behind the logo. */}

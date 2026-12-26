@@ -1,4 +1,5 @@
 import type { Topology } from "topojson-specification";
+import { loadFeed } from "@/lib/core/feeds";
 import { newestFirst, stateKey } from "@/lib/meetups/meetups";
 import {
   H,
@@ -84,16 +85,9 @@ export function clusterTitle(g: Cluster, wholeIndia: boolean): string {
 }
 
 /** Fetches a TopoJSON file once per page load, however many maps ask. */
-const topoCache = new Map<string, Promise<Topology>>();
 export function loadTopo(url: string): Promise<Topology> {
-  let p = topoCache.get(url);
-  if (!p) {
-    p = fetch(url).then((r) => {
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      return r.json() as Promise<Topology>;
-    });
-    p.catch(() => topoCache.delete(url));
-    topoCache.set(url, p);
-  }
-  return p;
+  return loadFeed<Topology>(url).then((t) => {
+    if (!t) throw new Error(`${url} did not load`);
+    return t;
+  });
 }

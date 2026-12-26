@@ -53,7 +53,7 @@ export function useFeed<T>(path: string): T | undefined {
 }
 
 /** The feeds behind the navbar's main pages (Study zone, IITM corner); Events, Council and Meetups are warmed below. */
-const FEEDS = ["/api/academic-dates", "/api/revision-sessions", "/api/study-resources", "/api/iitm-links"];
+const FEEDS = ["/api/academic-dates", "/api/revision-sessions", "/api/study-resources", "/api/iitm-links", "/geo/india-states.json"];
 
 let warmed = false;
 
@@ -73,6 +73,9 @@ export function warmPublicData(): void {
   const run = () => {
     for (const f of [fetchEvents, fetchMeetups, fetchCouncil]) void f().catch(() => {});
     for (const path of FEEDS) void loadFeed(path);
+    // Mukta's Devanagari letters (city and region names): a page that needs them would wait for the file as it opens.
+    const mukta = getComputedStyle(document.documentElement).getPropertyValue("--font-mukta");
+    if (mukta) void document.fonts?.load(`400 1em ${mukta}`, "\u0932").catch(() => {});
   };
   const idle = (window as Window & { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number }).requestIdleCallback;
   window.setTimeout(() => (idle ? idle(run, { timeout: 4000 }) : run()), 4000);

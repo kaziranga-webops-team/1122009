@@ -20,7 +20,6 @@ export type Notice =
   /** An organiser published, re-published or took down one of their events. */
   | { kind: 'EVENT_STATUS'; event: EventPath; change: 'PUBLISHED' | 'REPUBLISHED' | 'REMOVED' }
   /** An admin deleted an event; it no longer exists to be read. */
-  | { kind: 'EVENT_DELETED'; name: string }
   /** An organiser moved a published event's schedule or venue. */
   | { kind: 'EVENT_UPDATED'; event: EventPath }
   /** An organiser published an event's results. */

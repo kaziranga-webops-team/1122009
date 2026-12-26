@@ -88,14 +88,6 @@ export async function updateEvent(id: string, patch: Partial<EventItem>): Promis
   if (error) fail("Could not save the event", error);
 }
 
-export async function deleteEvent(id: string): Promise<void> {
-  const { error } = await supabase().from("house_events").delete().eq("id", id);
-  if (error) {
-    if (error.code === "23503") throw new Error("This event has registrations, so it can't be deleted. Close it instead.");
-    fail("Could not delete the event", error);
-  }
-}
-
 // ─── Umbrella events ─────────────────────────────────────────────────────────
 
 export async function listMainEvents(tenureId?: string): Promise<MainEvent[]> {

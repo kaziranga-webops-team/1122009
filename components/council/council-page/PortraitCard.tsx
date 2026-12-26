@@ -27,7 +27,7 @@ export default function PortraitCard({ p, role = p.role, size = "md", eager = fa
             {words.slice(0, -1).join(" ")}{" "}
             <span className="whitespace-nowrap">
               {words[words.length - 1]}
-              <ArrowUpRight aria-hidden size={20} strokeWidth={2.4} className="ml-1.5 inline-block align-[-0.1em] text-[#f6b51e] transition-transform duration-200 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+              <ArrowUpRight aria-hidden size={20} strokeWidth={2.4} className="ml-1.5 inline-block align-[-0.1em] text-[#f6b51e]" />
             </span>
           </OpenButton>
         ) : (

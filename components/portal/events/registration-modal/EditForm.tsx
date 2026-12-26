@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import type { EventItem, Registration, UserProfile } from '@/types/portal';
-import { Button } from '@/components/portal/ui/Button';
 import { Users } from 'lucide-react';
 import { TeamStatusPanel } from '@/components/portal/events/TeamStatusPanel';
 import type { RegistrationFormState } from './types';
@@ -13,11 +12,12 @@ import { TeammateInviteSection } from './TeammateInviteSection';
 import { RulebookCard } from '@/components/portal/events/RulebookCard';
 
 interface EditFormProps {
+  /** For the Register button, which sits outside the form in the sheet's footer. */
+  id: string;
   form: RegistrationFormState;
   event: EventItem;
   user: UserProfile;
   existingRegistration?: Registration | null;
-  onClose: () => void;
   handleProceedToReview: (e: React.FormEvent) => void;
   handleAddTeammate: () => Promise<void>;
   handleRemoveTeammate: (email: string) => void;
@@ -25,55 +25,43 @@ interface EditFormProps {
 
 /** The one-step registration form: details, questions, entries, teammates, then save. */
 export function EditForm({
+  id,
   form,
   event,
   user,
   existingRegistration,
-  onClose,
   handleProceedToReview,
   handleAddTeammate,
   handleRemoveTeammate,
 }: EditFormProps) {
-  const { loading, teammateEmails, isJoiningTeam, isInitiator, hasDuringSubmissions } = form;
+  const { isJoiningTeam, isInitiator, hasDuringSubmissions } = form;
   // A new registration asks for a tick that the rulebook was read.
   const [rulebookRead, setRulebookRead] = useState(false);
 
   return (
-    <form onSubmit={handleProceedToReview} className="space-y-4">
+    <form id={id} onSubmit={handleProceedToReview} className="space-y-5">
       {/* Team Join Banner */}
       {isJoiningTeam && (
-        <div className="p-3 rounded-xl bg-signal-info/10 border border-signal-info/25 text-caption text-signal-info flex items-start gap-2">
-          <Users className="w-4 h-4 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-bold">Joining an existing team</div>
-            <div className="text-caption mt-0.5 text-signal-info">
-              Team information has been provided by the team initiator. Please complete your individual registration details below.
-            </div>
-          </div>
-        </div>
+        <p className="flex items-start gap-2.5 text-[0.9375rem] leading-relaxed text-ink-muted">
+          <Users className="mt-1 h-4 w-4 shrink-0 text-brand" aria-hidden />
+          Your team leader has set up the team. Check your own details and you&rsquo;re in.
+        </p>
       )}
 
       {/* Existing Team Status for Edit Mode */}
       {existingRegistration?.teamRole && (
-        <div className="mb-4">
-          <TeamStatusPanel registration={existingRegistration} event={event} />
-        </div>
+        <TeamStatusPanel registration={existingRegistration} event={event} />
       )}
 
       {/* The rulebook first, so it is read before anything is filled in. */}
       {event.rulebookUrl && (
         <RulebookCard
           href={event.rulebookUrl}
+          slim
           confirm={existingRegistration ? undefined : { checked: rulebookRead, onChange: setRulebookRead }}
         />
       )}
 
-      {/* Who is registering: one quiet line, not a box. */}
-      <p className="text-caption text-ink-muted">
-        Registering as <span className="font-semibold text-ink">{user.name}</span> · {user.email}
-      </p>
-
-      {/* Editable Registration / Profile Details */}
       <ProfileFields form={form} user={user} />
 
       {/* Custom Questions Section */}
@@ -94,22 +82,6 @@ export function EditForm({
           handleRemoveTeammate={handleRemoveTeammate}
         />
       )}
-
-      {/* Buttons */}
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-hairline">
-        <Button type="button" variant="ghost" onClick={onClose} disabled={loading}>
-          Not now
-        </Button>
-        <Button type="submit" variant="accent" size="lg" isLoading={loading}>
-          {existingRegistration
-            ? 'Save changes'
-            : isJoiningTeam
-              ? 'Join the team'
-              : isInitiator && teammateEmails.length > 0
-                ? 'Register and invite'
-                : 'Confirm registration'}
-        </Button>
-      </div>
     </form>
   );
 }

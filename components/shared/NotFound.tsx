@@ -43,6 +43,7 @@ const PLACES: { href: string; label: string; also?: string[] }[] = [
   { href: "/", label: "the home page", also: ["home", "index", "about", "house"] },
   { href: "/events", label: "Events", also: ["event", "fest", "fests"] },
   { href: "/council", label: "the Council", also: ["team", "core", "members"] },
+  { href: "/kaziranga", label: "Kaziranga, the forest", also: ["forest", "national-park", "park", "rhino"] },
   { href: "/achievers", label: "Achievers", also: ["achiever", "achievements", "winners"] },
   { href: "/contributors", label: "Contributors", also: ["contributor", "volunteers"] },
   { href: "/meetups", label: "Meetups", also: ["meetup", "meet"] },
@@ -109,7 +110,10 @@ function useToday() {
 }
 
 export default function NotFound() {
-  const pathname = usePathname() || "/";
+  // One page is built for every wrong address, so the address is read once it opens.
+  const address = usePathname();
+  const [pathname, setPathname] = useState("/");
+  useEffect(() => setPathname(address || "/"), [address]);
   const forward = forwardFor(pathname);
   const shown = pathname.length > 34 ? `${pathname.slice(0, 32)}…` : pathname;
 

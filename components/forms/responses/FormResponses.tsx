@@ -5,6 +5,7 @@ import { Download, Inbox, Search, Star } from 'lucide-react';
 import type { FormDoc, FormField, FormResponse } from '@/lib/forms/types';
 import { answerText, answerable } from '@/lib/forms/logic';
 import { listResponses } from '@/lib/forms/client';
+import { sanitizeCsvField } from '@/lib/portal/utils/exportCsv';
 import { cn } from '@/lib/core/utils';
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 
@@ -12,14 +13,11 @@ type View = 'summary' | 'table';
 
 const dateFmt = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
-/** One CSV cell, quoted when it needs to be. */
-const cell = (s: string) => (/[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
-
 function downloadCsv(form: FormDoc, rows: FormResponse[]) {
   const qs = answerable(form.fields);
   const head = ['Sent', 'Name', 'Email', ...qs.map((q) => q.label)];
   const body = rows.map((r) => [new Date(r.createdAt).toLocaleString('en-IN'), r.name, r.email, ...qs.map((q) => answerText(r.answers[q.id]))]);
-  const csv = [head, ...body].map((line) => line.map((v) => cell(String(v ?? ''))).join(',')).join('\n');
+  const csv = [head, ...body].map((line) => line.map(sanitizeCsvField).join(',')).join('\n');
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
   a.download = `${form.title.replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '-').toLowerCase() || 'form'}-responses.csv`;

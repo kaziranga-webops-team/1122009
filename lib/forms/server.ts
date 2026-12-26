@@ -6,6 +6,7 @@ import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, requireUser, type AuthedUser } from '@/lib/portal/apiAuth';
 import { canManageForm } from '@/lib/portal/permissions';
+import { googleFormLink } from './google';
 import { DEFAULT_SETTINGS, FIELD_TYPES, FORM_LIMITS } from './logic';
 import type { FieldType, FormDoc, FormField, FormResponse, FormSettings, FormStatus, PrefillKey } from './types';
 
@@ -81,6 +82,7 @@ export function cleanFormInput(body: Record<string, unknown>) {
     thankYouMessage: str(s.thankYouMessage, 600) || DEFAULT_SETTINGS.thankYouMessage,
     thankYouLink: linkUrl ? { label: str(link!.label, 40) || 'Open', url: linkUrl } : null,
     eventId: str(s.eventId, 120) || null,
+    googleForm: googleFormLink(s.googleForm),
   };
 
   return {

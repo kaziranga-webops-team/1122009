@@ -31,7 +31,7 @@ const BAR_FOLD_AT = 40;
  * what it sits on at the top: the ivory paper of most pages, a coloured hero
  * (home) or the dark pages (Tak), so its text stays readable. On laptops and
  * up it shows the house's name, then Study zone, IITM corner, Events, Council,
- * Meetups and "The house", a menu (hover or click) with contributors,
+ * Meetups and "The House", a menu (hover or click) with contributors,
  * communities and Kaziranga Tak. Smaller screens open a full-screen menu with
  * every page in one plain list.
  */
@@ -168,14 +168,14 @@ export default function KzHeader({ ground = "paper" }: { ground?: "paper" | "col
             only the navbar stays pinned. It stays mounted while folded, so the
             page's top padding (--kz-header-h) never jumps. */}
         {!sheet && (
-          <div className={`overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${folded ? "max-h-0" : "max-h-10"}`}>
+          <div className={`kz-site-strip overflow-hidden transition-[max-height] duration-300 ease-out motion-reduce:transition-none ${folded ? "max-h-0" : "max-h-10"}`}>
             <AnnouncementBar place="website" />
           </div>
         )}
-        <div className={`transition-[background-color,color,box-shadow] duration-500 ${bar}`}>
+        <div className={`kz-site-bar transition-[background-color,color,box-shadow] duration-500 ${bar}`}>
           <div className="mx-auto flex h-[var(--kz-nav-h)] max-w-[90rem] items-center justify-between gap-4 px-5 sm:px-8 md:px-12 xl:gap-6">
-            <Link href="/" className="kz-focus flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
-              <Image src="/logo.png" alt="" width={44} height={44} priority className="h-10 w-10 rounded-full sm:h-11 sm:w-11" />
+            <Link href="/" className="kz-focus group flex shrink-0 items-center gap-3" onClick={() => setSheet(false)}>
+              <Image src="/logo.png" alt="" width={44} height={44} priority className="h-10 w-10 rounded-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:rotate-[-14deg] sm:h-11 sm:w-11" />
               <span className="kz-wordmark text-[1.45rem] sm:text-[1.65rem] lg:text-[1.45rem] xl:text-[1.65rem]">Kaziranga House</span>
             </Link>
 

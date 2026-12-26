@@ -2,22 +2,9 @@
   "links": [
     {
       "group": "Your account",
-      "title": "Programme home",
-      "description": "The BS programme site: announcements, academics, rules and contacts",
-      "url": "https://study.iitm.ac.in/ds/"
-    },
-    {
-      "group": "Your account",
-      "title": "Student dashboard",
-      "description": "Sign in with your IITM Google account: courses, hall tickets, documents",
-      "url": "https://ds.study.iitm.ac.in/auth/login",
-      "key": true
-    },
-    {
-      "group": "Your account",
-      "title": "Seek",
-      "description": "Course portal: weekly lectures, assignments and graded work",
-      "url": "https://seek.onlinedegree.iitm.ac.in/",
+      "title": "Student portal",
+      "description": "The IIT Madras BS home: courses, announcements and your dashboard",
+      "url": "https://study.iitm.ac.in/",
       "key": true
     },
     {
@@ -28,35 +15,42 @@
     },
     {
       "group": "Your account",
-      "title": "Past courses and assignments",
-      "description": "Courses and assignments from earlier terms",
-      "url": "https://ds.study.iitm.ac.in/student_dashboard/student_courses"
-    },
-    {
-      "group": "Your account",
       "title": "Course planner",
-      "description": "Plan your courses term by term. Signs in with Google; not hosted on an IITM address",
+      "description": "The official planner for choosing your courses",
       "url": "https://course-planner-140256174016.asia-south1.run.app/login"
     },
     {
       "group": "Exams",
-      "title": "Assessments and grading",
-      "description": "How quizzes, OPPEs, end terms and grades work, from the official academics page",
-      "url": "https://study.iitm.ac.in/ds/academics.html#AC4",
+      "title": "Sep 2026 term - Exam syllabus",
+      "description": "the link to check the mode and syllabus of the September 2026 term examination.",
+      "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vSD-SBjsfHxiT6EtZa6xUFmMwc3EPI2KwOI50eUzxxrV_KQhcC6bcMjnNI_tEHkhNIWqxQcMpTPDL1V/pubhtml?gid=0&single=true&urp=gmail_link",
       "key": true
     },
     {
       "group": "Exams",
-      "title": "Hall tickets and your exam data",
-      "description": "Hall tickets and exam records, in the programme Looker Studio report (sign in with your IITM account)",
+      "title": "Score Checker",
+      "description": "",
+      "url": "https://study.iitm.ac.in/score-checker",
+      "key": true
+    },
+    {
+      "group": "Exams",
+      "title": "OPPE and exams",
+      "description": "The official exam page for OPPE and other assessments",
+      "url": "https://study.iitm.ac.in/ds/exam.html"
+    },
+    {
+      "group": "Your account",
+      "title": "Student Data (Looker/Data Studio)",
+      "description": "",
       "url": "https://datastudio.google.com/u/0/reporting/d02dac13-665b-49cc-8d51-0451268a6a3e/page/p_cj44rizltd?s=k3kRC9kDo54",
       "key": true
     },
     {
       "group": "Exams",
       "title": "Exam cities",
-      "description": "Where in-person quizzes and end terms are held (the official list on the academics page)",
-      "url": "https://study.iitm.ac.in/ds/academics.html#AC9"
+      "description": "Where in-person quizzes and end terms are held",
+      "url": "https://docs.google.com/spreadsheets/d/e/2PACX-1vRFM0LWNJWSELYXxXFdpHxu0ghiCDOE6uHneSWH-eIIg-4X91gSyMAy0m05RJDiklK-G0KJ0GasGywp/pubhtml?gid=0&single=true"
     },
     {
       "group": "Exams",
@@ -74,7 +68,7 @@
       "group": "Rules and guidelines",
       "title": "Student interaction guidelines",
       "description": "How students are expected to interact, online and in person",
-      "url": "https://docs.google.com/document/d/1eSfJLWW-SChkbMkxMWnmWILx0bUY7PfRChwaAw0KJbE/pub"
+      "url": "https://docs.google.com/document/u/1/d/1eSfJLWW-SChkbMkxMWnmWILx0bUY7PfRChwaAw0KJbE/pub"
     },
     {
       "group": "Rules and guidelines",
@@ -92,15 +86,7 @@
       "group": "Help",
       "title": "Student grievance form",
       "description": "Raise a grievance with the programme",
-      "url": "https://forms.gle/jX8zK8XhDoZcA3YB9",
-      "key": true
-    },
-    {
-      "group": "Help",
-      "title": "Discourse forum",
-      "description": "Ask course doubts and read announcements, with TAs and instructors",
-      "url": "https://discourse.onlinedegree.iitm.ac.in/",
-      "key": true
+      "url": "https://forms.gle/jX8zK8XhDoZcA3YB9"
     },
     {
       "group": "Help",
@@ -111,13 +97,13 @@
     {
       "group": "Help",
       "title": "FAQ",
-      "description": "Answers from the programme office (some answers date from earlier terms)",
+      "description": "Answers from the programme office",
       "url": "https://study.iitm.ac.in/ds/faq.html"
     },
     {
       "group": "Student life",
       "title": "Paradox",
-      "description": "The BS degree fests, every edition",
+      "description": "The BS degree's annual fest",
       "url": "https://iitmparadox.org/"
     },
     {
@@ -129,7 +115,7 @@
     {
       "group": "Student life",
       "title": "Houses and societies",
-      "description": "All 12 houses, the regions and 30+ clubs",
+      "description": "Every student house and society",
       "url": "https://study.iitm.ac.in/ds/student_life.html"
     },
     {
@@ -167,18 +153,6 @@
       "title": "Placement portal",
       "description": "Jobs and internships through the programme",
       "url": "https://placements.study.iitm.ac.in/"
-    },
-    {
-      "group": "Careers",
-      "title": "Placements overview",
-      "description": "How placements work in the BS programme",
-      "url": "https://docs.google.com/document/d/e/2PACX-1vTMkC7ncc_f6pmMEA19ffqqvYKVl6Ld5eSvMoKxr8ukQBIa5YOZ5ME0i-lFiuIHiuSdBfgToXG0pdnu/pub"
-    },
-    {
-      "group": "Careers",
-      "title": "Student projects",
-      "description": "The programme's best student projects",
-      "url": "https://study.iitm.ac.in/student-achievements/projects"
     }
   ]
 }

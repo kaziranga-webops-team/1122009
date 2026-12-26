@@ -5,6 +5,7 @@ import { UrlInput } from '@/components/portal/ui/UrlInput';
 import { Registration, EventItem } from '@/types/portal';
 import { updateRegistration } from '@/lib/portal/db/registrations';
 import { addNotification } from '@/lib/portal/db/people';
+import { DEFAULT_MAIN_EVENT_ID } from '@/lib/portal/tenure';
 import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { AlertTriangle } from 'lucide-react';
@@ -83,14 +84,15 @@ export const SubmissionModal: React.FC<SubmissionModalProps> = ({ isOpen, onClos
           submittedAt,
         });
 
+        // The entry is saved; a notice that fails must not say it wasn't.
         await addNotification({
           userId: user.uid,
           title: 'Deliverable Submitted',
           message: `Your submission for "${event.name}" has been received.`,
           type: 'SUCCESS',
-          linkUrl: `/dashboard/events/${event.id}`,
+          linkUrl: `/dashboard/events/${event.mainEventId || DEFAULT_MAIN_EVENT_ID}/subevents/${event.id}`,
           read: false,
-        });
+        }).catch((e) => console.warn('After submitting:', e));
       }
 
       onSuccess();

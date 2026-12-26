@@ -92,11 +92,15 @@ export function ProgrammeFolder({
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${name}: ${p.label.toLowerCase()} (opens a new tab)`}
-                className="kz-focus group flex h-9 items-center justify-between gap-1.5 rounded-full bg-[#fffaf0] pl-3.5 pr-1 sm:h-10 text-[0.86rem] font-semibold text-[#1c130c] transition-colors hover:bg-white sm:text-[0.9rem]"
+                className="kz-focus group/doc flex h-9 items-center justify-between gap-1.5 rounded-full bg-[#fffaf0] pl-3.5 pr-1 text-[0.86rem] font-semibold text-[#1c130c] transition-colors duration-500 ease-out hover:bg-[#1c130c] hover:text-[#f5e9cf] focus-visible:bg-[#1c130c] focus-visible:text-[#f5e9cf] sm:h-10 sm:text-[0.9rem]"
               >
                 {p.label}
-                <span className="grid h-7 w-7 shrink-0 place-items-center overflow-hidden rounded-full sm:h-8 sm:w-8" style={{ background: t.front, color: t.deep }}>
-                  <ArrowUpRight size={15} className="kz-whoosh" aria-hidden="true" />
+                {/* The round arrow says "this opens"; the button softly turns dark and the circle marigold. */}
+                <span
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[var(--disc)] text-[var(--mark)] transition-colors duration-500 ease-out group-hover/doc:bg-[#f6b51e] group-hover/doc:text-[#1c130c] group-focus-visible/doc:bg-[#f6b51e] group-focus-visible/doc:text-[#1c130c] sm:h-8 sm:w-8"
+                  style={{ ["--disc" as string]: t.front, ["--mark" as string]: t.deep }}
+                >
+                  <ArrowUpRight size={16} aria-hidden="true" />
                 </span>
               </a>
             ) : (

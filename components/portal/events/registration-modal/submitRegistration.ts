@@ -243,7 +243,7 @@ export function createFinalSubmit({
             title: 'Registration Successful',
             message: `You have successfully registered for "${event.name}".`,
             type: 'SUCCESS',
-            linkUrl: `/dashboard/events/${event.id}`,
+            linkUrl: `/dashboard/events/${event.mainEventId || DEFAULT_MAIN_EVENT_ID}/subevents/${event.id}`,
             read: false,
             createdAt: new Date().toISOString(),
           }));

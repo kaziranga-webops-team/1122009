@@ -1,5 +1,10 @@
 import type { Metadata } from "next";
 import IitmCorner from "@/components/iitm/IitmCorner";
+import { keepLastGood } from "@/lib/content/lastGood";
+import { getIitmLinks } from "@/lib/content/server";
+
+/** Remade every five minutes, with the official links as the portal has them now. */
+export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "IITM corner",
@@ -7,6 +12,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/iitm" },
 };
 
-export default function Page() {
-  return <IitmCorner />;
+export default async function Page() {
+  return <IitmCorner links={await keepLastGood(getIitmLinks(), [])} />;
 }

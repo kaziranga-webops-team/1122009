@@ -10,7 +10,7 @@ import type { RegistrationResult } from './registration-modal/types';
 
 /**
  * What a member sees the moment they are registered, from Home or the event's
- * page: congratulations by name, confetti, and their ticket. If some teammates
+ * page: congratulations by name, their ticket printing out, then confetti. If some teammates
  * could not be invited it says so on closing, so nobody waits for a team that
  * was never asked.
  */
@@ -36,6 +36,8 @@ export function RegisteredCelebration({ event, result, user, onDone }: { event: 
         </>
       }
       ticket={<EventPass event={event} name={user.name} teamName={result.teamName} registrationId={result.registrationId} />}
+      event={event}
+      prints
       doneLabel="Done"
       onClose={close}
       overlay={<Confetti />}

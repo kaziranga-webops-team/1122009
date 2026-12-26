@@ -246,24 +246,6 @@ export function useCommands(onClose: () => void, active = true): CommandItem[] {
     // Quick Actions
     items.push(
       {
-        id: 'action-switch-ui',
-        label: 'Switch to NeoB UI ✦',
-        category: 'Quick Actions',
-        icon: Sparkles,
-        hint: 'Switch to Neo-Brutalist frontend theme',
-        onSelect: () => {
-          onClose();
-          if (typeof window !== 'undefined') {
-            try {
-              localStorage.setItem('kazi_preferred_ui', 'neob');
-              document.cookie = 'kazi_preferred_ui=neob; path=/; max-age=31536000; SameSite=Lax';
-            } catch {}
-            window.location.href = '/neob/dashboard';
-          }
-        },
-        keywords: ['neob', 'switch', 'theme', 'ui', 'neo', 'brutalist'],
-      },
-      {
         id: 'action-theme',
         label: 'Switch Color Theme',
         category: 'Quick Actions',

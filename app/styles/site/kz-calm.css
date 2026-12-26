@@ -336,6 +336,23 @@
     }
   }
 
+  /* Kaz's small note on the postcard: grows out of him. */
+  .kz-kaz-says {
+    transform-origin: 64% 100%;
+    animation: kz-kaz-says 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes kz-kaz-says {
+    from {
+      opacity: 0;
+      transform: translateY(6px) scale(0.94);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .kz-kaz-says {
+      animation: none;
+    }
+  }
+
   /* The hero's sunburst turns into place once, under the cards, then rests. */
   .kz-burst-in {
     animation: kz-burst-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
@@ -413,5 +430,32 @@
 @keyframes kz-settle {
   from {
     transform: perspective(1000px) translateY(5rem) rotateX(-16deg) scale(0.94);
+  }
+}
+
+/* A small panel opening under its button (GroupPicker). */
+@layer components {
+  .kz-pop {
+    animation: kz-pop 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @keyframes kz-pop {
+    from { opacity: 0; transform: translateY(-6px); }
+  }
+
+  /* The page behind the IITM corner's "You're leaving" note. */
+  .kz-leaving::backdrop {
+    background: rgb(28 19 12 / 0.35);
+    backdrop-filter: blur(6px);
+    animation: kz-leaving-in 0.2s ease-out;
+  }
+  @keyframes kz-leaving-in {
+    from { opacity: 0; }
+  }
+  /* The strip of news stands still meanwhile, or the blur is redrawn every frame. */
+  :root:has(.kz-leaving) .kz-bar-track { animation-play-state: paused !important; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .kz-leaving::backdrop { animation: none; }
+    .kz-pop { animation: none; }
   }
 }

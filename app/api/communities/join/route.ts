@@ -57,6 +57,13 @@ export async function GET(req: Request) {
   }
 }
 
+/**
+ * An answer as plain text for the sheet. Google Sheets runs a cell that starts
+ * with = + - or @ as a formula, and members type these answers; a leading
+ * apostrophe (which the sheet hides) keeps it as text.
+ */
+const asText = (v: string) => (/^[=+\-@\t\r]/.test(v) ? `'${v}` : v);
+
 /** Sends one row to the sheet. Throws when the sheet could not take it. */
 async function appendToSheet(tabs: string[], row: Record<string, string>) {
   const url = process.env.COMMUNITY_SHEET_URL;
@@ -65,9 +72,10 @@ async function appendToSheet(tabs: string[], row: Record<string, string>) {
     method: "POST",
     // text/plain keeps Apps Script from needing a CORS preflight; it reads the body as JSON
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ secret: process.env.COMMUNITY_SHEET_SECRET || "", tabs, columns: SHEET_COLUMNS, row }),
+    body: JSON.stringify({ secret: process.env.COMMUNITY_SHEET_SECRET || "", tabs, columns: SHEET_COLUMNS, row: Object.fromEntries(Object.entries(row).map(([k, v]) => [k, asText(v)])) }),
     redirect: "follow",
     cache: "no-store",
+    signal: AbortSignal.timeout(20_000),
   });
   const data = (await res.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
   if (!res.ok || !data?.ok) throw new Error(data?.error || `Sheet answered HTTP ${res.status}`);

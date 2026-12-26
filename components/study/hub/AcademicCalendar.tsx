@@ -285,7 +285,7 @@ export default function AcademicCalendar({
           rel="noopener noreferrer"
           className="kz-focus group mt-auto inline-flex items-center gap-1 pt-4 text-[0.82rem] font-semibold text-[#0f5e48] hover:underline"
         >
-          Official academic calendar <ExternalLink size={13} className="kz-whoosh" />
+          Official academic calendar <ExternalLink size={13} aria-hidden="true" />
         </a>
       </div>
     </div>

@@ -392,8 +392,8 @@
 }
 
 /* A link's tilted arrow whooshes off up-right and comes back in from the
-   lower left when the link is hovered or focused. Put `kz-whoosh` on the
-   arrow and `group` on the link. */
+   lower left when the link is hovered or focused. Only in the IITM
+   corner: put `kz-whoosh` on the arrow and `group` on the link. */
 @keyframes kz-whoosh {
   0% { transform: translate(0, 0); opacity: 1; }
   45% { transform: translate(110%, -110%); opacity: 0; }

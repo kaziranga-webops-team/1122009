@@ -1,11 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
 import { Tenure } from '@/types/portal';
 import { isMockMode } from '@/lib/core/mode';
 import { listTenures, saveTenure, setActiveTenure } from '@/lib/portal/db/people';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 import { DEFAULT_TENURE_ID } from '@/lib/portal/tenure';
+import { hasStoredSession } from '@/lib/auth/storedSession';
 import { useAuth } from './AuthContext';
 
 interface TenureContextType {
@@ -65,9 +66,15 @@ export const TenureProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     }
   }, []);
 
+  // Members only: asked for before sign-in, the database refuses. With a
+  // session already here it goes out at once, beside the profile.
+  const asked = useRef(false);
+  const signedIn = Boolean(user);
   useEffect(() => {
-    fetchTenures();
-  }, [fetchTenures]);
+    if (asked.current || !(isMockMode || signedIn || hasStoredSession())) return;
+    asked.current = true;
+    void fetchTenures();
+  }, [signedIn, fetchTenures]);
 
   const activeTenure = tenures.find((t) => t.active) || tenures[0] || null;
   const activeTenureId = activeTenure ? activeTenure.id : DEFAULT_TENURE_ID;

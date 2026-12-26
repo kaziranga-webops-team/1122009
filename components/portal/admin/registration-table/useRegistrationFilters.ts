@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { currentProgramme, PROGRAMMES } from '@/lib/portal/programmes';
 import type { Registration, EventItem, MainEvent } from '@/types/portal';
 
 /**
@@ -41,7 +42,7 @@ export function useRegistrationFilters(
       const matchRegion = selectedRegion === 'ALL' || reg.regionSnapshot === selectedRegion;
       const matchLevel = selectedLevel === 'ALL' || reg.levelSnapshot === selectedLevel;
       const matchProgramme =
-        selectedProgramme === 'ALL' || reg.programmeSnapshot === selectedProgramme;
+        selectedProgramme === 'ALL' || currentProgramme(reg.programmeSnapshot) === selectedProgramme;
 
       return (
         matchSearch && matchMainEvent && matchEvent && matchRegion && matchLevel && matchProgramme
@@ -119,14 +120,7 @@ export function useRegistrationFilters(
   const programmeOptions = useMemo(
     () => [
       { value: 'ALL', label: 'All programmes' },
-      ...[
-        'Data Science & Applications',
-        'Diploma in Programming',
-        'Diploma in Data Science',
-        'Electronic Systems',
-        'Management and Data Science',
-        'Aeronautics and Space Technology',
-      ].map((p) => ({ value: p, label: p })),
+      ...PROGRAMMES.map((p) => ({ value: p, label: p })),
     ],
     []
   );

@@ -1,19 +1,24 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { ReactLenis } from "lenis/react";
 import "lenis/dist/lenis.css";
 
 import { ToastProvider } from "@/components/portal/ui/Toast";
 import { AuthProvider } from "@/context/AuthContext";
-import { PortalProviders } from "@/components/portal/layout/PortalProviders";
 import { portalFontVars } from "@/lib/portal/fonts";
-import PageOff from "@/components/kz/PageOff";
 import NavProgress from "@/components/shared/NavProgress";
+import { isPortalPath } from "@/lib/core/portalPath";
 import { isPageHidden, useHiddenSections } from "@/lib/content/siteSections";
 
-/** The portal's sections. They share one shell, mounted once while you move between them. */
-const PORTAL_SHELL = ["/dashboard", "/admin", "/super-admin"];
+// Only the pages that use these download them. While the portal's shell arrives
+// (it is usually here already: the sign-in page fetches it early) its own
+// background shows, not a white flash.
+const PortalProviders = dynamic(() => import("@/components/portal/layout/PortalProviders").then((m) => m.PortalProviders), {
+  loading: () => <div className="min-h-screen bg-surface" />,
+});
+const PageOff = dynamic(() => import("@/components/kz/PageOff"));
 
 export default function Providers({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -31,7 +36,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
   const hidden = useHiddenSections();
   const pageOff = isPageHidden(hidden, pathname);
 
-  const inPortalShell = PORTAL_SHELL.some((p) => pathname === p || pathname.startsWith(p + "/"));
+  const inPortalShell = isPortalPath(pathname);
 
 
   return (

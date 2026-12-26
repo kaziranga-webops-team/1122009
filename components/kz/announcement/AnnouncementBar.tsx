@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { BAR_CHANGED, type BarItem, type BarPlace } from "@/lib/content/announcementBar";
 import { BarTrail, Star } from "./Art";
@@ -58,9 +58,18 @@ function Piece({ item, hidden }: { item: BarItem; hidden?: boolean }) {
   );
 }
 
+/**
+ * What each place last showed, kept while moving between pages. Every page
+ * brings its own header; without this each one began with no strip, so the
+ * bar jumped to the top and dropped again once the strip had been fetched.
+ */
+const lastShown: Partial<Record<BarPlace, BarItem[]>> = {};
+/** When the strip began to run, so the next page's strip carries on from the same spot. */
+let runningSince: number | null = null;
+
 /** What is showing in a place now, from the server (cached for a minute there). */
 function useBar(place: BarPlace, preview?: BarItem[], initial?: BarItem[]) {
-  const [items, setItems] = useState<BarItem[]>(preview ?? initial ?? []);
+  const [items, setItems] = useState<BarItem[]>(preview ?? lastShown[place] ?? initial ?? []);
   useEffect(() => {
     if (preview) {
       setItems(preview);
@@ -71,7 +80,12 @@ function useBar(place: BarPlace, preview?: BarItem[], initial?: BarItem[]) {
     const load = (fresh = false) =>
       fetch(`/api/site-announcements?place=${place}${fresh ? `&fresh=${Date.now()}` : ""}`, fresh ? { cache: "no-store" } : undefined)
         .then((r) => (r.ok ? r.json() : []))
-        .then((rows) => alive && Array.isArray(rows) && setItems(rows))
+        .then((rows) => {
+          if (!Array.isArray(rows)) return;
+          const same = JSON.stringify(rows) === JSON.stringify(lastShown[place]);
+          if (!same) lastShown[place] = rows;
+          if (alive) setItems(lastShown[place] ?? rows);
+        })
         .catch(() => {});
     const onChange = () => void load(true);
     void load();
@@ -103,11 +117,19 @@ export default function AnnouncementBar({ place, variant = "bar", preview, initi
   const showBar = variant === "bar" && items.length > 0 && (preview || hidden !== signature);
 
   // On the website the header grows by the bar's height; pages pad by it already.
-  useEffect(() => {
+  // A layout effect: the next page is measured with its room already made.
+  useLayoutEffect(() => {
     if (place !== "website" || preview) return;
     document.documentElement.classList.toggle("kz-announce", Boolean(showBar));
     return () => document.documentElement.classList.remove("kz-announce");
   }, [place, preview, showBar]);
+
+  const track = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    if (!track.current) return;
+    runningSince ??= performance.now();
+    track.current.style.animationDelay = `${(runningSince - performance.now()) / 1000}s`;
+  }, [showBar, signature]);
 
   if (!items.length) return null;
 
@@ -161,7 +183,7 @@ export default function AnnouncementBar({ place, variant = "bar", preview, initi
         .kz-bar:focus-within .kz-bar-track { animation-play-state: paused; }
         @media (prefers-reduced-motion: reduce) { .kz-bar-track { animation: none; } }
       `}</style>
-      <div className="kz-bar-track flex h-full w-max items-center" style={{ ["--s" as string]: `${seconds}s` }}>
+      <div ref={track} className="kz-bar-track flex h-full w-max items-center" style={{ ["--s" as string]: `${seconds}s` }}>
         {[0, 1].map((half) =>
           run.map((item, i) => <Piece key={`${half}-${i}`} item={item} hidden={half > 0 || i >= items.length} />)
         )}

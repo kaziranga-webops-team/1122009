@@ -25,8 +25,9 @@ export const dynamic = 'force-dynamic';
  *
  * The raw data is read at most once every five minutes (whatever tenure is
  * asked for), and responses are cached at the CDN for five minutes too, so
- * visitors never cost a database read each. On any failure it answers with
- * an empty board (200), never an error page.
+ * visitors never cost a database read each. If the database does not answer,
+ * the last board this server worked out stands; with none, an empty one (200),
+ * never an error page.
  */
 
 const TTL = 5 * 60 * 1000;
@@ -123,7 +124,14 @@ async function load(): Promise<Snapshot | null> {
   inflight ??= (live ? readDatabase() : readMock()).finally(() => {
     inflight = null;
   });
-  snapshot = await inflight;
+  try {
+    snapshot = await inflight;
+  } catch (e) {
+    if (!snapshot) throw e;
+    console.error('[leaderboard] showing the last good board:', e);
+    // Rest a minute before asking again, rather than on every request.
+    snapshot = { ...snapshot, at: Date.now() - TTL + 60_000 };
+  }
   return snapshot;
 }
 

@@ -110,7 +110,7 @@ export function EventCard({ event, index, onOpen }: { event: EventItem; index: n
             <span className="text-[0.88rem] text-[#1c130c]/60">{event.status === "past-unrecorded" ? "Not recorded" : "Recording soon"}</span>
           )}
           <span className="grid h-9 w-9 place-items-center rounded-full border border-[#1c130c]/20 bg-[#fffaf0]/70 text-[#1c130c] transition-colors duration-300 group-hover:border-[#1c130c] group-hover:bg-[#1c130c] group-hover:text-[#f6b51e]">
-            <ArrowUpRight size={16} className="transition-transform duration-300 group-hover:rotate-45" />
+            <ArrowUpRight size={16} aria-hidden="true" />
           </span>
         </div>
       </TicketCard>

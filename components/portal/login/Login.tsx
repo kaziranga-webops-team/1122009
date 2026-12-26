@@ -4,17 +4,13 @@ import { Suspense, useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { motion, useReducedMotion } from 'framer-motion';
 import { ArrowLeft, Loader2 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { detectInAppBrowser, type InAppBrowser } from '@/lib/auth/inAppBrowser';
 import { ProblemNote } from './ProblemNote';
 import { OpenInBrowser } from './OpenInBrowser';
-import { GamosaBorder } from '@/components/portal/patterns/Bands';
 import { REGION_THEMES, regionImage } from '@/components/portal/home/RegionArt';
 import { REGIONS, type Region } from '@/lib/portal/regions';
-
-const SOFT = [0.22, 1, 0.36, 1] as const;
 
 function GoogleMark() {
   return (
@@ -34,7 +30,7 @@ function GoogleButton({ onClick, busy, label, plain }: { onClick: () => void; bu
       type="button"
       onClick={onClick}
       disabled={busy}
-      className="kz-focus flex h-14 w-full items-center justify-center gap-2.5 rounded-[10px] border-2 border-[#1c130c] bg-white px-4 text-[1rem] font-semibold sm:gap-3 sm:text-[1.05rem] text-[#1c130c] shadow-[0_6px_14px_-8px_rgba(28,19,12,0.55)] transition-colors hover:bg-[#fffaf0] disabled:cursor-wait"
+      className="kz-focus flex h-14 w-full items-center justify-center gap-3 rounded-[10px] border border-[#1c130c]/45 bg-white px-4 text-[1.05rem] font-semibold text-[#1c130c] transition-colors hover:border-[#1c130c] hover:bg-[#f5e9cf]/50 disabled:cursor-wait"
     >
       {busy ? <Loader2 size={22} className="animate-spin text-[#0f5e48]" aria-hidden /> : plain ? null : <GoogleMark />}
       <span aria-live="polite">{label}</span>
@@ -45,13 +41,40 @@ function GoogleButton({ onClick, busy, label, plain }: { onClick: () => void; bu
 /** The city posters; the Kaziranga one stays off the login page. */
 const CITIES = REGIONS.filter((r) => r !== 'Other');
 
-/** One region's poster, framed like a print. */
-function Poster({ region, className = '' }: { region: Region; className?: string }) {
+/** One city's poster. Some are drawn with a pale edge of their own; the zoom trims it. */
+function Poster({ region, className }: { region: Region; className: string }) {
   return (
-    <span className={`block shrink-0 overflow-hidden rounded-[4px] border-[3px] border-[#f5e9cf] ${className}`} style={{ background: REGION_THEMES[region].sky }}>
+    <span className={`block aspect-[4/3] shrink-0 overflow-hidden rounded-[10px] ${className}`} style={{ background: REGION_THEMES[region].sky }}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src={regionImage(region, 640)} alt="" className="h-full w-full object-cover" style={{ objectPosition: REGION_THEMES[region].focus }} />
+      <img src={regionImage(region, 640)} alt="" decoding="async" className="h-full w-full scale-[1.12] object-cover" style={{ objectPosition: REGION_THEMES[region].focus }} />
     </span>
+  );
+}
+
+/** The house's cities drifting past, with its welcome painted over them: one row on a phone, two columns on a laptop. */
+function CityWall() {
+  return (
+    <div aria-hidden="true" className="relative h-[27svh] overflow-hidden bg-[#1c130c] py-3 lg:row-span-2 lg:py-0 lg:h-[100svh] lg:sticky lg:top-0">
+      <div className="kz-ticker flex h-full w-max lg:hidden" style={{ ['--ticker-s' as string]: '80s' }}>
+        {[...CITIES, ...CITIES].map((r, i) => (
+          <Poster key={`${r}-${i}`} region={r} className="mr-3 h-full" />
+        ))}
+      </div>
+      <div className="hidden grid-cols-2 gap-4 px-4 lg:grid">
+        {[CITIES.slice(0, 5), CITIES.slice(5)].map((col, c) => (
+          <div key={c} className={c ? 'kz-drift-down' : 'kz-drift-up'}>
+            {[...col, ...col].map((r, i) => (
+              <Poster key={`${r}-${i}`} region={r} className="mb-4 w-full" />
+            ))}
+          </div>
+        ))}
+      </div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(28,19,12,0.92),rgba(28,19,12,0.6)_28%,rgba(28,19,12,0)_58%)]" />
+      <p className="kz-display kz-offset absolute bottom-[9%] left-5 text-[2.7rem] leading-[0.9] text-[#f6b51e] sm:left-10 lg:bottom-[7%] lg:left-[7%] lg:text-[clamp(4rem,7vw,6.5rem)]" style={{ ['--offset' as string]: '#c8102e' }}>
+        Come <br className="hidden lg:block" />
+        on in.
+      </p>
+    </div>
   );
 }
 
@@ -59,7 +82,6 @@ function LoginContent() {
   const { loginWithGoogle, retryAccess, signInStep, loginError, user } = useAuth();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const reduce = useReducedMotion();
   // Only a path on this site: never another website (an open redirect).
   const asked = searchParams.get('redirect') || '';
   const redirectTarget = asked.startsWith('/') && !asked.startsWith('//') && !asked.startsWith('/\\') ? asked : '/dashboard';
@@ -67,6 +89,11 @@ function LoginContent() {
   useEffect(() => {
     if (user) router.replace(redirectTarget);
   }, [user, redirectTarget, router]);
+
+  // What comes next (Google, then the portal) loads while they read this page.
+  useEffect(() => {
+    void Promise.all([import('@/lib/supabase/browser'), import('@/components/portal/layout/PortalProviders')]).catch(() => {});
+  }, []);
 
   // Read after mounting: the server does not know which app opened the page.
   const [inApp, setInApp] = useState<InAppBrowser | null>(null);
@@ -88,90 +115,47 @@ function LoginContent() {
             : 'Continue with Google';
 
   return (
-    <div className="kz-font grid min-h-[100svh] w-full bg-[#f5e9cf] text-[#1c130c] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
-      {/* ── The poster side: every region's poster, drifting past ── */}
-      <section aria-hidden="true" className="relative h-[34svh] overflow-hidden bg-[#1c130c] lg:h-auto lg:min-h-[100svh]">
-        {/* Phones: one strip running sideways. */}
-        <div className="absolute inset-0 flex items-center lg:hidden">
-          <div className="kz-ticker flex w-max gap-3 px-3" style={{ ['--ticker-s' as string]: '70s' }}>
-            {[...CITIES, ...CITIES].map((r, i) => (
-              <Poster key={`${r}-${i}`} region={r} className="h-[26svh] w-auto aspect-[4/3]" />
-            ))}
-          </div>
-        </div>
-        {/* Laptops: two columns drifting in opposite directions. */}
-        <div className="absolute inset-0 hidden grid-cols-2 gap-4 px-4 lg:grid">
-          {[CITIES.slice(0, 5), CITIES.slice(5)].map((col, c) => (
-            <div key={c} className={`flex flex-col gap-4 ${c ? 'kz-drift-down' : 'kz-drift-up'}`}>
-              {[...col, ...col].map((r, i) => (
-                <Poster key={`${r}-${i}`} region={r} className="w-full aspect-[4/3]" />
-              ))}
+    <div className="kz-font grid min-h-[100svh] w-full grid-rows-[auto_auto_1fr] bg-[#f5e9cf] text-[#1c130c] lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <header className="flex items-center justify-between gap-3 px-5 py-4 sm:px-10 lg:col-start-2 lg:row-start-1 lg:px-14 lg:py-6">
+        <Link href="/" className="kz-focus flex items-center gap-3">
+          <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
+          <span className="kz-wordmark text-[1.15rem]">Kaziranga House</span>
+        </Link>
+        <Link href="/" aria-label="Back to the site" className="kz-focus inline-flex min-h-11 items-center gap-1.5 text-[0.98rem] font-medium text-[#5e4a35] hover:text-[#1c130c]">
+          <ArrowLeft size={16} aria-hidden /> Back<span className="-ml-0.5 hidden sm:inline">to the site</span>
+        </Link>
+      </header>
+
+      <CityWall />
+
+      <main className="flex justify-center px-5 pb-12 pt-10 sm:px-10 lg:col-start-2 lg:row-start-2 lg:items-center lg:px-14 lg:pb-28 lg:pt-6">
+        <div className="kz-enter w-full max-w-[25rem]">
+          <h1 className="kz-display text-[clamp(2.9rem,5vw,4rem)] leading-[0.95] text-[#0f5e48]">Sign in</h1>
+          <p className="kz-lead mt-4 text-[#3d2f20]">Use your IIT Madras study account, the one ending in study.iitm.ac.in.</p>
+
+          {loginError && <ProblemNote problem={loginError} />}
+
+          {inApp && !signInStep ? (
+            <OpenInBrowser inApp={inApp} onContinue={() => setInApp(null)} />
+          ) : (
+            <div className="mt-7">
+              <GoogleButton onClick={() => void (retry ? retryAccess() : loginWithGoogle())} busy={signInStep !== null} label={buttonLabel} plain={retry} />
             </div>
-          ))}
+          )}
+
+          <p className="mt-5 text-[0.9rem] leading-relaxed text-[#5e4a35]">
+            Only Kaziranga House members can enter. By continuing, you agree to our{' '}
+            <Link href="/terms" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
+              Terms of use
+            </Link>{' '}
+            and{' '}
+            <Link href="/privacy" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
+              Privacy policy
+            </Link>
+            .
+          </p>
         </div>
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_top,rgba(28,19,12,0.85),rgba(28,19,12,0)_45%)]" />
-        <p className="kz-display kz-offset absolute bottom-[7%] left-[6%] hidden text-[clamp(3.5rem,7vw,6.5rem)] leading-[0.9] text-[#f6b51e] lg:block" style={{ ['--offset' as string]: '#c8102e' }}>
-          Come
-          <br />
-          on in.
-        </p>
-      </section>
-
-      {/* ── The pass ── */}
-      <section className="relative flex flex-col px-5 pb-10 sm:px-10 lg:min-h-[100svh] lg:px-14">
-        {/* The gamosa, the cloth Assam greets every guest with, hangs where
-            the posters end and the way in begins. */}
-        <GamosaBorder className="absolute inset-x-0 top-0 lg:hidden" />
-        <GamosaBorder orientation="vertical" className="absolute inset-y-0 left-0 hidden lg:block" />
-        <header className="flex items-center justify-between pb-5 pt-9 lg:pt-5">
-          <Link href="/" className="kz-focus flex items-center gap-3 rounded-full">
-            <Image src="/logo.png" alt="" width={40} height={40} className="h-10 w-10 rounded-full" />
-            <span className="kz-wordmark text-[1.15rem]">Kaziranga House</span>
-          </Link>
-          <Link href="/" className="kz-focus inline-flex items-center gap-1.5 rounded-full px-3 py-2 text-[0.95rem] font-medium text-[#1c130c]/75 hover:text-[#1c130c]">
-            <ArrowLeft size={16} /> <span className="hidden sm:inline">Back to the site</span>
-          </Link>
-        </header>
-
-        <div className="flex flex-1 items-center justify-center">
-          <motion.article
-            initial={reduce ? false : { opacity: 0, y: 30, rotate: -1.5 }}
-            animate={{ opacity: 1, y: 0, rotate: 0 }}
-            transition={{ duration: 0.8, delay: 0.1, ease: SOFT }}
-            className="kz-stamp w-full max-w-[30rem]"
-            style={{ ['--stamp-bg' as string]: '#fffaf0', ['--perf' as string]: '12px' }}
-          >
-            <div className="border-2 border-dashed border-[#1c130c]/25 p-6 sm:p-8">
-              <h1 className="kz-display kz-offset text-[clamp(2.6rem,6vw,3.6rem)] leading-[0.95]" style={{ ['--offset' as string]: '#f6b51e' }}>
-                Sign in
-              </h1>
-              <p className="kz-body mt-3 text-[#5e4a35]">Use your IIT Madras study account, the one ending in study.iitm.ac.in. No new password.</p>
-
-              {loginError && <ProblemNote problem={loginError} />}
-
-              {inApp && !signInStep ? (
-                <OpenInBrowser inApp={inApp} onContinue={() => setInApp(null)} />
-              ) : (
-                <div className="mt-7">
-                  <GoogleButton onClick={() => void (retry ? retryAccess() : loginWithGoogle())} busy={signInStep !== null} label={buttonLabel} plain={retry} />
-                </div>
-              )}
-
-              <p className="mt-5 text-[0.85rem] leading-relaxed text-[#5e4a35]">
-                Only Kaziranga House members can enter. By continuing, you agree to our{' '}
-                <Link href="/terms" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
-                  Terms of use
-                </Link>{' '}
-                and{' '}
-                <Link href="/privacy" className="kz-focus whitespace-nowrap underline underline-offset-2 hover:text-[#1c130c]">
-                  Privacy policy
-                </Link>
-                .
-              </p>
-            </div>
-          </motion.article>
-        </div>
-      </section>
+      </main>
     </div>
   );
 }

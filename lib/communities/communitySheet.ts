@@ -15,15 +15,18 @@ interface Workspace {
 
 const EMPTY: Workspace = { about: {}, events: {} };
 
+/** The last answer this server had, used while the sheet is slow or down. */
+let lastRead: Workspace | null = null;
+
 type SheetEvent = Record<string, string>;
 
 export async function getWorkspace(): Promise<Workspace> {
   const url = process.env.COMMUNITY_SHEET_URL;
   if (!url) return EMPTY;
   try {
-    const res = await fetch(url, { next: { revalidate: 300 } });
+    const res = await fetch(url, { next: { revalidate: 300 }, signal: AbortSignal.timeout(12_000) });
     const data = (await res.json()) as { ok?: boolean; about?: Record<string, Record<string, string>>; events?: Record<string, SheetEvent[]> };
-    if (!data?.ok) return EMPTY;
+    if (!data?.ok) throw new Error(`the sheet answered HTTP ${res.status} without its data`);
 
     const about: Workspace["about"] = {};
     for (const [slug, a] of Object.entries(data.about ?? {})) {
@@ -62,9 +65,10 @@ export async function getWorkspace(): Promise<Workspace> {
         honourableMentions: r["Honourable mentions"] || "",
       }));
     }
-    return { about, events };
+    lastRead = { about, events };
+    return lastRead;
   } catch (e) {
     console.error("[communitySheet]", e);
-    return EMPTY;
+    return lastRead ?? EMPTY;
   }
 }

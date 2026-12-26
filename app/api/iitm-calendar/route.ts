@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { keepLastGood } from "@/lib/content/lastGood";
 
 /**
  * The IITM academic calendar, read from its public Google Calendar feed and
@@ -63,15 +64,14 @@ function parse(ics: string): CalendarEvent[] {
   return out.sort((a, b) => a.start.localeCompare(b.start));
 }
 
-/** Events from a month ago onwards, oldest first. Empty (not an error) if the feed is down. */
+async function read(): Promise<CalendarEvent[]> {
+  const res = await fetch(FEED, { next: { revalidate }, signal: AbortSignal.timeout(10_000) });
+  if (!res.ok) throw new Error(`The IITM calendar answered HTTP ${res.status}`);
+  const from = Date.now() - 31 * 86400000;
+  return parse(await res.text()).filter((e) => new Date(e.end || e.start).getTime() >= from);
+}
+
+/** Events from a month ago onwards, oldest first. If Google does not answer, the last good copy stays. */
 export async function GET() {
-  try {
-    const res = await fetch(FEED, { next: { revalidate } });
-    if (!res.ok) throw new Error(String(res.status));
-    const from = Date.now() - 31 * 86400000;
-    const events = parse(await res.text()).filter((e) => new Date(e.end || e.start).getTime() >= from);
-    return NextResponse.json(events, { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } });
-  } catch {
-    return NextResponse.json([]);
-  }
+  return NextResponse.json(await keepLastGood(read(), []), { headers: { "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=3600" } });
 }
