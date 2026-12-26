@@ -10,8 +10,8 @@ const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 /** The choice, star and scale buttons: big targets, a key hint, a clear picked state. Radii 12px. */
 const OPTION =
   'group flex min-h-12 w-full items-center gap-3 rounded-[12px] border px-3 py-2.5 text-left text-[1rem] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
-/** All-at-once: lighter rows, the circle or box carries the state. */
-const PAGE_OPTION = (on: boolean) => (on ? 'border-brand/40 bg-brand/5 text-ink' : 'border-transparent bg-transparent text-ink hover:bg-surface-sunken');
+/** All-at-once: quiet boxes, the circle or tick carries the state. */
+const PAGE_OPTION = (on: boolean) => (on ? 'border-brand bg-brand/10 text-ink' : 'border-hairline bg-surface-overlay text-ink hover:border-hairline-strong');
 const optionState = (on: boolean) =>
   on ? 'border-brand bg-brand/10 text-ink' : 'border-hairline-strong bg-surface-raised text-ink hover:border-brand/50 hover:bg-brand/5';
 
@@ -65,7 +65,7 @@ export const FieldInput: React.FC<{
   mode?: 'steps' | 'page';
 }> = ({ field, value, onChange, onAdvance, active = false, invalid = false, mode = 'steps' }) => {
   const page = mode === 'page';
-  const textInput = page ? TEXT_INPUT.replace('text-[1.25rem]', 'text-[1.0625rem]').replace(' sm:text-[1.5rem]', '') : TEXT_INPUT;
+  const textInput = page ? 'ed-field text-[1rem]' : TEXT_INPUT;
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement & HTMLSelectElement>(null);
   const [other, setOther] = useState(() => {
     if (!field.allowOther) return '';
@@ -142,7 +142,7 @@ export const FieldInput: React.FC<{
           aria-checked={on}
           aria-describedby={describedBy}
           onClick={() => onChange(!on)}
-          className={cn('group flex w-full items-start gap-3 rounded-[12px] border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand', on ? 'border-brand/40 bg-brand/5' : invalid ? 'border-accent/50' : 'border-hairline-strong hover:bg-surface-sunken')}
+          className={cn('group flex w-full items-start gap-3 rounded-[12px] border px-3 py-3 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand', on ? 'border-brand bg-brand/10' : invalid ? 'border-accent/60 bg-surface-overlay' : 'border-hairline-strong bg-surface-overlay hover:border-ink/40')}
         >
           <span className="mt-0.5"><Mark on={on} square /></span>
           <span className="text-[1rem] leading-snug text-ink">
@@ -159,16 +159,17 @@ export const FieldInput: React.FC<{
           <textarea
             ref={inputRef}
             id={field.id}
-            rows={4}
+            rows={page ? 3 : 4}
             value={typeof value === 'string' ? value : ''}
             onChange={(e) => onChange(e.target.value)}
             placeholder={field.placeholder || 'Type your answer here…'}
             maxLength={field.maxLength}
+            aria-labelledby={`${field.id}-label`}
             aria-invalid={invalid}
             aria-describedby={describedBy}
-            className={cn(textInput, 'resize-none', page ? 'text-[1.0625rem]' : 'text-[1.125rem] sm:text-[1.25rem]')}
+            className={cn(textInput, 'resize-none', !page && 'text-[1.125rem] sm:text-[1.25rem]')}
           />
-          <p className="mt-2 flex justify-between text-[0.8125rem] text-ink-faint">
+          <p className={cn('mt-2 flex justify-between text-[0.8125rem] text-ink-faint', page && !field.maxLength && 'hidden')}>
             {!page && <span className="hidden sm:inline">Shift + Enter for a new line</span>}
             {field.maxLength ? <span className="nums">{(typeof value === 'string' ? value.length : 0)}/{field.maxLength}</span> : null}
           </p>
@@ -178,8 +179,8 @@ export const FieldInput: React.FC<{
     case 'choice':
     case 'multi':
       return (
-        <div role={field.type === 'multi' ? 'group' : 'radiogroup'} aria-labelledby={`${field.id}-label`} aria-describedby={describedBy} className="grid max-w-md gap-2">
-          {field.type === 'multi' && <p className="text-[0.875rem] text-ink-muted">{field.maxPicks ? `Pick up to ${field.maxPicks}` : 'Pick as many as you like'}</p>}
+        <div role={field.type === 'multi' ? 'group' : 'radiogroup'} aria-labelledby={`${field.id}-label`} aria-describedby={describedBy} className={cn('grid gap-2', page ? [options.length > 1 && options.every((o) => o.length <= 26) && 'sm:grid-cols-2', options.length === 2 && !field.allowOther && options.every((o) => o.length <= 11) && 'grid-cols-2'] : 'max-w-md')}>
+          {field.type === 'multi' && <p className="col-span-full text-[0.875rem] text-ink-muted">{field.maxPicks ? `Pick up to ${field.maxPicks}` : 'Pick as many as you like'}</p>}
           {options.map((opt, i) => {
             const on = picked.includes(opt);
             return (
@@ -200,7 +201,8 @@ export const FieldInput: React.FC<{
                 onChange(field.type === 'multi' ? (o ? [...known, o] : known) : o);
               }}
               placeholder="Other: type it here"
-              className={cn(OPTION, page ? 'border-hairline bg-transparent' : optionState(Boolean(other)), 'cursor-text')}
+              aria-label="Another answer"
+              className={cn(OPTION, page ? PAGE_OPTION(Boolean(other)) : optionState(Boolean(other)), 'cursor-text placeholder:text-ink-faint')}
             />
           )}
         </div>
@@ -213,9 +215,10 @@ export const FieldInput: React.FC<{
           id={field.id}
           value={typeof value === 'string' ? value : ''}
           onChange={(e) => onChange(e.target.value)}
+          aria-labelledby={`${field.id}-label`}
           aria-invalid={invalid}
           aria-describedby={describedBy}
-          className="ed-select h-12 max-w-md text-[1rem]"
+          className={cn('ed-select w-full text-[1rem]', page ? 'min-h-11' : 'h-12 max-w-md', invalid && 'border-accent')}
         >
           <option value="">Choose one…</option>
           {options.map((o) => (
@@ -267,7 +270,7 @@ export const FieldInput: React.FC<{
                   onChange(n);
                   window.setTimeout(() => onAdvance?.(), 260);
                 }}
-                className="grid h-14 w-14 place-items-center rounded-[12px] transition-transform duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
+                className="grid h-14 w-12 place-items-center rounded-[12px] transition-transform sm:w-14 duration-150 hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand motion-reduce:transition-none motion-reduce:hover:scale-100"
               >
                 <Star className={cn('h-9 w-9', on ? 'fill-[#f6b51e] text-[#d99a0b]' : 'text-ink-faint')} strokeWidth={1.6} aria-hidden />
               </button>
@@ -282,7 +285,7 @@ export const FieldInput: React.FC<{
       const steps = Array.from({ length: hi - lo + 1 }, (_, i) => lo + i);
       return (
         <div className="max-w-xl">
-          <div role="radiogroup" aria-labelledby={`${field.id}-label`} aria-describedby={describedBy} className="grid gap-1.5" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+          <div role="radiogroup" aria-labelledby={`${field.id}-label`} aria-describedby={describedBy} className={cn('grid gap-1.5 sm:[grid-template-columns:repeat(var(--steps),minmax(0,1fr))]', steps.length > 7 ? 'grid-cols-6' : '[grid-template-columns:repeat(var(--steps),minmax(0,1fr))]')} style={{ '--steps': steps.length } as React.CSSProperties}>
             {steps.map((n) => {
               const on = value === n;
               return (
@@ -323,6 +326,7 @@ export const FieldInput: React.FC<{
           ref={inputRef}
           id={field.id}
           type={type}
+          enterKeyHint="next"
           inputMode={field.type === 'phone' ? 'tel' : field.type === 'number' ? 'decimal' : undefined}
           autoComplete={field.prefill === 'name' ? 'name' : field.type === 'email' ? 'email' : field.type === 'phone' ? 'tel' : 'off'}
           value={value === null || value === undefined ? '' : String(value)}
@@ -331,6 +335,7 @@ export const FieldInput: React.FC<{
           min={field.min}
           max={field.max}
           maxLength={field.maxLength}
+          aria-labelledby={`${field.id}-label`}
           aria-invalid={invalid}
           aria-describedby={describedBy}
           className={cn(textInput, field.type === 'date' && 'max-w-xs')}

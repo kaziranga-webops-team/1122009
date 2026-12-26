@@ -59,7 +59,7 @@ function Tab({ href, label, icon: Icon, active, onClick }: { href?: string; labe
 }
 
 /** Pages whose own main action sits above the bar (one primary action a screen). */
-const NO_CREATE = [/^\/dashboard\/events\/[^/]+\/subevents\//, /^\/admin\/events\/new$/];
+const NO_CREATE = [/^\/dashboard\/events\/[^/]+\/subevents\//, /^\/admin\/events\/new$/, /^\/admin\/events\/[^/]+\/edit$/, /^\/admin\/forms\/[^/]+$/];
 
 /**
  * Phones: a pale floating tab bar above the bottom edge (the iOS 26 and

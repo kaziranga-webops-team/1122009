@@ -6,18 +6,19 @@ import { FormButton, FormButtonLink } from '@/components/forms/ui/FormButton';
 import { ArrowRight, Clock, CornerDownLeft, ListChecks, LogIn } from 'lucide-react';
 import type { FormDoc } from '@/lib/forms/types';
 import { answerable } from '@/lib/forms/logic';
+import { cn } from '@/lib/core/utils';
 
 /** The title type of the website (Yatra One), so a form reads as the house's own page. */
 export const FORM_TITLE = 'kz-serif text-ink leading-[1.1]';
 
 /**
- * The main action of a step: the solid form button, with "or press Enter"
+ * The main action of a step: the form button in the form's colour, with "or press Enter"
  * as quiet words beside it on wider screens (one-at-a-time mode only; it is
  * a hint, not a second button).
  */
 export const PrimaryButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { hint?: boolean; trailing?: React.ElementType }> = ({ children, hint = true, trailing, className, ...rest }) => (
-  <span className="inline-flex items-center gap-4">
-    <FormButton {...rest} trailing={trailing} className={className}>
+  <span className="flex items-center gap-4 sm:inline-flex">
+    <FormButton variant="brand" {...rest} trailing={trailing} className={cn('max-sm:flex-1', className)}>
       {children}
     </FormButton>
     {hint && (
@@ -31,14 +32,14 @@ export const PrimaryButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElemen
 const dateFmt = new Intl.DateTimeFormat('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
 
 /** The first screen: what this is, how long it takes, and one way in. */
-export const IntroScreen: React.FC<{ form: FormDoc; needsSignIn: boolean; onStart: () => void; restored: boolean }> = ({ form, needsSignIn, onStart, restored }) => {
+export const IntroScreen: React.FC<{ form: FormDoc; needsSignIn: boolean; onStart: () => void; restored: boolean; preview?: boolean }> = ({ form, needsSignIn, onStart, restored, preview = false }) => {
   // Questions everyone is asked (ones behind a condition may not appear).
   const count = answerable(form.fields).filter((f) => !f.showIf).length;
   const minutes = Math.max(1, Math.round((count * 15) / 60));
   return (
     <div className="space-y-6">
-      <h1 className={`${FORM_TITLE} text-[2.25rem] sm:text-[3rem]`}>{form.title}</h1>
-      {form.description && <p className="max-w-xl whitespace-pre-line text-[1.125rem] leading-relaxed text-ink-muted">{form.description}</p>}
+      <h1 className={`${FORM_TITLE} text-[2rem] sm:text-[3rem]`}>{form.title}</h1>
+      {form.description && <p className="max-w-xl whitespace-pre-line text-[1.125rem] leading-relaxed text-ink">{form.description}</p>}
       <ul className="flex flex-wrap gap-x-5 gap-y-2 text-[0.9375rem] text-ink-muted">
         <li className="inline-flex items-center gap-1.5">
           <ListChecks className="h-4 w-4" aria-hidden /> {count} question{count === 1 ? '' : 's'}
@@ -50,14 +51,14 @@ export const IntroScreen: React.FC<{ form: FormDoc; needsSignIn: boolean; onStar
       </ul>
       {needsSignIn ? (
         <div className="space-y-3">
-          <FormButtonLink href={`/login?redirect=${encodeURIComponent(`/f/${form.id}`)}`} icon={LogIn}>
+          <FormButtonLink href={`/login?redirect=${encodeURIComponent(`/f/${form.id}`)}`} variant="brand" icon={LogIn}>
             Sign in to fill this in
           </FormButtonLink>
           <p className="text-[0.875rem] text-ink-muted">Use your IITM student account. Your name and email fill in by themselves.</p>
         </div>
       ) : (
         <div className="space-y-3">
-          <PrimaryButton onClick={onStart} autoFocus trailing={ArrowRight}>
+          <PrimaryButton onClick={onStart} autoFocus={!preview} trailing={ArrowRight}>
             {restored ? 'Pick up where you left off' : 'Start'}
           </PrimaryButton>
           {restored && <p className="text-[0.875rem] text-ink-muted">We kept your answers from last time.</p>}
@@ -81,11 +82,11 @@ export const ThankYouScreen: React.FC<{ form: FormDoc }> = ({ form }) => {
       <p className="mx-auto max-w-lg whitespace-pre-line text-[1.125rem] leading-relaxed text-ink-muted sm:mx-0">{thankYouMessage}</p>
       <div className="flex flex-wrap justify-center gap-3 sm:justify-start">
         {thankYouLink && (
-          <FormButtonLink href={thankYouLink.url} external trailing={ArrowRight}>
+          <FormButtonLink href={thankYouLink.url} variant="brand" external trailing={ArrowRight}>
             {thankYouLink.label}
           </FormButtonLink>
         )}
-        <FormButtonLink href="/dashboard" variant={thankYouLink ? 'outline' : 'solid'}>
+        <FormButtonLink href="/dashboard" variant={thankYouLink ? 'outline' : 'brand'}>
           Go to the portal
         </FormButtonLink>
       </div>
@@ -100,7 +101,7 @@ export const GoogleFormScreen: React.FC<{ link: string; going: boolean }> = ({ l
     <p className="max-w-lg text-[1.0625rem] leading-relaxed text-ink-muted">
       {going ? 'It opens in Google Forms. If nothing happens, use the button.' : 'Once you publish it, people who open this link go straight there.'}
     </p>
-    <FormButtonLink href={link} external={!going} trailing={ArrowRight}>
+    <FormButtonLink href={link} variant="brand" external={!going} trailing={ArrowRight}>
       Open the form
     </FormButtonLink>
   </div>

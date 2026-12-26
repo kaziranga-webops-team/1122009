@@ -33,7 +33,8 @@ const when = (iso?: string | null) => {
  * runs all the way round, so the card stands clear of the page whatever the
  * poster's palette. The card stays still under the pointer. Tapping it opens
  * the event; its one button says what comes next: Register (straight to the
- * form) while seats are open, View event otherwise.
+ * form, ours or the event's Google Form) while seats are open, View event
+ * otherwise.
  */
 export function PosterTile({
   event,
@@ -54,7 +55,7 @@ export function PosterTile({
   const [shape, onLoad] = usePosterShape(src);
   const date = when(event.startDateTime);
   const href = eventHref(event);
-  const { canRegister } = getActivityStatus(event, isRegistered, null);
+  const { canRegister, googleForm } = getActivityStatus(event, isRegistered, null);
 
   return (
     <li className={cn('ev-slot snap-start', phoneOnly && 'sm:hidden')} style={{ '--shape': shape } as CSSProperties}>
@@ -96,7 +97,8 @@ export function PosterTile({
           )}
           <div className="mt-auto pt-2">
             <Link
-              href={canRegister ? `${href}?register=1` : href}
+              href={!canRegister ? href : googleForm ?? `${href}?register=1`}
+              {...(canRegister && googleForm ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               aria-label={`${canRegister ? 'Register for' : 'View'} ${event.name}`}
               className={cn(
                 'relative z-10 flex h-10 items-center justify-center rounded-[8px] text-[0.875rem] font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface-raised',

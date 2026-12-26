@@ -1,245 +1,198 @@
 'use client';
 
-import React from 'react';
-import { ArrowDown, ArrowUp, Copy, GitBranch, GripVertical, Plus, Trash2, X } from 'lucide-react';
-import type { FormField, PrefillKey } from '@/lib/forms/types';
-import { FIELD_TYPES, FORM_LIMITS, isLayout } from '@/lib/forms/logic';
+import React, { useEffect, useRef } from 'react';
+import { ArrowDown, ArrowUp, Copy, Plus, Trash2, X } from 'lucide-react';
+import type { FieldType, FormField } from '@/lib/forms/types';
+import { FIELD_TYPES, FORM_LIMITS, asKind, isLayout } from '@/lib/forms/logic';
 import { cn } from '@/lib/core/utils';
-import { FIELD_ICONS } from './fieldIcons';
+import { FormButton } from '@/components/forms/ui/FormButton';
 import { Switch } from '@/components/forms/ui/Switch';
+import { FIELD_GROUPS, FIELD_ICONS, fieldTint } from './fieldIcons';
+import { FieldExtras } from './FieldExtras';
 
 const LABEL = 'block text-[0.8125rem] font-semibold text-ink-muted';
-const INPUT = 'ed-field h-10 text-[0.9375rem]';
-const ICON_BTN = 'grid h-9 w-9 place-items-center rounded-[8px] text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink disabled:opacity-30';
+const ICON_BTN = 'grid h-10 w-10 shrink-0 place-items-center rounded-[8px] text-ink-muted transition-colors hover:bg-surface-sunken hover:text-ink disabled:opacity-30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand';
 
-const PREFILLS: { key: PrefillKey | ''; label: string }[] = [
-  { key: '', label: 'Nothing' },
-  { key: 'name', label: 'Their name' },
-  { key: 'email', label: 'Their email' },
-  { key: 'phone', label: 'Their phone' },
-  { key: 'region', label: 'Their region' },
-  { key: 'roll', label: 'Their roll number' },
-];
+const nameOf = (t: FieldType) => FIELD_TYPES.find((x) => x.type === t)?.label ?? t;
 
-/** A compact switch for the question card: the label sits beside the switch, not across the card. */
-function Toggle({ on, onChange, label }: { on: boolean; onChange: (v: boolean) => void; label: string }) {
-  return <Switch checked={on} onChange={onChange} label={<span className="text-[0.875rem] font-medium">{label}</span>} className="w-auto justify-start gap-3 [&>span:first-child]:order-2" />;
-}
+/** What the words box is called and suggests, for the kinds that are not a plain question. */
+const WORDS: Partial<Record<FieldType, [string, string]>> = {
+  statement: ['Note', 'What should people read here?'],
+  section: ['Section title', 'Personal details'],
+  consent: ['What they agree to', 'I agree that…'],
+};
+
+/** The options of a pick-one, pick-any or dropdown question: a list, where Enter adds the next line. */
+const Options: React.FC<{ field: FormField; set: (patch: Partial<FormField>) => void }> = ({ field, set }) => {
+  const options = field.options ?? [];
+  return (
+    <fieldset className="space-y-2">
+      <legend className={cn(LABEL, 'mb-1.5')}>Options</legend>
+      {options.map((opt, i) => (
+        <div key={i} className="flex items-center gap-1">
+          <input
+            value={opt}
+            maxLength={FORM_LIMITS.option}
+            onChange={(e) => set({ options: options.map((o, j) => (j === i ? e.target.value : o)) })}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              const list = e.currentTarget.closest('fieldset');
+              set({ options: [...options.slice(0, i + 1), '', ...options.slice(i + 1)] });
+              requestAnimationFrame(() => list?.querySelectorAll<HTMLInputElement>('input')[i + 1]?.focus());
+            }}
+            aria-label={`Option ${i + 1}`}
+            className="ed-field h-10"
+          />
+          <button type="button" className={ICON_BTN} onClick={() => set({ options: options.filter((_, j) => j !== i) })} disabled={options.length <= 1} aria-label={`Remove option ${i + 1}`}>
+            <X className="h-4 w-4" aria-hidden />
+          </button>
+        </div>
+      ))}
+      <div className="flex flex-wrap items-center gap-2">
+        <FormButton variant="outline" size="md" icon={Plus} onClick={() => set({ options: [...options, `Option ${options.length + 1}`] })}>
+          Add option
+        </FormButton>
+        {field.type !== 'dropdown' && (
+          <FormButton variant="quiet" size="md" aria-pressed={Boolean(field.allowOther)} onClick={() => set({ allowOther: !field.allowOther })}>
+            {field.allowOther ? 'Remove "Other"' : 'Add "Other"'}
+          </FormButton>
+        )}
+      </div>
+    </fieldset>
+  );
+};
+
+/** The ends of a scale, or the smallest and largest number allowed. */
+const Range: React.FC<{ field: FormField; set: (patch: Partial<FormField>) => void }> = ({ field, set }) => {
+  const scale = field.type === 'scale';
+  const number = (v: string) => (v === '' ? undefined : Number(v));
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <label className="space-y-1.5">
+        <span className={LABEL}>{scale ? 'Starts at' : 'Smallest'}</span>
+        <input type="number" value={field.min ?? ''} onChange={(e) => set({ min: number(e.target.value) })} className="ed-field h-10" />
+      </label>
+      <label className="space-y-1.5">
+        <span className={LABEL}>{scale ? 'Ends at' : 'Largest'}</span>
+        <input type="number" value={field.max ?? ''} onChange={(e) => set({ max: number(e.target.value) })} className="ed-field h-10" />
+      </label>
+      {scale && (
+        <>
+          <input value={field.minLabel ?? ''} onChange={(e) => set({ minLabel: e.target.value })} placeholder="Low end words" aria-label="Words under the low end" className="ed-field h-10" />
+          <input value={field.maxLabel ?? ''} onChange={(e) => set({ maxLabel: e.target.value })} placeholder="High end words" aria-label="Words under the high end" className="ed-field h-10" />
+        </>
+      )}
+    </div>
+  );
+};
 
 /**
- * One question in the builder. Closed: a row with its number, kind and words.
- * Open: everything about it, edited in place (no dialogs): the words, the
- * kind's own settings, "only ask if", required, and move / copy / delete.
+ * The question being edited, in its place in the list: its kind (which can be
+ * changed), its words, what that kind needs, the rarer settings folded away,
+ * and one row at the bottom for "needs an answer", copy and delete.
  *
  * Radii: card 12px; inner controls 8px.
  */
 export const FieldEditor: React.FC<{
   field: FormField;
-  index: number;
-  number: number | null;
-  open: boolean;
   earlier: FormField[];
-  onOpen: () => void;
   onChange: (f: FormField) => void;
-  onMove: (dir: -1 | 1) => void;
   onDuplicate: () => void;
   onDelete: () => void;
-  isFirst: boolean;
-  isLast: boolean;
-}> = ({ field, index, number, open, earlier, onOpen, onChange, onMove, onDuplicate, onDelete, isFirst, isLast }) => {
+  onDone: () => void;
+  onMove: (dir: -1 | 1) => void;
+  first: boolean;
+  last: boolean;
+}> = ({ field, earlier, onChange, onDuplicate, onDelete, onDone, onMove, first, last }) => {
   const Icon = FIELD_ICONS[field.type];
-  const kind = FIELD_TYPES.find((t) => t.type === field.type)?.label ?? field.type;
   const set = (patch: Partial<FormField>) => onChange({ ...field, ...patch });
-  const hasOptions = field.type === 'choice' || field.type === 'multi' || field.type === 'dropdown';
-  // "Only ask if" can point at earlier pick-one, pick-any, dropdown and yes/no questions.
-  const conditionSources = earlier.filter((f) => ['choice', 'multi', 'dropdown', 'yesno'].includes(f.type));
-  const source = conditionSources.find((f) => f.id === field.showIf?.fieldId);
-  const sourceOptions = source ? (source.type === 'yesno' ? ['Yes', 'No'] : source.options ?? []) : [];
+  const card = useRef<HTMLDivElement>(null);
+  const words = useRef<HTMLTextAreaElement>(null);
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={onOpen}
-        className="group flex w-full items-center gap-3 rounded-[12px] border border-hairline bg-surface-raised px-3 py-3 text-left transition-colors hover:border-hairline-strong"
-      >
-        <GripVertical className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden />
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-brand/10 text-brand">
-          <Icon className="h-4 w-4" aria-hidden />
-        </span>
-        <span className="min-w-0 flex-1">
-          <span className="block truncate text-[0.9375rem] font-semibold text-ink">
-            {number !== null && <span className="mr-1.5 text-ink-faint nums">{number}.</span>}
-            {field.label || <span className="text-ink-faint">Untitled question</span>}
-            {field.required && <span className="text-accent"> *</span>}
-          </span>
-          <span className="flex items-center gap-1.5 text-[0.75rem] text-ink-muted">
-            {kind}
-            {field.showIf && (
-              <span className="inline-flex items-center gap-1 text-brand">
-                <GitBranch className="h-3 w-3" aria-hidden /> Only sometimes
-              </span>
-            )}
-          </span>
-        </span>
-      </button>
-    );
-  }
+  // Opening one closes another, which can push this one off the screen: bring
+  // it back. The keyboard opens by itself only for a new question, so on a
+  // phone it does not cover one you opened to look at.
+  useEffect(() => {
+    if (!words.current?.value || window.matchMedia('(pointer: fine)').matches) words.current?.focus({ preventScroll: true });
+    const { top, height } = card.current!.getBoundingClientRect();
+    if (top < 72 || top + Math.min(height, 240) > window.innerHeight - 96) card.current!.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, []);
+
+  const [wordsName, wordsHint] = WORDS[field.type] ?? ['Question', 'What do you want to ask?'];
 
   return (
-    <div className="relative space-y-4 overflow-hidden rounded-[12px] border border-hairline bg-surface-raised p-4 pl-5 shadow-e-1" aria-label={`Question ${index + 1}`}>
-      {/* The question being edited: a bar down its left edge (as in Google Forms), not a heavy frame. */}
-      <span aria-hidden className="absolute inset-y-0 left-0 w-1 bg-brand" />
-      <div className="flex items-center gap-2">
-        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[8px] bg-brand/10 text-brand">
+    <div ref={card} className="scroll-mt-20 space-y-3.5 rounded-[12px] border-2 border-brand bg-surface-raised p-3 shadow-e-2 sm:space-y-4 sm:p-4" role="group" aria-label="Editing a question">
+      <div className="flex items-center gap-3">
+        <span className={cn('grid h-10 w-10 shrink-0 place-items-center rounded-[8px]', fieldTint(field.type))}>
           <Icon className="h-4 w-4" aria-hidden />
         </span>
-        <span className="flex-1 text-[0.8125rem] font-semibold text-ink-muted">{kind}</span>
-        <button type="button" className={ICON_BTN} onClick={() => onMove(-1)} disabled={isFirst} aria-label="Move up">
-          <ArrowUp className="h-4 w-4" aria-hidden />
-        </button>
-        <button type="button" className={ICON_BTN} onClick={() => onMove(1)} disabled={isLast} aria-label="Move down">
-          <ArrowDown className="h-4 w-4" aria-hidden />
-        </button>
-        <button type="button" className={ICON_BTN} onClick={onDuplicate} aria-label="Copy question">
-          <Copy className="h-4 w-4" aria-hidden />
-        </button>
-        <button type="button" className={cn(ICON_BTN, 'hover:bg-signal-danger/10 hover:text-signal-danger')} onClick={onDelete} aria-label="Delete question">
-          <Trash2 className="h-4 w-4" aria-hidden />
-        </button>
+        <select value={field.type} onChange={(e) => onChange(asKind(field, e.target.value as FieldType))} aria-label="Kind of question" className="ed-select h-10 w-auto min-w-0 flex-1 font-semibold sm:flex-none">
+          {FIELD_GROUPS.map((g) => (
+            <optgroup key={g.title} label={g.title}>
+              {g.types.map((t) => (
+                <option key={t} value={t}>{nameOf(t)}</option>
+              ))}
+            </optgroup>
+          ))}
+        </select>
+        <FormButton variant="quiet" size="md" className="ml-auto hidden sm:inline-flex" onClick={onDone}>
+          Done
+        </FormButton>
       </div>
 
       <div className="space-y-1.5">
-        <label className={LABEL} htmlFor={`${field.id}-q`}>{field.type === 'statement' ? 'Note' : field.type === 'section' ? 'Section title' : field.type === 'consent' ? 'What they agree to' : 'Question'}</label>
+        <label className={LABEL} htmlFor={`${field.id}-q`}>{wordsName}</label>
         <textarea
           id={`${field.id}-q`}
-          autoFocus
-          rows={field.type === 'statement' || field.type === 'consent' ? 3 : field.type === 'section' ? 1 : 2}
+          ref={words}
+          rows={field.type === 'statement' || field.type === 'consent' ? 3 : 1}
           value={field.label}
           maxLength={FORM_LIMITS.label}
           onChange={(e) => set({ label: e.target.value })}
-          placeholder={field.type === 'statement' ? 'What should people read here?' : field.type === 'section' ? 'Personal details' : field.type === 'consent' ? 'I agree that…' : 'What do you want to ask?'}
-          className="ed-field resize-none text-[1rem] font-semibold"
+          placeholder={wordsHint}
+          className="ed-field resize-none text-[1rem] font-semibold [field-sizing:content]"
         />
       </div>
 
       {field.type !== 'statement' && (
         <div className="space-y-1.5">
-          <label className={LABEL} htmlFor={`${field.id}-h`}>{field.type === 'section' ? 'Description' : 'Help line'} <span className="font-normal text-ink-faint">(optional)</span></label>
-          <input id={`${field.id}-h`} value={field.help ?? ''} maxLength={FORM_LIMITS.help} onChange={(e) => set({ help: e.target.value })} placeholder="A hint under the question" className={INPUT} />
-        </div>
-      )}
-
-      {hasOptions && (
-        <fieldset className="space-y-2">
-          <legend className={LABEL}>Options</legend>
-          {(field.options ?? []).map((opt, i) => (
-            <div key={i} className="flex items-center gap-2">
-              <input
-                value={opt}
-                maxLength={FORM_LIMITS.option}
-                onChange={(e) => set({ options: (field.options ?? []).map((o, j) => (j === i ? e.target.value : o)) })}
-                onKeyDown={(e) => {
-                  // Enter adds the next option, as in a list.
-                  if (e.key === 'Enter') {
-                    e.preventDefault();
-                    const next = [...(field.options ?? [])];
-                    next.splice(i + 1, 0, '');
-                    set({ options: next });
-                  }
-                }}
-                aria-label={`Option ${i + 1}`}
-                className={INPUT}
-              />
-              <button type="button" className={ICON_BTN} onClick={() => set({ options: (field.options ?? []).filter((_, j) => j !== i) })} disabled={(field.options ?? []).length <= 1} aria-label={`Remove option ${i + 1}`}>
-                <X className="h-4 w-4" aria-hidden />
-              </button>
-            </div>
-          ))}
-          <div className="flex flex-wrap items-center gap-x-4">
-            <button type="button" onClick={() => set({ options: [...(field.options ?? []), `Option ${(field.options ?? []).length + 1}`] })} className="inline-flex h-10 items-center gap-1.5 text-[0.875rem] font-semibold text-brand">
-              <Plus className="h-4 w-4" aria-hidden /> Add option
-            </button>
-            {field.type !== 'dropdown' && <Toggle on={Boolean(field.allowOther)} onChange={(v) => set({ allowOther: v })} label='Add "Other"' />}
-          </div>
-          {field.type === 'multi' && (
-            <label className="flex items-center gap-2 text-[0.875rem] text-ink">
-              Most picks
-              <input type="number" min={1} value={field.maxPicks ?? ''} onChange={(e) => set({ maxPicks: e.target.value ? Number(e.target.value) : undefined })} placeholder="Any" className={cn(INPUT, 'w-20')} />
-            </label>
-          )}
-        </fieldset>
-      )}
-
-      {(field.type === 'number' || field.type === 'scale') && (
-        <div className="grid grid-cols-2 gap-3">
-          <label className="space-y-1.5">
-            <span className={LABEL}>{field.type === 'scale' ? 'Starts at' : 'Smallest'}</span>
-            <input type="number" value={field.min ?? ''} onChange={(e) => set({ min: e.target.value === '' ? undefined : Number(e.target.value) })} className={INPUT} />
+          <label className={LABEL} htmlFor={`${field.id}-h`}>
+            {field.type === 'section' ? 'Description' : 'Help line'} <span className="font-normal text-ink-faint">(optional)</span>
           </label>
-          <label className="space-y-1.5">
-            <span className={LABEL}>{field.type === 'scale' ? 'Ends at' : 'Largest'}</span>
-            <input type="number" value={field.max ?? ''} onChange={(e) => set({ max: e.target.value === '' ? undefined : Number(e.target.value) })} className={INPUT} />
-          </label>
-          {field.type === 'scale' && (
-            <>
-              <input value={field.minLabel ?? ''} onChange={(e) => set({ minLabel: e.target.value })} placeholder="Low end words" aria-label="Words under the low end" className={INPUT} />
-              <input value={field.maxLabel ?? ''} onChange={(e) => set({ maxLabel: e.target.value })} placeholder="High end words" aria-label="Words under the high end" className={INPUT} />
-            </>
-          )}
+          <input id={`${field.id}-h`} value={field.help ?? ''} maxLength={FORM_LIMITS.help} onChange={(e) => set({ help: e.target.value })} placeholder={field.type === 'section' ? 'A line under the title' : 'A hint under the question'} className="ed-field h-10" />
         </div>
       )}
 
-      {(field.type === 'short' || field.type === 'long') && (
-        <label className="flex items-center gap-2 text-[0.875rem] text-ink">
-          Most characters
-          <input type="number" min={10} value={field.maxLength ?? ''} onChange={(e) => set({ maxLength: e.target.value ? Number(e.target.value) : undefined })} placeholder="Any" className={cn(INPUT, 'w-24')} />
-        </label>
-      )}
+      {(field.type === 'choice' || field.type === 'multi' || field.type === 'dropdown') && <Options field={field} set={set} />}
+      {(field.type === 'number' || field.type === 'scale') && <Range field={field} set={set} />}
+      <FieldExtras field={field} earlier={earlier} set={set} />
 
-      {['short', 'email', 'phone'].includes(field.type) && (
-        <label className="flex flex-wrap items-center gap-2 text-[0.875rem] text-ink">
-          Fill in from their profile
-          <select value={field.prefill ?? ''} onChange={(e) => set({ prefill: (e.target.value || undefined) as PrefillKey | undefined })} className="ed-select h-10 w-auto">
-            {PREFILLS.map((p) => (
-              <option key={p.key} value={p.key}>{p.label}</option>
-            ))}
-          </select>
-        </label>
-      )}
-
-      {conditionSources.length > 0 && (
-        <div className="space-y-2 rounded-[8px] bg-surface-sunken p-3">
-          <Toggle
-            on={Boolean(field.showIf)}
-            onChange={(v) => set({ showIf: v ? { fieldId: conditionSources[conditionSources.length - 1].id, equals: '' } : null })}
-            label="Only ask this sometimes"
-          />
-          {field.showIf && (
-            <div className="flex flex-wrap items-center gap-2 text-[0.875rem] text-ink">
-              when
-              <select value={field.showIf.fieldId} onChange={(e) => set({ showIf: { fieldId: e.target.value, equals: '' } })} className="ed-select h-10 w-auto max-w-[14rem]" aria-label="Which earlier question">
-                {conditionSources.map((s) => (
-                  <option key={s.id} value={s.id}>{s.label || 'Untitled question'}</option>
-                ))}
-              </select>
-              is
-              <select value={field.showIf.equals} onChange={(e) => set({ showIf: { ...field.showIf!, equals: e.target.value } })} className="ed-select h-10 w-auto" aria-label="Which answer">
-                <option value="">Choose an answer</option>
-                {sourceOptions.map((o) => (
-                  <option key={o} value={o}>{o}</option>
-                ))}
-              </select>
-            </div>
-          )}
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-hairline pt-3">
+        {isLayout(field.type) ? (
+          <span className="max-sm:hidden" />
+        ) : (
+          <Switch checked={Boolean(field.required)} onChange={(v) => set({ required: v })} label={<span className="text-[0.875rem]">Needs an answer</span>} className="gap-3 max-sm:w-full sm:w-auto sm:[&>span:first-child]:order-2" />
+        )}
+        <div className="flex max-sm:w-full">
+          {/* Dragging a long way is hard with a thumb, so phones get two arrows. */}
+          <button type="button" className={cn(ICON_BTN, 'sm:hidden')} onClick={() => onMove(-1)} disabled={first} aria-label="Move up">
+            <ArrowUp className="h-4 w-4" aria-hidden />
+          </button>
+          <button type="button" className={cn(ICON_BTN, 'sm:hidden')} onClick={() => onMove(1)} disabled={last} aria-label="Move down">
+            <ArrowDown className="h-4 w-4" aria-hidden />
+          </button>
+          <button type="button" className={ICON_BTN} onClick={onDuplicate} aria-label="Copy question" title="Copy question">
+            <Copy className="h-4 w-4" aria-hidden />
+          </button>
+          <button type="button" className={cn(ICON_BTN, 'hover:bg-signal-danger/10 hover:text-signal-danger')} onClick={onDelete} aria-label="Delete question" title="Delete question">
+            <Trash2 className="h-4 w-4" aria-hidden />
+          </button>
+          <FormButton size="md" className="ml-auto sm:hidden" onClick={onDone}>
+            Done
+          </FormButton>
         </div>
-      )}
-
-      {!isLayout(field.type) && (
-        <div className="border-t border-hairline pt-3">
-          <Toggle on={Boolean(field.required)} onChange={(v) => set({ required: v })} label="Needs an answer" />
-        </div>
-      )}
+      </div>
     </div>
   );
 };

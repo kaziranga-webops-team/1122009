@@ -58,7 +58,7 @@ export function EventGroupList({ loading, groups, noEvents, onStatusChange, onDe
       }
     />
   ) : (
-    <div className="space-y-8">
+    <div className="space-y-8 pt-2">
       {groups.map((group) => {
         const isOpen = !collapsedGroups.has(group.id);
         return (

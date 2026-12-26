@@ -27,6 +27,7 @@ function SignUpMeter({ event, compact = false, className }: { event?: EventItem;
   if (event.status === 'DRAFT') {
     return <span className={cn('text-[0.8125rem] text-ink-muted', className)}>Not published yet</span>;
   }
+  if (event.googleForm) return <span className={cn('text-[0.8125rem] text-ink-muted', className)}>On a Google Form</span>;
   const signed = Number(event.currentRegistrationCount) || 0;
   const cap = event.maximumParticipants || 0;
   const pct = cap ? Math.min(100, Math.round((signed / cap) * 100)) : 0;

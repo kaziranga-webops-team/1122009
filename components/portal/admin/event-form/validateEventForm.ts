@@ -1,6 +1,8 @@
 import { EventItem, EventStatus } from '@/types/portal';
 import { eventSchema } from '@/lib/portal/utils/schemas';
 import { isValidUrl, normalizeUrl } from '@/lib/portal/utils/urlValidation';
+import { googleFormLink } from '@/lib/forms/google';
+import { NOT_A_FORM } from '@/components/forms/builder/GoogleFormLink';
 import { slugify } from './utils';
 import type { EventFormState } from './useEventFormState';
 import type { SubmissionsState } from './useSubmissionsState';
@@ -55,7 +57,12 @@ export function validateEventForm({
     registrationDeadline,
     status,
     showOnWebsite,
+    useGoogleForm,
+    googleFormText,
   } = form;
+  // Registering on a Google Form: seats are that form's to count. Our own
+  // form's entry settings are kept as they were, for when the event comes back.
+  const googleForm = useGoogleForm ? googleFormLink(googleFormText) : null;
   const {
     requireSubmission,
     submissionTiming,
@@ -89,6 +96,11 @@ export function validateEventForm({
     return null;
   }
 
+  if (useGoogleForm && !googleForm) {
+    setError(googleFormText.trim() ? NOT_A_FORM : 'Paste the Google Form link people register on, or choose our form.');
+    return null;
+  }
+
   if (isHead && !communityOptions.some((c) => c.slug === communitySlug)) {
     setError('Choose which of your communities is organising this event.');
     return null;
@@ -102,7 +114,7 @@ export function validateEventForm({
       finalMainEventId = generatedId;
     }
 
-    const parsedMaxPart = maximumParticipants ? parseInt(maximumParticipants, 10) : null;
+    const parsedMaxPart = maximumParticipants && !googleForm ? parseInt(maximumParticipants, 10) : null;
     const parsedMinTeam =
       registrationType === 'TEAM' && minimumTeamSize ? parseInt(minimumTeamSize, 10) : null;
     const parsedMaxTeam =
@@ -124,7 +136,7 @@ export function validateEventForm({
       }
     }
 
-    if (requireSubmission) {
+    if (requireSubmission && !googleForm) {
       if (!submissionTiming || submissionTiming.length === 0) {
         setError('Please select at least one submission collection timing.');
         return null;
@@ -263,7 +275,7 @@ export function validateEventForm({
       duringSubmissionInstructions: duringSubmissionInstructions || null,
       afterSubmissionInstructions: afterSubmissionInstructions || null,
       submissionDeadline: submissionDeadline ? new Date(submissionDeadline).toISOString() : null,
-      submissionRequirements: submissionRequirements.length > 0 ? submissionRequirements : [],
+      submissionRequirements: googleForm ? submissionRequirements.filter((r) => r.label.trim()) : submissionRequirements,
       hasGuests,
       guests: normalizedGuests,
     });
@@ -272,7 +284,7 @@ export function validateEventForm({
     const keptRounds = rounds
       .map((r) => ({ ...r, name: r.name.trim(), when: r.when?.trim() || undefined, detail: r.detail?.trim() || undefined }))
       .filter((r) => r.name);
-    return { ...validated, communitySlug: communitySlug || null, organisers, rounds: keptRounds };
+    return { ...validated, googleForm, communitySlug: communitySlug || null, organisers, rounds: keptRounds };
   } catch (err: any) {
     // Zod lists its problems in `issues` (older versions: `errors`); say the
     // first one in plain words, never the raw list.

@@ -34,7 +34,9 @@ export const AdminEventRow: React.FC<AdminEventRowProps> = ({ event, onStatusCha
     // An event with no readable date simply shows none (filtered out below).
     formatDateWith(dateFmt, event.startDateTime),
     communityName,
-    `${signUps} registered${event.maximumParticipants ? ` of ${event.maximumParticipants}` : ''}`,
+    event.googleForm
+      ? `Registers on a Google Form${signUps ? `, ${signUps} here` : ''}`
+      : `${signUps} registered${event.maximumParticipants ? ` of ${event.maximumParticipants}` : ''}`,
   ].filter(Boolean);
 
   return (

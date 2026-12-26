@@ -22,7 +22,7 @@ export function createActions(user: Pick<UserProfile, 'role' | 'communitySlugs'>
   const role = user.role;
   const list: CreateAction[] = [];
   if (canOrganiseEvents(role)) list.push({ id: 'event', label: 'Event', href: '/admin/events/new', icon: CalendarPlus, color: KZ.red });
-  if (canOrganiseEvents(role)) list.push({ id: 'form', label: 'Form', href: '/admin/forms?new=1', icon: FileText, color: KZ.cobalt });
+  if (canOrganiseEvents(role)) list.push({ id: 'form', label: 'Form', href: '/admin/forms', icon: FileText, color: KZ.cobalt });
   if (canAnnounce(user)) list.push({ id: 'announcement', label: 'Announcement', href: '/admin/announcements', icon: Megaphone, color: KZ.brass });
   if (canManageRoles(role)) list.push({ id: 'people', label: 'People', href: '/super-admin/roles', icon: UserPlus, color: KZ.forest });
   if (can(role, 'meetups', 'create')) list.push({ id: 'meetup', label: 'Meetup', href: '/admin/content/meetups', icon: MapPin, color: KZ.terracotta });

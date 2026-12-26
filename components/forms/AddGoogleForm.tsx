@@ -35,13 +35,10 @@ export const AddGoogleForm: React.FC = () => {
   };
 
   return (
-    <section aria-labelledby="add-google" className="space-y-3">
-      <div>
-        <h2 id="add-google" className="font-display text-[1.0625rem] font-bold text-ink">Add a Google Form</h2>
-        <p className="mt-0.5 text-[0.875rem] text-ink-muted">For a form we cannot make here. People who open it go straight to Google Forms.</p>
-      </div>
+    <div className="space-y-3 rounded-[12px] border border-hairline bg-surface-raised p-4">
+      <p className="text-[0.875rem] text-ink-muted">People who open it go straight to Google Forms, and the answers stay there.</p>
       <form onSubmit={add} noValidate className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)_auto]">
-        <input value={name} maxLength={FORM_LIMITS.title} onChange={(e) => setName(e.target.value)} aria-label="Form name" placeholder="Form name" className="ed-field h-11" />
+        <input value={name} autoFocus maxLength={FORM_LIMITS.title} onChange={(e) => setName(e.target.value)} aria-label="Form name" placeholder="Form name" className="ed-field h-11" />
         <input
           value={text}
           onChange={(e) => { setText(e.target.value); setWrong(false); }}
@@ -55,6 +52,6 @@ export const AddGoogleForm: React.FC = () => {
         <FormButton type="submit" size="md" className="h-11" disabled={adding || !name.trim() || !text.trim()}>{adding ? 'Adding…' : 'Add form'}</FormButton>
       </form>
       {wrong && <p id="add-google-wrong" role="alert" className="text-[0.875rem] text-accent">{NOT_A_FORM}</p>}
-    </section>
+    </div>
   );
 };

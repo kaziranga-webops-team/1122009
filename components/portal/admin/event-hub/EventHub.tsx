@@ -13,6 +13,7 @@ import { RegistrationTable } from '@/components/portal/admin/registration-table/
 import { EmptyState } from '@/components/portal/ui/EmptyState';
 import { RowSkeleton } from '@/components/portal/ui/Skeleton';
 import { cn } from '@/lib/core/utils';
+import { googleFormLink } from '@/lib/forms/google';
 import { useEventHub } from './useEventHub';
 import { formatDateWith } from '@/lib/portal/utils/safeDate';
 
@@ -83,10 +84,16 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
   const hasResults = Boolean(event.resultsPublishedAt || event.winner);
   const community = event.communitySlug ? communityBySlug(event.communitySlug)?.name : undefined;
   const capacity = event.maximumParticipants;
+  // Its answers are in Google, so there is no count or waitlist to show here.
+  const googleForm = googleFormLink(event.googleForm);
 
   const stats = [
-    { label: 'Registered', value: capacity ? `${counts.confirmed} / ${capacity}` : String(counts.confirmed) },
-    { label: 'Waitlist', value: String(counts.waitlisted) },
+    ...(googleForm && !registrations.length
+      ? []
+      : [
+          { label: googleForm ? 'Registered here' : 'Registered', value: capacity ? `${counts.confirmed} / ${capacity}` : String(counts.confirmed) },
+          { label: 'Waitlist', value: String(counts.waitlisted) },
+        ]),
     { label: new Date(deadline).getTime() > Date.now() ? 'Registration closes' : 'Registration closed', value: relative(deadline) },
     { label: ended ? 'Ended' : 'Starts', value: relative(ended ? event.endDateTime : event.startDateTime) },
   ];
@@ -144,7 +151,7 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
         </Link>
       </div>
 
-      <dl className="grid grid-cols-2 overflow-hidden rounded-[16px] border border-hairline bg-surface-raised lg:grid-cols-4">
+      <dl className={cn('grid grid-cols-2 overflow-hidden rounded-[16px] border border-hairline bg-surface-raised', stats.length > 2 && 'lg:grid-cols-4')}>
         {stats.map((s, i) => (
           <div key={s.label} className={cn('p-4', i % 2 === 1 && 'border-l border-hairline', i >= 2 && 'border-t border-hairline lg:border-t-0', i === 2 && 'lg:border-l')}>
             <dt className="text-[0.8125rem] text-ink-muted">{s.label}</dt>
@@ -157,7 +164,15 @@ export const EventHub: React.FC<{ eventId: string }> = ({ eventId }) => {
         <h2 id="registrations" className="font-display text-[1.25rem] font-bold text-ink">
           Registrations
         </h2>
-        {registrations.length === 0 ? (
+        {googleForm && (
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-[12px] border border-hairline bg-surface-raised p-4">
+            <p className="text-[0.9375rem] text-ink">People register on your Google Form. See the answers in Google Forms.</p>
+            <a href={googleForm} target="_blank" rel="noopener noreferrer" className={ACTION}>
+              <ExternalLink className="h-4 w-4" aria-hidden /> Open the form
+            </a>
+          </div>
+        )}
+        {googleForm && registrations.length === 0 ? null : registrations.length === 0 ? (
           <EmptyState title="No registrations yet" description={event.status === 'DRAFT' ? 'Publish the event to open registration.' : 'People who register show up here, ready to export.'} />
         ) : (
           <RegistrationTable registrations={registrations} events={[event]} mainEvents={[]} />

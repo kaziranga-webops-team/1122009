@@ -51,7 +51,7 @@ export function EventFilters({
         <SearchInput
           value={searchQuery}
           onChange={setSearchQuery}
-          placeholder="Search events by title, venue or description…"
+          placeholder="Search events"
           aria-label="Search events"
         />
       }

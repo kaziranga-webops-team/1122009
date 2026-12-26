@@ -2,16 +2,18 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { AlertCircle, ArrowRight, ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
+import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import type { Answers, FormDoc } from '@/lib/forms/types';
 import { isLayout, normalise, problemWith, visibleFields } from '@/lib/forms/logic';
-import { FieldInput } from './FieldInput';
 import { PrimaryButton } from './Screens';
+import { StepQuestion } from './StepQuestion';
+
+const ARROW = 'grid h-11 w-11 place-items-center text-ink transition-colors hover:bg-surface-sunken disabled:opacity-40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand';
 
 /**
  * One question at a time (Typeform's way): the question in the middle of the
  * screen, big; Enter or OK to go on; single-tap answers move on by
- * themselves; arrows (plain circles) to go back and forth. Questions that do
+ * themselves; a small pair of arrows goes back and forth. Questions that do
  * not apply (conditions) are skipped. The last one says "Send".
  */
 export const StepFlow: React.FC<{
@@ -87,6 +89,7 @@ export const StepFlow: React.FC<{
 
   if (!field) return null;
   const number = fields.slice(0, i + 1).filter((f) => !isLayout(f.type)).length;
+  const total = fields.filter((f) => !isLayout(f.type)).length;
 
   return (
     <div className="relative">
@@ -101,35 +104,19 @@ export const StepFlow: React.FC<{
           aria-labelledby={`${field.id}-label`}
           className="space-y-6"
         >
-          <div className="space-y-2">
-            <h2 id={`${field.id}-label`} className={field.type === 'section' ? 'kz-serif text-[2rem] leading-tight text-ink sm:text-[2.5rem]' : 'flex gap-3 text-[1.5rem] font-semibold leading-snug text-ink sm:text-[1.875rem]'}>
-              {!isLayout(field.type) && (
-                <span className="mt-1.5 inline-flex shrink-0 items-center gap-1 text-[0.875rem] font-bold text-brand nums sm:mt-2.5" aria-hidden>
-                  {number}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              )}
-              <span>
-                {field.label}
-                {field.required && <span className="text-accent"> *</span>}
-              </span>
-            </h2>
-            {field.help && <p className="text-[1rem] text-ink-muted sm:pl-9">{field.help}</p>}
-            {prefilled.has(field.id) && (
-              <p className="inline-flex items-center gap-1.5 text-[0.8125rem] text-brand sm:ml-9">
-                <Sparkles className="h-3.5 w-3.5" aria-hidden /> Filled from your profile. Change it if you like.
-              </p>
-            )}
-          </div>
-
-          <div className="sm:pl-9">
-            <FieldInput field={field} value={answers[field.id]} onChange={(v) => { setProblem(null); onChange(field.id, v); }} onAdvance={last ? undefined : next} active invalid={Boolean(problem)} />
-            {problem && (
-              <p id={`${field.id}-problem`} role="alert" className="mt-3 inline-flex items-center gap-1.5 rounded-[8px] bg-accent/10 px-2.5 py-1.5 text-[0.875rem] font-medium text-accent">
-                <AlertCircle className="h-4 w-4" aria-hidden /> {problem}
-              </p>
-            )}
-          </div>
+          <StepQuestion
+            field={field}
+            number={number}
+            value={answers[field.id]}
+            problem={problem}
+            prefilled={prefilled.has(field.id)}
+            active
+            onChange={(v) => {
+              setProblem(null);
+              onChange(field.id, v);
+            }}
+            onAdvance={last ? undefined : next}
+          />
 
           <div className="sm:pl-9">
             <PrimaryButton onClick={next} disabled={sending} trailing={sending ? undefined : ArrowRight}>
@@ -139,14 +126,17 @@ export const StepFlow: React.FC<{
         </motion.section>
       </AnimatePresence>
 
-      {/* Back and forth: plain circles, bottom right, in thumb reach. */}
-      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-4 z-20 flex gap-2 sm:right-6">
-        <button type="button" onClick={back} disabled={i === 0} aria-label="Previous question" className="grid h-11 w-11 place-items-center rounded-full border border-hairline-strong bg-surface-raised text-ink transition-colors hover:bg-surface-sunken disabled:opacity-40">
-          <ChevronUp className="h-5 w-5" aria-hidden />
-        </button>
-        <button type="button" onClick={next} disabled={sending} aria-label={last ? 'Send' : 'Next question'} className="grid h-11 w-11 place-items-center rounded-full border border-hairline-strong bg-surface-raised text-ink transition-colors hover:bg-surface-sunken disabled:opacity-40">
-          <ChevronDown className="h-5 w-5" aria-hidden />
-        </button>
+      {/* Where you are, and back and forth, in thumb reach. */}
+      <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] right-4 z-20 flex items-center gap-3 sm:right-6">
+        {!isLayout(field.type) && <span className="text-[0.875rem] font-semibold text-ink-muted nums">{number} of {total}</span>}
+        <div className="flex overflow-hidden rounded-[8px] border border-hairline-strong bg-surface-raised">
+          <button type="button" onClick={back} disabled={i === 0} aria-label="Previous question" className={ARROW}>
+            <ChevronUp className="h-5 w-5" aria-hidden />
+          </button>
+          <button type="button" onClick={next} disabled={sending} aria-label={last ? 'Send' : 'Next question'} className={`${ARROW} border-l border-hairline`}>
+            <ChevronDown className="h-5 w-5" aria-hidden />
+          </button>
+        </div>
       </div>
     </div>
   );

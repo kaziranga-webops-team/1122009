@@ -77,6 +77,9 @@ export function useEventFormState(initialData?: Partial<EventItem>) {
   const [rulebookUrl, setRulebookUrl] = useState(initialData?.rulebookUrl || '');
   const [coverImageUrl, setCoverImageUrl] = useState(initialData?.coverImageUrl || '');
   const [status, setStatus] = useState<EventStatus | ''>(initialData?.status || '');
+  // Our own form unless the organiser gives a Google Form.
+  const [useGoogleForm, setUseGoogleForm] = useState(Boolean(initialData?.googleForm));
+  const [googleFormText, setGoogleFormText] = useState(initialData?.googleForm || '');
   const [showOnWebsite, setShowOnWebsite] = useState(initialData?.showOnWebsite !== false);
 
   const [error, setError] = useState<string | null>(null);
@@ -170,6 +173,10 @@ export function useEventFormState(initialData?: Partial<EventItem>) {
     setCoverImageUrl,
     status,
     setStatus,
+    useGoogleForm,
+    setUseGoogleForm,
+    googleFormText,
+    setGoogleFormText,
     showOnWebsite,
     setShowOnWebsite,
     error,

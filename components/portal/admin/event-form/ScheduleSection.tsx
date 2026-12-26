@@ -126,9 +126,10 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
             <input
               type="number"
               min="1"
-              value={maximumParticipants}
+              value={form.useGoogleForm ? '' : maximumParticipants}
               onChange={(e) => setMaximumParticipants(e.target.value)}
-              placeholder="Leave blank for unlimited"
+              disabled={form.useGoogleForm}
+              placeholder={form.useGoogleForm ? 'Set this in your Google Form' : 'Leave blank for unlimited'}
               className="ed-field"
             />
           </div>
@@ -156,9 +157,10 @@ export function ScheduleSection({ form }: { form: EventFormState }) {
             <input
               type="number"
               min="1"
-              value={maximumParticipants}
+              value={form.useGoogleForm ? '' : maximumParticipants}
               onChange={(e) => setMaximumParticipants(e.target.value)}
-              placeholder="Leave blank for unlimited"
+              disabled={form.useGoogleForm}
+              placeholder={form.useGoogleForm ? 'Set this in your Google Form' : 'Leave blank for unlimited'}
               className="ed-field"
             />
           </div>

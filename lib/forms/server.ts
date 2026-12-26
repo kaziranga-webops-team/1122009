@@ -6,6 +6,7 @@ import { adminConfigError, supabaseAdmin } from '@/lib/supabase/admin';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ApiError, requireUser, type AuthedUser } from '@/lib/portal/apiAuth';
 import { canManageForm } from '@/lib/portal/permissions';
+import { formColour } from './colours';
 import { googleFormLink } from './google';
 import { DEFAULT_SETTINGS, FIELD_TYPES, FORM_LIMITS } from './logic';
 import type { FieldType, FormDoc, FormField, FormResponse, FormSettings, FormStatus, PrefillKey } from './types';
@@ -74,6 +75,7 @@ export function cleanFormInput(body: Record<string, unknown>) {
   const requireSignIn = s.requireSignIn !== false;
   const settings: FormSettings = {
     layout: s.layout === 'steps' ? 'steps' : 'page',
+    colour: formColour(s.colour),
     requireSignIn,
     oneResponsePerPerson: requireSignIn && s.oneResponsePerPerson !== false,
     closesAt: typeof s.closesAt === 'string' && !Number.isNaN(Date.parse(s.closesAt)) ? new Date(s.closesAt).toISOString() : null,

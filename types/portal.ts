@@ -137,6 +137,8 @@ export interface EventItem {
   minimumTeamSize?: number | null;
   maximumTeamSize: number | null;
   rulebookUrl: string | null;
+  /** Register opens this Google Form instead of our own form (saved in `extra`; read it with googleFormLink). */
+  googleForm?: string | null;
   coverImageUrl: string | null;
   /** The community running this event, if any; its heads may manage it. */
   communitySlug?: string | null;

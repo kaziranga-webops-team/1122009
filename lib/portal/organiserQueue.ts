@@ -42,7 +42,7 @@ function span(ms: number): string {
   return d === 1 ? '1 day' : `${d} days`;
 }
 
-const people = (n: number) => `${n} registered`;
+const people = (e: EventItem) => (e.googleForm ? 'registers on a Google Form' : `${signUps(e)} registered`);
 
 /**
  * Most urgent first: results that are owed (members are waiting and the
@@ -73,7 +73,7 @@ export function organiserQueue(events: EventItem[], now = Date.now()): QueueItem
         kind: 'results',
         eventId: e.id,
         title: e.name,
-        meta: `Ended ${span(now - ended)} ago · ${people(signUps(e))}`,
+        meta: `Ended ${span(now - ended)} ago · ${people(e)}`,
         action: 'Add results',
         href: `/admin/events/${e.id}/results`,
       });
@@ -85,7 +85,7 @@ export function organiserQueue(events: EventItem[], now = Date.now()): QueueItem
         kind: 'closing',
         eventId: e.id,
         title: e.name,
-        meta: `Closes in ${span(deadline - now)} · ${people(signUps(e))}`,
+        meta: `Closes in ${span(deadline - now)} · ${people(e)}`,
         action: 'See registrations',
         href: `/admin/events/${encodeURIComponent(e.id)}`,
       });

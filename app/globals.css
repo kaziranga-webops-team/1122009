@@ -2,6 +2,7 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 @import "./styles/portal/tokens.css";
+@import "./styles/portal/form-colours.css";
 @import "./styles/portal/utilities.css";
 @import "./styles/portal/components.css";
 @import "./styles/portal/retro.css";

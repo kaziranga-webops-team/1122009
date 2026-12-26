@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Eye, Pencil } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { FormProblems, openForm, submitResponse, type OpenedForm } from '@/lib/forms/client';
+import { formColour } from '@/lib/forms/colours';
+import { cn } from '@/lib/core/utils';
 import { useFormAnswers } from './useFormAnswers';
 import { GoogleFormScreen, IntroScreen, MessageScreen, ThankYouScreen } from './Screens';
 import { StepFlow } from './StepFlow';
@@ -20,8 +22,8 @@ const STATE_COPY: Record<string, { title: string; body: string }> = {
 };
 
 /**
- * The page members fill a form on: the house's look (cream paper, Yatra One
- * titles), nothing else on screen, a thin progress line at the top. Opens on
+ * The page members fill a form on: the colour its organiser chose, Yatra One
+ * titles, nothing else on screen, a thin progress line at the top. Opens on
  * a short intro, then the questions one at a time or all on one page, then a
  * thank-you screen. Organisers see a strip to edit it or see responses.
  */
@@ -103,14 +105,17 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
 
   const centred = form?.settings.layout !== 'page' || stage === 'done' || !opened || Boolean(google);
 
+  // On a phone a question sits near the top, so the keyboard does not cover its answer.
+  const atQuestion = stage === 'filling' && form?.settings.layout === 'steps';
+
   return (
-    <div className="min-h-dvh bg-surface text-ink">
+    <div data-form-colour={formColour(form?.settings.colour)} className="min-h-dvh bg-surface text-ink transition-colors duration-300">
       {/* A thin line that fills as you go. */}
-      <div className="fixed inset-x-0 top-0 z-30 h-1 bg-hairline/60" aria-hidden>
+      <div className="fixed inset-x-0 top-0 z-30 h-1 bg-hairline" aria-hidden>
         <div className="h-full bg-brand transition-[width] duration-300 ease-out motion-reduce:transition-none" style={{ width: `${Math.round(progress * 100)}%` }} />
       </div>
 
-      <header className="mx-auto flex h-16 max-w-3xl items-center justify-between px-5 sm:px-8">
+      <header className="mx-auto flex h-14 max-w-2xl items-center justify-between px-4 sm:h-16 sm:px-8">
         <Link href="/" className="inline-flex items-center gap-2 text-[0.9375rem] text-ink">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/kaziranga-logo.webp" alt="" className="h-8 w-8 rounded-full ring-1 ring-hairline-strong" />
@@ -123,14 +128,14 @@ export const FormFill: React.FC<{ formId: string }> = ({ formId }) => {
                 <Eye className="h-3.5 w-3.5" aria-hidden /> Preview
               </span>
             )}
-            <Link href={`/admin/forms/${form.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-3 text-[0.875rem] font-semibold text-brand hover:bg-surface-sunken">
+            <Link href={`/admin/forms/${form.id}`} className="inline-flex h-10 items-center gap-1.5 rounded-[8px] px-3 text-[0.875rem] font-semibold text-brand hover:bg-surface-tint">
               <Pencil className="h-4 w-4" aria-hidden /> Edit
             </Link>
           </span>
         )}
       </header>
 
-      <main className={centred ? 'mx-auto flex min-h-[calc(100dvh-8rem)] max-w-2xl items-center px-5 pb-24 sm:px-8' : 'mx-auto max-w-2xl px-4 pb-24 pt-2 sm:px-8'}>
+      <main className={cn('mx-auto max-w-2xl pb-24 sm:px-8', centred ? 'flex min-h-[calc(100dvh-8rem)] items-center px-4' : 'px-3', atQuestion && 'max-sm:items-start max-sm:pt-8')}>
         <div className="w-full">{body}</div>
       </main>
     </div>

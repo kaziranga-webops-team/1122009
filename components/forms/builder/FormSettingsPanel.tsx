@@ -1,9 +1,7 @@
 'use client';
 
 import React from 'react';
-import { LayoutList, Rows3 } from 'lucide-react';
 import type { FormSettings } from '@/lib/forms/types';
-import { cn } from '@/lib/core/utils';
 import { Switch } from '@/components/forms/ui/Switch';
 
 const LABEL = 'block text-[0.8125rem] font-semibold text-ink-muted';
@@ -17,41 +15,14 @@ const toLocal = (iso: string | null) => {
 };
 
 /**
- * How the form behaves, grouped by what people ask: how it looks, who can
- * answer, when it stops, and what they see at the end. Each choice says
- * what it does in one line.
+ * How the form behaves, grouped by what people ask: who can answer, when it
+ * stops, and what they see at the end. Each choice says what it does in one
+ * line. (How it looks is chosen beside the questions: FormLook.)
  */
 export const FormSettingsPanel: React.FC<{ settings: FormSettings; onChange: (s: FormSettings) => void }> = ({ settings, onChange }) => {
   const set = (patch: Partial<FormSettings>) => onChange({ ...settings, ...patch });
   return (
     <div className="space-y-5">
-      <section className={CARD} aria-labelledby="set-look">
-        <h2 id="set-look" className="font-display text-[1.0625rem] font-bold text-ink">How it looks</h2>
-        <div className="grid gap-2 sm:grid-cols-2">
-          {([
-            ['page', 'All questions at once', 'Like Google Forms: every question in view, one Send. Best for most forms.', LayoutList],
-            ['steps', 'One question at a time', 'A playful flow for short forms of a few questions.', Rows3],
-          ] as const).map(([value, title, line, Icon]) => {
-            const on = settings.layout === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                aria-pressed={on}
-                onClick={() => set({ layout: value })}
-                className={cn('flex items-start gap-3 rounded-[12px] border p-3 text-left transition-colors', on ? 'border-brand bg-brand/10' : 'border-hairline hover:border-hairline-strong')}
-              >
-                <Icon className={cn('mt-0.5 h-5 w-5 shrink-0', on ? 'text-brand' : 'text-ink-faint')} aria-hidden />
-                <span>
-                  <span className="block text-[0.9375rem] font-semibold text-ink">{title}</span>
-                  <span className="block text-[0.8125rem] text-ink-muted">{line}</span>
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
       <section className={CARD} aria-labelledby="set-who">
         <h2 id="set-who" className="font-display text-[1.0625rem] font-bold text-ink">Who can answer</h2>
         <div className="divide-y divide-hairline">

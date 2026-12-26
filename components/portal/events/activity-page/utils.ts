@@ -1,4 +1,5 @@
 import type { EventItem, Registration } from '@/types/portal';
+import { googleFormLink } from '@/lib/forms/google';
 
 /** "Sports & Fitness" from a string or a list. */
 export const categoryText = (c: EventItem['category']) => (Array.isArray(c) ? c.join(' · ') : c || '');
@@ -29,10 +30,14 @@ export function relTime(iso: string | null | undefined): string {
  */
 export function getActivityStatus(event: EventItem, isRegistered: boolean, myRegistration: Registration | null) {
   const isDeadlinePassed = new Date() > new Date(event.registrationDeadline);
-  const seatsLeft = event.maximumParticipants ? Math.max(0, event.maximumParticipants - (event.currentRegistrationCount || 0)) : null;
+  // Registering happens on this Google Form, when the event has one. Checked
+  // again here, so a saved link can only ever lead to a Google Form; seats are
+  // that form's to count.
+  const googleForm = googleFormLink(event.googleForm);
+  const seatsLeft = event.maximumParticipants && !googleForm ? Math.max(0, event.maximumParticipants - (event.currentRegistrationCount || 0)) : null;
   const isFull = seatsLeft === 0;
   const canRegister = event.status === 'PUBLISHED' && !isDeadlinePassed && !isFull && !isRegistered;
-  const seatsPct = event.maximumParticipants
+  const seatsPct = event.maximumParticipants && !googleForm
     ? Math.min(100, ((event.currentRegistrationCount || 0) / event.maximumParticipants) * 100)
     : null;
   const closesSoon = !isDeadlinePassed && new Date(event.registrationDeadline).getTime() - Date.now() < 48 * 3600 * 1000;
@@ -60,6 +65,7 @@ export function getActivityStatus(event: EventItem, isRegistered: boolean, myReg
   const entryDue = afterRegRequirements[0]?.deadline || event.submissionDeadline;
 
   return {
+    googleForm,
     isDeadlinePassed,
     seatsLeft,
     isFull,

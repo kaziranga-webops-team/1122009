@@ -21,6 +21,7 @@ import { validateEventForm } from './validateEventForm';
 import { ParentEventSection } from './ParentEventSection';
 import { GeneralDetailsSection } from './GeneralDetailsSection';
 import { ScheduleSection } from './ScheduleSection';
+import { RegisterWithSection } from './RegisterWithSection';
 import { MediaSection } from './MediaSection';
 import { SubmissionsSection } from './SubmissionsSection';
 import { GuestsSection } from './GuestsSection';
@@ -141,10 +142,12 @@ export const EventForm: React.FC<EventFormProps> = ({
           { id: 'ef-festival', label: 'Festival' },
           { id: 'ef-about', label: 'About' },
           { id: 'ef-when', label: 'When' },
+          { id: 'ef-register', label: 'Registering' },
           { id: 'ef-poster', label: 'Poster' },
-          { id: 'ef-entries', label: 'Entries' },
+          // A Google Form asks for entries and extra answers itself.
+          ...(form.useGoogleForm ? [] : [{ id: 'ef-entries', label: 'Entries' }]),
           { id: 'ef-guests', label: 'Guests' },
-          { id: 'ef-questions', label: 'Questions' },
+          ...(form.useGoogleForm ? [] : [{ id: 'ef-questions', label: 'Questions' }]),
         ]}
       />
 
@@ -165,17 +168,20 @@ export const EventForm: React.FC<EventFormProps> = ({
       {/* Schedule & Deadlines */}
       <ScheduleSection form={form} />
 
+      {/* Our own form, or a Google Form */}
+      <RegisterWithSection form={form} registered={Number(initialData?.currentRegistrationCount) || 0} />
+
       {/* Media & Links */}
       <MediaSection form={form} />
 
       {/* Submissions Configuration */}
-      <SubmissionsSection form={form} submissions={submissions} />
+      {!form.useGoogleForm && <SubmissionsSection form={form} submissions={submissions} />}
 
       {/* Guests & Speakers Section */}
       <GuestsSection guestsState={guestsState} />
 
       {/* Custom Questions Builder */}
-      <QuestionsSection questions={questions} />
+      {!form.useGoogleForm && <QuestionsSection questions={questions} />}
 
       {/* Actions stay reachable: this form is far taller than a screen. On
           phones the bar floats just above the tab bar, one line: a quiet

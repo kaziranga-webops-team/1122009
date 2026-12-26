@@ -67,6 +67,7 @@ export function PreviewSidebar({ form }: { form: EventFormState }) {
                 {validatedPayload.registrationType === 'TEAM'
                   ? `Team Event (${validatedPayload.minimumTeamSize || 2} – ${validatedPayload.maximumTeamSize || 4} members)`
                   : 'Individual Registration'}
+                {validatedPayload.googleForm ? ', on your Google Form' : ''}
               </div>
             </div>
           </div>

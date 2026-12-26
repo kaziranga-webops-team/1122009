@@ -1,0 +1,219 @@
+/* The colours an organiser can give a form (lib/forms/colours.ts names them).
+   Each one is a full set of the portal's paper, line and accent variables, so
+   everything inside [data-form-colour] takes the colour by itself. Cream is
+   the portal's own look and needs nothing here. Text on every ground is 4.5:1
+   or more, by day and by night. The picker's squares (data-form-swatch) always
+   show the day colour, so they can be told apart at night too. */
+[data-form-swatch='cream'] {
+  --surface: 245 233 207;
+}
+[data-form-colour='marigold'],
+[data-form-swatch='marigold'] {
+  --surface: 251 219 140;
+  --surface-raised: 254 249 235;
+  --surface-sunken: 253 236 195;
+  --surface-overlay: 255 252 244;
+  --surface-tint: 233 198 120;
+  --ink-muted: 95 68 32;
+  --ink-faint: 112 85 44;
+  --hairline: 220 191 122;
+  --hairline-strong: 180 155 99;
+  --brand: 122 66 0;
+  --brand-soft: 252 231 178;
+  --brand-contrast: 255 252 244;
+}
+.dark [data-form-colour='marigold'] {
+  --surface: 58 42 8;
+  --surface-raised: 69 53 20;
+  --surface-sunken: 44 32 6;
+  --surface-overlay: 77 61 28;
+  --surface-tint: 88 73 40;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 88 73 40;
+  --hairline-strong: 114 99 68;
+  --brand: 246 181 30;
+  --brand-soft: 92 67 12;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='clay'],
+[data-form-swatch='clay'] {
+  --surface: 243 199 171;
+  --surface-raised: 253 246 239;
+  --surface-sunken: 249 226 210;
+  --surface-overlay: 254 251 246;
+  --surface-tint: 231 178 150;
+  --ink-muted: 103 61 42;
+  --ink-faint: 118 76 56;
+  --hairline: 213 174 149;
+  --hairline-strong: 174 141 120;
+  --brand: 154 52 18;
+  --brand-soft: 247 218 199;
+  --brand-contrast: 254 251 246;
+}
+.dark [data-form-colour='clay'] {
+  --surface: 66 33 15;
+  --surface-raised: 77 45 27;
+  --surface-sunken: 50 25 11;
+  --surface-overlay: 84 53 34;
+  --surface-tint: 95 65 46;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 95 65 46;
+  --hairline-strong: 120 93 73;
+  --brand: 242 162 126;
+  --brand-soft: 98 56 35;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='lotus'],
+[data-form-swatch='lotus'] {
+  --surface: 247 205 216;
+  --surface-raised: 254 247 245;
+  --surface-sunken: 251 230 233;
+  --surface-overlay: 255 252 248;
+  --surface-tint: 235 180 197;
+  --ink-muted: 106 53 68;
+  --ink-faint: 121 70 84;
+  --hairline: 216 179 187;
+  --hairline-strong: 177 145 151;
+  --brand: 163 23 79;
+  --brand-soft: 250 222 228;
+  --brand-contrast: 255 252 248;
+}
+.dark [data-form-colour='lotus'] {
+  --surface: 68 25 43;
+  --surface-raised: 79 37 53;
+  --surface-sunken: 51 19 32;
+  --surface-overlay: 86 46 59;
+  --surface-tint: 96 58 69;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 96 58 69;
+  --hairline-strong: 121 87 92;
+  --brand: 245 139 172;
+  --brand-soft: 100 46 66;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='dusk'],
+[data-form-swatch='dusk'] {
+  --surface: 220 210 241;
+  --surface-raised: 250 248 249;
+  --surface-sunken: 238 232 246;
+  --surface-overlay: 253 252 250;
+  --surface-tint: 201 188 230;
+  --ink-muted: 79 63 96;
+  --ink-faint: 94 79 112;
+  --hairline: 193 183 209;
+  --hairline-strong: 159 149 168;
+  --brand: 86 54 160;
+  --brand-soft: 232 225 244;
+  --brand-contrast: 253 252 250;
+}
+.dark [data-form-colour='dusk'] {
+  --surface: 43 34 80;
+  --surface-raised: 55 46 88;
+  --surface-sunken: 32 26 60;
+  --surface-overlay: 63 54 93;
+  --surface-tint: 75 66 100;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 75 66 100;
+  --hairline-strong: 104 94 118;
+  --brand: 185 162 245;
+  --brand-soft: 69 57 110;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='river'],
+[data-form-swatch='river'] {
+  --surface: 195 220 240;
+  --surface-raised: 247 249 249;
+  --surface-sunken: 225 237 245;
+  --surface-overlay: 252 252 250;
+  --surface-tint: 171 200 226;
+  --ink-muted: 58 72 91;
+  --ink-faint: 73 89 107;
+  --hairline: 172 192 208;
+  --hairline-strong: 142 156 167;
+  --brand: 27 79 143;
+  --brand-soft: 216 232 244;
+  --brand-contrast: 252 252 250;
+}
+.dark [data-form-colour='river'] {
+  --surface: 18 46 76;
+  --surface-raised: 32 57 84;
+  --surface-sunken: 14 34 57;
+  --surface-overlay: 41 65 89;
+  --surface-tint: 54 76 97;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 54 76 97;
+  --hairline-strong: 86 102 115;
+  --brand: 134 189 242;
+  --brand-soft: 39 72 106;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='lagoon'],
+[data-form-swatch='lagoon'] {
+  --surface: 189 227 221;
+  --surface-raised: 246 250 246;
+  --surface-sunken: 222 240 236;
+  --surface-overlay: 252 253 249;
+  --surface-tint: 164 208 203;
+  --ink-muted: 52 78 73;
+  --ink-faint: 67 94 90;
+  --hairline: 166 198 192;
+  --hairline-strong: 137 160 154;
+  --brand: 11 94 94;
+  --brand-soft: 212 236 231;
+  --brand-contrast: 252 253 249;
+}
+.dark [data-form-colour='lagoon'] {
+  --surface: 11 57 56;
+  --surface-raised: 25 68 65;
+  --surface-sunken: 8 43 42;
+  --surface-overlay: 34 75 71;
+  --surface-tint: 48 85 80;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 48 85 80;
+  --hairline-strong: 81 110 101;
+  --brand: 108 211 200;
+  --brand-soft: 28 85 82;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}
+[data-form-colour='leaf'],
+[data-form-swatch='leaf'] {
+  --surface: 208 228 188;
+  --surface-raised: 248 250 241;
+  --surface-sunken: 232 241 219;
+  --surface-overlay: 253 253 247;
+  --surface-tint: 185 210 165;
+  --ink-muted: 66 79 47;
+  --ink-faint: 82 95 62;
+  --hairline: 183 199 163;
+  --hairline-strong: 150 161 132;
+  --brand: 47 97 24;
+  --brand-soft: 224 237 210;
+  --brand-contrast: 253 253 247;
+}
+.dark [data-form-colour='leaf'] {
+  --surface: 38 58 20;
+  --surface-raised: 50 68 31;
+  --surface-sunken: 28 44 15;
+  --surface-overlay: 59 76 39;
+  --surface-tint: 71 86 50;
+  --ink-muted: 218 205 178;
+  --ink-faint: 196 184 160;
+  --hairline: 71 86 50;
+  --hairline-strong: 100 110 76;
+  --brand: 163 211 122;
+  --brand-soft: 60 86 38;
+  --brand-contrast: 28 19 12;
+  --ed-accent: 255 166 182;
+}

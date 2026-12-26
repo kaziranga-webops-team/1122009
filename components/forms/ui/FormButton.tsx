@@ -4,13 +4,15 @@ import React from 'react';
 import Link from 'next/link';
 import { cn } from '@/lib/core/utils';
 
-type Variant = 'solid' | 'outline' | 'quiet';
+type Variant = 'brand' | 'solid' | 'outline' | 'quiet';
 type Size = 'md' | 'lg';
 
 /**
  * The forms' one button family, used on the fill page and in the builder.
  *
- * solid    deep ink with cream text: the one main action (Send, Publish).
+ * brand    the form's own colour: the main action while filling a form in
+ *          (Start, OK, Send).
+ * solid    deep ink with cream text: the one main action of the builder (Publish).
  *          On cream paper it is the strongest contrast there is, like a
  *          letterpress stamp, and it never competes with the portal's green.
  * outline  a hairline frame: the second action (Copy link, Go to the portal).
@@ -22,9 +24,10 @@ type Size = 'md' | 'lg';
  */
 const base =
   'group/btn inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap font-semibold leading-none transition-[background-color,border-color,color,box-shadow] duration-150 ' +
-  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f6b51e] focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50';
+  'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2 focus-visible:ring-offset-surface disabled:pointer-events-none disabled:opacity-50';
 
 const variants: Record<Variant, string> = {
+  brand: 'bg-brand text-brand-contrast shadow-[0_1px_2px_rgb(28_19_12/0.18)] hover:bg-brand/90',
   solid: 'bg-ink text-surface shadow-[0_1px_0_rgb(255_255_255/0.08)_inset,0_1px_2px_rgb(28_19_12/0.18)] hover:bg-ink/90',
   outline: 'border border-hairline-strong bg-surface-raised text-ink hover:border-ink/40 hover:bg-surface-sunken',
   quiet: 'text-ink-muted hover:bg-surface-sunken hover:text-ink',

@@ -32,6 +32,7 @@ export const DEFAULT_SETTINGS: FormSettings = {
   // Every question at a glance, like Google Forms: members asked for this;
   // one at a time is a choice in Settings for short, playful forms.
   layout: 'page',
+  colour: 'cream',
   requireSignIn: true,
   oneResponsePerPerson: true,
   closesAt: null,
@@ -58,6 +59,35 @@ export function newField(type: FieldType): FormField {
   if (type === 'section') f.label = 'New section';
   if (type === 'consent') f.label = 'I agree that the organisers may use these details to run this event.';
   return f;
+}
+
+/** Questions whose answer can decide whether a later one is asked. */
+export const CONDITION_TYPES: FieldType[] = ['choice', 'multi', 'dropdown', 'yesno'];
+
+/** The same question as another kind: its words stay, and so does whatever still fits. */
+export function asKind(f: FormField, type: FieldType): FormField {
+  const fresh = newField(type);
+  const words = f.type === 'short' || f.type === 'email' || f.type === 'phone';
+  return {
+    ...fresh,
+    id: f.id,
+    label: f.label || fresh.label,
+    help: f.help,
+    required: isLayout(type) ? false : isLayout(f.type) ? true : f.required,
+    ...(fresh.options && f.options?.length ? { options: f.options } : {}),
+    ...(words && f.prefill && (type === 'short' || type === 'email' || type === 'phone') ? { prefill: f.prefill } : {}),
+    showIf: f.showIf ?? null,
+  };
+}
+
+/** After moving or removing questions: "only ask this if" needs an earlier question to look at, so ones without it are always asked. */
+export function tidyConditions(fields: FormField[]): FormField[] {
+  const earlier = new Set<string>();
+  return fields.map((f) => {
+    const kept = !f.showIf || earlier.has(f.showIf.fieldId) ? f : { ...f, showIf: null };
+    if (CONDITION_TYPES.includes(f.type)) earlier.add(f.id);
+    return kept;
+  });
 }
 
 const isEmpty = (v: AnswerValue | undefined) =>

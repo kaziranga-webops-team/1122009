@@ -7,6 +7,8 @@
 // the browser never touches these collections directly.
 // ─────────────────────────────────────────────────────────────────────────────
 
+import type { FormColour } from './colours';
+
 /** The kinds of question a form can ask, in the order the builder offers them. */
 export type FieldType =
   | 'short' // one line of text
@@ -61,6 +63,8 @@ export type FormStatus = 'DRAFT' | 'OPEN' | 'CLOSED';
 export interface FormSettings {
   /** One question at a time (best for short forms) or all on one page. */
   layout: 'steps' | 'page';
+  /** The colour it is filled in on; forms made before there was a choice are cream. */
+  colour?: FormColour;
   /** Members must sign in to the portal first; answers can then be prefilled. */
   requireSignIn: boolean;
   /** One response per signed-in member. Needs requireSignIn. */

@@ -24,6 +24,7 @@ import { RegistrationPanel } from '@/components/portal/events/activity-page/Regi
 import { MobileActionBar } from '@/components/portal/events/activity-page/MobileActionBar';
 import { isFestival, lastEventsList } from '@/lib/portal/festivals';
 import { getMainEvent } from '@/lib/portal/db/events';
+import { googleFormLink } from '@/lib/forms/google';
 import { isMockMode } from '@/lib/core/mode';
 import { mockStore } from '@/lib/portal/firebase/mockStore';
 
@@ -85,7 +86,7 @@ export function ActivityPage() {
 
   // Auto-open registration modal when team join params are present
   useEffect(() => {
-    if (isTeamJoin && event && !loading && !isRegistered) {
+    if (isTeamJoin && event && !loading && !isRegistered && !googleFormLink(event.googleForm)) {
       setIsRegisterModalOpen(true);
     }
   }, [isTeamJoin, event, loading, isRegistered]);
@@ -98,7 +99,8 @@ export function ActivityPage() {
     if (!wantsForm || !event || loading || formOpened.current) return;
     formOpened.current = true;
     window.history.replaceState(null, '', window.location.pathname);
-    if (getActivityStatus(event, isRegistered, null).canRegister) setIsRegisterModalOpen(true);
+    const { canRegister, googleForm } = getActivityStatus(event, isRegistered, null);
+    if (canRegister && !googleForm) setIsRegisterModalOpen(true);
   }, [wantsForm, event, loading, isRegistered]);
 
   if (loading || authLoading) {
@@ -251,6 +253,7 @@ export function ActivityPage() {
           closesIn={closesIn}
           entryDue={entryDue}
           registrationDeadline={event.registrationDeadline}
+          googleForm={status.googleForm}
           onRegister={() => setIsRegisterModalOpen(true)}
           onSubmitEntry={() => setIsSubmissionModalOpen(true)}
         />

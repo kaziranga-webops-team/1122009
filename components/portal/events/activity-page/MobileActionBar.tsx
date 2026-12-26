@@ -9,6 +9,8 @@ interface MobileActionBarProps {
   closesIn: string;
   entryDue: string | null | undefined;
   registrationDeadline: string;
+  /** The Google Form people register on, when the event has one. */
+  googleForm: string | null;
   onRegister: () => void;
   onSubmitEntry: () => void;
 }
@@ -20,6 +22,7 @@ export function MobileActionBar({
   closesIn,
   entryDue,
   registrationDeadline,
+  googleForm,
   onRegister,
   onSubmitEntry,
 }: MobileActionBarProps) {
@@ -29,9 +32,15 @@ export function MobileActionBar({
         <p className={cn('min-w-0 flex-1 truncate text-caption', closesSoon && !needsEntry ? 'font-semibold text-signal-danger' : 'text-ink-muted')}>
           {needsEntry ? `Entry due ${entryDue ? formatDate(entryDue, false) : 'soon'}` : `Closes ${closesIn || formatDate(registrationDeadline, false)}`}
         </p>
-        <button type="button" onClick={() => (needsEntry ? onSubmitEntry() : onRegister())} className="kz-btn kz-btn--sm kz-btn--red kz-focus">
-          {needsEntry ? 'Send entry' : 'Register now'}
-        </button>
+        {googleForm && !needsEntry ? (
+          <a href={googleForm} target="_blank" rel="noopener noreferrer" className="kz-btn kz-btn--sm kz-btn--red kz-focus">
+            Register now
+          </a>
+        ) : (
+          <button type="button" onClick={() => (needsEntry ? onSubmitEntry() : onRegister())} className="kz-btn kz-btn--sm kz-btn--red kz-focus">
+            {needsEntry ? 'Send entry' : 'Register now'}
+          </button>
+        )}
       </div>
     </div>
   );

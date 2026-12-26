@@ -45,7 +45,7 @@ export function RegistrationPanel({
   onCancel,
   wide = false,
 }: RegistrationPanelProps) {
-  const { canRegister, closesSoon, closesIn, closedReason, seatsPct, seatsLeft, isFull, submissionTimings, startsIn, needsEntry, entryDue } =
+  const { canRegister, closesSoon, closesIn, closedReason, seatsPct, seatsLeft, isFull, submissionTimings, startsIn, needsEntry, entryDue, googleForm } =
     status;
 
   return (
@@ -103,7 +103,11 @@ export function RegistrationPanel({
       {/* The one thing to do next. */}
       {(canRegister || needsEntry) && (
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          {canRegister ? (
+          {canRegister && googleForm ? (
+            <a href={googleForm} target="_blank" rel="noopener noreferrer" className="kz-btn kz-btn--red kz-focus">
+              Register now
+            </a>
+          ) : canRegister ? (
             <button type="button" onClick={() => onOpenRegistration()} className="kz-btn kz-btn--red kz-focus">
               Register now
             </button>
@@ -112,7 +116,8 @@ export function RegistrationPanel({
               <UploadCloud className="h-4 w-4" aria-hidden /> Send your entry
             </button>
           )}
-          {canRegister && event.requireSubmission && (
+          {canRegister && googleForm && <p className="text-[0.8rem] text-ink-muted">Opens a Google Form in a new tab.</p>}
+          {canRegister && !googleForm && event.requireSubmission && (
             <p className="text-[0.8rem] text-ink-muted">
               {submissionTimings.includes('DURING_REGISTRATION') ? 'You add your entry while registering.' : 'You send your entry after registering.'}
             </p>

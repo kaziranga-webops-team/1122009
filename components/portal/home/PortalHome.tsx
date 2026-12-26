@@ -27,6 +27,7 @@ import { NextUp } from '@/components/portal/home/blocks/NextUp';
 import { LevelCard } from '@/components/portal/home/blocks/LevelCard';
 import { ClosingSoon, closingSoon } from '@/components/portal/home/blocks/ClosingSoon';
 import { EventItem, Registration } from '@/types/portal';
+import { googleFormLink } from '@/lib/forms/google';
 import { isMockMode } from '@/lib/core/mode';
 import { listEvents } from '@/lib/portal/db/events';
 import { listRegistrations } from '@/lib/portal/db/registrations';
@@ -85,6 +86,13 @@ export function PortalHome() {
   const [loading, setLoading] = useState(true);
   const [eventToRegister, setEventToRegister] = useState<EventItem | null>(null);
   const [registered, setRegistered] = useState<{ event: EventItem; result: RegistrationResult } | null>(null);
+
+  // Our form opens here; an event registering on a Google Form goes there.
+  const register = (event: EventItem) => {
+    const google = googleFormLink(event.googleForm);
+    if (google) window.open(google, '_blank', 'noopener,noreferrer');
+    else setEventToRegister(event);
+  };
 
   const role = user?.role;
   const organiser = canOrganiseEvents(role);
@@ -269,7 +277,7 @@ export function PortalHome() {
           : (nextUp || closing.length > 0) && (
             <div className={cn('grid gap-5', nextUp && closing.length ? 'lg:grid-cols-2' : 'max-w-3xl')}>
               {nextUp && <NextUp next={nextUp} me={user} region={user.region} />}
-              {closing.length > 0 && <ClosingSoon events={closing} onRegister={setEventToRegister} />}
+              {closing.length > 0 && <ClosingSoon events={closing} onRegister={register} />}
             </div>
           )}
       </div>

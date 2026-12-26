@@ -8,6 +8,7 @@ import { useAdminEvents } from './useAdminEvents';
 import { useEventActions } from './useEventActions';
 import { filterEvents, groupEvents } from './utils';
 import { EventFilters } from './EventFilters';
+import { StatusFilter } from '@/components/portal/ui/StatusFilter';
 import { EventGroupList } from './EventGroupList';
 import { DeleteEventWindow } from './DeleteEventWindow';
 
@@ -44,6 +45,7 @@ export function EventsList() {
 
   const groups = groupEvents(mainEvents, filteredEvents, selectedMainEventId);
 
+  const count = (status: string) => events.filter((e) => e.status === status).length;
   const totalEventCount = events.length;
   const filteredEventCount = filteredEvents.length;
 
@@ -51,12 +53,28 @@ export function EventsList() {
     <div>
       <AdminNavTabs />
 
-      <div className="space-y-7">
+      <div className="space-y-5">
         <SectionHeading
           title="Events"
           size="lg"
           as="h1"
         />
+
+        {!loading && events.length > 0 && (
+          <StatusFilter
+            label="Show events by status"
+            all="ALL"
+            value={selectedStatus}
+            onChange={setSelectedStatus}
+            items={[
+              { value: 'ALL', label: 'All', count: events.length },
+              { value: 'PUBLISHED', label: 'Open', count: count('PUBLISHED'), dot: 'bg-signal-live' },
+              { value: 'DRAFT', label: 'Drafts', count: count('DRAFT'), dot: 'bg-ink-faint' },
+              { value: 'CLOSED', label: 'Closed', count: count('CLOSED'), dot: 'bg-signal-danger' },
+              { value: 'COMPLETED', label: 'Finished', count: count('COMPLETED'), dot: 'bg-signal-info' },
+            ]}
+          />
+        )}
 
         <EventFilters
           totalCount={totalEventCount}
