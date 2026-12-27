@@ -10,7 +10,6 @@ import { Gamosa } from "@/components/kz/Motifs";
 import { TIERS, personSlug, tenureLabel, type Tier } from "@/lib/council/council";
 import CardRail from "@/components/council/council-page/CardRail";
 import ChapterHead from "@/components/council/council-page/ChapterHead";
-import HeadCard from "@/components/council/council-page/HeadCard";
 import Cover, { type Reel } from "@/components/council/council-page/Cover";
 import CouncilFilm from "@/components/council/council-page/film/CouncilFilm";
 import { OpenProfile } from "@/components/council/council-page/OpenButton";
@@ -40,7 +39,8 @@ export default function CouncilPage({ initial = [] }: { initial?: CouncilRow[] }
   const title = useMemo(() => (edition ? ["The council", tenureLabel(edition)] : ["The council"]), [edition]);
 
   const tierInfo = (t: Tier) => TIERS.find((x) => x.id === t)!;
-  const chapters = TIERS.filter((t) => byTier[t.id].length);
+  // Community heads are not shown here: they have their own page, /communities/heads.
+  const chapters = TIERS.filter((t) => t.id !== "heads" && byTier[t.id].length);
   // Early in a year the teams may have only their heads.
   const justHeads = teams.length > 0 && onlyHeads(teams);
   /** How many a chapter holds: people, or for the teams, teams. */
@@ -77,7 +77,7 @@ export default function CouncilPage({ initial = [] }: { initial?: CouncilRow[] }
           reel={reel}
           onPlay={council.length ? () => (window.scrollTo({ top: 0, behavior: "instant" }), setReel("playing")) : null}
         >
-          {years.length > 0 && <YearStamps years={years} edition={edition} people={people} onPick={setPicked} />}
+          {years.length > 0 && <YearStamps years={years} edition={edition} people={people.filter((p) => p.tier !== "heads")} onPick={setPicked} />}
           {chapters.length > 1 && (
             <nav aria-label="Chapters" className="flex flex-wrap gap-2.5">
               {chapters.filter((c) => c.id !== "leadership").map((c) => (
@@ -113,20 +113,6 @@ export default function CouncilPage({ initial = [] }: { initial?: CouncilRow[] }
                     <RegionCard key={p.id} p={p} />
                   ))}
                 </CardRail>
-              </section>
-            )}
-
-            {/* ─── Community heads: in their communities' colours ─── */}
-            {byTier.heads.length > 0 && (
-              <section id="heads" aria-labelledby="heads-title" className="scroll-mt-16 bg-[#ebd9b2] py-12 md:py-20">
-                <div className={wrap}>
-                  <ChapterHead id="heads" title={tierInfo("heads").title} line={tierInfo("heads").line} />
-                  <ul className="grid grid-cols-2 gap-x-4 gap-y-6 sm:gap-x-6 md:grid-cols-3 xl:grid-cols-4">
-                    {byTier.heads.map((p) => (
-                      <HeadCard key={p.id} p={p} />
-                    ))}
-                  </ul>
-                </div>
               </section>
             )}
 
