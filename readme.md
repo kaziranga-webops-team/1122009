@@ -18,17 +18,6 @@ cp .env.example .env.local   # then fill it in
 npm run dev                  # http://localhost:3000
 ```
 
-No credentials yet? Set `NEXT_PUBLIC_USE_MOCK_FIREBASE=true` in `.env.local`: the portal signs you in as a demo user with test data kept in your browser.
 
-| Command | What it does |
-| --- | --- |
-| `npm run dev` | Dev server |
-| `npm run build` | Production build (the strictest compile check) |
-| `npm run typecheck` | TypeScript check |
-| `npm run firebase:deploy-rules` | Deploy Firestore rules and indexes |
-| `npm run geo:build` | Rebuild the India map shapes in `public/geo/` |
-| `npm run check:permissions` | Check the role permission table |
-
-## More
 
 `AGENTS.md` is the full guide: folder map, data sources, design rules and conventions. Read it before changing anything.
