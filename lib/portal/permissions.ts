@@ -97,6 +97,11 @@ export function canManageRoles(role: UserRole | undefined): boolean {
   return role === 'SUPER_ADMIN';
 }
 
+/** The house's one WhatsApp community link, given to everyone who sends the join form. */
+export function canEditWhatsappCommunity(role: UserRole | undefined): boolean {
+  return role === 'ADMIN' || role === 'SUPER_ADMIN';
+}
+
 /** The event portal's own admin screens (registrations, portal events). */
 export function canUsePortalAdmin(role: UserRole | undefined): boolean {
   return role === 'ADMIN' || role === 'SUPER_ADMIN' || role === 'RC';

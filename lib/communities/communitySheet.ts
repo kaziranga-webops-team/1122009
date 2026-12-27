@@ -37,7 +37,6 @@ export async function getWorkspace(): Promise<Workspace> {
         headAbout: (a.headAbout || "").slice(0, 240) || undefined,
         headPhoto: cleanHttpsUrl(a.headPhoto) || undefined,
         headLink: cleanHttpsUrl(a.headLink) || undefined,
-        joinUrl: cleanHttpsUrl(a.joinUrl) || undefined,
         instagramUrl: cleanHttpsUrl(a.instagramUrl) || undefined,
       };
     }

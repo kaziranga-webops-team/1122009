@@ -8,20 +8,22 @@ import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import PageHero from "@/components/kz/PageHero";
 import CommunityCard from "@/components/communities/CommunityCard";
+import HeadsBar from "@/components/communities/heads/HeadsBar";
 import GroupPicker, { type Group } from "@/components/communities/GroupPicker";
 import JoinCommunity from "@/components/communities/join-community/JoinCommunity";
 import { fetchEvents, getCachedEvents } from "@/lib/content/api";
 import { COMMUNITIES } from "@/lib/communities/communities";
+import type { CommunityHead } from "@/lib/communities/heads";
 import { toEvents } from "@/lib/events/events";
 import { withPage, type CommunityPage } from "@/lib/portal/communityPages";
 
-/** The last tile, which also fills the row the thirteen communities leave short. */
+/** The last tile, which also fills the row the fifteen communities leave short. */
 function JoinSeveral() {
   return (
-    <li className="group relative flex min-h-[12.5rem] flex-col justify-between gap-5 rounded-[14px] border-2 border-[#1c130c] p-4 sm:min-h-[19rem] sm:p-6 lg:col-span-2 xl:col-span-3">
+    <li className="group relative flex min-h-[12.5rem] flex-col justify-between gap-5 rounded-[14px] border-2 border-[#1c130c] p-4 sm:min-h-[19rem] sm:p-6 lg:col-span-3 xl:col-span-1">
       <div aria-hidden="true" className="flex flex-wrap gap-1.5 sm:gap-2.5">
         {COMMUNITIES.map((c, i) => (
-          <span key={c.slug} className={`h-8 w-8 place-items-center rounded-[8px] sm:grid sm:h-12 sm:w-12 sm:rounded-[10px] ${i < 6 ? "grid" : "hidden"}`} style={{ background: c.bg, color: c.ink }}>
+          <span key={c.slug} className={`h-8 w-8 place-items-center rounded-[8px] sm:grid sm:h-12 sm:w-12 sm:rounded-[10px] ${i < 6 ? "grid" : i < 8 ? "hidden" : "hidden xl:!hidden"}`} style={{ background: c.bg, color: c.ink }}>
             <c.Icon strokeWidth={1.6} className="h-[55%] w-[55%]" />
           </span>
         ))}
@@ -39,7 +41,7 @@ function JoinSeveral() {
   );
 }
 
-export default function CommunitiesPage() {
+export default function CommunitiesPage({ heads }: { heads: CommunityHead[] }) {
   const [group, setGroup] = useState<Group>("all");
   const [rows, setRows] = useState(() => getCachedEvents() || []);
   // What each community's heads have written, laid over the built-in text.
@@ -86,6 +88,7 @@ export default function CommunitiesPage() {
         />
 
         <section className="mx-auto max-w-[90rem] px-5 pb-24 pt-7 sm:px-8 md:px-12 md:pb-32">
+          <HeadsBar heads={heads} />
           <ul className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3 xl:grid-cols-4">
             <AnimatePresence mode="popLayout" initial={false}>
               {shown.map((c) => (

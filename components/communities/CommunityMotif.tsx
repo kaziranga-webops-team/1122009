@@ -114,6 +114,29 @@ const TILES: Record<string, Tile> = {
     ),
   },
   "kazi-street": { w: 80, h: 50, body: <path {...S} d="M2 44 18 30l12 8 18-20 14 10 16-18M64 10h12v12" /> },
+  // lines of verse, and a nib
+  abhivyakti: {
+    w: 72,
+    h: 48,
+    body: (
+      <g {...S}>
+        <path d="M4 10c5-5 8 5 13 0s8 5 13 0 8 5 13 0M4 22c5-5 8 5 13 0s8 5 13 0M4 34c5-5 8 5 13 0s8 5 13 0 8 5 13 0" />
+        <path d="m62 14 5 9-5 10-5-10zM62 23v10" />
+      </g>
+    ),
+  },
+  // question marks and jigsaw pieces
+  "operation-decode": {
+    w: 68,
+    h: 56,
+    body: (
+      <g {...S}>
+        <path d="M8 14c0-9 14-9 14 0 0 6-7 5-7 12" />
+        <circle cx="15" cy="32" r="1.4" fill="currentColor" />
+        <path d="M38 24h8c-3-7 9-7 6 0h8v8c7-3 7 9 0 6v8H38z" />
+      </g>
+    ),
+  },
   parakram: { w: 40, h: 30, body: <path {...S} strokeWidth="2" d="m6 22 14-10 14 10M6 12 20 2l14 10" /> },
   "divine-quest": {
     w: 70,

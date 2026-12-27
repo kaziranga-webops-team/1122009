@@ -40,12 +40,14 @@ export async function getCouncilPerson(slug: string): Promise<CouncilPerson | nu
   if (!adminConfigError()) {
     const db = supabaseAdmin();
     const name = String(latest.Name || "").trim();
+    // Many community heads are listed by first name only, and a first name alone could be some other member's.
+    const sure = /\s/.test(name) || tierOf(latest) !== "heads";
     try {
       const [byEmail, byName] = await Promise.all([
         email ? db.from("public_profiles").select("*").eq("email", email.toLowerCase()).limit(1) : null,
-        db.from("public_profiles").select("*").eq("name_key", name.toLowerCase()).limit(1),
+        sure ? db.from("public_profiles").select("*").eq("name_key", name.toLowerCase()).limit(1) : null,
       ]);
-      const row = byEmail?.data?.[0] ?? byName.data?.[0];
+      const row = byEmail?.data?.[0] ?? byName?.data?.[0];
       if (row) {
         profile = {
           headline: row.headline, about: row.about, skills: row.skills,
@@ -56,8 +58,8 @@ export async function getCouncilPerson(slug: string): Promise<CouncilPerson | nu
       }
       const account = email
         ? await db.from("profiles").select("avatar_url").eq("email", email.toLowerCase()).limit(1)
-        : await db.from("profiles").select("avatar_url").eq("name", name).limit(1);
-      avatar = String(account.data?.[0]?.avatar_url || "");
+        : sure ? await db.from("profiles").select("avatar_url").eq("name", name).limit(1) : null;
+      avatar = String(account?.data?.[0]?.avatar_url || "");
     } catch (e) {
       console.error("[councilProfile]", e);
     }

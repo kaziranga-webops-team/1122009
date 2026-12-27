@@ -5,8 +5,7 @@ import { useAuth } from "@/context/AuthContext";
 import { isMockMode } from "@/lib/core/mode";
 import { accessToken } from "@/lib/supabase/token";
 import { ALL_QUESTIONS, checkAnswers, DECLARATIONS, INTEREST_GROUPS, JOIN_REGIONS, type JoinAnswers } from "@/lib/communities/communityJoin";
-import type { CommunityPage, ShownCommunity } from "@/lib/portal/communityPages";
-import { loadFeed } from "@/lib/core/feeds";
+import type { ShownCommunity } from "@/lib/portal/communityPages";
 import type { SavedJoin } from "@/components/communities/join-community/types";
 import { stepOf } from "@/components/communities/join-community/utils";
 
@@ -38,7 +37,8 @@ export function useJoinForm(c: ShownCommunity) {
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
   const [serverError, setServerError] = useState("");
   const [already, setAlready] = useState(false);
-  const [redirect, setRedirect] = useState<string | null>(null);
+  /** The house's WhatsApp community, handed over once the form is in. */
+  const [whatsapp, setWhatsapp] = useState("");
   const [step, setStep] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
   // a new step starts at its top, with its heading read out
@@ -53,12 +53,6 @@ export function useJoinForm(c: ShownCommunity) {
   useEffect(() => {
     if (lockedRegion) setRegion(lockedRegion);
   }, [lockedRegion]);
-
-  useEffect(() => {
-    if (!redirect) return;
-    const t = setTimeout(() => window.location.assign(redirect), 1800);
-    return () => clearTimeout(t);
-  }, [redirect]);
 
   // Their earlier answers, if they have sent this form before: the form opens
   // filled with them (this page's community still ticked), so an edit is quick.
@@ -85,14 +79,6 @@ export function useJoinForm(c: ShownCommunity) {
     };
   }, [c.slug, lockedRegion]);
 
-  // WhatsApp group links of every community, for the "you're in" step.
-  const [links, setLinks] = useState<Record<string, string>>({});
-  useEffect(() => {
-    void loadFeed<Record<string, CommunityPage>>("/api/communities").then((p) =>
-      setLinks(Object.fromEntries(Object.entries(p ?? {}).filter(([, v]) => v.joinUrl).map(([k, v]) => [k, v.joinUrl!])))
-    );
-  }, []);
-
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const answers: JoinAnswers = { communities, name, region, phone, extra, declarations };
@@ -118,6 +104,7 @@ export function useJoinForm(c: ShownCommunity) {
       if (isMockMode) {
         // Demo mode has no server sign-in: pretend, so the flow can be tried.
         await new Promise((r) => setTimeout(r, 600));
+        setWhatsapp("https://chat.whatsapp.com/example");
       } else {
         const token = await accessToken();
         if (!token) throw new Error("You are signed out. Sign in again to join.");
@@ -126,16 +113,14 @@ export function useJoinForm(c: ShownCommunity) {
           headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
           body: JSON.stringify(answers),
         });
-        const data = (await res.json().catch(() => ({}))) as { error?: string; detail?: { fields?: Record<string, string> } };
+        const data = (await res.json().catch(() => ({}))) as { error?: string; whatsapp?: string; detail?: { fields?: Record<string, string> } };
         if (!res.ok) {
           if (data.detail?.fields) setErrors(data.detail.fields);
           throw new Error(data.error || "Could not send your request. Please try again.");
         }
+        setWhatsapp(data.whatsapp || "");
       }
       setState("sent");
-      // One group to join: take them straight to WhatsApp after a moment.
-      const groups = communities.filter((x) => links[x]);
-      if (groups.length === 1) setRedirect(links[groups[0]]);
     } catch (err) {
       setServerError((err as Error).message);
       setState("idle");
@@ -163,12 +148,10 @@ export function useJoinForm(c: ShownCommunity) {
     state,
     serverError,
     already,
-    redirect,
-    setRedirect,
+    whatsapp,
     step,
     headingRef,
     go,
-    links,
     submit,
   };
 }

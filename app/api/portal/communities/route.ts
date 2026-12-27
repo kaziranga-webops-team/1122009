@@ -27,9 +27,7 @@ export async function PUT(req: Request) {
     if (focus.length > COMMUNITY_PAGE_LIMITS.focus) throw new ApiError(400, `Keep the focus under ${COMMUNITY_PAGE_LIMITS.focus} characters.`);
     if (line.length > COMMUNITY_PAGE_LIMITS.line) throw new ApiError(400, `Keep the description under ${COMMUNITY_PAGE_LIMITS.line} characters.`);
 
-    const joinUrl = cleanHttpsUrl(body.joinUrl);
     const instagramUrl = cleanHttpsUrl(body.instagramUrl);
-    if (str(body.joinUrl) && !joinUrl) throw new ApiError(400, 'The join link must start with https://');
     if (str(body.instagramUrl) && !instagramUrl) throw new ApiError(400, 'The Instagram link must start with https://');
 
     const headName = str(body.headName);
@@ -45,7 +43,6 @@ export async function PUT(req: Request) {
       slug,
       focus,
       line,
-      join_url: joinUrl,
       instagram_url: instagramUrl,
       head_name: headName,
       head_about: headAbout,

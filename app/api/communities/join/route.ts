@@ -1,17 +1,23 @@
 // /api/communities/join: a signed-in member asks to join one or more communities.
 //
 //   GET  ?slug=…  → { joined: boolean }   has this member already asked to join it?
+//   GET  ?mine=1  → { joins, whatsapp }   everything they sent, and the way in
 //   POST { communities: slug[], name, region, phone, extra, declarations }
+//                 → { ok, again, whatsapp }
+//
+// `whatsapp` is the house's one WhatsApp community ("" until it is saved),
+// given only to members who have sent the form.
 //
 // The answers go to the "Join requests" spreadsheet through the communities'
 // Apps Script web app (scripts/community-sheets.gs, URL in COMMUNITY_SHEET_URL):
 // one row in "All requests" and one in each chosen community's own tab. A
-// copy is kept in Firestore at communityJoins/{slug}_{uid} per community, so
-// asking twice updates the same request there.
+// copy is kept in Supabase community_joins, one row per community and member,
+// so asking twice updates the same request there.
 import { NextResponse } from "next/server";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { ApiError, requireUser } from "@/lib/portal/apiAuth";
 import { communityBySlug } from "@/lib/communities/communities";
+import { whatsappCommunity } from "@/lib/communities/whatsappCommunity";
 import {
   ALL_QUESTIONS,
   checkAnswers,
@@ -41,7 +47,7 @@ export async function GET(req: Request) {
         form: j.form ?? null,
       }));
       joins.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-      return NextResponse.json({ joins });
+      return NextResponse.json({ joins, whatsapp: joins.length ? await whatsappLink() : "" });
     }
     const slug = params.get("slug") || "";
     if (!communityBySlug(slug)) throw new ApiError(400, "Unknown community.");
@@ -56,6 +62,13 @@ export async function GET(req: Request) {
     return NextResponse.json({ joined: false });
   }
 }
+
+/** The link, or "" if it cannot be read: a saved request is never shown as failed over it. */
+const whatsappLink = () =>
+  whatsappCommunity().catch((e: unknown) => {
+    console.error("[communities/join] whatsapp link", e);
+    return "";
+  });
 
 /**
  * An answer as plain text for the sheet. Google Sheets runs a cell that starts
@@ -152,7 +165,7 @@ export async function POST(req: Request) {
       await mark("FAILED");
     }
 
-    return NextResponse.json({ ok: true, again: before0 });
+    return NextResponse.json({ ok: true, again: before0, whatsapp: await whatsappLink() });
   } catch (e) {
     if (e instanceof ApiError) return e.response;
     console.error("[communities/join]", e);

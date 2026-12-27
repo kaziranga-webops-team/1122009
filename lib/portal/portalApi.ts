@@ -67,7 +67,6 @@ export interface CommunityPageInput {
   slug: string;
   focus: string;
   line: string;
-  joinUrl: string;
   instagramUrl: string;
   headName: string;
   headPhoto: string;
@@ -77,6 +76,11 @@ export interface CommunityPageInput {
 
 export const saveCommunityPage = (input: CommunityPageInput) =>
   request<{ ok: true }>('/api/portal/communities', 'PUT', input);
+
+// ─── The WhatsApp community link (house admins) ───
+export const loadWhatsappCommunity = () => request<{ url: string }>('/api/portal/whatsapp-community', 'GET');
+
+export const saveWhatsappCommunity = (url: string) => request<{ url: string }>('/api/portal/whatsapp-community', 'PUT', { url });
 
 // ─── The announcement bar (super admins) ───
 export const loadAnnouncementBar = () =>

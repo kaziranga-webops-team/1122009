@@ -7,7 +7,8 @@
  *       About            one row per community: head, photo, note, links
  *       <one tab each>   that community's events, one row per event
  *     The website reads it through doGet() and shows it on each community's
- *     page (cached about 5 minutes).
+ *     page (cached about 5 minutes). WhatsApp is one community for the whole
+ *     house, saved in the portal (Community pages), so its column here is not used.
  *
  *  2. "Kaziranga Communities – Join requests"  (the website writes this)
  *       All requests     every join request
@@ -40,10 +41,12 @@ var COMMUNITIES = [
   ["kazi-street", "Kazi Street"],
   ["parakram", "Parakram"],
   ["divine-quest", "Divine Quest"],
+  ["abhivyakti", "Abhivyakti"],
+  ["operation-decode", "Operation Decode"],
 ];
 
 var ABOUT_TAB = "About";
-var ABOUT_COLUMNS = ["Slug (do not change)", "Community", "Head name", "Head photo link", "Note from the head", "Head profile link", "WhatsApp group link", "Instagram link"];
+var ABOUT_COLUMNS = ["Slug (do not change)", "Community", "Head name", "Head photo link", "Note from the head", "Head profile link", "WhatsApp group link (not used)", "Instagram link"];
 var EVENT_COLUMNS = ["Title", "Date & time", "Speaker", "Description", "Poster link", "Meet link", "YouTube link", "Winner", "1st runner-up", "2nd runner-up", "Honourable mentions"];
 var ALL_TAB = "All requests";
 
@@ -61,10 +64,14 @@ function setup() {
   var about = work.getSheetByName(ABOUT_TAB) || work.getSheets()[0].setName(ABOUT_TAB);
   if (about.getLastRow() === 0) {
     header(about, ABOUT_COLUMNS, "#0f5e48");
-    COMMUNITIES.forEach(function (c) { about.appendRow([c[0], c[1], "", "", "", "", "", ""]); });
-    about.getRange(2, 1, COMMUNITIES.length, 2).setBackground("#f3ead7");
     about.setColumnWidths(3, 6, 220);
   }
+  // A row for each community that has none yet, so running this again adds the new ones.
+  var listed = about.getDataRange().getValues().map(function (r) { return r[0]; });
+  COMMUNITIES.forEach(function (c) {
+    if (listed.indexOf(c[0]) === -1) about.appendRow([c[0], c[1], "", "", "", "", "", ""]);
+  });
+  about.getRange(2, 1, about.getLastRow() - 1, 2).setBackground("#f3ead7");
   COMMUNITIES.forEach(function (c) {
     var t = work.getSheetByName(c[1]) || work.insertSheet(c[1]);
     if (t.getLastRow() === 0) {
@@ -99,7 +106,7 @@ function doGet() {
     var rows = work.getSheetByName(ABOUT_TAB).getDataRange().getValues().slice(1);
     rows.forEach(function (r) {
       if (!r[0]) return;
-      out.about[r[0]] = { headName: s(r[2]), headPhoto: s(r[3]), headAbout: s(r[4]), headLink: s(r[5]), joinUrl: s(r[6]), instagramUrl: s(r[7]) };
+      out.about[r[0]] = { headName: s(r[2]), headPhoto: s(r[3]), headAbout: s(r[4]), headLink: s(r[5]), instagramUrl: s(r[7]) };
     });
     COMMUNITIES.forEach(function (c) {
       var t = work.getSheetByName(c[1]);

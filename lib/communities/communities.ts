@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react";
-import { Bot, Camera, Code2, Crown, FlaskConical, Gamepad2, MessagesSquare, Music, Palette, Shield, ShieldCheck, Sun, TrendingUp } from "lucide-react";
+import { Bot, Camera, Code2, Crown, Feather, FlaskConical, Gamepad2, MessagesSquare, Music, Palette, Puzzle, Shield, ShieldCheck, Sun, TrendingUp } from "lucide-react";
 
 /**
  * The house's internal communities.
@@ -50,9 +50,11 @@ export const COMMUNITIES: Community[] = [
   { slug: "rangmanch", name: "Rangmanch", focus: "Singing & dancing", line: "Singing, dancing and every stage the house puts up.", group: "stage", Icon: Music, bg: "#c8205f", ink: CREAM },
   { slug: "srijan", name: "Srijan", focus: "Art & craft", line: "Drawing, painting, craft and making things by hand.", group: "stage", Icon: Palette, bg: "#0f5e48", ink: CREAM },
   { slug: "snap-sphere", name: "Snap Sphere", focus: "Photography", line: "Photo walks, edits and contests like Photopia.", group: "stage", Icon: Camera, bg: "#f6b51e", ink: INK, aliases: ["Snap Spear"] },
+  { slug: "abhivyakti", name: "Abhivyakti", focus: "Literature & theatrics", line: "Poems, stories and plays: writing them, and bringing them to life.", group: "stage", Icon: Feather, bg: "#965912", ink: CREAM },
 
   { slug: "avatar-esports", name: "Avatar Esports", focus: "Esports", line: "BGMI, Free Fire and the house's gaming squads.", group: "games", Icon: Gamepad2, bg: "#2343b8", ink: CREAM, aliases: ["Booyah Brigade", "Erangel Elite"] },
   { slug: "grandmasters-guild", name: "The Grandmasters Guild", focus: "Chess", line: "Chess, from first openings to tournament nights.", group: "games", Icon: Crown, bg: "#1c130c", ink: "#f6b51e", aliases: ["Grandmaster Guild", "Grandmasters Guild"] },
+  { slug: "operation-decode", name: "Operation Decode", focus: "Trivia & quizzes", line: "Quizzes and trivia for people who like knowing things.", group: "games", Icon: Puzzle, bg: "#0f5e48", ink: CREAM, aliases: ["Op. Decode", "Op Decode"] },
 
   { slug: "kaziranga-forum", name: "The Kaziranga Forum", focus: "Debate", line: "Debates and discussions — arguing it out, politely.", group: "ideas", Icon: MessagesSquare, bg: "#c8102e", ink: CREAM, aliases: ["Kazi Forum", "Kaziranga Forum"] },
   { slug: "kazi-street", name: "Kazi Street", focus: "Finance & business", line: "Markets, money and business analytics.", group: "ideas", Icon: TrendingUp, bg: "#0a3b2f", ink: CREAM },

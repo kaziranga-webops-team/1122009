@@ -6,6 +6,7 @@ import { Globe, Mail, MapPin } from "lucide-react";
 import { FaGithub, FaInstagram, FaLinkedin, FaWhatsapp } from "react-icons/fa";
 import BottomSheet from "@/components/kz/BottomSheet";
 import CommunityPatch from "@/components/communities/CommunityPatch";
+import HeadPortrait from "@/components/communities/heads/HeadPortrait";
 import { useAuth } from "@/context/AuthContext";
 import { communityBySlug } from "@/lib/communities/communities";
 import { tenureLabel, type Tier } from "@/lib/council/council";
@@ -95,6 +96,8 @@ export default function CouncilProfileSheet({ seed, onClose }: { seed: ProfileSe
               {image && !broken ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={image} alt={seed.name} className="block h-auto w-full" onError={() => setBroken(true)} />
+              ) : community ? (
+                <HeadPortrait name={seed.name} c={community} sizes="300px" />
               ) : (
                 <span className="kz-display grid aspect-[4/5] w-full place-items-center bg-[#1c130c] text-[4.5rem] text-[#f6b51e]">{seed.name.charAt(0)}</span>
               )}

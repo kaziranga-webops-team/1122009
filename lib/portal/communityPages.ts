@@ -12,8 +12,6 @@ export interface CommunityPage {
   focus?: string;
   /** One or two sentences about the community. */
   line?: string;
-  /** Where to join: a WhatsApp group or form link. */
-  joinUrl?: string;
   instagramUrl?: string;
   /** The community head, shown as one card on the community's page. */
   headName?: string;
@@ -32,10 +30,10 @@ export interface CommunityPage {
 export const COMMUNITY_PAGE_LIMITS = { focus: 40, line: 220, headName: 60, headAbout: 240 } as const;
 
 /** The fields that are public: what GET /api/communities hands out. */
-export const PUBLIC_PAGE_FIELDS = ['focus', 'line', 'joinUrl', 'instagramUrl', 'headName', 'headPhoto', 'headAbout', 'headLink'] as const;
+export const PUBLIC_PAGE_FIELDS = ['focus', 'line', 'instagramUrl', 'headName', 'headPhoto', 'headAbout', 'headLink'] as const;
 
 
-export type ShownCommunity = Community & Pick<CommunityPage, 'joinUrl' | 'instagramUrl' | 'headName' | 'headPhoto' | 'headAbout' | 'headLink' | 'heads'>;
+export type ShownCommunity = Community & Pick<CommunityPage, 'instagramUrl' | 'headName' | 'headPhoto' | 'headAbout' | 'headLink' | 'heads'>;
 
 /** The community as it should be shown: saved edits over the built-in defaults. */
 export function withPage<T extends Community>(c: T, page?: CommunityPage | null): T & ShownCommunity {
@@ -44,7 +42,6 @@ export function withPage<T extends Community>(c: T, page?: CommunityPage | null)
     ...c,
     focus: page.focus || c.focus,
     line: page.line || c.line,
-    joinUrl: page.joinUrl || undefined,
     instagramUrl: page.instagramUrl || undefined,
     headName: page.headName || undefined,
     headPhoto: page.headPhoto || undefined,

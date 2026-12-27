@@ -47,10 +47,11 @@ export interface Scene {
 
 /**
  * Who is in the scene and in what order: the Secretary first (the ring stops
- * with them in front), the Web Admin and Deputy Secretary at either side.
+ * with them in front), the Web Admin and Deputy Secretary at either side. The
+ * community heads stay out: theirs are plain photos, not council posters.
  */
 export function cast(people: Person[]): Person[] {
-  const shown = people.filter((p) => p.image);
+  const shown = people.filter((p) => p.image && p.tier !== "heads");
   const { secretary, deputy, web, rest } = podiumOf(shown.filter((p) => p.tier === "leadership"));
   const others = shown.filter((p) => p.tier !== "leadership");
   const front = [secretary, web, ...rest].filter((p) => !!p);

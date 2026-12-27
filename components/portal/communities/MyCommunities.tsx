@@ -24,11 +24,12 @@ const day = (iso: string) => {
 
 /**
  * My communities: every community you asked to join, what you told them,
- * a way to change it, and the WhatsApp group once its heads have shared one.
+ * a way to change it, and the one WhatsApp community that holds their groups.
  */
 export function MyCommunities() {
   const { user } = useAuth();
   const [joins, setJoins] = useState<SavedJoin[] | null>(null);
+  const [whatsapp, setWhatsapp] = useState('');
   const [pages, setPages] = useState<Record<string, CommunityPage>>({});
   const [editing, setEditing] = useState<string | null>(null);
 
@@ -38,8 +39,9 @@ export function MyCommunities() {
       const t = await accessToken();
       if (!t) return setJoins([]);
       const r = await fetch('/api/communities/join?mine=1', { headers: { Authorization: `Bearer ${t}` } });
-      const d = (await r.json()) as { joins?: SavedJoin[] };
+      const d = (await r.json()) as { joins?: SavedJoin[]; whatsapp?: string };
       setJoins(d.joins ?? []);
+      setWhatsapp(d.whatsapp ?? '');
     } catch {
       setJoins([]);
     }
@@ -59,9 +61,18 @@ export function MyCommunities() {
 
   return (
     <div className="space-y-6 pb-12">
-      <header>
-        <h1 className="font-display text-display-lg text-ink">My communities</h1>
-        <p className="mt-1 text-body text-ink-muted">What you sent each community, and the way into its group.</p>
+      <header className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <h1 className="font-display text-display-lg text-ink">My communities</h1>
+          <p className="mt-1 max-w-xl text-body text-ink-muted">
+            {whatsapp ? 'Join the WhatsApp community, then open the groups of the communities below.' : 'What you sent each community. You can change it any time.'}
+          </p>
+        </div>
+        {whatsapp && (
+          <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-[10px] bg-[#25d366] px-5 text-[0.9375rem] font-semibold text-[#0b1a10] hover:opacity-90">
+            <FaWhatsapp className="h-[1.125rem] w-[1.125rem]" aria-hidden /> Join the WhatsApp community
+          </a>
+        )}
       </header>
 
       {joins === null ? (
@@ -120,13 +131,6 @@ export function MyCommunities() {
                 </dl>
 
                 <div className="flex flex-wrap gap-2 border-t border-hairline p-3">
-                  {c.joinUrl ? (
-                    <a href={c.joinUrl} target="_blank" rel="noopener noreferrer" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-[#25d366] px-4 text-[0.875rem] font-semibold text-[#0b1a10] hover:opacity-90">
-                      <FaWhatsapp className="h-4 w-4" aria-hidden /> WhatsApp group
-                    </a>
-                  ) : (
-                    <span className="inline-flex h-10 items-center px-2 text-[0.8125rem] text-ink-muted">The heads will share the group link soon.</span>
-                  )}
                   <button
                     type="button"
                     onClick={() => setEditing(j.slug)}

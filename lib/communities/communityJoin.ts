@@ -41,6 +41,8 @@ export const FORM_COMMUNITY_NAME: Record<string, string> = {
   "grandmasters-guild": "The Grandmasters Guild (Chess)",
   codest: "Codest (Cybersecurity)",
   anveshan: "Anveshan (Science and Research)",
+  abhivyakti: "Abhivyakti (Literature and Theatrics)",
+  "operation-decode": "Operation Decode (Trivia and Quiz)",
 };
 
 /** The form's region list (the house's regions, without "Other"). */

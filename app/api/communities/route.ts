@@ -28,7 +28,7 @@ export async function GET() {
     if (error) throw error;
     (rows ?? []).forEach((r) => {
       const data = {
-        focus: r.focus, line: r.line, joinUrl: r.join_url, instagramUrl: r.instagram_url,
+        focus: r.focus, line: r.line, instagramUrl: r.instagram_url,
         headName: r.head_name, headAbout: r.head_about, headPhoto: r.head_photo, headLink: r.head_link,
       } as CommunityPage;
       // only the public fields; who edited it and when stay on the server

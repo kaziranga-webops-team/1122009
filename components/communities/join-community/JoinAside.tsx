@@ -14,7 +14,7 @@ export default function JoinAside({ c, accent }: { c: ShownCommunity; accent: st
         <p className="relative mt-1 text-[0.95rem] opacity-90">{c.focus}</p>
       </div>
       <ol className="mt-5 hidden space-y-3 text-[0.92rem] text-[#4a3a29] md:block">
-        {["Send this form.", "The community's heads look at it.", c.joinUrl ? "Join the WhatsApp group to start." : "They add you to the group."].map((t, i) => (
+        {["Send this form.", "Join the house's WhatsApp community.", "Open the groups you picked inside it."].map((t, i) => (
           <li key={t} className="flex gap-3">
             <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-[0.8rem] font-bold text-white" style={{ background: accent }}>
               {i + 1}

@@ -24,7 +24,7 @@ export function JoinForm({ c: given, onClose }: { c?: ShownCommunity; onClose: (
       <JoinAside c={c} accent={accent} />
 
       {state === "sent" ? (
-        <JoinSent c={c} form={form} onClose={onClose} />
+        <JoinSent form={form} onClose={onClose} />
       ) : (
         <form onSubmit={submit} noValidate className="min-w-0 space-y-5 pt-1 md:pt-2" style={ring}>
           <div>
