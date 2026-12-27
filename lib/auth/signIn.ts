@@ -102,5 +102,6 @@ export function cleanGoogleReturn() {
   const url = new URL(window.location.href);
   for (const k of ['code', 'error', 'error_code', 'error_description', 'sb']) url.searchParams.delete(k);
   url.hash = '';
-  window.history.replaceState(window.history.state, '', url.toString());
+  // null, so Next's router sees the new address too (see googleDirect.ts)
+  window.history.replaceState(null, '', url.toString());
 }

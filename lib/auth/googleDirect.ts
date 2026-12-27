@@ -87,7 +87,9 @@ export function finishGoogleReturn(auth: SupabaseClient['auth']): Promise<void> 
     const attempt = takeAttempt();
     const ours = Boolean(attempt && answer.get('state') === attempt.state);
     if (token || ours) {
-      window.history.replaceState(window.history.state, '', `/login${ours ? attempt!.search : window.location.search}`);
+      // null, not history.state: Next skips its own state, and useSearchParams
+      // would go on without ?redirect=, sending everyone to the dashboard.
+      window.history.replaceState(null, '', `/login${ours ? attempt!.search : window.location.search}`);
     }
     if (!token || !ours) return;
 
