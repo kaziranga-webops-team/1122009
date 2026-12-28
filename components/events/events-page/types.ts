@@ -1,1 +1,1 @@
-export type Tab = "guest-sessions" | "curiosity-hour" | "aarohan" | "communities";
+export type Tab = "all" | "guest-sessions" | "curiosity-hour" | "aarohan" | "communities";

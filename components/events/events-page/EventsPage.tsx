@@ -6,11 +6,12 @@ import { AlertTriangle, Search, X } from "lucide-react";
 import KzHeader from "@/components/kz/header/KzHeader";
 import KzFooter from "@/components/kz/KzFooter";
 import AnnouncementBar from "@/components/kz/announcement/AnnouncementBar";
-import PageHero, { Segmented } from "@/components/kz/PageHero";
+import PageHero from "@/components/kz/PageHero";
 import CommunityPatch from "@/components/communities/CommunityPatch";
 import type { BarItem } from "@/lib/content/announcementBar";
 import type { EventRow } from "@/lib/content/api";
 import { communityBySlug } from "@/lib/communities/communities";
+import EventFilter from "@/components/events/events-page/EventFilter";
 import { EventCard } from "@/components/events/events-page/EventCard";
 import { EventModal } from "@/components/events/events-page/EventModal";
 import { useEventsPage } from "@/components/events/events-page/useEventsPage";
@@ -67,22 +68,16 @@ export default function EventsPage({ news, initial }: { news?: BarItem[]; initia
           </div>
         )}
 
-        {/* ── the four kinds of event ── */}
+        {/* ── all events, or one kind ── */}
         {!query && (
           <section className="relative mx-auto max-w-[90rem] px-5 pt-8 sm:px-8 md:px-12">
-            <Segmented
-              id="evt-tab"
+            <EventFilter
               value={tab}
               onChange={(v) => {
                 setTab(v);
                 setOnlyCommunity(null);
               }}
-              options={[
-                { label: "Guest sessions", value: "guest-sessions", count: loading ? undefined : counts.guest },
-                { label: "Curiosity Hour", value: "curiosity-hour", count: loading ? undefined : counts.curiosity },
-                { label: "Aarohan", value: "aarohan", count: loading ? undefined : counts.aarohan },
-                { label: "Communities", value: "communities", count: loading ? undefined : counts.communities },
-              ]}
+              counts={loading ? undefined : counts}
             />
             {focused && (
               <button

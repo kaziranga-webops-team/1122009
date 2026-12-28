@@ -3,7 +3,7 @@ import { toTime, type EventItem } from "@/lib/events/events";
 import type { Tab } from "@/components/events/events-page/types";
 
 export const inTab = (e: EventItem, t: Tab) =>
-  (t === "aarohan" && e.category.startsWith("arohan")) || (t === "communities" && e.category === "community") || e.category === t;
+  t === "all" || (t === "aarohan" && e.category.startsWith("arohan")) || (t === "communities" && e.category === "community") || e.category === t;
 
 /** Who an event belongs to: a community slug, or the raw organiser name. */
 export const organiserKey = (e: EventItem) => e.community?.slug ?? e.organiser ?? "";

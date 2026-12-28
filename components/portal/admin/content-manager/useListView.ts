@@ -25,8 +25,9 @@ interface ListViewOptions {
 /** Which rows are shown, and in what order: the sort and filter dropdowns. */
 export function useListView({ resource, fields, rows, headline, hasOrder, isCouncil, showAll, year, setEditing }: ListViewOptions) {
   // Sorting and filters. A list the website shows in a set order opens in
-  // that order, ready to drag; the rest open newest first.
-  const defaultSort: SortKey = hasOrder ? 'site' : 'newest';
+  // that order, ready to drag; the rest open newest first. Events open newest
+  // first too: the newest is what gets worked on, and “Website order” is one choice away.
+  const defaultSort: SortKey = hasOrder && resource !== 'events' ? 'site' : 'newest';
   const [sort, setSort] = useState<SortKey>(defaultSort);
   const [filters, setFilters] = useState<Record<string, string>>({});
   useEffect(() => {

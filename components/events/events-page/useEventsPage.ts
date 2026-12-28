@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { fetchEvents, getCachedEvents, type EventRow } from "@/lib/content/api";
 import { communityBySlug } from "@/lib/communities/communities";
-import { byWebsiteOrder, isSoon, seriesLabel, toEvents, type EventItem } from "@/lib/events/events";
+import { byWebsiteOrder, isSoon, seriesLabel, toEvents, toTime, type EventItem } from "@/lib/events/events";
 import type { Tab } from "@/components/events/events-page/types";
 import { inTab, newestFirst, organiserKey } from "@/components/events/events-page/utils";
 
@@ -12,7 +12,7 @@ export function useEventsPage(initial: EventRow[] = []) {
   const [events, setEvents] = useState<EventItem[]>(() => toEvents(getCachedEvents() || []));
   const [loading, setLoading] = useState(() => !getCachedEvents());
   const [error, setError] = useState<string | null>(null);
-  const [tab, setTab] = useState<Tab>("guest-sessions");
+  const [tab, setTab] = useState<Tab>("all");
   const [onlyCommunity, setOnlyCommunity] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<EventItem | null>(null);
@@ -53,7 +53,7 @@ export function useEventsPage(initial: EventRow[] = []) {
 
   const counts = useMemo(() => {
     const n = (t: Tab) => events.filter((e) => inTab(e, t)).length;
-    return { guest: n("guest-sessions"), curiosity: n("curiosity-hour"), aarohan: n("aarohan"), communities: n("communities") };
+    return { all: events.length, "guest-sessions": n("guest-sessions"), "curiosity-hour": n("curiosity-hour"), aarohan: n("aarohan"), communities: n("communities") };
   }, [events]);
 
   const sections = useMemo(() => {
@@ -66,7 +66,11 @@ export function useEventsPage(initial: EventRow[] = []) {
     let list = events.filter((e) => inTab(e, tab));
     if (tab === "communities" && onlyCommunity) list = list.filter((e) => organiserKey(e) === onlyCommunity);
     const rank = (e: EventItem) => (e.status === "live-now" ? 0 : isSoon(e) ? 1 : 2);
-    return list.length ? [{ key: tab, label: "", items: list.sort((a, b) => rank(a) - rank(b) || byWebsiteOrder(a, b)) }] : [];
+    // All events mixes every kind, so it goes by date (what is next, soonest first; then the newest past
+    // ones): the order arranged in the portal only means something within one kind.
+    const byDate = (a: EventItem, b: EventItem) => (rank(a) === 2 ? newestFirst(a, b) : (toTime(a.date) || Infinity) - (toTime(b.date) || Infinity) || 0);
+    const within = tab === "all" ? byDate : byWebsiteOrder;
+    return list.length ? [{ key: tab, label: "", items: list.sort((a, b) => rank(a) - rank(b) || within(a, b)) }] : [];
   }, [events, tab, onlyCommunity, query]);
 
   return { events, loading, error, tab, setTab, onlyCommunity, setOnlyCommunity, query, setQuery, selected, setSelected, close, soon, counts, sections };
